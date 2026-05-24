@@ -3,45 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Acesse o edital oficial do Provão Paulista Seriado 2025 com datas, regras e critérios de avaliação.">
     <title>Edital do Provão - MEUPROVAO</title>
-    <link rel="icon" href="../static/logo2.png" type="image/png">
-    <link rel="stylesheet" href="../static/styles.css">
+    <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
-<body>
+<body class="app-shell edital-os">
 
     <header class="top-nav">
         <div class="nav-inner">
             <div class="nav-left">
-                <a href="{{ url_for('index_page') }}"><img src="../static/logo.png" alt="Logo MEUPROVAO" class="header-logo"></a>
+                <a href="{{ url_for('index_page') }}"><img src="{{ url_for('static', filename='logo.png') }}" alt="Logo MEUPROVAO" class="header-logo"></a>
             </div>
 
             <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
 
-            <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}" class="nav-button">Página Inicial</a>
-                <a href="{{ url_for('links_page') }}" class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}" class="nav-button">Enviar Nota</a>
-                <a href="{{ url_for('visualizador_pdf_page') }}" class="nav-button">Visualizar Edital</a>
+                        <div class="nav-actions desktop-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
             </div>
 
-            <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}" class="nav-button">Página Inicial</a>
-                <a href="{{ url_for('links_page') }}" class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}" class="nav-button">Enviar Nota</a>
-                <a href="{{ url_for('visualizador_pdf_page') }}" class="nav-button">Visualizar Edital</a>
+                        <nav class="mobile-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
             </nav>
         </div>
     </header>
 
+    <nav class="action-hub" aria-label="Ações principais">
+        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
+        <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
+        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
+        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
+    </nav>
+
     <div class="main-container">
+        <section class="app-hero">
+            <div class="hero-copy">
+                <p class="page-kicker">Documento oficial</p>
+                <h1>Edital do Provão Paulista.</h1>
+                <p>Consulte regras, datas, critérios e informações oficiais sem sair da plataforma.</p>
+            </div>
+        </section>
         <div class="pdf-viewer-container card-style">
             <h2>Edital Provão Paulista Seriado 2025</h2>
             <p style="text-align: center; margin-bottom: 20px;">Visualize o documento oficial abaixo. Utilize os controles do navegador para navegar, dar zoom ou baixar o arquivo.</p>
             
-            <iframe 
-                src="../static/SEED2503_224_20250730141547.pdf"
-                title="Visualizador do Edital do Provão Paulista Seriado 2025">
+            <iframe
+                src="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}"
+                title="Visualizador do Edital do Provão Paulista Seriado 2025"
+                style="width:100%; height:82vh; min-height:520px; border:none; border-radius:16px; display:block;">
             </iframe>
+            <p style="text-align:center; margin-top:14px; font-size:0.88rem; color:#666;">
+                Não consegue visualizar? 
+                <a href="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}" 
+                   target="_blank" style="color:#8A0B0B; font-weight:700;">Abrir em nova aba →</a>
+            </p>
         </div>
     </div>
 
@@ -62,15 +90,15 @@
                         <p><a href="https://www.instagram.com/dev.kauan" target="_blank">@dev.kauan</a></p>
                     </div>
                     <div class="contact-box">
-                        <p><strong>Felipe Galvão</strong></p>
-                        <p><a href="https://wa.me/5516992145809" target="_blank">16 99214-5809</a></p>
-                        <p><a href="https://www.instagram.com/felipe.prazeresz" target="_blank">@felipe.prazeresz</a></p>
+                        <p><strong>Atualizar AA</strong></p>
+                        <p><a href="https://wa.me/5516992145809" target="_blank">Atualizar</a></p>
+                        <p><a href="https://www.instagram.com/felipe.prazeresz" target="_blank">@Lorem Ipsum</a></p>
                     </div>
                 </div>      
             </div>          
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2024 MEUPROVAO. Todos os direitos reservados.</p>
+            <p>&copy; 2026 MEUPROVAO. Todos os direitos reservados.</p>
         </div>
     </footer>
 
