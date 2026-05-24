@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Compare notas de corte do Provão Paulista, simule sua nota e encontre o melhor curso. Dados reais de aprovados de 2023 a 2025.">
     <title>MEUPROVAO</title>
     <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
@@ -182,7 +186,7 @@
         }
     </style>
 </head>
-<body>
+<body class="app-shell home-os">
 
     <header class="top-nav">
         <div class="nav-inner">
@@ -194,26 +198,64 @@
 
             <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
 
-            <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('formulario_page') }}" class="nav-button">Enviar Nota</a>
-                <a href="{{ url_for('links_page') }}" class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('visualizador_pdf_page') }}" class="nav-button">Visualizar Edital</a>
-                <span id="notaSalvaDisplayIndex" class="nav-button nota-salva-display" style="margin-right:10px;font-size:.9em;cursor:default;display:none;"></span>
-                <button class="nav-button" id="toggleCalculator">Simular Nota</button>
+                                    <div class="nav-actions desktop-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
             </div>
 
-            <nav class="mobile-nav">
-                <a href="{{ url_for('links_page') }}" class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}" class="nav-button">Enviar Nota</a>
-                <a href="{{ url_for('visualizador_pdf_page') }}" class="nav-button">Visualizar Edital</a>
-                <button class="nav-button" id="toggleCalculatorMobile" style="width:100%;text-align:left;background:none;border-top:1px solid rgba(255,255,255,.2);border-left:none;border-right:none;border-bottom:none;cursor:pointer;font-family:inherit;padding:.75rem 1.25rem;color:inherit;">
-                    Simular Nota
-                </button>
+                                    <nav class="mobile-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
             </nav>
         </div>
     </header>
 
+    <nav class="action-hub" aria-label="Ações principais">
+        <a href="#busca" class="hub-primary"><span class="hub-icon">⌕</span><span>Buscar</span></a>
+        <button type="button" id="hubToggleCalculator"><span class="hub-icon">∑</span><span>Simular</span></button>
+        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
+        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
+    </nav>
+
     <div class="main-container">
+
+        <section class="app-hero">
+            <div class="hero-copy">
+                <p class="page-kicker">Meu Provão</p>
+                <h1>Decida seu próximo passo com dados reais.</h1>
+                <p>Simule sua nota, compare notas de aprovados e encontre o melhor caminho para entrar no ensino superior público.</p>
+                <div class="hero-actions">
+                    <a href="#busca" class="nav-button primary-action">Buscar notas</a>
+                    <button type="button" class="nav-button" id="heroToggleCalculator">Simular agora</button>
+                    <a href="{{ url_for('formulario_page') }}" class="nav-button">Enviar minha nota</a>
+                </div>
+            </div>
+            <aside class="hero-panel">
+                <p class="section-label">Painel de decisão</p>
+                <div class="metric-stack">
+                    <div class="metric-tile">
+                        <strong>3</strong>
+                        <span>anos de prova considerados no simulador</span>
+                    </div>
+                    <div class="metric-tile">
+                        <strong>2025/26</strong>
+                        <span>dados organizados por curso, cota e chamada</span>
+                    </div>
+                    <div class="metric-tile">
+                        <strong>1 toque</strong>
+                        <span>para alternar entre busca, apoio e envio</span>
+                    </div>
+                </div>
+            </aside>
+        </section>
 
         <div id="popup" class="popup">
             <div id="popupContent" class="popup-content">
@@ -228,12 +270,13 @@
              Fórmula: NÚ = (PP1/90)×15 + (PP2/90)×25 + (PP3/90)×35 + (Red/20)×25
              Validada em 123 registros reais de aprovados 2026 (97% dentro de ±5 pts)
         ══════════════════════════════════════════════════ -->
-        <div class="containerCalculadora" id="calculatorContainer">
+        <section class="dashboard-grid">
+        <div class="containerCalculadora bento-card" id="calculatorContainer">
             <div class="calculadora" style="padding:0;overflow:hidden;">
 
                 <div style="padding:1.1rem 1.5rem .9rem;border-bottom:1.5px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
                     <div>
-                        <h3 style="margin:0 0 .2rem;font-size:1.05rem;color:#222;">Simulador de Número Único</h3>
+                        <h3 style="margin:0 0 .2rem;font-size:1.05rem;color:#222;">Simulador de Nota</h3>
                         <p style="font-size:11px;color:#bbb;margin:0;">Baseado em dados reais de aprovados 2026 &middot; estimativa aproximada</p>
                     </div>
                     <span style="font-size:11px;background:#fff0f0;color:#cc0000;padding:3px 10px;border-radius:99px;font-weight:700;white-space:nowrap;">NOVO</span>
@@ -326,7 +369,7 @@
                     <div class="sim-result-block">
                         <div class="sim-result-top">
                             <span class="sim-result-num" id="simResNum">—</span>
-                            <span class="sim-result-label" id="simResLabel">número único estimado</span>
+                            <span class="sim-result-label" id="simResLabel">Nota estimada</span>
                         </div>
                         <div class="sim-bar-range"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
                         <div class="sim-bar-outer"><div class="sim-bar-inner" id="simBar" style="width:0%"></div></div>
@@ -368,9 +411,9 @@
         <!-- ── FIM SIMULADOR ── -->
 
         <!-- Busca -->
-        <div class="search-container card-style">
+        <div class="search-container card-style bento-card" id="busca">
             <div class="search-fields">
-                <h2>Busque pelas suas preferências:</h2>
+                <h2>Buscar notas</h2>
                 <div class="form-group">
                     <label for="categorySelect">Selecione a Categoria:</label>
                     <select id="categorySelect">
@@ -432,8 +475,10 @@
             </div>
         </div>
 
+        </section>
+
         <div id="results-section" class="card-style" style="display:none;">
-            <h2>Resultados:</h2>
+            <h2>Resultados encontrados</h2>
             <div id="loading" style="display:none;">
                 <div class="spinner"></div>
                 Carregando...
@@ -558,7 +603,7 @@
             document.getElementById('simMBR').style.width = (brv / 25 * 100) + '%';
 
             document.getElementById('simResLabel').textContent =
-                isProj ? 'número único estimado (com projeção)' : 'número único estimado';
+                isProj ? 'nota estimada (com projeção)' : 'nota estimada';
 
             // Insight motivacional
             const ins = document.getElementById('simInsight');
@@ -603,6 +648,16 @@
                     setTimeout(() => calcContainer.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
             });
         }
+
+        const heroToggleCalculator = document.getElementById('heroToggleCalculator');
+        const hubToggleCalculator = document.getElementById('hubToggleCalculator');
+        [heroToggleCalculator, hubToggleCalculator].forEach(btn => {
+            if (!btn || !calcContainer) return;
+            btn.addEventListener('click', () => {
+                calcContainer.classList.add('visible');
+                setTimeout(() => calcContainer.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+            });
+        });
 
         // ══════════════════════════════
         //  NOTA SALVA
@@ -834,6 +889,8 @@
                 results.forEach(item => {
                     const card    = document.createElement('div');
                     card.className = 'result-card';
+                    const score = item.numero_unico !== null ? parseFloat(item.numero_unico) : null;
+                    if (score !== null && !Number.isNaN(score)) card.dataset.score = score.toString();
                     const bar     = document.createElement('div');
                     bar.className  = 'result-card-indicator';
                     const content = document.createElement('div');
@@ -851,6 +908,25 @@
                         <p><strong>Nota:</strong> ${item.numero_unico !== null ? parseFloat(item.numero_unico).toFixed(3) : 'N/A'}</p>
                         <p><strong>Cota:</strong> ${item.tipo_cota || 'N/A'}</p>
                     `;
+                    const toggle = document.createElement('button');
+                    toggle.type = 'button';
+                    toggle.className = 'result-details-toggle';
+                    toggle.setAttribute('aria-expanded', 'false');
+                    toggle.textContent = 'Ver detalhes';
+                    const pane = document.createElement('div');
+                    pane.className = 'result-detail-pane';
+                    pane.innerHTML = `
+                        <p><strong>Chamada:</strong> ${item.chamada || 'N/A'}</p>
+                        <p><strong>Semestre:</strong> ${item.semestre || 'N/A'}</p>
+                        <p><strong>Ano:</strong> ${item.ano_resultado || 'N/A'}</p>
+                    `;
+                    toggle.addEventListener('click', () => {
+                        const expanded = card.classList.toggle('expanded');
+                        toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                        toggle.textContent = expanded ? 'Ocultar detalhes' : 'Ver detalhes';
+                    });
+                    content.appendChild(toggle);
+                    content.appendChild(pane);
                     card.appendChild(bar);
                     card.appendChild(content);
                     peopleListDiv.appendChild(card);
@@ -870,10 +946,8 @@
             const notaCalc  = notaSalva ? parseFloat(notaSalva.replace(',', '.')) : null;
             document.querySelectorAll('.result-card').forEach(card => {
                 const bar   = card.querySelector('.result-card-indicator');
-                const notaP = card.querySelector('.result-card-content p:nth-child(3)');
-                if (!bar || !notaP) return;
-                const m = notaP.textContent.match(/Nota de Corte:\s*([\d.,]+)/);
-                const notaCorte = m ? parseFloat(m[1].replace(',', '.')) : null;
+                if (!bar) return;
+                const notaCorte = card.dataset.score ? parseFloat(card.dataset.score) : null;
                 bar.classList.remove('bar-green', 'bar-red', 'bar-neutral');
                 if (notaCalc !== null && notaCorte !== null)
                     bar.classList.add(notaCalc >= notaCorte ? 'bar-green' : 'bar-red');
