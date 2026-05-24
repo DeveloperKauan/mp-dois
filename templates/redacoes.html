@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Galeria de redações corrigidas do Provão Paulista com notas por competência e feedbacks dos monitores.">
+    <title>Redações - MEUPROVAO</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="app-shell redacoes-os">
+    <header class="top-nav">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <a href="{{ url_for('index_page') }}">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo MEUPROVAO" class="header-logo">
+                </a>
+            </div>
+            <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
+                                    <div class="nav-actions desktop-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
+            </div>
+                                    <nav class="mobile-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
+            </nav>
+        </div>
+    </header>
+
+    <nav class="action-hub" aria-label="Ações principais">
+        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
+        <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
+        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
+        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
+    </nav>
+
+    <main class="main-container">
+        <section class="app-hero">
+            <div class="hero-copy">
+                <p class="page-kicker">Galeria de redações</p>
+                <h1>Exemplos corrigidos para estudar melhor.</h1>
+                <p>Veja redações públicas, notas por competência e feedbacks gerais enviados pelos monitores.</p>
+            </div>
+            <aside class="hero-panel">
+                <p class="section-label">Filtro rápido</p>
+                <div class="search-fields" style="grid-template-columns:1fr;">
+                    <div class="form-group">
+                        <label for="vestibularFilter">Vestibular</label>
+                        <select id="vestibularFilter">
+                            <option value="">Todos</option>
+                            <option value="enem">ENEM</option>
+                            <option value="fuvest">Fuvest</option>
+                            <option value="provao">Provão Paulista</option>
+                        </select>
+                    </div>
+                    <button id="loadRedacoes" class="nav-button primary-action" type="button">Atualizar galeria</button>
+                </div>
+            </aside>
+        </section>
+
+        <section class="card-style">
+            <h2>Redações públicas</h2>
+            <div id="redacoesStatus" class="no-results-info">Carregando redações...</div>
+            <div id="redacoesList" class="bento-grid" style="margin-top:16px;"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-section">
+                <h3>Grupo de Apoio</h3>
+                <p>Entre no grupo do WhatsApp e tire suas dúvidas com outros candidatos.</p>
+                <a class="group-link nav-button" href="https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS" target="_blank">Entrar no Grupo</a>
+            </div>
+            <div class="footer-section">
+                <h3>Correção e estudo</h3>
+                <p>Use os exemplos como referência e participe da comunidade para receber orientações.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 MEUPROVAO. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            const nav = document.querySelector('.mobile-nav');
+            if (toggle && nav) {
+                toggle.addEventListener('click', () => {
+                    nav.classList.toggle('active');
+                    toggle.setAttribute('aria-expanded', nav.classList.contains('active'));
+                });
+            }
+
+            const list = document.getElementById('redacoesList');
+            const status = document.getElementById('redacoesStatus');
+            const filter = document.getElementById('vestibularFilter');
+            const button = document.getElementById('loadRedacoes');
+
+            async function loadRedacoes() {
+                status.textContent = 'Carregando redações...';
+                list.innerHTML = '';
+                const params = filter.value ? `?vestibular=${encodeURIComponent(filter.value)}` : '';
+                try {
+                    const response = await fetch(`/redacao/listar${params}`);
+                    if (!response.ok) throw new Error('Não foi possível carregar a galeria.');
+                    const data = await response.json();
+                    if (!Array.isArray(data) || data.length === 0) {
+                        status.textContent = 'Nenhuma redação pública encontrada para esse filtro.';
+                        return;
+                    }
+                    status.textContent = `${data.length} redação(ões) encontradas.`;
+                    data.forEach(item => {
+                        const card = document.createElement('article');
+                        card.className = 'link-card';
+                        const nota = item.nota_total !== null && item.nota_total !== undefined ? item.nota_total : 'N/A';
+                        const url = item.arquivo_url || item.drive_url || '#';
+                        card.innerHTML = `
+                            <p class="page-kicker">${item.vestibular || 'redação'} · ${item.ano || 'ano não informado'}</p>
+                            <h3>${item.tema || 'Tema não informado'}</h3>
+                            <p><strong>Nota:</strong> ${nota}</p>
+                            <p>${item.feedback_geral || 'Feedback público ainda não cadastrado.'}</p>
+                            ${url !== '#' ? `<a class="link-button" href="${url}" target="_blank">Abrir redação</a>` : ''}
+                        `;
+                        list.appendChild(card);
+                    });
+                } catch (error) {
+                    status.textContent = error.message || 'Erro ao carregar redações.';
+                }
+            }
+
+            button.addEventListener('click', loadRedacoes);
+            filter.addEventListener('change', loadRedacoes);
+            loadRedacoes();
+        });
+    </script>
+</body>
+</html>
