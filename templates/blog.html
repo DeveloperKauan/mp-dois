@@ -3,29 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dicas, guias e novidades sobre o Provão Paulista Seriado. Tudo que você precisa saber para se preparar.">
     <title>Novidades - MEUPROVAO</title>
     <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <style>
-        :root {
-            --red:    #ed0707;
-            --red-dk: #B22222;
-            --gold:   #FFD700;
-            --ink:    #111111;
-            --muted:  #6b6b6b;
-            --surface:#f5f3ef;
-            --white:  #ffffff;
-            --radius: 16px;
-        }
-        .blog-body { font-family: 'DM Sans', sans-serif; }
+        .blog-body { font-family: var(--font-reading, 'Inter', sans-serif); }
 
         /* ── HERO ── */
         .blog-hero {
-            background: var(--ink);
+            background: linear-gradient(135deg, var(--pulse, #eb0f0f), var(--wine, #8A0B0B));
             color: white;
-            padding: 64px 24px 72px;
+            padding: clamp(48px, 8vw, 72px) 24px clamp(56px, 9vw, 84px);
             text-align: center;
             position: relative;
             overflow: hidden;
@@ -34,19 +26,19 @@
             content:'';
             position:absolute;
             inset:0;
-            background: radial-gradient(ellipse 60% 80% at 80% 0%, rgba(237,7,7,.25) 0%, transparent 65%);
+            background: radial-gradient(ellipse 60% 80% at 80% 0%, rgba(255,255,255,.12) 0%, transparent 65%);
             pointer-events:none;
         }
         .blog-hero-eyebrow {
-            font-family:'Syne',sans-serif;
-            font-size:11px; font-weight:700;
-            letter-spacing:.18em; text-transform:uppercase;
-            color:var(--gold); margin-bottom:16px;
-            opacity:0; animation: fadeUp .5s .1s forwards;
+            font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+            font-size: 0.72rem; font-weight: 900;
+            letter-spacing: .1em; text-transform: uppercase;
+            color: rgba(255,255,255,0.85); margin-bottom: 16px;
+            display: block;
         }
         .blog-hero h1 {
-            font-family:'Syne',sans-serif;
-            font-size:clamp(2rem,5vw,3.4rem);
+            font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+            font-size: clamp(2rem, 5vw, 3.4rem);
             font-weight:800; margin:0 auto 18px;
             line-height:1.1;
             opacity:0; animation: fadeUp .5s .2s forwards;
@@ -121,16 +113,17 @@
             font-weight: 500;
         }
         .blog-post-card h2 {
-            font-family: 'Syne', sans-serif;
-            font-size: 1.25rem;
+            font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+            font-size: 1.22rem;
             font-weight: 800;
-            color: var(--ink);
+            color: var(--ink, #0A0A0A);
             margin: 0 0 10px;
             line-height: 1.25;
+            letter-spacing: -0.01em;
         }
         .blog-post-card .post-excerpt {
-            font-size: .93rem;
-            line-height: 1.65;
+            font-size: .94rem;
+            line-height: 1.72;
             color: #555;
             margin: 0;
         }
@@ -224,20 +217,21 @@
             padding: 0 32px 28px;
         }
         .modal-body h2 {
-            font-family: 'Syne', sans-serif;
+            font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
             font-size: 1.7rem;
             font-weight: 800;
-            color: var(--ink);
+            color: var(--ink, #0A0A0A);
             margin: 0 0 16px;
             line-height: 1.2;
+            letter-spacing: -0.015em;
         }
         .modal-body .modal-content {
             font-size: .97rem;
-            line-height: 1.78;
+            line-height: 1.82;
             color: #444;
         }
         .modal-body .modal-content p { margin-bottom: 14px; }
-        .modal-body .modal-content strong { color: var(--ink); }
+        .modal-body .modal-content strong { color: var(--ink, #0A0A0A); }
 
         /* ── COMENTÁRIOS ── */
         .comments-section {
@@ -245,10 +239,10 @@
             padding: 24px 32px 32px;
         }
         .comments-section h3 {
-            font-family: 'Syne', sans-serif;
+            font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
             font-weight: 800;
             font-size: 1rem;
-            color: var(--ink);
+            color: var(--ink, #0A0A0A);
             margin: 0 0 20px;
         }
         .comment-form {
@@ -260,25 +254,26 @@
             padding: 11px 14px;
             border: 1.5px solid #e0e0e0;
             border-radius: 10px;
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--font-reading, 'Inter', sans-serif);
             font-size: .9rem;
-            color: var(--ink);
-            background: var(--white);
+            color: var(--ink, #0A0A0A);
+            background: #fff;
             outline: none;
             transition: border-color .18s;
             box-sizing: border-box;
             margin-bottom: 10px;
+            line-height: 1.75;
         }
         .comment-form input:focus,
-        .comment-form textarea:focus { border-color: var(--red); }
+        .comment-form textarea:focus { border-color: #eb0f0f; }
         .comment-form textarea { resize: vertical; min-height: 88px; }
         .comment-submit {
-            background: linear-gradient(135deg, var(--red-dk), var(--red));
+            background: linear-gradient(135deg, #8A0B0B, #eb0f0f);
             color: white;
             border: none;
             border-radius: 99px;
             padding: 10px 22px;
-            font-family: 'Syne', sans-serif;
+            font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
             font-weight: 700;
             font-size: .88rem;
             cursor: pointer;
@@ -287,7 +282,7 @@
         .comment-submit:hover { opacity: .88; transform: translateY(-1px); }
         .comments-list { display: flex; flex-direction: column; gap: 14px; }
         .comment-item {
-            background: var(--surface);
+            background: #f5f3ef;
             border-radius: 12px;
             padding: 14px 16px;
         }
@@ -300,15 +295,15 @@
         .comment-avatar {
             width: 26px; height: 26px;
             border-radius: 50%;
-            background: var(--red);
+            background: #eb0f0f;
             color: white;
             font-size: 11px; font-weight: 700;
             display: flex; align-items: center; justify-content: center;
             flex-shrink: 0;
         }
-        .comment-name  { font-weight: 700; font-size: .88rem; color: var(--ink); }
-        .comment-date  { font-size: .78rem; color: var(--muted); margin-left: auto; }
-        .comment-text  { font-size: .88rem; color: #444; line-height: 1.55; }
+        .comment-name  { font-weight: 700; font-size: .88rem; color: var(--ink, #0A0A0A); }
+        .comment-date  { font-size: .78rem; color: #6b6b6b; margin-left: auto; }
+        .comment-text  { font-size: .88rem; color: #444; line-height: 1.7; }
 
         /* ── SIDEBAR ── */
         .blog-sidebar { display: flex; flex-direction: column; gap: 20px; }
@@ -319,10 +314,9 @@
             padding: 22px;
         }
         .sidebar-card h3 {
-            font-family: 'Syne', sans-serif;
+            font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
             font-weight: 800;
-            font-size: .95rem;
-            color: var(--ink);
+            color: var(--ink, #0A0A0A);
             margin: 0 0 14px;
             text-transform: uppercase;
             letter-spacing: .06em;
@@ -385,7 +379,7 @@
         body.dark-mode .modal-close button { background: #333; color: #e0e0e0; }
     </style>
 </head>
-<body class="blog-body">
+<body class="app-shell blog-body">
 
     <header class="top-nav">
         <div class="nav-inner">
@@ -395,20 +389,31 @@
                 </a>
             </div>
             <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
-            <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}"         class="nav-button">Página Inicial</a>
-                <a href="{{ url_for('sobre_page') }}"         class="nav-button">Sobre Nós</a>
-                <a href="{{ url_for('vestibulares_page') }}"  class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('formulario_page') }}"    class="nav-button">Enviar Nota</a>
+                                    <div class="nav-actions desktop-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
             </div>
-            <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}"         class="nav-button">Página Inicial</a>
-                <a href="{{ url_for('sobre_page') }}"         class="nav-button">Sobre Nós</a>
-                <a href="{{ url_for('vestibulares_page') }}"  class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('formulario_page') }}"    class="nav-button">Enviar Nota</a>
+                                    <nav class="mobile-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
             </nav>
         </div>
     </header>
+
+    <nav class="action-hub" aria-label="Ações principais">
+        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
+        <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
+        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
+        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
+    </nav>
 
     <section class="blog-hero">
         <p class="blog-hero-eyebrow">Blog & Novidades</p>
