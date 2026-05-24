@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap');
+/* Fontes carregadas via <link> no HTML */
 
 /* styles.css */
 
@@ -1010,9 +1010,9 @@ body.dark-mode .info-trigger {
         width: 100%;
         max-width: 100vw;
         /* Garantir que o menu não exceda a largura da viewport */
-        background-color: var(--primary-color);
+        background-color: #ffffff;
         padding: 0;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
         z-index: 99;
         max-height: calc(100vh - 60px);
         overflow-y: auto;
@@ -1031,20 +1031,20 @@ body.dark-mode .info-trigger {
         padding: 12px 20px;
         /* border-bottom: 1px solid rgba(255,255,255,0.2); */
         /* Removido para aplicar borda completa */
-        border: 1px solid rgba(255, 255, 255, 0.5);
-        /* Borda branca semi-transparente em todos os lados */
-        color: white;
-        background: none;
-        margin: 5px 10px;
-        /* Adiciona margem para espaçamento entre botões e das bordas do menu */
-        border-radius: var(--border-radius-md);
-        /* Adiciona bordas arredondadas */
-        font-weight: 600;
-        transition: background-color 0.2s ease, border-color 0.2s ease;
+        border: none;
+        border-bottom: 1px solid rgba(10, 10, 10, 0.07);
+        color: #0A0A0A !important;
+        background: none !important;
+        margin: 0;
+        border-radius: 0;
+        font-weight: 700;
+        text-align: left;
+        padding: 15px 22px;
+        transition: background 0.15s ease;
     }
     .mobile-nav .nav-button:hover {
-        background: rgba(255, 255, 255, 0.1);
-        border-color: white;
+        background: rgba(10, 10, 10, 0.04) !important;
+        color: #8A0B0B !important;
     }
     /* Remove a margem inferior do último botão ou elemento que possa ser um botão */
     .mobile-nav>*:last-child {
@@ -1783,6 +1783,7 @@ body {
     color: var(--ink);
     letter-spacing: 0;
     overflow-x: hidden;
+    line-height: 1.7;
 }
 
 body::selection {
@@ -1878,7 +1879,9 @@ body.blog-body {
     background: transparent;
     border: 1px solid transparent;
     color: rgba(255, 255, 255, 0.86);
-    padding: 10px 14px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    white-space: nowrap;
 }
 
 .top-nav .nav-button:hover {
@@ -2118,6 +2121,8 @@ body.blog-body {
     font-family: var(--font-display);
     color: var(--ink);
     letter-spacing: 0;
+    overflow-x: hidden;
+    line-height: 1.7;
 }
 
 .search-fields {
@@ -2410,6 +2415,8 @@ textarea:focus {
     font-family: var(--font-display);
     color: var(--ink);
     letter-spacing: 0;
+    overflow-x: hidden;
+    line-height: 1.7;
 }
 
 .vest-hero p,
@@ -2459,7 +2466,7 @@ textarea:focus {
     background: var(--ink);
     color: rgba(255, 255, 255, 0.78);
     border-radius: 36px 36px 0 0;
-    margin-top: 36px;
+    margin-top: 8px;
 }
 
 .footer h3 {
@@ -2542,13 +2549,6 @@ textarea:focus {
     }
 }
 
-@media (min-width: 861px) {
-    /* Etapa 4: esconder hamburger explicitamente no desktop */
-    .mobile-menu-toggle {
-        display: none !important;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -2560,7 +2560,7 @@ textarea:focus {
     }
 }
 
-/* Font override: NÃO usar * para não matar fontes de subpáginas */
+/* Desktop refinement pass: red-led, compact and less redundant. */
 body,
 body.vest-body,
 body.blog-body {
@@ -2875,12 +2875,6 @@ button {
 }
 
 @media (max-width: 1100px) {
-    .desktop-nav .nav-button[href="/blog"],
-    .desktop-nav .nav-button[href="/sobre"],
-    .desktop-nav .nav-button[href="/visualizador_pdf"] {
-        display: none !important;
-    }
-
     .app-hero {
         grid-template-columns: 1fr;
     }
@@ -2908,7 +2902,6 @@ button {
         display: block;
     }
 
-    /* Etapa 4: sem dead zone — action-hub visível aqui também */
     .action-hub {
         display: grid;
     }
@@ -2995,35 +2988,24 @@ button {
     }
 }
 
+
 /* ═══════════════════════════════════════════════════════════════
-   ETAPAS 2, 3, 4 — PATCH FINAL
+   FINAL — polimentos, sobre, tipografia, performance
    ═══════════════════════════════════════════════════════════════ */
 
-/* Etapa 2: garantir que nada estoure horizontalmente */
-*,
-*::before,
-*::after {
-    max-width: 100%;
-    box-sizing: border-box;
+/* Desktop: esconder hamburger explicitamente */
+@media (min-width: 861px) {
+    .mobile-menu-toggle { display: none !important; }
 }
 
-img, video, iframe, embed, object {
-    max-width: 100%;
-    height: auto;
-}
-
-/* Etapa 4: mobile-nav texto escuro sobre fundo branco */
+/* Mobile nav OS layer: forçar texto escuro */
 .mobile-nav {
     background: #ffffff !important;
     border-top: 1px solid rgba(10,10,10,0.07) !important;
     border-radius: 0 0 22px 22px !important;
-    box-shadow: 0 16px 48px rgba(10,10,10,0.14) !important;
+    box-shadow: 0 16px 48px rgba(10,10,10,0.16) !important;
 }
-
-.mobile-nav a,
-.mobile-nav a.nav-button,
-.mobile-nav button,
-.mobile-nav button.nav-button {
+.mobile-nav a, .mobile-nav button {
     color: #0A0A0A !important;
     background: transparent !important;
     border: none !important;
@@ -3031,241 +3013,137 @@ img, video, iframe, embed, object {
     border-radius: 0 !important;
     box-shadow: none !important;
     transform: none !important;
-    width: 100%;
-    padding: 15px 22px;
-    text-align: left;
-    font-weight: 700;
-    font-size: 0.95rem;
-    display: block;
+    width: 100%; padding: 15px 22px !important;
+    text-align: left !important; font-weight: 700 !important;
+    display: block !important; text-decoration: none;
+}
+.mobile-nav a:hover { background: rgba(10,10,10,0.04) !important; color: #8A0B0B !important; }
+.mobile-nav > *:last-child { border-bottom: none !important; }
+
+/* Overflow fix global */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+img, iframe, embed { max-width: 100%; }
+
+/* Action-hub hover sutil */
+.action-hub .hub-primary { background: var(--pulse); color: var(--oxygen); }
+.action-hub a:hover, .action-hub button:hover {
+    background: rgba(255,255,255,0.14); color: var(--oxygen);
 }
 
-.mobile-nav a:hover,
-.mobile-nav a.nav-button:hover {
-    background: rgba(10,10,10,0.04) !important;
-    color: #8A0B0B !important;
-    transform: none !important;
+/* Footer */
+.footer { margin-top: 8px; }
+
+/* Tipografia */
+p, li { line-height: 1.78; }
+h1, h2, h3, h4 { letter-spacing: -0.015em; line-height: 1.1; }
+h1 { line-height: 1.05; }
+
+/* CSS variables fallback */
+:root {
+    --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    --font-reading: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
-.mobile-nav > *:last-child {
-    border-bottom: none !important;
-}
+/* Performance */
+.result-card { will-change: transform; }
 
-/* Etapa 3: sobre-hero no padrão do site */
+/* ════ SOBRE ════ */
 body.sobre-body .sobre-hero {
-    background:
-        radial-gradient(circle at 14% 30%, rgba(255,255,255,.18), transparent 18rem),
-        linear-gradient(135deg, var(--pulse), var(--wine));
-    color: #fff;
-    padding: clamp(40px, 7vw, 68px) 24px clamp(48px, 8vw, 76px);
-    border-radius: 0;
-    box-shadow: none;
-    position: relative;
-    overflow: hidden;
+    background: linear-gradient(135deg, var(--pulse) 0%, var(--wine) 100%) !important;
+    color: #fff !important;
+    padding: clamp(40px,7vw,72px) clamp(20px,5vw,48px) clamp(48px,8vw,80px) !important;
+    text-align: center !important; overflow: hidden !important;
 }
-
 body.sobre-body .sobre-hero-eyebrow {
-    color: rgba(255,255,255,0.82) !important;
-    font-family: var(--font-display) !important;
-    font-size: 0.72rem !important;
-    font-weight: 900 !important;
-    letter-spacing: 0.1em !important;
-    text-transform: uppercase !important;
-    opacity: 1 !important;
-    animation: none !important;
+    display: block; color: rgba(255,255,255,0.85) !important;
+    font-family: var(--font-display) !important; font-size: 0.72rem !important;
+    font-weight: 900 !important; letter-spacing: 0.1em !important;
+    text-transform: uppercase !important; margin-bottom: 16px !important;
+    opacity: 1 !important; animation: none !important;
 }
-
 body.sobre-body .sobre-hero h1 {
     font-family: var(--font-display) !important;
-    font-size: clamp(2rem, 5vw, 3.6rem) !important;
-    font-weight: 900 !important;
-    line-height: 1.06 !important;
-    letter-spacing: -0.02em !important;
-    color: #fff !important;
-    opacity: 1 !important;
-    animation: none !important;
+    font-size: clamp(2rem,5vw,3.6rem) !important; font-weight: 900 !important;
+    line-height: 1.06 !important; letter-spacing: -0.02em !important;
+    color: #fff !important; margin: 0 auto 20px !important;
+    max-width: 760px !important; opacity: 1 !important; animation: none !important;
 }
-
-body.sobre-body .sobre-hero h1 em {
-    font-style: normal !important;
-    border-bottom: 3px solid rgba(255,215,0,0.7) !important;
-    color: #fff !important;
-}
-
+body.sobre-body .sobre-hero h1 em { font-style: normal !important; border-bottom: 3px solid rgba(255,215,0,.75) !important; }
 body.sobre-body .sobre-hero-sub {
-    color: rgba(255,255,255,0.85) !important;
-    font-size: clamp(1rem, 2vw, 1.1rem) !important;
-    line-height: 1.75 !important;
-    opacity: 1 !important;
-    animation: none !important;
+    color: rgba(255,255,255,0.88) !important; font-size: clamp(1rem,2vw,1.12rem) !important;
+    line-height: 1.75 !important; max-width: 580px !important;
+    margin: 0 auto !important; opacity: 1 !important; animation: none !important;
 }
-
 body.sobre-body .sobre-hero-bar {
-    opacity: 1 !important;
-    animation: none !important;
-    background: rgba(255,215,0,0.8) !important;
+    width: 48px !important; height: 4px !important; background: rgba(255,215,0,.8) !important;
+    border-radius: 2px !important; margin: 28px auto 0 !important;
+    opacity: 1 !important; animation: none !important;
 }
-
-/* Sobre: sections usando padrão OS layer */
 body.sobre-body .sobre-section {
-    background: var(--oxygen, #fff) !important;
-    border: 1px solid rgba(10,10,10,0.06) !important;
-    border-radius: var(--radius-ios, 28px) !important;
-    box-shadow: var(--float-shadow) !important;
-    padding: clamp(28px, 5vw, 44px) !important;
-    font-family: var(--font-reading) !important;
-    animation: osGlide 420ms cubic-bezier(.2,.8,.2,1) both !important;
+    background: #fff !important; border: 1px solid rgba(10,10,10,.07) !important;
+    border-radius: 28px !important; box-shadow: 0 4px 24px rgba(10,10,10,.07) !important;
+    padding: clamp(28px,5vw,44px) !important; max-width: 860px !important; margin: 0 auto !important;
 }
-
-body.sobre-body .sobre-section h2 {
-    font-family: var(--font-display) !important;
-    font-weight: 900 !important;
-    letter-spacing: -0.015em !important;
-    color: var(--ink) !important;
-    line-height: 1.14 !important;
-}
-
-body.sobre-body .sobre-section p {
-    line-height: 1.8 !important;
-    color: #2d2d34 !important;
-    font-size: clamp(0.97rem, 1.6vw, 1.06rem) !important;
-}
-
 body.sobre-body .sobre-section-eyebrow {
-    color: var(--wine, #8A0B0B) !important;
-    font-family: var(--font-display) !important;
-    font-size: 0.72rem !important;
-    font-weight: 900 !important;
-    letter-spacing: 0.08em !important;
-    text-transform: uppercase !important;
+    display: block; color: #8A0B0B !important; font-family: var(--font-display) !important;
+    font-size: 0.72rem !important; font-weight: 900 !important;
+    letter-spacing: 0.1em !important; text-transform: uppercase !important; margin-bottom: 14px !important;
 }
-
-/* MVV cards — padrão OS layer */
+body.sobre-body .sobre-section h2 {
+    font-family: var(--font-display) !important; font-size: clamp(1.5rem,3.5vw,2.3rem) !important;
+    font-weight: 900 !important; color: #0A0A0A !important;
+    margin: 0 0 20px !important; line-height: 1.14 !important; letter-spacing: -0.015em !important;
+}
+body.sobre-body .sobre-section p { font-size: clamp(.97rem,1.6vw,1.05rem) !important; line-height: 1.8 !important; color: #2d2d34 !important; }
+body.sobre-body .sobre-page-content {
+    display: flex; flex-direction: column; gap: 24px;
+    max-width: 1120px; width: min(1120px, calc(100% - 32px));
+    margin: 24px auto 0; padding-bottom: 8px;
+}
+body.sobre-body .mvv-wrapper { padding: clamp(32px,5vw,52px) clamp(16px,4vw,40px); }
 body.sobre-body .mvv-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: 18px;
-    padding: 0;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important;
+    gap: 18px !important; padding: 0 !important; margin: 0 !important;
 }
+body.sobre-body .mvv-card { border-radius: 28px !important; padding: clamp(24px,4vw,36px) !important; transition: transform 200ms, box-shadow 200ms !important; }
+body.sobre-body .mvv-card:hover { transform: translateY(-4px) !important; box-shadow: 0 20px 48px rgba(10,10,10,.14) !important; }
+body.sobre-body .mvv-card.missao { background: #0A0A0A !important; color: #fff !important; border: none !important; }
+body.sobre-body .mvv-card.visao  { background: linear-gradient(135deg,#eb0f0f,#8A0B0B) !important; color: #fff !important; border: none !important; }
+body.sobre-body .mvv-card.valores { background: #fff !important; color: #0A0A0A !important; border: 1px solid rgba(10,10,10,.08) !important; box-shadow: 0 4px 24px rgba(10,10,10,.07) !important; }
+body.sobre-body .mvv-card h3 { font-family: var(--font-display) !important; font-size: 1.15rem !important; font-weight: 900 !important; margin: 0 0 16px !important; }
+body.sobre-body .mvv-card.missao h3, body.sobre-body .mvv-card.visao h3 { color: rgba(255,215,0,.95) !important; }
+body.sobre-body .mvv-card.valores h3 { color: #8A0B0B !important; }
+body.sobre-body .mvv-card ul { list-style: none !important; padding: 0 !important; margin: 0 !important; }
+body.sobre-body .mvv-card ul li { font-size: .94rem !important; line-height: 1.65 !important; padding: 9px 0 !important; border-bottom: 1px solid rgba(255,255,255,.1) !important; display: flex !important; align-items: flex-start !important; gap: 10px !important; }
+body.sobre-body .mvv-card.valores ul li { border-bottom-color: rgba(10,10,10,.07) !important; color: #444 !important; }
+body.sobre-body .mvv-card.missao ul li, body.sobre-body .mvv-card.visao ul li { color: rgba(255,255,255,.88) !important; }
+body.sobre-body .mvv-card ul li:last-child { border-bottom: none !important; }
+body.sobre-body .mvv-card ul li::before { content: '→' !important; font-size: .78rem !important; margin-top: 3px !important; flex-shrink: 0 !important; opacity: .65 !important; }
+body.sobre-body .equipe-section { background: #f4f4f8 !important; padding: clamp(40px,7vw,68px) 24px !important; }
+body.sobre-body .equipe-inner { max-width: 960px !important; margin: 0 auto !important; }
+body.sobre-body .equipe-header { text-align: center !important; margin-bottom: clamp(28px,5vw,44px) !important; }
+body.sobre-body .equipe-header h2 { font-family: var(--font-display) !important; font-size: clamp(1.6rem,3.5vw,2.3rem) !important; font-weight: 900 !important; color: #0A0A0A !important; margin: 0 0 12px !important; letter-spacing: -0.015em !important; }
+body.sobre-body .equipe-header p { color: #666 !important; line-height: 1.7 !important; }
+body.sobre-body .stats-row { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%,160px),1fr)) !important; gap: 16px !important; margin-bottom: 36px !important; }
+body.sobre-body .stat-box { background: #fff !important; border-radius: 22px !important; border: 1px solid rgba(10,10,10,.07) !important; padding: clamp(20px,4vw,28px) !important; text-align: center !important; box-shadow: 0 4px 16px rgba(10,10,10,.06) !important; }
+body.sobre-body .stat-num { font-family: var(--font-display) !important; font-size: clamp(2rem,5vw,2.8rem) !important; font-weight: 900 !important; color: #eb0f0f !important; line-height: 1 !important; display: block !important; font-variant-numeric: tabular-nums !important; }
+body.sobre-body .stat-label { font-size: .84rem !important; color: #666 !important; margin-top: 8px !important; font-weight: 600 !important; display: block !important; }
+body.sobre-body .dept-grid { display: flex !important; flex-wrap: wrap !important; gap: 10px !important; }
+body.sobre-body .dept-pill { background: #fff !important; border: 1.5px solid rgba(10,10,10,.1) !important; border-radius: 999px !important; padding: 8px 18px !important; font-size: .86rem !important; font-weight: 700 !important; color: #0A0A0A !important; white-space: nowrap !important; display: inline-block !important; }
+body.sobre-body .cta-banner { background: #0A0A0A !important; color: #fff !important; padding: clamp(48px,8vw,72px) 24px !important; text-align: center !important; border-radius: 36px 36px 0 0 !important; margin-top: 8px !important; }
+body.sobre-body .cta-banner h2 { font-family: var(--font-display) !important; font-size: clamp(1.6rem,4vw,2.6rem) !important; font-weight: 900 !important; margin: 0 0 16px !important; letter-spacing: -0.015em !important; color: #fff !important; }
+body.sobre-body .cta-banner p { color: rgba(255,255,255,.82) !important; line-height: 1.75 !important; max-width: 560px !important; margin: 0 auto 32px !important; }
+body.sobre-body .cta-buttons { display: flex !important; gap: 12px !important; justify-content: center !important; flex-wrap: wrap !important; }
+body.sobre-body .cta-btn { display: inline-block !important; padding: 13px 28px !important; border-radius: 999px !important; font-family: var(--font-display) !important; font-weight: 800 !important; font-size: .92rem !important; text-decoration: none !important; }
+body.sobre-body .cta-btn:hover { transform: translateY(-2px) !important; }
+body.sobre-body .cta-btn-primary { background: linear-gradient(135deg,#eb0f0f,#8A0B0B) !important; color: #fff !important; }
+body.sobre-body .cta-btn-secondary { background: rgba(255,255,255,.09) !important; border: 1.5px solid rgba(255,255,255,.24) !important; color: #fff !important; }
+body.sobre-body .sobre-divider { height: 1px !important; background: linear-gradient(90deg,transparent,rgba(10,10,10,.09),transparent) !important; border: none !important; }
 
-body.sobre-body .mvv-card {
-    border-radius: var(--radius-ios, 28px) !important;
-    padding: clamp(24px, 4vw, 36px) !important;
-    font-family: var(--font-reading) !important;
-    animation: osGlide 420ms cubic-bezier(.2,.8,.2,1) both !important;
-}
-
-body.sobre-body .mvv-card h3 {
-    font-family: var(--font-display) !important;
-    font-weight: 900 !important;
-    letter-spacing: -0.01em !important;
-    font-size: 1.15rem !important;
-}
-
-body.sobre-body .mvv-card ul li {
-    line-height: 1.65 !important;
-    padding: 10px 0 !important;
-    font-size: 0.94rem !important;
-}
-
-/* Equipe section — padrão OS layer */
-body.sobre-body .equipe-section {
-    background: var(--silver, #f4f4f8) !important;
-    padding: clamp(42px, 7vw, 68px) 24px !important;
-}
-
-body.sobre-body .equipe-header h2 {
-    font-family: var(--font-display) !important;
-    font-weight: 900 !important;
-    letter-spacing: -0.015em !important;
-    color: var(--ink) !important;
-}
-
-body.sobre-body .equipe-header p {
-    line-height: 1.75 !important;
-    color: var(--muted-ink, #666) !important;
-}
-
-body.sobre-body .stat-box {
-    border-radius: var(--radius-ios, 28px) !important;
-    background: var(--oxygen, #fff) !important;
-    border: 1px solid rgba(10,10,10,0.06) !important;
-    box-shadow: var(--float-shadow) !important;
-}
-
-body.sobre-body .stat-num {
-    color: var(--pulse, #eb0f0f) !important;
-    font-family: var(--font-display) !important;
-    font-variant-numeric: tabular-nums !important;
-}
-
-body.sobre-body .dept-pill {
-    background: var(--oxygen, #fff) !important;
-    border: 1.5px solid rgba(10,10,10,0.1) !important;
-    border-radius: 999px !important;
-    padding: 8px 18px !important;
-    font-size: 0.86rem !important;
-    font-weight: 700 !important;
-    color: var(--ink) !important;
-    transition: all 180ms !important;
-}
-
-body.sobre-body .dept-pill:hover {
-    border-color: var(--wine) !important;
-    background: rgba(138,11,11,0.04) !important;
-}
-
-/* CTA banner — padrão OS layer */
-body.sobre-body .cta-banner {
-    background: var(--ink, #0A0A0A) !important;
-    color: var(--oxygen, #fff) !important;
-    padding: clamp(48px, 8vw, 72px) 24px !important;
-    text-align: center !important;
-    border-radius: 36px 36px 0 0 !important;
-    margin-top: 8px !important;
-}
-
-body.sobre-body .cta-banner h2 {
-    font-family: var(--font-display) !important;
-    font-weight: 900 !important;
-    font-size: clamp(1.6rem, 4vw, 2.6rem) !important;
-    letter-spacing: -0.015em !important;
-    margin-bottom: 16px !important;
-    color: #fff !important;
-}
-
-body.sobre-body .cta-banner p {
-    color: rgba(255,255,255,0.82) !important;
-    line-height: 1.75 !important;
-    max-width: 560px !important;
-    margin: 0 auto 32px !important;
-}
-
-body.sobre-body .cta-btn-primary {
-    background: linear-gradient(135deg, var(--pulse), var(--wine)) !important;
-    color: #fff !important;
-    border-radius: 999px !important;
-    font-family: var(--font-display) !important;
-    font-weight: 800 !important;
-    padding: 13px 28px !important;
-}
-
-body.sobre-body .cta-btn-secondary {
-    background: rgba(255,255,255,0.08) !important;
-    border: 1.5px solid rgba(255,255,255,0.22) !important;
-    color: #fff !important;
-    border-radius: 999px !important;
-    font-family: var(--font-display) !important;
-    font-weight: 800 !important;
-    padding: 13px 28px !important;
-}
-
-/* Divider mais sutil */
-body.sobre-body .sobre-divider {
-    background: linear-gradient(90deg, transparent, rgba(10,10,10,0.08), transparent) !important;
-    height: 1px !important;
-}
-
-/* Footer: reduzir margin-top excessivo */
-.footer {
-    margin-top: 8px;
+@media (max-width: 768px) {
+    body.sobre-body .sobre-page-content { gap: 16px; margin-top: 16px; }
+    body.sobre-body .sobre-section { padding: 20px !important; }
+    body.sobre-body .stat-box { padding: 18px !important; }
 }
