@@ -3,11 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Grupos de WhatsApp, Discord, monitorias gratuitas e canais oficiais do Meu Provão em um só lugar.">
     <title>Links Úteis - MEUPROVAO</title>
     <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
-<body>
+<body class="app-shell links-os">
     <header class="top-nav">
         <div class="nav-inner">
             <div class="nav-left">
@@ -18,24 +22,49 @@
             <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
 
             <!-- Navegação para Desktop (visível apenas em desktop) -->
-            <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}" class="nav-button">Página Inicial</a>
-                <span id="notaSalvaDisplayLinks" class="nav-button nota-salva-display" style="margin-right: 10px; font-size: 0.9em; cursor: default; display: none;"></span>
-                <a href="{{ url_for('formulario_page') }}" class="nav-button">Enviar Nota</a>
-                <a href="{{ url_for('visualizador_pdf_page') }}" class="nav-button">Visualizar Edital</a>
+                                    <div class="nav-actions desktop-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
             </div>
 
             <!-- Menu Mobile (inicialmente oculto, controlado por JS e CSS) -->
-            <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}" class="nav-button">Página Inicial</a>
-                <a href="{{ url_for('formulario_page') }}" class="nav-button">Enviar Nota</a>
-                <a href="{{ url_for('visualizador_pdf_page') }}" class="nav-button">Visualizar Edital</a>
-                <!-- O span da nota salva NÃO será incluído aqui conforme solicitado -->
+                                    <nav class="mobile-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
             </nav>
         </div>
     </header>
 
+    <nav class="action-hub" aria-label="Ações principais">
+        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
+        <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
+        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
+        <a href="{{ url_for('links_page') }}" class="hub-primary"><span class="hub-icon">?</span><span>Apoio</span></a>
+    </nav>
+
     <div class="main-container">
+        <section class="app-hero">
+            <div class="hero-copy">
+                <p class="page-kicker">Hub de apoio</p>
+                <h1>Comunidade, monitoria e canais oficiais em um só lugar.</h1>
+                <p>Entre nos grupos, acompanhe novidades e participe das monitorias gratuitas do Meu Provão.</p>
+            </div>
+            <aside class="hero-panel">
+                <p class="section-label">Atalho recomendado</p>
+                <div class="metric-stack">
+                    <div class="metric-tile"><strong>WhatsApp</strong><span>dúvidas rápidas e avisos importantes</span></div>
+                    <div class="metric-tile"><strong>Discord</strong><span>estudo em comunidade e interação em tempo real</span></div>
+                </div>
+            </aside>
+        </section>
         <div class="search-container card-style" style="text-align: center;">
             <h2>Nossa Comunidade e Recursos</h2>
             <p style="margin-bottom: 30px;">Conecte-se conosco, tire dúvidas e contribua!</p>
