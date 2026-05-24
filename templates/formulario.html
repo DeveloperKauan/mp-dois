@@ -3,12 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Envie sua nota do Provão Paulista e ajude outros estudantes a entenderem cortes reais, cotas e possibilidades de aprovação.">
     <title>Formulário de notas - MEUPROVAO</title>
     <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
+<body class="app-shell form-os">
 
     <div id="formPopup" class="popup"> <div id="formPopupContent" class="popup-content">
             <h2>Atenção!</h2>
@@ -29,25 +33,61 @@
             <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
 
             <!-- Navegação para Desktop (visível apenas em desktop) -->
-            <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}" class="nav-button">Página Inicial</a>
-                <a href="{{ url_for('links_page') }}" class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('visualizador_pdf_page') }}" class="nav-button">Visualizar Edital</a>
-                <span id="notaSalvaDisplayFormulario" class="nav-button nota-salva-display" style="margin-right: 10px; font-size: 0.9em; cursor: default; display: none;"></span>
-                <button class="nav-button" id="toggleCalculatorSubmitDesktop">Minha Nota</button>
+                                    <div class="nav-actions desktop-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
             </div>
 
             <!-- Menu Mobile (inicialmente oculto, controlado por JS e CSS) -->
-            <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}" class="nav-button">Página Inicial</a>
-                <a href="{{ url_for('links_page') }}" class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('visualizador_pdf_page') }}" class="nav-button">Visualizar Edital</a>
-                 <!-- O span da nota salva NÃO será incluído aqui conforme solicitado -->
+                                    <nav class="mobile-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
             </nav>
         </div>
     </header>
 
+    <nav class="action-hub" aria-label="Ações principais">
+        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
+        <button type="button" id="hubToggleCalculatorSubmit"><span class="hub-icon">∑</span><span>Nota</span></button>
+        <a href="#dataForm" class="hub-primary"><span class="hub-icon">＋</span><span>Enviar</span></a>
+        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
+    </nav>
+
     <div class="main-container">
+        <section class="app-hero">
+            <div class="hero-copy">
+                <p class="page-kicker">Contribuição da comunidade</p>
+                <h1>Envie sua nota em poucos passos.</h1>
+                <p>Sua contribuição ajuda outros estudantes a entenderem cortes reais, chamadas e possibilidades de aprovação.</p>
+            </div>
+            <aside class="hero-panel">
+                <p class="section-label">Antes de enviar</p>
+                <div class="metric-stack">
+                    <div class="metric-tile"><strong>1</strong><span>preencha apenas sua primeira opção</span></div>
+                    <div class="metric-tile"><strong>2</strong><span>confira instituição, curso e cota</span></div>
+                    <div class="metric-tile"><strong>3</strong><span>use a calculadora se não souber a nota</span></div>
+                </div>
+            </aside>
+        </section>
+
+        <section class="form-flow">
+        <aside class="card-style form-guide-card">
+            <p class="page-kicker">Fluxo guiado</p>
+            <h2>Dados bons deixam a plataforma mais justa.</h2>
+            <ul>
+                <li>Seu nome é usado só para verificação interna.</li>
+                <li>Curso e instituição precisam bater com as sugestões.</li>
+                <li>A nota salva pela calculadora pode ser usada no formulário.</li>
+            </ul>
+        </aside>
         <div class="containerCalculadora" id="calculatorContainerSubmit">
             <div class="calculadora">
                 <h3>Calculadora de Nota</h3>
@@ -130,6 +170,7 @@
                 </form>
                 <p id="formMessage" class="form-message-area"></p> </div>
         </div>
+        </section>
     </div>
 
     <footer class="footer">
@@ -183,6 +224,7 @@
         // --- Fim Mobile Menu Toggle ---
 
         const toggleCalculatorSubmitDesktop = document.getElementById('toggleCalculatorSubmitDesktop'); // Botão do header desktop
+        const hubToggleCalculatorSubmit = document.getElementById('hubToggleCalculatorSubmit');
         const calculatorContainerSubmit = document.getElementById('calculatorContainerSubmit');
         const calculateButtonSubmit = document.getElementById('calculateButtonSubmit');
         
@@ -199,6 +241,12 @@
 
         if (toggleCalculatorSubmitDesktop) {
             toggleCalculatorSubmitDesktop.addEventListener('click', handleToggleCalculatorSubmit);
+        }
+        if (hubToggleCalculatorSubmit && calculatorContainerSubmit) {
+            hubToggleCalculatorSubmit.addEventListener('click', () => {
+                calculatorContainerSubmit.classList.add('visible');
+                setTimeout(() => calculatorContainerSubmit.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+            });
         }
 
         if(calculateButtonSubmit) {
