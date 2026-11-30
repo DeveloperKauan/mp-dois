@@ -1,0 +1,59 @@
+{% extends "base_pesquisa.html" %}
+{% from "caderno_macros.html" import colagem_tema %}
+{% from "pesquisa_macros.html" import posicoes, persistir %}
+{% block titulo %}Seu resultado no Provão{% endblock %}
+{% block canonica %}{{ url_publica('index_page') }}{% endblock %}
+{% block painel %}
+<main tabindex="-1" id="conteudo" class="research-main">
+<section class="painel painel-principal" id="resultado-acertos">
+{% if erro %}
+  <h1>Confira os dados da prova</h1>
+  <p class="aviso" role="alert">{{ erro }}</p>
+  {% include "form_acertos.html" %}
+{% else %}
+  <header class="painel-capa folha-caderno">
+    {{ colagem_tema('estudo') }}
+    <p>{{ serie|replace('EM-', '') }} de {{ ano }}</p>
+    <h1>{{ acertos }} {{ 'acerto' if acertos == 1 else 'acertos' }}</h1>
+  </header>
+  <section class="resultado-analise">
+    {% if ultima_serie %}
+      <h2>Você chegou à última série</h2>
+      <p>A nota final também depende da redação e dos pesos previstos no edital.</p>
+      <a href="{{ url_for('analises.calculadora') }}">Consultar as regras de 2026</a>
+    {% elif expectativa is not none %}
+      <h2>Seu cenário para a próxima prova</h2>
+      <p>Você espera fazer <strong>{{ expectativa }} acertos</strong> na {{ '2ª' if serie.startswith('EM-1') else '3ª' }} série. Esse cenário usa a expectativa que você informou.</p>
+    {% else %}
+      <h2>Referência para a próxima prova</h2>
+      {% if projecao %}
+        <p class="result"><strong>{{ projecao.faixa.p10 }}–{{ projecao.faixa.p90 }} acertos</strong></p>
+        <p>Essa foi a faixa entre os percentis 10 e 90 na prova de 2024 entre estudantes que avançaram uma série após fazer {{ projecao.inicio }} a {{ projecao.fim }} acertos em 2023. A dificuldade varia a cada edição.</p>
+      {% else %}<p>Há poucos pares de provas com esse total para estimar uma faixa histórica.</p>{% endif %}
+    {% endif %}
+  </section>
+  <section class="resultado-analise">
+    <h2>Sua posição na mesma prova</h2>
+    {% if posicao %}
+      <p>Cerca de <strong>{{ posicao[0][2]|round|int }}%</strong> das provas comparáveis da {{ serie|replace('EM-', '') }} de {{ ano }} tiveram menos acertos que a sua.</p>
+      {{ posicoes(posicao) }}
+    {% elif limite is not none and acertos > limite %}
+      <p>Os microdados desta série contabilizam até {{ limite }} acertos. Seu total excede o limite da comparação.</p>
+    {% else %}<p>A comparação da {{ serie|replace('EM-', '') }} de {{ ano }} ainda está indisponível.</p>{% endif %}
+  </section>
+  <section class="resultado-analise">
+    <h2>Monitoria gratuita</h2>
+    <p>Converse com a equipe de monitoria sobre seus estudos.</p>
+    <a class="convite-monitoria" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer">Entrar na monitoria pelo WhatsApp</a>
+  </section>
+  <div class="apoio-analise">
+    <form method="post" action="{{ url_for('analises.cursos') }}">
+      {% if posicao %}{{ persistir(contexto_prova(), ()) }}{% endif %}
+      <button>Ver cursos e vagas</button>
+    </form>
+    <p><a href="{{ url_for('analises.materia_30') }}">Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</a></p>
+  </div>
+{% endif %}
+</section>
+</main>
+{% endblock %}

@@ -6,6 +6,7 @@ import os
 from supabase import create_client, Client
 
 app = Flask(__name__)
+app.config["MONITORIA_WHATSAPP_URL"] = "https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS"
 CORS(app, origins=[
     "https://provao.onrender.com",
     "https://provao-1.onrender.com",
@@ -57,7 +58,7 @@ app.register_blueprint(analises)
 
 @app.route('/')
 def index_page():
-    return render_template('index.html', evento=proxima_data(), meses=MESES, anos=analises_anos, series=jornada.SERIES)
+    return render_template('index.html', evento=proxima_data(), meses=MESES, anos=jornada.ANOS_JORNADA, ano_escolhido=analises_anos[-1], series=jornada.SERIES)
 
 
 @app.route('/links')

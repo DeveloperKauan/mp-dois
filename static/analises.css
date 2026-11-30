@@ -380,3 +380,14 @@ a{color:var(--vinho);text-underline-offset:.19em}
 @media (max-width: 38rem) {
   .curso-conferir form label { flex-basis: 100%; }
 }
+
+.resultado-analise .convite-monitoria {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: .55rem 1.1rem;
+  border-radius: 2rem;
+  background: var(--mp-acao);
+  color: var(--mp-branco);
+  font-weight: 750;
+}
