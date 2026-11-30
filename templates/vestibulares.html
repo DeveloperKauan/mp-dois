@@ -1,3 +1,4 @@
+{% from "seo_macros.html" import metadados %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -351,6 +352,7 @@
         body.dark-mode .tl-item h4     { color: #f0f0f0; }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
+    {{ metadados('Guia dos vestibulares: Provão Paulista, Fuvest e Enem', 'Compare regras e etapas do Provão Paulista, da Fuvest e do Enem.', url_publica('vestibulares_page')) }}
 </head>
 <body class="app-shell vest-body">
 

@@ -113,3 +113,9 @@ a{color:var(--vinho);text-underline-offset:.19em}
 .materia-abertura h1 { color: var(--mp-link); max-width: 22ch; }
 .materia-abertura .caderno-lapis { top: -.72rem; }
 .materia .materia-acao { margin-block: .9rem 1.15rem; }
+
+.trilha-provao { padding-inline-start: 1.6rem; }
+.trilha-provao li { padding: .8rem 0; border-top: 1px solid var(--linha); }
+.trilha-provao li::marker { color:var(--mp-link); font-weight:750; }
+.ficha-atalhos { display:flex; flex-wrap:wrap; gap:0 1.1rem; margin:1.2rem 0; }
+.ficha-atalhos a { display:inline-flex; align-items:center; min-height:44px; font-weight:690; }

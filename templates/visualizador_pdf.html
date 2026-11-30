@@ -1,3 +1,4 @@
+{% from "seo_macros.html" import metadados %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -12,6 +13,7 @@
         .edital-documentos a { display: inline-flex; align-items: center; min-height: 44px; color: #8a0b0b; }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
+    {{ metadados('Editais do Provão Paulista: 2026 e 2025', 'Abra o edital, a retificação e os documentos do Provão Paulista.', url_publica('visualizador_pdf_page')) }}
 </head>
 <body class="app-shell edital-os">
 

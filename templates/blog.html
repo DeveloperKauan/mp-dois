@@ -408,7 +408,7 @@
             </div>
             <div class="sidebar-card">
                 <h3>Links rápidos</h3>
-                <a href="{{ url_for('index_page') }}"        class="sidebar-link"><span class="sidebar-link-icon">🔍</span> Buscar notas de corte</a>
+                <a href="{{ url_for('analises.cursos') }}" class="sidebar-link"><span class="sidebar-link-icon">🔍</span> Cursos, vagas e histórico</a>
                 <a href="{{ url_for('vestibulares_page') }}" class="sidebar-link"><span class="sidebar-link-icon">📚</span> Guia de vestibulares</a>
                 <a href="{{ url_for('formulario_page') }}"   class="sidebar-link"><span class="sidebar-link-icon">📝</span> Enviar minha nota</a>
                 <a href="{{ url_for('links_page') }}" class="sidebar-link"><span class="sidebar-link-icon">💬</span> Canais do projeto</a>
@@ -464,26 +464,16 @@
             tagLabel: 'Novidade',
             tagClass: 'tag-novidade',
             date: '05/05/2026',
-            title: 'Dados de 2026 já estão disponíveis na plataforma!',
-            excerpt: 'Mais de 160 notas de aprovados no 1º e 2º semestre de 2026 foram integradas ao banco de dados. Agora você pode filtrar por ano, semestre e chamada.',
+            title: 'Como consultar cursos e chamadas do Provão',
+            excerpt: 'A ficha de cada oferta reúne vagas, escolhas e o histórico de chamadas quando há vínculo confirmado.',
             content: `
-                <p>A maior atualização da plataforma já chegou: <a href="/analises?aba=chamadas">Consultar chamadas por curso e semestre</a>. <strong>262 registros de aprovados em 2025 e 2026</strong>
-                estão agora disponíveis para consulta no Meu Provão.</p>
-                <p>Você pode agora buscar por <strong>ano de aprovação</strong>, <strong>semestre</strong> (1º ou 2º)
-                e <strong>chamada</strong> (1ª chamada, 2ª chamada, listas de espera) — tornando a estimativa
-                de nota de corte muito mais precisa para a sua situação.</p>
-                <p>Os dados cobrem todas as universidades do sistema: <strong>FATEC, UNESP, UNICAMP e USP</strong>,
-                com notas de cursos de Engenharia, Medicina, Direito, cursos de Tecnologia e muito mais.</p>
-                <p><strong>Como colaborar?</strong> Se você foi aprovado em 2025 ou 2026, contribua com a sua nota
-                no formulário — cada dado ajuda centenas de outros candidatos a tomar decisões mais informadas.</p>
+                <p>Comece em <a href="/cursos-e-vagas">Cursos e vagas</a>. Confira o campus e o turno e abra a ficha da oferta.</p>
+                <p>Os dados de concorrência da prova de 2026 são para ingresso em 2027. As <a href="/chamadas-anteriores">listas anteriores</a> mostram convocações da prova de 2025 para ingresso em 2026. Nenhuma das duas fontes informa a nota de corte oficial.</p>
             `,
             author: 'Kauan Yuri',
             authorInitial: 'K',
             featured: true,
-            comments: [
-                { name: 'Ana Paula', text: 'Finalmente! Estava esperando pelos dados de 2026. Muito obrigada pela atualização!', date: '05/05/2026' },
-                { name: 'Diego F.', text: 'O filtro por chamada é genial. Dá pra ver que entrei pela 2ª chamada e ajuda a calibrar as expectativas.', date: '05/05/2026' },
-            ]
+            comments: []
         },
         {
             id: 2,
@@ -509,9 +499,7 @@
             author: 'Enzo M.',
             authorInitial: 'E',
             featured: false,
-            comments: [
-                { name: 'Renata S.', text: 'Participei da monitoria de Química no semestre passado e foi incrível! Super recomendo!', date: '29/04/2026' },
-            ]
+            comments: []
         },
         {
             id: 3,
@@ -519,22 +507,11 @@
             tagLabel: 'Análise de Dados',
             tagClass: 'tag-dados',
             date: '15/04/2026',
-            title: 'As notas de corte de Medicina: o que os dados reais nos dizem',
-            excerpt: 'Analisamos todas as notas de aprovados em Medicina disponíveis no nosso banco de dados. Os resultados são surpreendentes — e mostram oportunidades reais para cotistas.',
+            title: 'Medicina: onde consultar vagas e chamadas',
+            excerpt: 'Compare apenas ofertas da mesma edição e confirme as regras da sua modalidade.',
             content: `
-                <p>Com os dados de aprovados em Medicina consolidados na nossa plataforma, fizemos uma
-                análise das notas de corte por cota, universidade e chamada. O objetivo: desmistificar
-                o acesso à medicina pública para estudantes da rede pública.</p>
-                <p><strong>O que os dados mostram:</strong></p>
-                <p>As notas de corte para Medicina via cotas (L1, L2, L3, L4) são sistematicamente
-                <strong>menores</strong> do que as da ampla concorrência — a diferença pode chegar a
-                8-10 pontos em algumas universidades. Isso não é "moleza": é o sistema funcionando
-                como foi desenhado para funcionar.</p>
-                <p>Observamos também que as listas de espera (2ª e 3ª chamada) movimentam bastante
-                — candidatos com notas abaixo do corte da 1ª chamada frequentemente são chamados
-                nas rodadas seguintes. Vale muito ficar atento ao calendário.</p>
-                <p>Esses dados são reais, coletados com a ajuda de aprovados que compartilharam
-                suas notas voluntariamente. Se você foi aprovado, contribua com a sua nota!</p>
+                <p>Abra a <a href="/cursos-e-vagas?q=Medicina">busca por Medicina</a> e confira instituição, campus e turno. Vagas e escolhas por vaga descrevem a disputa; não dizem qual nota entrou.</p>
+                <p>Nas <a href="/chamadas-anteriores?oferta=Medicina">chamadas anteriores</a>, veja se a oferta aparece na edição indicada. Um relato enviado por quem passou não é a nota do último convocado e não determina a nota de corte.</p>
             `,
             author: 'Anderson B.',
             authorInitial: 'A',
@@ -567,10 +544,7 @@
             author: 'Kauan Yuri',
             authorInitial: 'K',
             featured: false,
-            comments: [
-                { name: 'Fernanda R.', text: 'Vi a reportagem! Fiquei com os olhos cheios de água. Projeto incrível, parabéns a todos!', date: '03/04/2026' },
-                { name: 'Lucas P.', text: 'Minha irmã viu a reportagem e se cadastrou para monitoria. Muito obrigado por existirem!', date: '04/04/2026' },
-            ]
+            comments: []
         },
     ];
 

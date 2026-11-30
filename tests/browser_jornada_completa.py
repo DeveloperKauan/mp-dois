@@ -1,0 +1,63 @@
+"""Percurso sem JS do guia à ficha e ao calendário; não toca em banco real."""
+import os
+import sys
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def verificar(browser, base, largura):
+    pagina = browser.new_page(viewport={"width": largura, "height": 860},
+                             java_script_enabled=False, is_mobile=largura < 768,
+                             has_touch=largura < 768, reduced_motion="reduce")
+    base_host = urlsplit(base).netloc
+    rede = []
+    pagina.on("request", lambda r: rede.append(urlsplit(r.url)))
+    def conferir(destino=None):
+        if destino:
+            assert urlsplit(pagina.url).path == destino
+        assert pagina.evaluate("document.documentElement.scrollWidth") == largura, pagina.url
+
+    pagina.goto(base)
+    pagina.locator("main").get_by_role("link", name="Da prova à matrícula").click()
+    conferir("/guia-do-provao")
+    if pasta := os.environ.get("PROVAO_JORNADA_ARTEFATOS"):
+        pagina.screenshot(path=str(Path(pasta) / f"Guia-{largura}.png"), full_page=True)
+    pagina.locator("main").get_by_role("link", name="Comparar meus acertos").click()
+    pagina.get_by_label("Ano da prova").select_option("2025")
+    pagina.get_by_role("combobox", name="Série", exact=True).select_option("EM-3ª série")
+    pagina.get_by_label("Seus acertos").fill("30")
+    pagina.get_by_role("button", name="Comparar acertos").click()
+    expect(pagina.get_by_text("47,45%")).to_be_visible()
+    pagina.get_by_role("link", name="Ver cursos e vagas", exact=True).click()
+    conferir("/cursos-e-vagas")
+    pagina.get_by_label("Curso, cidade ou instituição").fill("Estatística São Carlos")
+    pagina.get_by_role("button", name="Buscar cursos").click()
+    pagina.get_by_role("link", name="Estatística e Ciência de Dados (Bacharelado)", exact=True).click()
+    conferir()
+    assert parse_qs(urlsplit(pagina.url).query)["acertos"] == ["30"]
+    expect(pagina.locator("#notas")).to_contain_text("30 acertos na 3ª série de 2025")
+    expect(pagina.locator("#notas")).to_contain_text("Não temos nota de corte oficial verificada")
+    expect(pagina.locator("#historico")).to_contain_text("3ª chamada")
+    expect(pagina.locator("#vagas")).to_contain_text("1º semestre de 2027")
+    expect(pagina.locator("#historico")).to_contain_text("1º semestre de 2026")
+    if pasta:
+        pagina.screenshot(path=str(Path(pasta) / f"Ficha-{largura}.png"), full_page=True)
+    pagina.get_by_role("link", name="Ver datas e portal da Vunesp").click()
+    conferir("/provao-2026")
+    expect(pagina.get_by_role("link", name="Abrir a área do estudante na Vunesp")).to_have_attribute(
+        "href", "https://provaopaulistaseriado.vunesp.com.br/aluno"
+    )
+    assert all(r.netloc == base_host for r in rede), rede
+    pagina.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        cfg = {"executable_path": os.environ["CHROMIUM_PATH"]} if "CHROMIUM_PATH" in os.environ else {}
+        navegador = pw.chromium.launch(**cfg)
+        for largura in (320, 390, 1280):
+            verificar(navegador, sys.argv[1].rstrip("/"), largura)
+        navegador.close()
+    print("Da prova à matrícula: contexto de acertos, ficha, lacuna de corte e calendário oficial, sem JS e sem banco.")

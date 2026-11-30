@@ -9,7 +9,8 @@
       <li><a href="/vestibulares">Entender como funciona o Provão Paulista</a></li>
       <li><a href="/redacoes">Estudar com exemplos de redação corrigida</a></li>
       <li><a href="/visualizador_pdf">Ler as regras da minha edição</a></li>
-      <li><a href="/analises?aba=ofertas">Ver os cursos, os campi e as vagas</a></li>
+      <li><a href="{{ url_for('analises.calculadora', modo='proxima') }}">Usar resultados anteriores para planejar a próxima prova</a></li>
+      <li><a href="{{ url_for('analises.cursos') }}">Ver os cursos, os campi e as vagas</a></li>
     </ul>
   </section>
 </main>

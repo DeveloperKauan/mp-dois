@@ -9,13 +9,13 @@ from ofertas import catalogo
 
 DOMINIO_PADRAO = "https://provao.onrender.com"
 PUBLICAS = (
-    "index_page", "analises.edicao_atual", "analises.painel", "analises.cursos",
+    "index_page", "analises.jornada", "analises.edicao_atual", "analises.painel", "analises.cursos",
     "analises.listas", "analises.materia_30", "analises.calculadora", "analises.cartilhas",
     "sobre_page", "vestibulares_page", "links_page", "visualizador_pdf_page",
 )
 PARAMETROS_DE_USO = {"acertos", "pontos", "ano", "serie", "q", "oferta", "pagina", "materia",
                     "grupo", "semestre", "instituicao", "codigo", "codigo_chamada", "calcular",
-                    "p1", "p2", "p3", "red", "ordem"}
+                    "p1", "p2", "p3", "red", "ordem", "correcao"}
 
 
 def origem_publica(url):
@@ -35,7 +35,7 @@ def configurar_seo(app, dominio, indexavel=True):
     def noindex():
         ep = request.endpoint or ""
         return (not indexavel or
-                (ep.startswith("analises.") and bool(PARAMETROS_DE_USO.intersection(request.args))) or
+                bool(PARAMETROS_DE_USO.intersection(request.args)) or
                 (ep == "analises.calculadora" and request.args.get("modo") not in (None, "oficial")))
 
     app.add_template_global(url_publica)
@@ -44,7 +44,7 @@ def configurar_seo(app, dominio, indexavel=True):
 
     @app.after_request
     def marcar_navegacao_sensivel(resposta):
-        if not indexavel or noindex() or request.path.startswith(("/redacao/", "/api/", "/get_")) or request.path in ("/formulario", "/search_supabase"):
+        if resposta.status_code >= 400 or noindex() or request.endpoint in {"blog_page", "redacoes_page"} or request.path.startswith(("/redacao/", "/api/", "/get_")) or request.path in ("/formulario", "/search_supabase"):
             resposta.headers["X-Robots-Tag"] = "noindex"
         return resposta
 

@@ -41,17 +41,15 @@ except Exception as e:
     app.logger.warning(f"Erro ao carregar sugestões: {e}")
 
 # ── Supabase ─────────────────────────────────────────────────────────────────
-SUPABASE_URL: str = os.environ.get("SUPABASE_URL", "https://iradczvlimgyukwbwqcl.supabase.co")
-SUPABASE_KEY: str = os.environ.get("SUPABASE_ANON_KEY",
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyYWRjenZsaW1"
-    "neXVrd2J3cWNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDgxMTQwMDcsImV4cCI6MjA2MzY5MDAwN30"
-    ".CcLvcjhUaNvgSEHFunka_Er-RQ8iwMKInP5lvIrlqIY")
-supabase_client: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_ANON_KEY")
+supabase_client: Client | None = create_client(SUPABASE_URL, SUPABASE_KEY) if SUPABASE_URL and SUPABASE_KEY else None
 
 # ── Páginas ───────────────────────────────────────────────────────────────────
 from analises import analises, ler
-from ofertas import catalogo, curso_completo, codigo_do_relato
+from ofertas import catalogo, curso_completo
 import calculadora
+import jornada
 from relatos import configurar, CHAMADAS
 configurar(app, lambda: supabase_client, json_data_for_suggestions)
 app.register_blueprint(analises)
@@ -154,71 +152,8 @@ def get_filter_options():
 # ── Rota principal de busca no Supabase (atualizada) ─────────────────────────
 @app.route('/search_supabase', methods=['POST'])
 def search_supabase():
-    try:
-        data = request.get_json()
-
-
-        selected_category    = data.get('category')
-        selected_institution = data.get('institution')
-        selected_course      = data.get('course')
-        # ── novos filtros ──
-        selected_ano         = data.get('ano_resultado')   # int ou None
-        selected_semestre    = data.get('semestre')        # "1º semestre" | "2º semestre" | None
-        selected_chamada     = data.get('chamada')         # "1ª chamada" | … | None
-
-        grupo = data.get("grupo")
-        if grupo and grupo not in ("A","B","C"):
-            return jsonify(error="Grupo inválido"), 400
-        if not any((selected_category,grupo,selected_institution,selected_course,selected_ano,selected_semestre,selected_chamada)):
-            return jsonify({"error": "Escolha ao menos um filtro."}), 400
-
-        query = (
-            supabase_client.table("dados_formulario")
-            .select("instituicao, curso, numero_unico, grupo, tipo_cota, semestre, chamada, ano_resultado", count='exact')
-        )
-
-        # ── Filtros existentes ──
-        if grupo:
-            query = query.in_("grupo", [grupo, "Grupo "+grupo])
-        if selected_category:
-            query = query.ilike("tipo_cota", f"{selected_category}%")
-
-        if selected_course:
-            query = query.ilike("curso", f"%{selected_course.strip()}%")
-
-        if selected_institution:
-            query = query.ilike("instituicao", f"%{selected_institution.strip()}%")
-
-        # ── Filtros novos ──
-        if selected_ano:
-            try:
-                query = query.eq("ano_resultado", int(selected_ano))
-            except (ValueError, TypeError):
-                pass
-
-        if selected_semestre:
-            query = query.eq("semestre", selected_semestre)
-
-        if selected_chamada:
-            query = query.eq("chamada", selected_chamada)
-
-        query = query.order("numero_unico", desc=True)
-
-        response = query.execute()
-        app.logger.info(f"Supabase: count={response.count}")
-
-        if hasattr(response, 'data'):
-            for row in response.data:
-                row["oferta_id"] = codigo_do_relato().get((row["instituicao"],row["curso"]))
-            app.logger.info("evento=busca_relatos vazio=%s", not bool(response.data))
-            return jsonify(response.data)
-        else:
-            return jsonify({"error": "Erro ao buscar dados no Supabase"}), 500
-
-    except Exception as e:
-        app.logger.error(f"Exceção em /search_supabase: {e}", exc_info=True)
-        return jsonify({"error": "Erro interno do servidor", "details": str(e)}), 500
-
+    return jsonify(error="A busca de notas individuais foi desativada.",
+                   cursos=url_for("analises.cursos")), 410
 
 
 # ── Redações — Supabase Service Key (para escrita privilegiada) ───────────────
@@ -226,8 +161,9 @@ SUPABASE_SERVICE_KEY: str = os.environ.get("SUPABASE_SERVICE_KEY", "")
 
 def get_service_client():
     """Cliente com service_role para operações privilegiadas (monitores)."""
-    key = SUPABASE_SERVICE_KEY or SUPABASE_KEY
-    return create_client(SUPABASE_URL, key)
+    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        raise RuntimeError("Serviço de redações não configurado.")
+    return create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
 
 # ── ROTA: Página do visualizador de redações ──────────────────────────────────
 @app.route('/redacoes')
@@ -242,12 +178,16 @@ def redacao_listar():
         ano        = request.args.get('ano')
         destaque   = request.args.get('destaque')     # '1' para só destaques
 
+        if vestibular and vestibular not in {"provao", "fuvest", "enem"}:
+            return jsonify(error="Vestibular inválido."), 400
+        if ano and (not ano.isascii() or not ano.isdigit() or len(ano) != 4):
+            return jsonify(error="Ano inválido."), 400
+        if supabase_client is None:
+            return jsonify(error="Galeria indisponível."), 503
+
         query = (
             supabase_client.table('redacoes')
-            .select('id, vestibular, ano, tema, nota_total, nota_c1, nota_c2, '
-                    'nota_c3, nota_c4, nota_c5, status, destaque, drive_url, '
-                    'arquivo_url, feedback_geral, pontos_fortes, pontos_melhoria, '
-                    'monitor_nome, corrigida_em, arquivo_nome')
+            .select('vestibular, ano, tema, nota_total, drive_url, arquivo_url, feedback_geral')
             .eq('publica', True)
             .order('destaque', desc=True)
             .order('nota_total', desc=True)
@@ -256,17 +196,16 @@ def redacao_listar():
         if vestibular:
             query = query.eq('vestibular', vestibular)
         if ano:
-            try:    query = query.eq('ano', int(ano))
-            except: pass
+            query = query.eq('ano', int(ano))
         if destaque == '1':
             query = query.eq('destaque', True)
 
         resp = query.limit(50).execute()
         return jsonify(resp.data or [])
 
-    except Exception as e:
-        app.logger.error(f"Erro em /redacao/listar: {e}", exc_info=True)
-        return jsonify({'error': str(e)}), 500
+    except Exception:
+        app.logger.warning("Não foi possível carregar a galeria pública.")
+        return jsonify(error="Galeria indisponível."), 503
 
 # ── ROTA: Enviar redação (candidato) ─────────────────────────────────────────
 @app.route('/redacao/enviar', methods=['POST'])

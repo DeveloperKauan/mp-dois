@@ -24,3 +24,8 @@ gunicorn -b 127.0.0.1:8000 app:app
 O serviço Render usa `gunicorn app:app`, com a porta fornecida pela hospedagem. A origem canônica padrão é `https://provao.onrender.com`; só altere `PROVAO_URL_PUBLICA` se houver uma mudança de domínio confirmada. Use `PROVAO_INDEXAVEL=0` em prévias.
 
 Se a monitoria legada estiver habilitada no ambiente, configure `MONITOR_SENHA` como segredo no Render. Não registre segredos no Git. Depois de publicar, confirme na URL pública `/`, `/provao-2026`, `/analises`, `/calculadora`, `/robots.txt`, `/sitemap.xml` e o download do CSV agregado.
+
+Para as funções de comunidade que usam o banco, configure `SUPABASE_URL` e
+`SUPABASE_ANON_KEY` no ambiente da hospedagem. As ações privilegiadas de
+redação exigem também `SUPABASE_SERVICE_KEY` e `MONITOR_SENHA`. A consulta
+de cursos, acertos, calendário e chamadas não depende dessas variáveis.

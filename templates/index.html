@@ -52,6 +52,7 @@
         <div class="largura home-embaixo">
             <section class="atalhos-home" aria-labelledby="titulo-ferramentas">
                 <h2 id="titulo-ferramentas">Seu próximo passo</h2>
+                <a class="guia-jornada" href="{{ url_for('analises.jornada') }}">Da prova à matrícula</a>
                 <nav class="ferramentas" aria-label="Ferramentas do estudante">
                     {% for destino, nome in [
                         (url_for('analises.edicao_atual'), 'Datas do Provão 2026'),

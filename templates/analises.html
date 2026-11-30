@@ -36,6 +36,9 @@
         {{ grafico(chart, 'Distribuição dos acertos. Os valores exatos estão no download da base agregada.') }}
         <p class="nota">O gráfico mostra a prova objetiva. Essa comparação não é sua classificação para entrar na faculdade.{% if itens_reduzidos %} Nesta série, os microdados usam um total de até {{ max_base }} acertos, diferente das 90 questões do caderno.{% endif %}</p>
     {% endif %}
+    {% if posicao %}
+    <p class="fontes"><a class="botao" href="{{ url_for('analises.cursos', ano=ano, serie=serie, acertos=nota) }}">Ver cursos e vagas</a><a href="{{ url_for('analises.calculadora', ano=ano, serie=serie, acertos=nota) }}">Entender a nota oficial</a></p>
+    {% endif %}
     </div>{% endif %}
     <div class="apoio-analise">
     <p class="proximo"><a href="{{ url_for('analises.materia_30') }}">Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</a></p>
