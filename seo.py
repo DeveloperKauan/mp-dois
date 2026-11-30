@@ -11,11 +11,11 @@ DOMINIO_PADRAO = "https://provao.onrender.com"
 PUBLICAS = (
     "index_page", "analises.jornada", "analises.edicao_atual", "analises.painel", "analises.cursos",
     "analises.listas", "analises.materia_30", "analises.calculadora", "analises.cartilhas",
-    "sobre_page", "vestibulares_page", "links_page", "visualizador_pdf_page",
+    "sobre_page", "vestibulares_page", "links_page", "visualizador_pdf_page", "blog_page", "redacoes_page",
 )
 PARAMETROS_DE_USO = {"acertos", "pontos", "ano", "serie", "q", "oferta", "pagina", "materia",
                     "grupo", "semestre", "instituicao", "codigo", "codigo_chamada", "calcular",
-                    "p1", "p2", "p3", "red", "ordem", "correcao"}
+                    "p1", "p2", "p3", "red", "ordem", "correcao", "vestibular", "leitura"}
 
 
 def origem_publica(url):
@@ -44,7 +44,7 @@ def configurar_seo(app, dominio, indexavel=True):
 
     @app.after_request
     def marcar_navegacao_sensivel(resposta):
-        if resposta.status_code >= 400 or noindex() or request.endpoint in {"blog_page", "redacoes_page"} or request.path.startswith(("/redacao/", "/api/", "/get_")) or request.path in ("/formulario", "/search_supabase"):
+        if resposta.status_code >= 400 or noindex() or request.path.startswith(("/redacao/", "/api/", "/get_")) or request.path in ("/formulario", "/search_supabase"):
             resposta.headers["X-Robots-Tag"] = "noindex"
         return resposta
 

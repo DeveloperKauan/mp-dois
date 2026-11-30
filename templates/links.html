@@ -4,7 +4,8 @@
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main">
     <section class="painel">
-        <h1>Links úteis</h1>
+        <h1>Onde tirar dúvidas do Provão</h1>
+        <p class="abertura">Use a Vunesp para seu resultado e os canais do Meu Provão para dúvidas sobre as nossas ferramentas.</p>
         {% if correcao %}
         <h2>Corrigir dados de uma oferta</h2>
         <p>{{ correcao.curso }} · {{ correcao.local }} · {{ correcao.turno }}.</p>
@@ -17,6 +18,10 @@
                 <dd>Materiais e ferramentas para entender a prova e se preparar.</dd></div>
             <div><dt><a href="https://www.instagram.com/meuprovao">Instagram do Meu Provão</a></dt>
                 <dd>Perfil público do projeto.</dd></div>
+            {% if relatos_disponiveis %}
+            <div><dt><a href="{{ url_for('formulario_page') }}">Contribuir com um relato de aprovação</a></dt>
+                <dd>O relato não é publicado individualmente e não vira nota de corte.</dd></div>
+            {% endif %}
         </dl>
     </section>
 </main>

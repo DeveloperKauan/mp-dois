@@ -3,7 +3,6 @@ from flask import Flask, jsonify, request, render_template, url_for
 from flask_cors import CORS
 import json
 import os
-import uuid
 from supabase import create_client, Client
 
 app = Flask(__name__)
@@ -61,7 +60,8 @@ def index_page():
 
 @app.route('/links')
 def links_page():
-    return render_template('links.html', correcao=catalogo().get(request.args.get('correcao')))
+    return render_template("links.html", correcao=catalogo().get(request.args.get("correcao")),
+                           relatos_disponiveis=supabase_client is not None)
 
 @app.route('/visualizador_pdf')
 def visualizador_pdf_page():
@@ -156,16 +156,6 @@ def search_supabase():
                    cursos=url_for("analises.cursos")), 410
 
 
-# ── Redações — Supabase Service Key (para escrita privilegiada) ───────────────
-SUPABASE_SERVICE_KEY: str = os.environ.get("SUPABASE_SERVICE_KEY", "")
-
-def get_service_client():
-    """Cliente com service_role para operações privilegiadas (monitores)."""
-    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
-        raise RuntimeError("Serviço de redações não configurado.")
-    return create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
-
-# ── ROTA: Página do visualizador de redações ──────────────────────────────────
 @app.route('/redacoes')
 def redacoes_page():
     return render_template('redacoes.html')
@@ -207,239 +197,15 @@ def redacao_listar():
         app.logger.warning("Não foi possível carregar a galeria pública.")
         return jsonify(error="Galeria indisponível."), 503
 
-# ── ROTA: Enviar redação (candidato) ─────────────────────────────────────────
-@app.route('/redacao/enviar', methods=['POST'])
-def redacao_enviar():
-    try:
-        # Suporte a JSON (drive_url) e multipart (upload de PDF)
-        if request.is_json:
-            data = request.get_json()
-            tipo_envio  = 'drive'
-            drive_url   = data.get('drive_url', '').strip()
-            arquivo_url  = None
-            arquivo_nome = None
-            if not drive_url:
-                return jsonify({'error': 'Link do Drive é obrigatório.'}), 400
-            # Validação básica do link
-            if 'drive.google.com' not in drive_url:
-                return jsonify({'error': 'Informe um link válido do Google Drive.'}), 400
-        else:
-            # Upload de PDF
-            tipo_envio = 'upload'
-            drive_url  = None
-            arquivo    = request.files.get('arquivo')
-            data       = request.form
-
-            if not arquivo:
-                return jsonify({'error': 'Nenhum arquivo enviado.'}), 400
-            if not arquivo.filename.lower().endswith('.pdf'):
-                return jsonify({'error': 'Somente arquivos PDF são aceitos.'}), 400
-            if arquivo.content_length and arquivo.content_length > 10 * 1024 * 1024:
-                return jsonify({'error': 'Arquivo muito grande (máximo 10 MB).'}), 400
-
-            # Upload para Supabase Storage
-            arquivo_bytes = arquivo.read()
-            arquivo_nome  = arquivo.filename
-            storage_path  = f"redacoes/{uuid.uuid4()}.pdf"
-
-            try:
-                supabase_client.storage.from_('redacoes').upload(
-                    path=storage_path,
-                    file=arquivo_bytes,
-                    file_options={'content-type': 'application/pdf'}
-                )
-                arquivo_url = supabase_client.storage.from_('redacoes').get_public_url(storage_path)
-            except Exception as e:
-                app.logger.error(f"Erro no upload Storage: {e}")
-                return jsonify({'error': 'Erro ao fazer upload do arquivo. Tente novamente.'}), 500
-
-        # Montar registro
-        def parse_nota(val):
-            try:    return float(str(val).replace(',', '.'))
-            except: return None
-
-        nota_c1 = parse_nota(data.get('nota_c1'))
-        nota_c2 = parse_nota(data.get('nota_c2'))
-        nota_c3 = parse_nota(data.get('nota_c3'))
-        nota_c4 = parse_nota(data.get('nota_c4'))
-        nota_c5 = parse_nota(data.get('nota_c5'))
-
-        notas = [nota_c1, nota_c2, nota_c3, nota_c4, nota_c5]
-        nota_total = round(sum(n for n in notas if n is not None), 2) if any(
-            n is not None for n in notas
-        ) else None
-
-        registro = {
-            'nome_candidato':  data.get('nome_candidato') or None,
-            'email_candidato': data.get('email_candidato') or None,
-            'contato_extra':   data.get('contato_extra') or None,
-            'vestibular':      data.get('vestibular', 'enem'),
-            'ano':             int(data.get('ano')) if data.get('ano') else None,
-            'tema':            data.get('tema') or None,
-            'tipo_envio':      tipo_envio,
-            'arquivo_url':     arquivo_url if tipo_envio == 'upload' else None,
-            'drive_url':       drive_url,
-            'arquivo_nome':    arquivo_nome if tipo_envio == 'upload' else None,
-            'nota_c1':         nota_c1,
-            'nota_c2':         nota_c2,
-            'nota_c3':         nota_c3,
-            'nota_c4':         nota_c4,
-            'nota_c5':         nota_c5,
-            'nota_total':      nota_total,
-            'status':          'pendente',
-            'publica':         False,
-        }
-
-        resp = supabase_client.table('redacoes').insert(registro).execute()
-        app.logger.info(f"Redação enviada: {resp.data}")
-        return jsonify({'success': True, 'id': resp.data[0]['id'] if resp.data else None})
-
-    except Exception as e:
-        app.logger.error(f"Erro em /redacao/enviar: {e}", exc_info=True)
-        return jsonify({'error': 'Erro interno ao enviar redação.', 'details': str(e)}), 500
-
-# ── ROTA: Listar para monitores (todas, não só públicas) ─────────────────────
-@app.route('/redacao/monitor/listar', methods=['POST'])
-def redacao_monitor_listar():
-    try:
-        body  = request.get_json()
-        senha = body.get('senha', '')
-        MONITOR_SENHA = os.environ.get('MONITOR_SENHA')
-        if not MONITOR_SENHA or senha != MONITOR_SENHA:
-            return jsonify({'error': 'Senha incorreta.'}), 403
-
-        status_filtro = body.get('status')  # opcional
-
-        query = (
-            get_service_client().table('redacoes')
-            .select('*')
-            .order('criado_em', desc=True)
-        )
-        if status_filtro:
-            query = query.eq('status', status_filtro)
-
-        resp = query.limit(100).execute()
-        return jsonify(resp.data or [])
-
-    except Exception as e:
-        app.logger.error(f"Erro em /redacao/monitor/listar: {e}", exc_info=True)
-        return jsonify({'error': str(e)}), 500
-
-# ── ROTA: Salvar correção do monitor ─────────────────────────────────────────
-@app.route('/redacao/corrigir', methods=['POST'])
-def redacao_corrigir():
-    try:
-        body  = request.get_json()
-        senha = body.get('senha', '')
-        MONITOR_SENHA = os.environ.get('MONITOR_SENHA')
-        if not MONITOR_SENHA or senha != MONITOR_SENHA:
-            return jsonify({'error': 'Senha incorreta.'}), 403
-
-        redacao_id = body.get('id')
-        if not redacao_id:
-            return jsonify({'error': 'ID da redação é obrigatório.'}), 400
-
-        def parse_nota(val):
-            try:    return float(str(val).replace(',', '.'))
-            except: return None
-
-        nota_c1 = parse_nota(body.get('nota_c1'))
-        nota_c2 = parse_nota(body.get('nota_c2'))
-        nota_c3 = parse_nota(body.get('nota_c3'))
-        nota_c4 = parse_nota(body.get('nota_c4'))
-        nota_c5 = parse_nota(body.get('nota_c5'))
-        notas   = [nota_c1, nota_c2, nota_c3, nota_c4, nota_c5]
-        nota_total = round(sum(n for n in notas if n is not None), 2) if any(
-            n is not None for n in notas
-        ) else None
-
-        novo_status = body.get('status', 'corrigida')
-        publica = body.get('publica', False)
-        destaque = body.get('destaque', False)
-
-        update_data = {
-            'status':          novo_status,
-            'monitor_nome':    body.get('monitor_nome'),
-            'feedback_geral':  body.get('feedback_geral'),
-            'feedback_c1':     body.get('feedback_c1'),
-            'feedback_c2':     body.get('feedback_c2'),
-            'feedback_c3':     body.get('feedback_c3'),
-            'feedback_c4':     body.get('feedback_c4'),
-            'feedback_c5':     body.get('feedback_c5'),
-            'pontos_fortes':   body.get('pontos_fortes'),
-            'pontos_melhoria': body.get('pontos_melhoria'),
-            'nota_c1':         nota_c1,
-            'nota_c2':         nota_c2,
-            'nota_c3':         nota_c3,
-            'nota_c4':         nota_c4,
-            'nota_c5':         nota_c5,
-            'nota_total':      nota_total,
-            'nota_confirmada': True,
-            'publica':         publica,
-            'destaque':        destaque,
-            'corrigida_em':    'now()',
-        }
-        # Remover chaves None para não sobrescrever dados existentes
-        update_data = {k: v for k, v in update_data.items() if v is not None}
-
-        resp = get_service_client().table('redacoes').update(update_data).eq('id', redacao_id).execute()
-        return jsonify({'success': True, 'data': resp.data})
-
-    except Exception as e:
-        app.logger.error(f"Erro em /redacao/corrigir: {e}", exc_info=True)
-        return jsonify({'error': 'Erro ao salvar correção.', 'details': str(e)}), 500
-
-# ── ROTA: Publicar redações existentes (seed manual) ─────────────────────────
-@app.route('/redacao/publicar_seed', methods=['POST'])
-def redacao_publicar_seed():
-    """
-    Rota para inserir redações do banco local (PDFs seus) via payload JSON.
-    Use uma única vez para popular a galeria inicial.
-    Requer senha de monitor.
-    """
-    try:
-        body  = request.get_json()
-        senha = body.get('senha', '')
-        MONITOR_SENHA = os.environ.get('MONITOR_SENHA')
-        if not MONITOR_SENHA or senha != MONITOR_SENHA:
-            return jsonify({'error': 'Senha incorreta.'}), 403
-
-        redacoes = body.get('redacoes', [])
-        if not redacoes:
-            return jsonify({'error': 'Nenhuma redação enviada.'}), 400
-
-        inseridas = []
-        for r in redacoes:
-            registro = {
-                'vestibular':     r.get('vestibular', 'enem'),
-                'ano':            r.get('ano'),
-                'tema':           r.get('tema'),
-                'tipo_envio':     r.get('tipo_envio', 'drive'),
-                'drive_url':      r.get('drive_url'),
-                'arquivo_url':    r.get('arquivo_url'),
-                'nota_c1':        r.get('nota_c1'),
-                'nota_c2':        r.get('nota_c2'),
-                'nota_c3':        r.get('nota_c3'),
-                'nota_c4':        r.get('nota_c4'),
-                'nota_c5':        r.get('nota_c5'),
-                'nota_total':     r.get('nota_total'),
-                'status':         r.get('status', 'destacada'),
-                'publica':        r.get('publica', True),
-                'destaque':       r.get('destaque', False),
-                'monitor_nome':   r.get('monitor_nome'),
-                'feedback_geral': r.get('feedback_geral'),
-                'pontos_fortes':  r.get('pontos_fortes'),
-                'tema':           r.get('tema'),
-            }
-            resp = get_service_client().table('redacoes').insert(registro).execute()
-            if resp.data:
-                inseridas.append(resp.data[0]['id'])
-
-        return jsonify({'success': True, 'inseridas': len(inseridas), 'ids': inseridas})
-
-    except Exception as e:
-        app.logger.error(f"Erro em /redacao/publicar_seed: {e}", exc_info=True)
-        return jsonify({'error': str(e)}), 500
+# URLs preservadas para clientes antigos. Não recebem dados até existir uma
+# esteira privada com consentimento separado antes da publicação.
+@app.post("/redacao/enviar")
+@app.post("/redacao/monitor/listar")
+@app.post("/redacao/corrigir")
+@app.post("/redacao/publicar_seed")
+def redacao_fluxo_pausado():
+    return jsonify(error="Envio e monitoria de redações estão desativados neste site.",
+                   guia=url_for("redacoes_page")), 503
 
 
 # ── Novas páginas — Frente 3 ─────────────────────────────────────────────────

@@ -114,7 +114,7 @@
         <p>Dividimos as escolhas pelo número de vagas daquela oferta. Na coluna de 1ª opção, só entram as escolhas de quem colocou o curso no topo. Na outra, contamos as quatro opções. A mesma pessoa pode ter escolhido cursos diferentes. Nenhuma dessas razões é a chance de passar.</p>
         <p>{{ base.totais[0]|br }} ofertas, {{ base.totais[1]|br }} vagas e {{ base.totais[2]|br }} escolhas na base.</p>
     </details>
-    <details>
+    <details id="ranking-escolhas" {% if request.args.get("leitura") == "ranking" %}open{% endif %}>
         <summary>Quais cursos mais mudam de posição?</summary>
         <p>Reordenamos as {{ mudancas.n|br }} ofertas com vaga usando apenas primeiras opções. A posição 1 é a maior razão. Empates ficam na mesma posição.</p>
         {% for titulo, linhas in [('Todas as ofertas', mudancas.extremas), ('Só ofertas com 5 vagas ou mais', mudancas.robustas)] %}

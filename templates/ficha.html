@@ -26,7 +26,12 @@
 <h2>Notas e corte</h2>
 {% set prova = contexto_prova() %}
 {% if prova %}<p>Você trouxe <strong>{{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}</strong>. Isso não é a nota do boletim e não pode ser comparado diretamente a um corte.</p>{% endif %}
-<p><strong>Não temos nota de corte oficial verificada para esta oferta.</strong> As listas anteriores não publicam notas, e os relatos disponíveis não têm edição, oferta e modalidade verificadas em número suficiente para uma comparação segura. A menor nota relatada não é a nota de corte.</p>
+<p><strong>Não temos nota de corte oficial verificada para esta oferta.</strong> As listas anteriores não publicam notas, e a menor nota relatada por um aprovado não é a nota de corte.</p>
+<details>
+  <summary>O que encontramos nas notas de 2026?</summary>
+  <p>O Meu Provão recebeu {{ auditoria_notas.total_com_nota_numerica }} relatos com nota numérica da prova de {{ auditoria_notas.prova }}, para ingresso em {{ auditoria_notas.ingresso }}. Ao separar por instituição, curso, campus, turno e semestre, a maior amostra tinha {{ auditoria_notas.maior_celula_por_oferta_e_semestre[0] }} relatos. Isso não basta para comparar sua nota com segurança.</p>
+  <p class="fontes"><a href="{{ url_for('static', filename='pesquisa/relatos_auditoria.json') }}">Baixar apenas as contagens (JSON)</a></p>
+</details>
 <p class="fontes">
     <a href="{{ url_for('analises.calculadora', **prova) }}">Entender como a nota oficial é calculada</a>
     {% if prova %}<a href="{{ url_for('analises.painel', **prova) }}#resultado-acertos">Voltar à minha comparação de acertos</a>{% endif %}

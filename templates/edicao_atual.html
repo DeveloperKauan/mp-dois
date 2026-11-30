@@ -7,9 +7,12 @@
         <h1>Datas do Provão Paulista 2026</h1>
         <p class="abertura">Para ingresso em 2027. O edital marcou 27 de novembro de 2026 como último dia de escolha de cursos para o 1º semestre.</p>
         <p><a class="botao" href="{{ area }}">Abrir a área do estudante na Vunesp</a></p>
+        <nav class="ficha-atalhos" aria-label="Nesta edição">
+            <a href="#gabarito">Gabarito</a><a href="#resultado-vunesp">Resultado</a><a href="#listas-vunesp">Chamadas e matrícula</a>
+        </nav>
         <h2>Gabarito, resultados e chamadas</h2>
         <dl class="agenda">{% for iso, data, etapa in datas %}
-            <div><dt><time datetime="{{ iso }}">{{ data }}</time></dt><dd>{{ etapa }}</dd></div>
+            <div{% if loop.index0 == 0 %} id="gabarito"{% elif loop.index0 == 3 %} id="resultado-vunesp"{% elif loop.index0 == 4 %} id="listas-vunesp"{% endif %}><dt><time datetime="{{ iso }}">{{ data }}</time></dt><dd>{{ etapa }}</dd></div>
         {% endfor %}</dl>
         <p class="nota">Calendário conferido em 30/11/2026. As datas previstas podem mudar. Use o portal oficial para confirmar sua chamada e o prazo de matrícula.</p>
         <p class="fontes"><a href="{{ edital }}#page=27">Cronograma no Edital nº 10/2026</a><a href="{{ retificacao }}">Retificação do edital</a></p>

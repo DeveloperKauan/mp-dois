@@ -82,6 +82,21 @@ class JornadaTest(unittest.TestCase):
             self.assertEqual(self.client.get("/redacao/listar").status_code, 503)
             self.assertEqual(self.client.get("/redacao/listar?ano=inválido").status_code, 400)
 
+    def test_redacao_sem_coletar_dados_e_com_checklist(self):
+        banco = MagicMock()
+        with patch.object(app, "supabase_client", banco):
+            for rota in ("/redacao/enviar", "/redacao/monitor/listar", "/redacao/corrigir", "/redacao/publicar_seed"):
+                r = self.client.post(rota, json={"texto": "marcador sintético"})
+                self.assertEqual(r.status_code, 503)
+                self.assertNotIn("marcador sintético", r.text)
+                self.assertEqual(r.json["guia"], "/redacoes")
+            banco.table.assert_not_called()
+        pagina = self.client.get("/redacoes")
+        self.assertIn("Abrir checklist de revisão", pagina.text)
+        self.assertNotIn("noindex", pagina.headers.get("X-Robots-Tag", ""))
+        filtro = self.client.get("/redacoes?vestibular=provao")
+        self.assertEqual(filtro.headers["X-Robots-Tag"], "noindex")
+
     def test_limites_e_denominadores(self):
         for ano in ("2023","2024","2025"):
             for g in app.ler(ano+".json").values():

@@ -1,47 +1,29 @@
-{% from "seo_macros.html" import metadados %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Acesse o edital e a retificação do Provão Paulista Seriado 2026. Veja também os documentos de 2025.">
-    <title>Edital do Provão Paulista | Meu Provão</title>
-    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <style>
-        .edital-documentos h2 { line-height: 1.2; margin-bottom: .55rem; }
-        .edital-documentos a { display: inline-flex; align-items: center; min-height: 44px; color: #8a0b0b; }
-    </style>
-    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
-    {{ metadados('Editais do Provão Paulista: 2026 e 2025', 'Abra o edital, a retificação e os documentos do Provão Paulista.', url_publica('visualizador_pdf_page')) }}
-</head>
-<body class="app-shell edital-os">
-
-    {% include 'marca_cabecalho.html' %}
-
-
-    <main tabindex="-1" id="conteudo" class="main-container">
-        <section class="app-hero">
-            <div class="hero-copy">
-                <h1>Edital do Provão Paulista</h1>
-            </div>
-        </section>
-        <section class="edital-documentos card-style" aria-labelledby="edicao-2026">
-            <h2 id="edicao-2026">Prova de 2026: ingresso em 2027</h2>
-            <p>Leia o edital junto com a retificação, que altera parte das regras.</p>
-            <p><a href="https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf" type="application/pdf">Edital de 2026 (PDF)</a></p>
-            <p><a href="https://stcdndev.blob.core.windows.net/lib/SEED2602/SEED2602---RETIFICAO-DO-EDITAL-N-10_2026-de-04-de-agosto-0f622681333c4cacaafe443228b87469.pdf" type="application/pdf">Retificação do edital de 2026 (PDF)</a></p>
-            <p><a href="https://www.vunesp.com.br/SEED2602">Todos os documentos de 2026 na Vunesp</a></p>
-        </section>
-        <section class="edital-documentos card-style" aria-labelledby="edicao-2025">
-            <h2 id="edicao-2025">Prova de 2025: ingresso em 2026</h2>
-            <p><a href="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}" type="application/pdf">Arquivo do edital de 2025 (PDF, 9,6 MB)</a></p>
-            <p><a href="https://www.vunesp.com.br/SEED2503">Todos os documentos de 2025 na Vunesp</a></p>
-        </section>
-    </main>
-
-    {% include 'marca_rodape.html' %}
-
-
-</body>
-</html>
+{% extends "base_pesquisa.html" %}
+{% block titulo %}Editais do Provão Paulista: 2026 e 2025{% endblock %}
+{% block descricao %}Abra o edital e a retificação do Provão Paulista 2026 para ingresso em 2027. Consulte também os documentos da prova de 2025.{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
+{% block painel %}
+<main tabindex="-1" id="conteudo" class="research-main estudo">
+    <header class="research-hero estudo-abertura">
+        <h1>Edital do Provão Paulista</h1>
+        <p class="abertura">Escolha pelo ano em que você fez a prova, não pelo ano de entrada na faculdade.</p>
+    </header>
+    <section class="edital-documentos" aria-labelledby="edicao-2026">
+        <h2 id="edicao-2026">Prova de 2026: ingresso em 2027</h2>
+        <p>Abra o edital junto com a retificação, que atualiza os anexos de vagas. Os grupos estão nas seções 4 e 5; a composição da prova, os pesos e os critérios da redação estão nos anexos IV, V e VI.</p>
+        <ul class="estudo-documentos">
+            <li><a href="{{ edital_provao }}" type="application/pdf">Edital de 2026 (PDF)</a></li>
+            <li><a href="{{ retificacao_provao }}" type="application/pdf">Retificação do edital de 2026 (PDF)</a></li>
+            <li><a href="https://www.vunesp.com.br/SEED2602">Todos os documentos de 2026 na Vunesp</a></li>
+        </ul>
+        <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver o calendário em texto</a></p>
+    </section>
+    <section class="edital-documentos" aria-labelledby="edicao-2025">
+        <h2 id="edicao-2025">Prova de 2025: ingresso em 2026</h2>
+        <ul class="estudo-documentos">
+            <li><a href="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}" type="application/pdf">Arquivo do edital de 2025 (PDF, 9,6 MB)</a></li>
+            <li><a href="https://www.vunesp.com.br/SEED2503">Todos os documentos de 2025 na Vunesp</a></li>
+        </ul>
+    </section>
+</main>
+{% endblock %}
