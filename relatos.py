@@ -2,7 +2,7 @@ import hashlib
 import math
 from functools import lru_cache
 
-from flask import jsonify, redirect, render_template, request, url_for
+from flask import jsonify, make_response, redirect, render_template, request, url_for
 
 from ofertas import catalogo, curso_completo, historicos, identidade
 
@@ -25,6 +25,13 @@ def configurar(app, cliente, antigos):
 
     @app.route("/formulario", methods=["GET","POST"])
     def formulario_page():
+        disponivel = app.config["PROVAO_RELATOS_DISPONIVEIS"]
+        if not disponivel:
+            resposta = make_response(render_template("formulario.html", disponivel=False),
+                                    503 if request.method == "POST" else 200)
+            resposta.cache_control.no_store = True
+            return resposta
+
         f = request.form
         escolha = f.get("oferta") or request.args.get("oferta", "")
         pares = opcoes()
@@ -56,8 +63,11 @@ def configurar(app, cliente, antigos):
                 else:
                     app.logger.info("evento=envio_relato resultado=confirmado")
                     return redirect(url_for("formulario_page", enviado="1", oferta=escolha),303)
-        return render_template("formulario.html", pares=pares,cotas=antigos.keys(),escolha=escolha,
-                               semestres=SEMESTRES,chamadas=CHAMADAS,erro=erro), (400 if erro else 200)
+        resposta = make_response(render_template("formulario.html", pares=pares, cotas=antigos.keys(),
+                                                 escolha=escolha, semestres=SEMESTRES, chamadas=CHAMADAS,
+                                                 erro=erro, disponivel=True), 400 if erro else 200)
+        resposta.cache_control.no_store = True
+        return resposta
 
     @app.get("/api/ofertas/<codigo>/relatos")
     def notas_da_oferta(codigo):

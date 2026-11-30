@@ -56,7 +56,7 @@ class RevisaoTest(unittest.TestCase):
         r = self.c.get(f'/ofertas/2026/{codigo}?q=S%C3%A3o+Carlos&acertos=30')
         self.assertIn("Abrir listas desta oferta",r.text)
         self.assertIn(v['codigo'],r.text)
-        self.assertIn("acertos=30",r.text)
+        self.assertNotIn("acertos=30",r.text)
         r = self.c.get('/analises',query_string={'aba':'chamadas','oferta':'USP 55071/4','semestre':'1'})
         self.assertIn('Estatística e Ciência de Dados',r.text)
         for q in ('oferta=bbbwqq','aba=ofertas&q=bbbwqq'):

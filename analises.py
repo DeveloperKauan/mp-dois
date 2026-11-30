@@ -50,7 +50,7 @@ def chave(texto):
 
 
 def texto(campo, limite=160):
-    return request.args.get(campo, "").strip()[:limite]
+    return request.values.get(campo, "").strip()[:limite]
 
 
 def op(campo, valores, padrao=""):
@@ -64,14 +64,30 @@ def estado_view(**mudancas):
     return {k: v for k, v in estado.items() if v not in ("", None)}
 
 
+def estado_publico(**mudancas):
+    return {k: v for k, v in estado_view(**mudancas).items()
+            if k not in ("acertos", "pontos", "faixa_simulada")}
+
+
+@analises.after_request
+def proteger_resultado(resposta):
+    campos_resultado = {"acertos", "pontos", "faixa_simulada", "acertos_iii", "ling_iii",
+                        "mat_iii", "hum_iii", "nat_iii", "p1", "p2", "p3", "red"}
+    if request.method == "POST" or campos_resultado.intersection(request.args):
+        resposta.headers["Referrer-Policy"] = "no-referrer"
+        resposta.headers["Cache-Control"] = "private, no-store"
+        resposta.headers["X-Robots-Tag"] = "noindex"
+    return resposta
+
+
 def painel_url(aba, **mudancas):
-    return url_for(ENDPOINT_ABAS[aba], **estado_view(**mudancas), **({"aba": "chamadas"} if aba == "chamadas" else {}))
+    return url_for(ENDPOINT_ABAS[aba], **estado_publico(**mudancas), **({"aba": "chamadas"} if aba == "chamadas" else {}))
 
 
 analises.add_app_template_global(painel_url)
 
 def ficha_url(codigo):
-    return url_for("analises.ficha", codigo=codigo, **estado_view(
+    return url_for("analises.ficha", codigo=codigo, **estado_publico(
         codigo=None, codigo_chamada=texto("codigo", 24)))
 
 
@@ -172,14 +188,14 @@ def dados_desempenho():
     series = ler(ano + ".json")
     serie = op("serie", series, list(series)[-1])
     grupo, hist, acumulada, total, quartis = distribuicao(ano, serie)
-    nota = request.args.get("acertos", type=int)
+    nota = request.values.get("acertos", type=int)
     nota_raw = texto("acertos", 8)
     itens_nominais = itens_disciplina(ano, serie)
     itens = itens_comparaveis(ano, serie)
     max_base = sum(itens.values())
     posicao = comparacao(nota, hist, acumulada, total) if nota is not None and nota <= max_base else None
     materia = op("materia", disciplinas, "mat")
-    pontos = request.args.get("pontos", type=int)
+    pontos = request.values.get("pontos", type=int)
     leitura = ""
     if texto("pontos"):
         if not itens[materia]:
@@ -213,6 +229,8 @@ def dados_desempenho():
 
 
 def dados_ofertas():
+    from ofertas import contexto_da_consulta, historico_da_oferta, identificador
+
     busca = texto("q")
     termos = chave(busca).split()
     ordem = op("ordem", ("todas", "primeira"), "todas")
@@ -220,8 +238,15 @@ def dados_ofertas():
     if busca:
         current_app.logger.info("evento=busca_ofertas vazio=%s", not ofertas)
     ultima = max(1, (len(ofertas)+19)//20)
-    pagina = max(1, min(request.args.get("pagina", 1, type=int), ultima))
-    return dict(base=ler("ofertas.json"), busca=busca, ordem=ordem, ofertas=ofertas[(pagina-1)*20:pagina*20],
+    pagina = max(1, min(request.values.get("pagina", 1, type=int), ultima))
+    recorte = ofertas[(pagina-1)*20:pagina*20]
+    historicos = {}
+    for oferta in recorte:
+        vinculo, linhas = historico_da_oferta(oferta)
+        if linhas:
+            historicos[identificador(oferta)] = (vinculo["semestre"], linhas[-1][0][0])
+    privado, _ = contexto_da_consulta()
+    return dict(privado=privado, base=ler("ofertas.json"), busca=busca, ordem=ordem, ofertas=recorte, historicos=historicos,
                 quantidade=len(ofertas), pagina=pagina, ultima=ultima, mudancas=mudancas_preferencia())
 
 
@@ -251,8 +276,8 @@ def dados_chamadas():
                 n_ofertas=len(identificadas), identificadas=sorted(identificadas)[:15])
 
 
-@analises.get("/cursos-e-vagas", defaults={"aba_fixa": "ofertas"}, endpoint="cursos")
-@analises.get("/analises")
+@analises.route("/cursos-e-vagas", methods=("GET", "POST"), defaults={"aba_fixa": "ofertas"}, endpoint="cursos")
+@analises.route("/analises", methods=("GET", "POST"))
 def painel(aba_fixa=None):
     aba = "chamadas" if aba_fixa == "ofertas" and op("aba", ABAS) == "chamadas" else (aba_fixa or op("aba", ABAS))
     if not aba:

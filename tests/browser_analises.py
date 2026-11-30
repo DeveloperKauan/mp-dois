@@ -16,10 +16,9 @@ def testar(browser, url, largura):
         assert largura_atual <= largura, (p.url, largura_atual, largura)
 
     p.goto(url)
-    p.get_by_role("link", name="Comparar meus acertos").click()
-    p.get_by_label("Ano da prova").select_option("2025")
-    p.get_by_role("combobox", name="Série", exact=True).select_option("EM-3ª série")
-    p.get_by_label("Seus acertos").fill("30")
+    p.locator(".home-comparar select[name=ano]").select_option("2025")
+    p.locator(".home-comparar select[name=serie]").select_option("EM-3ª série")
+    p.get_by_label("Total de acertos").fill("30")
     p.get_by_role("button", name="Comparar acertos").click()
     expect(p.get_by_text("47,45%")).to_be_visible()
     assert urlsplit(p.url).fragment == "resultado-acertos"
@@ -37,15 +36,17 @@ def testar(browser, url, largura):
         with dado.value.path().open(encoding="utf-8-sig") as f:
             n = sum(int(r["registros"]) for r in csv.DictReader(f, delimiter=";"))
         assert n == 310314
-        p.go_back()
+        p.goto(url + "/")
+        p.get_by_label("Total de acertos").fill("30")
+        p.get_by_role("button", name="Comparar acertos").click()
 
-    p.get_by_role("navigation", name="O Provão em dados").get_by_role("link", name="Cursos e vagas").click()
+    p.get_by_role("button", name="Ver cursos e vagas", exact=True).click()
     p.get_by_label("Curso, cidade ou instituição").fill("Estatística São Carlos")
     p.get_by_role("button", name="Buscar cursos").click()
     assert urlsplit(p.url).fragment == "resultado-ofertas"
-    assert parse_qs(urlsplit(p.url).query)["acertos"] == ["30"]
+    assert "acertos" not in parse_qs(urlsplit(p.url).query)
     tela()
-    p.get_by_role("link", name="Estatística e Ciência de Dados (Bacharelado)", exact=True).click()
+    p.get_by_role("button", name="Estatística e Ciência de Dados (Bacharelado)", exact=True).click()
     expect(p.locator("h1")).to_contain_text("Estatística e Ciência de Dados")
     expect(p.locator("#historico")).to_contain_text("55071/4")
     tela()
@@ -62,7 +63,7 @@ def testar(browser, url, largura):
     expect(p.get_by_role("alert")).to_contain_text("0 a 88")
     p.goto(url + "/calculadora")
     expect(p.get_by_role("heading", name="Entenda sua nota de 2026")).to_be_visible()
-    p.get_by_role("link", name="Datas da edição 2026").click()
+    p.get_by_role("link", name="Ver datas da edição 2026").click()
     expect(p.locator("#listas-vunesp").get_by_text("18 jan 2027", exact=True)).to_be_visible()
     tela()
     p.close()

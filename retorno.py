@@ -53,6 +53,20 @@ def conferir_curso(oferta, formulario, faixas):
         inst = oferta["local"].split(" · ", 1)[0].strip().upper()
         estado = estado_minimo(inst, valor)
         return {**dados, "estado": estado, "numero": valor}
+    if tipo == "acertos_2025":
+        from analises import comparacao, distribuicao, itens_comparaveis
+
+        serie = "EM-3ª série"
+        maximo = sum(itens_comparaveis("2025", serie).values())
+        valor = numero(raw, maximo, inteiro=True)
+        if valor is None:
+            return {**dados, "erro": f"Informe um total inteiro de 0 a {maximo} acertos na 3ª série de 2025."}
+        _, hist, acumulada, total, quartis = distribuicao("2025", serie)
+        posicao = comparacao(valor, hist, acumulada, total)
+        if not posicao:
+            return {**dados, "erro": "Não há provas suficientes para comparar."}
+        return {**dados, "estado": "comparacao", "numero": valor, "total": total,
+                "mediana": quartis[1], "posicao": posicao}
     if tipo == "boletim":
         valor = numero(raw, 100)
         if valor is None:

@@ -21,6 +21,23 @@
     <path d="M13 38h10v9H13zm17 0h10v9H30zm17 0h10v9H47zM13 54h10v9H13zm17 0h10v9H30zm17 0h10v9H47zM13 70h10v9H13zm17 0h10v9H30z" fill="#a6a09d"/>
     <path d="M47 70h10v9H47z" fill="#ed0707"/>
   </g>
+  {% elif tema == 'busca' %}
+  <g stroke-linejoin="round" transform="rotate(-9 70 57)">
+    <path d="m80 61 24 25a7 7 0 0 1-10 10L70 71z" fill="#252323" stroke="#fff" stroke-width="3"/>
+    <circle cx="64" cy="49" r="29" fill="#292626" stroke="#171717" stroke-width="2.4"/>
+    <circle cx="64" cy="49" r="22" fill="#f3efeb" stroke="#aaa3a0" stroke-width="2"/>
+    <path d="M48 48a16 16 0 0 1 14-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M58 49h12" stroke="#ed0707" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  {% elif tema == 'relato' %}
+  <g transform="translate(31 25) rotate(-8 40 29)" stroke="#171717" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M5 17h79v50H5z" fill="#e1d9d6"/>
+    <path d="m5 67 34-29 45 29M5 17l39 30 40-30" fill="#fff"/>
+    <path d="M25 3h42v26L44 47 25 32z" fill="#fff"/>
+    <path d="M32 12h24m-24 7h28" stroke-linecap="round"/>
+    <circle cx="45" cy="45" r="8" fill="#ed0707" stroke="none"/>
+    <path d="m42 45 2 2 4-4" fill="none" stroke="#fff" stroke-width="1.5"/>
+  </g>
   {% elif tema == 'curso' %}
   <g transform="translate(30 31)" stroke="#171717" stroke-width="2.6" stroke-linejoin="round">
     <path d="m4 50 10-32h66l8 32z" fill="#333"/>
@@ -39,4 +56,15 @@
   {% endif %}
   <path d="m22 64-8 4m104-30 10-6m-7 16 11 2" fill="none" stroke="#211b1a" stroke-width="3" stroke-linecap="round"/>
 </svg>
+{%- endmacro %}
+
+{% macro estado_cartaz(titulo, texto, id, tema='busca', classe='') -%}
+<div class="mp-estado {{ classe }}" aria-labelledby="{{ id }}">
+    {{ colagem_tema(tema) }}
+    <div class="mp-estado-texto">
+        <h2 id="{{ id }}">{{ titulo }}</h2>
+        <p>{{ texto }}</p>
+        {% if caller is defined %}<div class="mp-estado-acoes">{{ caller() }}</div>{% endif %}
+    </div>
+</div>
 {%- endmacro %}

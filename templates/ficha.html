@@ -12,9 +12,12 @@
 ]}|tojson }}</script>
 {% endblock %}
 {% block painel %}
+{% from 'pesquisa_macros.html' import navegar, persistir %}
 {% set prova = contexto_prova() %}
+{% set compativel = prova and prova.ano == '2025' and prova.serie == 'EM-3ª série' %}
+{% set tipo = devolutiva.tipo if devolutiva else 'acertos_2025' if compativel else 'acertos' %}
 <main tabindex="-1" id="conteudo" class="research-main ficha-decisao">
-    <nav aria-label="Caminho até este curso" class="ficha-voltar"><a href="{{ url_for('analises.cursos', **estado) }}#resultado-ofertas">‹ Voltar aos cursos</a></nav>
+    <nav aria-label="Caminho até este curso" class="ficha-voltar">{{ navegar(painel_url('ofertas') ~ '#resultado-ofertas', '‹ Voltar aos cursos', privado) }}</nav>
     <section id="vagas" class="ficha-cartao" aria-labelledby="titulo-curso">
         <header class="ficha-capa">
             <p class="ficha-campus">{{ o.local }} <span>·</span> {{ o.turno }}</p>
@@ -37,50 +40,24 @@
             <p>Confira o mínimo deste curso ou situe sua nota nas faixas de 2025.</p>
         </div>
         <form method="post" action="{{ acao_retorno }}">
+            {{ persistir(privado, ()) }}
             <label>Qual resultado você tem?
                 <select name="tipo_resultado">
-                    <option value="acertos" {% if not devolutiva or devolutiva.tipo == 'acertos' %}selected{% endif %}>Acertos na 3ª prova (2026)</option>
-                    <option value="boletim" {% if devolutiva and devolutiva.tipo == 'boletim' %}selected{% endif %}>Nota final no boletim de 2025</option>
+                    <option value="acertos" {% if tipo == 'acertos' %}selected{% endif %}>Acertos na 3ª prova (2026)</option>
+                    <option value="acertos_2025" {% if tipo == 'acertos_2025' %}selected{% endif %}>Acertos na 3ª prova (2025)</option>
+                    <option value="boletim" {% if tipo == 'boletim' %}selected{% endif %}>Nota final no boletim de 2025</option>
                 </select>
             </label>
             <label>Meu resultado
                 <input name="valor_resultado" inputmode="decimal" required maxlength="12"
-                       value="{{ devolutiva.valor if devolutiva else '' }}" placeholder="Ex.: 32">
+                       value="{{ devolutiva.valor if devolutiva else prova.acertos if compativel else '' }}" placeholder="Ex.: 32">
             </label>
             <button>Conferir meu resultado</button>
         </form>
-        {% if devolutiva %}
-        <div id="meu-resultado" tabindex="-1" class="retorno-painel" role="{{ 'alert' if devolutiva.erro else 'status' }}">
-            {% if devolutiva.erro %}<strong>{{ devolutiva.erro }}</strong>
-            {% elif devolutiva.estado == 'atinge' %}
-            <strong>Você atingiu o mínimo de 22 acertos.</strong><p>Isso não confirma aprovação.</p>
-            {% elif devolutiva.estado == 'abaixo' %}
-            <strong>Seu resultado fica abaixo do mínimo de 22 acertos.</strong><p>Confira pelo gabarito definitivo.</p>
-            {% elif devolutiva.estado == 'sem_piso' %}
-            <strong>Esta instituição não tem esse piso de acertos.</strong><p>A aprovação depende da classificação.</p>
-            {% elif devolutiva.estado == 'faixa' %}
-            <span class="retorno-rotulo">Sua faixa · boletim de 2025</span><strong>{{ devolutiva.faixa }}</strong><p>{{ devolutiva.relatos }} de {{ devolutiva.total }} notas relatadas ficaram nessa faixa. Amostra geral de 2025, não do curso.</p>
-            {% else %}<strong>Consulte os requisitos no edital.</strong>{% endif %}
-        </div>
-        {% elif faixa_simulada %}
-        <div id="meu-resultado" tabindex="-1" class="retorno-painel">
-            <strong>Sua simulação: {{ rotulo_simulacao|lower }}</strong>
-            <p>Estimativa de 2025. Não é uma nota do boletim nem um corte.</p>
-        </div>
-        {% endif %}
-        {% if (devolutiva and not devolutiva.erro) or (faixa_simulada and not devolutiva) %}
-        <dl class="retorno-indicadores">
-            <div><dt>Menores notas relatadas</dt><dd>{{ referencias.menores or 'Sem faixa publicada' }}</dd></div>
-            <div><dt>Mediana dos relatos</dt><dd>{{ referencias.mediana or 'Sem faixa publicada' }}</dd></div>
-            <div><dt>Escolhas por vaga</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
-            <div><dt>Chamadas anteriores</dt><dd><a href="#historico">{{ linhas[-1][0][0] ~ 'ª chamada' if linhas else 'Sem vínculo' }}</a></dd></div>
-            <div><dt>Previsão de aprovação</dt><dd>Sem dados para prever</dd></div>
-        </dl>
-        <div class="nota retorno-origem">Notas: amostra geral da prova de 2025. Escolhas: ingresso em 2027. Chamadas: ingresso em 2026. {{ info('Por que não mostramos a nota mais baixa exata?', 'Publicamos faixas com pelo menos dez relatos e não notas individuais. Os relatos não são cortes por curso.') }}</div>
-        {% endif %}
+        {% if devolutiva or faixa_simulada %}{% include 'retorno_curso.html' %}{% endif %}
         {% if prova %}<p class="nota">Você trouxe {{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}. Esse total não é a nota do boletim.</p>{% endif %}
         {% if not devolutiva and not faixa_simulada %}<p class="nota">Não temos nota de corte oficial verificada para esta oferta.</p>{% endif %}
-        <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('analises.calculadora', modo='final') }}#simular-nota">Simular minha nota de 2025</a>{% if prova %}<a href="{{ url_for('analises.painel', **prova) }}#resultado-acertos">Voltar à minha comparação de acertos</a>{% endif %}</p>
+        <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('analises.calculadora', modo='final') }}#simular-nota">Simular minha nota de 2025</a>{% if prova %}<a href="{{ url_for('analises.painel', ano=prova.ano,serie=prova.serie) }}#comparar">Voltar ao comparador de acertos</a>{% endif %}</p>
     </section>
 
         <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">

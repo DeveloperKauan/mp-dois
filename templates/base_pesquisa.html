@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {%- set titulo %}{% block titulo %}Análises do Provão Paulista{% endblock %}{% endset %}
     {%- set descricao %}{% block descricao %}Compare seus acertos e encontre cursos, vagas e chamadas no Provão Paulista.{% endblock %}{% endset %}
-    {%- set canonica %}{% block canonica %}{{ url_publica(request.endpoint) }}{% endblock %}{% endset %}
+    {%- set canonica %}{% block canonica %}{{ url_publica(request.endpoint) if request.endpoint else '' }}{% endblock %}{% endset %}
     <meta name="description" content="{{ descricao }}">
     <title>{{ titulo }} | Meu Provão</title>
-    {{ metadados(titulo, descricao, canonica, 'article' if request.endpoint == 'analises.materia_30' else 'website') }}
+    {% block seo %}{{ metadados(titulo, descricao, canonica, 'article' if request.endpoint == 'analises.materia_30' else 'website') }}{% endblock %}
     {% block dados_estruturados %}{% endblock %}
     <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='analises.css') }}">

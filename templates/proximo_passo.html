@@ -2,20 +2,20 @@
 {% set passos = {
     'analises.painel': ('Entender como os acertos viram nota', 'analises.calculadora', ''),
     'analises.calculadora': ('Encontrar meu curso e ver as vagas', 'analises.cursos', ''),
-    'analises.cursos': ('Entender as chamadas anteriores', 'analises.listas', ''),
+    'analises.cursos': ('Ver datas da próxima chamada', 'analises.edicao_atual', ''),
     'analises.listas': ('Ver o calendário e as listas oficiais', 'analises.edicao_atual', ''),
     'analises.edicao_atual': ('Conferir as regras no edital', 'analises.jornada', '#edital'),
-    'analises.jornada': ('Entender como os acertos viram nota', 'analises.calculadora', ''),
     'analises.materia_30': ('Comparar meus acertos com as provas anteriores', 'analises.painel', ''),
     'sobre_page': ('Ir ao guia do Provão', 'analises.jornada', ''),
     'formulario_page': ('Ver os cursos e os dados disponíveis', 'analises.cursos', '')
 } %}
 {% if atual in passos %}
 {% set rotulo, destino, ancora = passos[atual] %}
-{% set recorte = contexto_prova() if destino in ('analises.painel','analises.cursos','analises.calculadora') else {} %}
+{% set prova = contexto_prova() %}
+{% set recorte = {'ano': prova.ano, 'serie': prova.serie} if prova and destino in ('analises.painel','analises.cursos','analises.calculadora') else {} %}
 <nav class="mp-continuar" aria-label="Continuar no Meu Provão">
     <div class="mp-miolo">
-        <a href="{{ url_for('analises.cursos', aba='chamadas', **recorte) if destino == 'analises.listas' else url_for(destino, **recorte) }}{{ ancora }}">{{ rotulo }}</a>
+        <a href="{{ url_for('analises.cursos', aba='chamadas', **recorte) if destino == 'analises.listas' else url_for(destino, secao="edital") if ancora=="#edital" else url_for(destino, **recorte) }}{{ ancora }}">{{ rotulo }}</a>
         {% if destino != 'analises.jornada' and atual != 'analises.jornada' %}<a class="mp-ver-trilha" href="{{ url_for('analises.jornada') }}">Ver todas as etapas</a>{% endif %}
     </div>
 </nav>

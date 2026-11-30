@@ -22,15 +22,15 @@ DISCIPLINAS_III = ("Linguagens", "Matemática", "Ciências Humanas", "Ciências 
 
 
 def regras_2026():
-    regime = request.args.get("regime", "regular")
+    regime = request.values.get("regime", "regular")
     if regime not in {*PESOS_2026, "outro"}:
         regime = "outro"
-    area = request.args.get("area", "")
-    instituicao = request.args.get("instituicao_minimo", "")
-    acertos = request.args.get("acertos_iii", "")
+    area = request.values.get("area", "")
+    instituicao = request.values.get("instituicao_minimo", "")
+    acertos = request.values.get("acertos_iii", "")
     minimo = erro = soma = None
     pontos = numero(acertos, 90, inteiro=True) if acertos else None
-    campos = [(chave, nome, maximo, request.args.get(chave, ""))
+    campos = [(chave, nome, maximo, request.values.get(chave, ""))
               for chave, nome, maximo in AREAS_ACERTOS]
     tem_areas = any(valor for _, _, _, valor in campos)
     if acertos and pontos is None:
@@ -70,19 +70,19 @@ def faixa_da_nota(nota, faixas):
     return None
 
 
-@analises.get("/calculadora")
+@analises.route("/calculadora", methods=("GET", "POST"))
 def calculadora():
-    modo = request.args.get("modo", "final" if request.args.get("calcular") else "oficial")
+    modo = request.values.get("modo", "final" if request.values.get("calcular") else "oficial")
     if modo not in ("final", "proxima", "oficial"):
         modo = "oficial"
-    serie = request.args.get("serie", "1")
+    serie = request.values.get("serie", "1")
     modelo = ler("nota_comunidade.json") if modo == "final" else None
     faixas = ler("notas_relatadas_faixas.json") if modo == "final" else None
     resultado = erro = None
-    if modo != "oficial" and request.args.get("calcular"):
+    if modo != "oficial" and request.values.get("calcular"):
         if modo == "final":
             limites = (90,90,90,20)
-            valores = [numero(request.args.get(k), lim, lim==90)
+            valores = [numero(request.values.get(k), lim, lim==90)
                        for k,lim in zip(("p1","p2","p3","red"), limites)]
             if None in valores:
                 erro = "Preencha as três provas com acertos inteiros de 0 a 90 e a redação com uma nota de 0 a 20."
@@ -95,7 +95,7 @@ def calculadora():
                 resultado = dict(total=round(total, 1), parcelas=parcelas, acertos=valores[2],
                                  indice=indice, chave_faixa=chave_faixa)
         else:
-            pontos = numero(request.args.get("acertos"),90,True)
+            pontos = numero(request.values.get("acertos"),90,True)
             if serie not in ("1","2") or pontos is None:
                 erro = "Escolha a série e informe quantas questões você acertou, de 0 a 90."
             else:

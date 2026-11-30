@@ -1,58 +1,44 @@
-<header class="research-hero estudo-abertura">
-        <h2 id="guia-titulo-estudos">Guias de estudo</h2>
-        <p class="abertura">Faça uma prova da sua série, corrija pelo gabarito e use os erros para escolher o que revisar.</p>
-        <p class="fontes"><a class="botao" href="#provas">Escolher minha série</a><a href="{{ url_for('analises.jornada', _anchor='edital') }}">Ler as regras da minha edição</a></p>
-    </header>
-    <section id="provas" aria-labelledby="titulo-provas">
-        <h3 id="titulo-provas">Treine com as provas de 2025</h3>
-        <p>São os cadernos da aplicação principal, versão 1, publicados pela Vunesp. Use o gabarito do mesmo dia e da mesma versão. Os PDFs só abrem quando você toca no link.</p>
-        {% set base = "https://stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/" %}
-        {% set series = [
-            (1, "101", "LT-CNT-1%C2%AASerieEM_024", "151", "MT-CHSA-1%C2%AASerieEM_020"),
-            (2, "201", "LT-CNT-2%C2%AASerieEM_024", "251", "MT-CHSA-2%C2%AASerieEM_024"),
-            (3, "301", "LT-CNT-RD-3%C2%AASerieEM_024", "351", "MT-CHSA-3%C2%AASerieEM_024")
-        ] %}
-        {% for serie, cod1, cad1, cod2, cad2 in series %}
-        {% set prefixo = base ~ serie ~ "%C2%BA%20Ano%20EM%20-%20Prova%20Principal_" %}
-        <details class="estudo-serie">
-            <summary>{{ serie }}ª série do ensino médio</summary>
-            <div class="estudo-dias">
+<section id="provas" aria-labelledby="guia-titulo-estudos">
+    <h2 id="guia-titulo-estudos">Treine com as provas de 2025</h2>
+    <p>Escolha sua série. Faça a prova primeiro e deixe o gabarito para a correção.</p>
+    {% set base = "https://stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/" %}
+    {% set series = [
+        (1, "101", "LT-CNT-1%C2%AASerieEM_024", "151", "MT-CHSA-1%C2%AASerieEM_020"),
+        (2, "201", "LT-CNT-2%C2%AASerieEM_024", "251", "MT-CHSA-2%C2%AASerieEM_024"),
+        (3, "301", "LT-CNT-RD-3%C2%AASerieEM_024", "351", "MT-CHSA-3%C2%AASerieEM_024")
+    ] %}
+    <fieldset class="provas-mesa">
+        <legend>Qual é a sua série?</legend>
+        {% for s in (1, 2, 3) %}
+        <input class="mp-sr" id="prova-serie-{{ s }}" form="comparar-simulado" name="serie" value="EM-{{ s }}ª série" type="radio" {{ 'checked' if s == 3 else '' }}>
+        <label for="prova-serie-{{ s }}">{{ s }}ª série</label>
+        {% endfor %}
+        <div class="provas-folhas">
+            {% for serie, cod1, cad1, cod2, cad2 in series %}
+            {% set prefixo = base ~ serie ~ "%C2%BA%20Ano%20EM%20-%20Prova%20Principal_" %}
+            <div class="provas-par prova-{{ serie }}">
                 {% for dia, cod, cad, tema in [(1, cod1, cad1, 'Linguagens e Ciências da Natureza'), (2, cod2, cad2, 'Matemática e Ciências Humanas')] %}
-                <div>
-                    <h4>{{ dia }}º dia</h4>
-                    <p>{{ tema }}{% if dia == 1 and serie == 3 %} e Redação{% endif %}</p>
-                    <p class="fontes">
-                        <a href="{{ prefixo }}{{ cod }}_{{ cad }}_1.pdf" type="application/pdf" aria-label="Caderno (PDF): {{ serie }}ª série, {{ dia }}º dia">Caderno (PDF)</a>
-                        <a href="{{ prefixo }}{{ cod }}_Gabarito_1.pdf" type="application/pdf" aria-label="Gabarito (PDF): {{ serie }}ª série, {{ dia }}º dia">Gabarito (PDF)</a>
-                    </p>
-                </div>
+                <article aria-label="{{ serie }}ª série, {{ dia }}º dia">
+                    <span class="provas-dia">{{ dia }}º dia</span>
+                    <h3>{{ tema }}{% if dia == 1 and serie == 3 %} e Redação{% endif %}</h3>
+                    <div class="provas-acoes">
+                        <a class="botao" href="{{ prefixo }}{{ cod }}_{{ cad }}_1.pdf" type="application/pdf" aria-label="Abrir caderno (PDF): {{ serie }}ª série, {{ dia }}º dia">Abrir caderno</a>
+                        <a class="mp-link-acao" href="{{ prefixo }}{{ cod }}_Gabarito_1.pdf" type="application/pdf" aria-label="Abrir gabarito (PDF): {{ serie }}ª série, {{ dia }}º dia">Gabarito</a>
+                    </div>
+                </article>
                 {% endfor %}
             </div>
-        </details>
-        {% endfor %}
-        <p class="fontes"><a href="https://provaopaulistaseriado.vunesp.com.br/">Ver outras versões e anos na Vunesp</a></p>
-    </section>
-    <section aria-labelledby="titulo-revisao">
-        <h3 id="titulo-revisao">Como revisar o simulado</h3>
-        <ol class="estudo-passos">
-            <li><strong>Resolva sem olhar o gabarito.</strong> Marque as questões em que você chutou ou ficou em dúvida. Se não der para fazer tudo de uma vez, faça um bloco por dia.</li>
-            <li><strong>Corrija e anote o motivo do erro.</strong> Faltou entender a matéria, interpretar o enunciado ou conferir a conta? Anote também as questões que acertou por sorte.</li>
-            <li><strong>Escolha um assunto para retomar.</strong> Revise um erro que se repetiu. Depois tente as questões de novo sem olhar a sua resolução anterior.</li>
-        </ol>
-        <p class="fontes"><a href="{{ edital_provao }}#page=35">Conteúdo programático de 2026 (PDF)</a></p>
-    </section>
-    <section aria-labelledby="titulo-redacao">
-        <h3 id="titulo-redacao">Se sua etapa tem redação</h3>
-        <p>Escreva um texto para o tema do caderno. Na revisão, confira se respondeu ao tema, sustentou sua ideia com argumentos e ligou um parágrafo ao outro. Leia os critérios da sua edição antes de comparar com exemplos.</p>
-        <p class="fontes"><a href="{{ edital_provao }}#page=33">Critérios do Provão 2026 (PDF)</a><a href="{{ url_for('analises.jornada', vestibular='provao', secao='redacao', _anchor='galeria') }}">Ver exemplos corrigidos do Provão</a></p>
-    </section>
-    <section aria-labelledby="titulo-depois">
-        <h3 id="titulo-depois">Depois da prova oficial</h3>
-        <p>Se você já tem os acertos de uma prova oficial, compare com a distribuição da mesma série e edição, quando disponível. A faixa histórica da próxima prova serve para planejar o estudo, não para prever aprovação.</p>
-        <p class="fontes"><a href="{{ url_for('analises.painel') }}">Comparar com provas da mesma série</a><a href="{{ url_for('analises.calculadora', modo='proxima') }}">Ver faixa histórica da próxima prova</a><a href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a></p>
-    </section>
-    <section id="escolher-curso">
-        <h3>Use a cartilha para conhecer o curso</h3>
-        <p>Antes de escolher, compare o campus, o turno, a grade e o deslocamento. Uma nota relatada na cartilha não é o corte oficial. Confirme as regras de ingresso no edital e acompanhe as convocações da sua edição.</p>
-        <p class="fontes"><a href="{{ url_for('analises.cursos', q='Medicina') }}">Pesquisar Medicina</a><a href="{{ url_for('analises.cursos', q='Engenharia') }}">Pesquisar Engenharias</a><a href="{{ url_for('analises.cursos') }}">Pesquisar outros cursos</a></p>
-    </section>
+            {% endfor %}
+        </div>
+    </fieldset>
+    <p class="nota">Cadernos e gabaritos oficiais da aplicação principal, versão 1. <a href="https://provaopaulistaseriado.vunesp.com.br/">Outras versões na Vunesp</a></p>
+</section>
+<details class="provas-revisao">
+    <summary>Como revisar o simulado</summary>
+    <div class="provas-check">
+        <label><input type="checkbox"> <span><strong>Resolvi sem olhar o gabarito</strong><br>Anote as questões em que chutou ou ficou em dúvida.</span></label>
+        <label><input type="checkbox"> <span><strong>Corrigi e marquei os motivos dos erros</strong><br>Foi conteúdo, interpretação ou conta?</span></label>
+        <label><input type="checkbox"> <span><strong>Escolhi um assunto para retomar</strong><br>Tente de novo sem olhar a resolução anterior.</span></label>
+    </div>
+    <p class="fontes"><a href="{{ edital_provao }}#page=35">Conteúdo programático de 2026 (PDF)</a></p>
+</details>

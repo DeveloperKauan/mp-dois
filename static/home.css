@@ -7,7 +7,7 @@ body.home { margin: 0; color: var(--mp-preto); background: var(--mp-branco); fon
 .home .mp-cabecalho .mp-miolo { width: min(100% - clamp(2rem,7vw,5rem), var(--mp-largura)); }
 .intro {
   color: var(--mp-branco);
-  background: linear-gradient(180deg, var(--mp-acao), transparent 85%), var(--mp-vermelho-fundo);
+  background: radial-gradient(circle at 1px 1px,#fff2 .55px,transparent .7px) 0 0/5px 5px, var(--mp-acao);
   border-radius: 0 0 clamp(1.75rem,6vw,4.5rem) clamp(1.75rem,6vw,4.5rem);
 }
 .intro-miolo { position: relative; display: grid; align-items: center; padding-block: clamp(1.45rem,5vw,4rem) clamp(2rem,6.6vw,5.7rem); }
@@ -33,21 +33,10 @@ body.home { margin: 0; color: var(--mp-preto); background: var(--mp-branco); fon
 .colagem { width: 100%; overflow: visible; filter: drop-shadow(0 10px 12px #46000045); }
 .home-embaixo { display: grid; gap: clamp(2rem,6vw,5.4rem); padding-block: clamp(1.8rem,5vw,4.1rem) clamp(2.3rem,6vw,5rem); align-items: start; }
 .home-embaixo h2 { font-family: var(--mp-display); font-size: clamp(1.6rem,3vw,2.45rem); font-weight: 800; line-height: 1.08; letter-spacing: -.037em; }
-.ferramentas { display: grid; margin-top: .75rem; }
-.ferramentas a {
-  display: flex; align-items: center; justify-content: space-between; gap: .7rem; min-height: 49px;
-  border-bottom: 1px solid #eadcdc; padding: .55rem .2rem; font-weight: 700; color: var(--mp-link);
-  text-decoration: none;
-}
-.ferramentas a:hover { text-decoration: underline; }
-.ferramentas a svg { flex: none; }
-.leitura { padding: 1.65rem clamp(1.55rem,4vw,2.65rem) 1.3rem; }
-.leitura h2 span { display: block; color: var(--mp-link); font-size: clamp(2.25rem,4vw,3.3rem); margin-bottom: .22em; padding-right: 2.5rem; }
-.leitura p { margin-top: .75rem; color: var(--mp-cinza); }
-.leitura a { display: inline-flex; align-items: center; min-height: 44px; margin-top: .23rem; color: var(--mp-link); font-weight: 730; }
 @media (min-width: 43rem) {
   .intro-miolo { grid-template-columns: minmax(0,2fr) minmax(150px,1fr); column-gap: clamp(.6rem,5vw,4.8rem); }
-  .home-embaixo { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); }
+  .home-embaixo { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); column-gap: 2.25rem; }
+  .home-comparar { grid-row: span 2; }
 }
 @media (max-width: 42.99rem) {
   .home h1 { max-width: 17ch; }
@@ -60,4 +49,30 @@ body.home { margin: 0; color: var(--mp-preto); background: var(--mp-branco); fon
   .busca-curso button { grid-column: 1 / -1; width: calc(100% + .5rem); margin-inline-start: -.5rem; }
   .busca-campo { border-radius: 1.4rem; }
 }
-.guia-jornada { display:inline-flex; align-items:center; min-height:44px; color:var(--mp-link); font-weight:730; }
+
+.home-embaixo { row-gap: 1.55rem; }
+.home-comparar,.home-agenda,.home-estudar { min-width: 0; }
+.home-comparar { padding: 1.45rem clamp(1.5rem,4vw,2.45rem) 1.15rem; }
+.home-comparar h2 { color: var(--mp-link); margin-inline-end: 1.9rem; text-wrap: balance; }
+.home-comparar form { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .65rem .75rem; margin: 1rem 0 .45rem; }
+.home-comparar label { display: grid; min-width: 0; gap: .25rem; font-size: .88rem; font-weight: 750; }
+.home-comparar :is(select, input, button) {
+  min-width: 0; width: 100%; min-height: 46px; font: inherit; font-size: 1rem; color: var(--mp-preto);
+  border-radius: .7rem; border: 1px solid #897c79; background: #fff; padding: .43rem .65rem;
+}
+.home-comparar :is(.home-acertos, button) { grid-column: 1 / -1; }
+.home-comparar button { background: var(--mp-acao); color: white; border: 0; cursor: pointer; font-weight: 780; }
+.home-comparar button:hover { background: var(--mp-acao-hover); }
+.home-comparar a,.home-agenda a,.home-estudar a { display: inline-flex; align-items: center; min-height: 44px; color: var(--mp-link); font-weight: 730; }
+.home-agenda,.home-estudar { display: grid; grid-template-columns: 4.55rem minmax(0,1fr); align-items: start; gap: 1rem; }
+.home-agenda { padding: .85rem 0 1.2rem; border-bottom: 1px solid #e6dbd8; }
+.home-agenda h2,.home-estudar h2 { font-size: clamp(1.35rem,3vw,2rem); }
+.home-agenda p,.home-estudar p { margin-top: .5rem; color: var(--mp-cinza); }
+.home-data {
+  display: grid; place-items: center; align-content: center; gap: .12rem; min-height: 4.55rem;
+  font: 800 .93rem/1.06 var(--mp-display); background: var(--mp-acao); color: white;
+  border-radius: .48rem .7rem .84rem .65rem; transform: rotate(-4deg);
+  box-shadow: .19rem .19rem 0 #e4d8d5;
+}
+.home-data span { font-size: 2.16rem; letter-spacing: -.075em; }
+.home-estudar svg { width: 100%; height: auto; }

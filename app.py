@@ -1,5 +1,5 @@
 # filepath: app.py
-from flask import Flask, jsonify, request, render_template, url_for
+from flask import Flask, jsonify, make_response, request, render_template, url_for
 from flask_cors import CORS
 import json
 import os
@@ -46,17 +46,18 @@ supabase_client: Client | None = create_client(SUPABASE_URL, SUPABASE_KEY) if SU
 app.config["PROVAO_RELATOS_DISPONIVEIS"] = supabase_client is not None
 
 # ── Páginas ───────────────────────────────────────────────────────────────────
-from analises import analises, ler
+from analises import ANOS as analises_anos, analises, ler
 from ofertas import catalogo, curso_completo
 import calculadora
 import jornada
+from edicao import MESES, proxima_data
 from relatos import configurar, CHAMADAS
 configurar(app, lambda: supabase_client, json_data_for_suggestions)
 app.register_blueprint(analises)
 
 @app.route('/')
 def index_page():
-    return render_template('index.html')
+    return render_template('index.html', evento=proxima_data(), meses=MESES, anos=analises_anos, series=jornada.SERIES)
 
 
 @app.route('/links')
@@ -220,6 +221,19 @@ def vestibulares_page():
 @app.route('/blog')
 def blog_page():
     return jornada.redirecionar_guia("leituras")
+
+@app.errorhandler(404)
+@app.errorhandler(500)
+def erro_pagina(erro):
+    codigo = erro.code
+    # As integrações continuam recebendo JSON, sem detalhes internos.
+    if request.path.startswith(("/api/", "/redacao/", "/get_")):
+        mensagem = "Recurso não encontrado." if codigo == 404 else "Serviço indisponível."
+        return jsonify(error=mensagem), codigo
+    resposta = make_response(render_template("erro.html", codigo=codigo), codigo)
+    resposta.cache_control.no_store = True
+    return resposta
+
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))

@@ -10,9 +10,10 @@
                 <summary>Menu <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
                 <ul>
                     {% for destino, nome in [
+                        ('analises.cursos', 'Cursos e vagas'),
                         ('analises.jornada', 'Da prova à matrícula'),
-                        ('analises.cursos', 'Cursos e vagas'), ('analises.painel', 'Comparar acertos'),
-                        ('analises.listas', 'Chamadas anteriores'), ('analises.calculadora', 'Calculadora')
+                        ('analises.painel', 'Comparar acertos'),
+                        ('analises.calculadora', 'Calculadora')
                     ] %}
                     {% set atual = 'analises.listas' if aba|default('') == 'chamadas' else pagina_canonica|default(request.endpoint) %}
                     <li><a href="{{ url_for('analises.cursos', aba='chamadas') if destino == 'analises.listas' else url_for(destino) }}"{% if atual == destino %} aria-current="page"{% endif %}>{{ nome }}</a></li>
@@ -22,3 +23,11 @@
         </nav>
     </div>
 </header>
+<script>
+document.querySelector('.mp-menu').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && event.currentTarget.open) {
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary').focus();
+    }
+});
+</script>

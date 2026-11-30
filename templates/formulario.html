@@ -1,42 +1,72 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Envie sua nota do Provão Paulista e ajude outros estudantes a entenderem cortes reais, cotas e possibilidades de aprovação.">
-    <title>Formulário de notas - MEUPROVAO</title>
-    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <style>.research-form{padding:24px}.research-form form,.research-form label{display:grid;gap:8px}.research-form form{gap:16px}.research-form select,.research-form input:not([type=checkbox]){width:100%;min-width:0;padding:10px;font:inherit}.research-form label:has(input[type=checkbox]){display:block}</style>
-    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
-</head>
-<body class="app-shell form-os">
+{% extends "base_pesquisa.html" %}
+{% from "caderno_macros.html" import colagem_tema, estado_cartaz %}
+{% block titulo %}Compartilhe sua nota de aprovado{% endblock %}
+{% block descricao %}Relate sua nota do boletim para a pesquisa do Meu Provão. Sua nota individual não será publicada.{% endblock %}
+{% block canonica %}{% endblock %}
+{% block seo %}<meta name="robots" content="noindex">{% endblock %}
+{% block painel %}
+<main class="research-main mp-relato" tabindex="-1" id="conteudo">
+    <header class="mp-cartaz">
+        <div>
+            <h1>Compartilhe sua nota de aprovado</h1>
+            <p>Use a nota final do seu boletim. Ela ajuda na pesquisa, mas não será publicada individualmente.</p>
+        </div>
+        {{ colagem_tema('relato') }}
+    </header>
 
-    {% include 'marca_cabecalho.html' %}
-
-
-    <main class="main-container" tabindex="-1" id="conteudo">
-<section class="app-hero"><div class="hero-copy"><h1>Compartilhe sua nota de aprovado</h1><p>Consulte a nota final do seu boletim. O projeto guarda o relato para pesquisa. Não publicamos sua nota individual.</p></div></section>
-<section class="card-style research-form"><form id="dataForm" method="post">
-{% if request.args.get('enviado')=='1' %}<p role="status">Relato enviado. <a href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a>.</p>{% endif %}{% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
-<p>Não informe CPF, RA, senha ou link para o boletim. Para pedir a retirada do relato, use os <a href="{{ url_for('analises.jornada', _anchor='apoio') }}">canais do projeto</a>.</p>
-<label>Nome para conferência interna<input required name="nome" maxlength="160" value="{{ request.form.get('nome','') }}"></label>
-<label>Buscar na lista de ofertas<input type="search" id="reduzirLista" placeholder="Ex.: Engenharia Guaratinguetá"></label><label>Oferta de curso<select required name="oferta"><option value="">Selecione curso, campus e turno</option>{% for id,(ies,curso) in pares.items() %}<option value="{{ id }}" {{ 'selected' if id==escolha }}>{{ ies }} · {{ curso }}{{ ' (histórico)' if id.startswith('legado-') }}</option>{% endfor %}</select></label>
-{% for campo,titulo,opcoes in [('grupo','Grupo',['A','B','C']),('cota','Modalidade',cotas),('ano','Ano de ingresso',['2024','2025','2026','2027']),('semestre','Semestre',semestres),('chamada','Chamada',chamadas)] %}
-<label>{{ titulo }}<select name="{{ campo }}" {{ 'required' if campo in ['grupo','cota'] }}><option value="">{{ 'Selecione' if campo in ['grupo','cota'] else 'Não sei informar' }}</option>{% for v in opcoes %}<option {{ 'selected' if request.form.get(campo)==v }}>{{ v }}</option>{% endfor %}</select></label>{% endfor %}
-<label>Nota final do boletim<input type="number" step="any" min="0" max="100" required name="nota" value="{{ request.form.get('nota','') }}"></label>
-<label><input type="checkbox" name="confirmado" required> Conferi a nota no meu resultado oficial e concordo com o uso do relato na pesquisa do Meu Provão.</label><button class="nav-button primary-nav">Enviar relato</button>
-</form></section></main>
-    {% include 'marca_rodape.html' %}
-
-<script>
-const lista=document.querySelector('select[name=oferta]');
-const opcoes=[...lista.options];
-const normalizar=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-document.getElementById('reduzirLista').addEventListener('input',e=>{
- const termos=normalizar(e.target.value).trim().split(/\s+/);
- const atual=lista.value;
- lista.replaceChildren(...opcoes.filter(o=>!o.value||termos.every(t=>normalizar(o.text).includes(t))));
- if ([...lista.options].some(o=>o.value===atual)) lista.value=atual;
-});
-</script></body></html>
+    {% if disponivel and request.args.get('enviado') == '1' %}
+    <div class="mp-feedback" role="status">
+        {% call estado_cartaz('Relato enviado', 'Sua nota foi registrada. Obrigado por contribuir com a pesquisa do Meu Provão.', 'relato-confirmado', 'relato') %}
+        <a class="botao" href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a>
+        {% endcall %}
+    </div>
+    {% elif not disponivel %}
+    {% call estado_cartaz('Envio indisponível por enquanto', 'Você ainda pode consultar cursos e vagas sem enviar sua nota.', 'relato-indisponivel', 'relato') %}
+        <a class="botao" href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a>
+        <a class="mp-link-acao" href="{{ url_for('analises.jornada', secao='apoio', _anchor='apoio') }}">Falar com o projeto</a>
+    {% endcall %}
+    {% else %}
+    <form id="dataForm" class="mp-relato-form" method="post" action="{{ url_for('formulario_page') }}">
+        {% if erro %}<p class="mp-feedback aviso" role="alert">{{ erro }}</p>{% endif %}
+        <fieldset>
+            <legend>Seu curso e seu grupo</legend>
+            <div class="mp-relato-campos">
+                <label class="mp-relato-linha" id="filtroLista" hidden>Buscar na lista de ofertas
+                    <input type="search" id="reduzirLista" placeholder="Ex.: Engenharia Guaratinguetá">
+                </label>
+                <p id="estadoLista" class="nota mp-relato-linha" role="status" hidden></p>
+                <label class="mp-relato-linha">Oferta de curso
+                    <select required name="oferta">
+                        <option value="">Selecione curso, campus e turno</option>
+                        {% for id,(ies,curso) in pares.items() %}<option value="{{ id }}" {{ 'selected' if id==escolha }}>{{ ies }} · {{ curso }}{{ ' (histórico)' if id.startswith('legado-') }}</option>{% endfor %}
+                    </select>
+                </label>
+                {% for campo,titulo,opcoes in [('grupo','Grupo',['A','B','C']),('cota','Modalidade',cotas),('ano','Ano de ingresso',['2024','2025','2026','2027']),('semestre','Semestre',semestres),('chamada','Chamada',chamadas)] %}
+                <label>{{ titulo }}
+                    <select name="{{ campo }}" {{ 'required' if campo in ['grupo','cota'] }}>
+                        <option value="">{{ 'Selecione' if campo in ['grupo','cota'] else 'Não sei informar' }}</option>
+                        {% for v in opcoes %}<option {{ 'selected' if request.form.get(campo)==v }}>{{ v }}</option>{% endfor %}
+                    </select>
+                </label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>Seu boletim</legend>
+            <div class="mp-relato-campos">
+                <label>Nome para conferência interna
+                    <input required name="nome" autocomplete="name" maxlength="160" value="{{ request.form.get('nome','') }}">
+                </label>
+                <label>Nota final (de 0 a 100)
+                    <input type="number" inputmode="decimal" step="any" min="0" max="100" required name="nota" value="{{ request.form.get('nota','') }}">
+                </label>
+            </div>
+            <p class="nota">Não envie CPF, RA, senha ou link do boletim. Para retirar um relato depois, <a href="{{ url_for('analises.jornada', secao='apoio', _anchor='apoio') }}">fale com o projeto</a>.</p>
+            <label class="mp-consentimento"><input type="checkbox" name="confirmado" required> <span>Conferi a nota no resultado oficial e concordo com o uso do relato na pesquisa do Meu Provão.</span></label>
+        </fieldset>
+        <button>Enviar relato</button>
+    </form>
+    <script defer src="{{ url_for('static', filename='relato.js') }}"></script>
+    {% endif %}
+</main>
+{% endblock %}

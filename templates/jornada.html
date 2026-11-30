@@ -1,35 +1,41 @@
 {% extends "base_pesquisa.html" %}
 {% from "caderno_macros.html" import colagem_tema %}
 {% block titulo %}Guia do Provão Paulista: da prova à matrícula{% endblock %}
-{% block descricao %}Treine com cadernos e gabaritos, entenda a redação e o edital, compare seus acertos e acompanhe cursos, vagas e chamadas.{% endblock %}
+{% block descricao %}Treine com cadernos e gabaritos, entenda a redação e o edital e acompanhe o ingresso na faculdade.{% endblock %}
 {% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main estudo guia">
-    <header class="research-hero estudo-abertura painel-capa folha-caderno">
+    <header class="mp-cartaz">
+        <div>
+            <h1>Da prova à matrícula</h1>
+            <p>{{ 'Escolha sua série e comece pela prova. Não precisa de cadastro.' if not secao or secao == 'estudos' else 'Provas, redação e regras do Provão Paulista.' }}</p>
+        </div>
         {{ colagem_tema("estudo") }}
-        <h1>Da prova à matrícula</h1>
-        {% if not secao %}
-        <p class="abertura">Escolha a etapa em que você está. Não precisa fazer cadastro nem passar pelas etapas anteriores.</p>
-        {% else %}
-        <p><a href="{{ url_for('analises.jornada') }}">Ir ao início do guia</a></p>
-        {% endif %}
     </header>
-    {% if not secao %}
-    <ul class="guia-escolhas">
-        <li><h2>Vou prestar o Provão</h2><p>Treine com a prova da sua série.</p><p class="fontes"><a href="#guias-de-estudo">Abrir guias de estudo</a><a href="#edital">Ler o edital</a></p></li>
-        <li><h2>Já sei meus acertos</h2><p>Compare com a mesma série e edição.</p><p class="fontes"><a href="{{ url_for('analises.painel') }}">Comparar meus acertos</a><a href="{{ url_for('analises.calculadora') }}">Entender a nota oficial</a></p></li>
-        <li><h2>Quero escolher um curso</h2><p>Confira campus, turno e vagas na ficha.</p><p class="fontes"><a href="{{ url_for('analises.cursos') }}">Encontrar meu curso</a></p></li>
-        <li><h2>Estou esperando a chamada</h2><p>Veja as datas e confirme no portal oficial.</p><p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver o calendário e o portal oficial</a><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Consultar chamadas anteriores</a></p></li>
-    </ul>
-    <nav class="ficha-atalhos guia-indice" aria-label="Neste guia">
-        {% for ancora, rotulo, arquivo in secoes.values() %}<a href="#{{ ancora }}">{{ rotulo }}</a>{% endfor %}
-    </nav>
-    {% endif %}
-    {% for chave in ordem %}
-    {% set ancora, rotulo, arquivo = secoes[chave] %}
-    <section id="{{ ancora }}" class="guia-secao" aria-labelledby="guia-titulo-{{ chave }}">
+
+    {% set principal = secao or 'estudos' %}
+    {% set ancora, rotulo, arquivo = secoes[principal] %}
+    <section id="{{ ancora }}" class="guia-secao guia-principal" aria-labelledby="guia-titulo-{{ principal }}">
         {% include arquivo %}
     </section>
-    {% endfor %}
+
+    <section class="guia-recursos" aria-labelledby="guia-titulo-recursos">
+        <h2 id="guia-titulo-recursos">Na sua mochila</h2>
+        <div class="guia-mochila">
+        {% for chave in ordem if chave != principal %}
+        {% set ancora, rotulo, arquivo = secoes[chave] %}
+        <details class="guia-secao" id="{{ ancora }}" name="guia-recursos">
+            <summary>{{ rotulo }}</summary>
+            <div class="guia-recurso">{% include arquivo %}</div>
+        </details>
+        {% endfor %}
+        </div>
+    </section>
+    <aside class="guia-resultado">
+        <p>Já terminou a prova?</p>
+        <form id="comparar-simulado" action="{{ url_for('analises.painel', _anchor='comparar') }}">
+            <input type="hidden" name="ano" value="2025"><button>Comparar meus acertos</button>
+        </form>
+    </aside>
 </main>
 {% endblock %}

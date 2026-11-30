@@ -29,15 +29,10 @@ def rotas(chromium, url):
         )
         assert all(urlsplit(r).netloc == urlsplit(url).netloc for r in rede), rede
         assert not any("/get_" in r or "/search_supabase" in r for r in rede), rede
-        for link in (
-            "Datas do Provão 2026",
-            "Comparar meus acertos",
-            "Nota e calculadora",
-            "Ver chamadas anteriores",
-            "Guias de estudo",
-            "Ler a análise de 30 acertos",
-        ):
-            assert pagina.get_by_role("link", name=link).is_visible()
+        assert pagina.get_by_role("link", name="Abrir provas da minha série").is_visible()
+        assert pagina.get_by_role("button", name="Comparar acertos").is_visible()
+        assert pagina.locator(".home-agenda h2").is_visible()
+        assert pagina.locator(".ferramentas").count() == 0
         pagina.close()
 
     pagina = chromium.new_page(
@@ -45,10 +40,10 @@ def rotas(chromium, url):
         is_mobile=True, has_touch=True, java_script_enabled=False
     )
     pagina.goto(url, wait_until="domcontentloaded")
-    assert pagina.get_by_role("heading", name="Encontre seu curso no Provão Paulista").is_visible()
+    assert pagina.get_by_role("heading", name="Seu curso no Provão Paulista").is_visible()
     pagina.get_by_label("Curso, cidade ou faculdade").fill("USP São Carlos")
     pagina.get_by_role("button", name="Buscar vagas").click()
-    pagina.wait_for_url("**/analises?**")
+    pagina.wait_for_url("**/cursos-e-vagas?**")
     assert urlsplit(pagina.url).fragment == "resultado-ofertas"
     assert parse_qs(urlsplit(pagina.url).query)["q"] == ["USP São Carlos"]
     assert "São Carlos" in pagina.locator("main").inner_text()
