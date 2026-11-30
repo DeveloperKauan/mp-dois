@@ -213,6 +213,8 @@ def dados_desempenho():
 
 
 def dados_ofertas():
+    from ofertas import historico_da_oferta, identificador
+
     busca = texto("q")
     termos = chave(busca).split()
     ordem = op("ordem", ("todas", "primeira"), "todas")
@@ -221,7 +223,13 @@ def dados_ofertas():
         current_app.logger.info("evento=busca_ofertas vazio=%s", not ofertas)
     ultima = max(1, (len(ofertas)+19)//20)
     pagina = max(1, min(request.args.get("pagina", 1, type=int), ultima))
-    return dict(base=ler("ofertas.json"), busca=busca, ordem=ordem, ofertas=ofertas[(pagina-1)*20:pagina*20],
+    recorte = ofertas[(pagina-1)*20:pagina*20]
+    historicos = {}
+    for oferta in recorte:
+        vinculo, linhas = historico_da_oferta(oferta)
+        if linhas:
+            historicos[identificador(oferta)] = (vinculo["semestre"], linhas[-1][0][0])
+    return dict(base=ler("ofertas.json"), busca=busca, ordem=ordem, ofertas=recorte, historicos=historicos,
                 quantidade=len(ofertas), pagina=pagina, ultima=ultima, mudancas=mudancas_preferencia())
 
 

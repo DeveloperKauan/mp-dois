@@ -20,7 +20,7 @@ def verificar(browser, base, largura):
         assert pagina.evaluate("document.documentElement.scrollWidth") == largura, pagina.url
 
     pagina.goto(base)
-    pagina.locator("main").get_by_role("link", name="Da prova à matrícula").click()
+    pagina.locator("main").get_by_role("link", name="Abrir provas da minha série").click()
     conferir("/guia-do-provao")
     if pasta := os.environ.get("PROVAO_JORNADA_ARTEFATOS"):
         pagina.screenshot(path=str(Path(pasta) / f"Guia-{largura}.png"), full_page=True)

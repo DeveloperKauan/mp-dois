@@ -60,13 +60,16 @@ class JornadaTest(unittest.TestCase):
 
     def test_guia_e_ligacoes(self):
         guia = self.client.get("/guia-do-provao")
-        for rota in ("/analises", "/calculadora", "/cursos-e-vagas", "/cursos-e-vagas?aba=chamadas", "#guias-de-estudo", "/provao-2026"):
+        for rota in ("/analises", "/calculadora", "/cursos-e-vagas", "/provao-2026"):
             self.assertIn(f'href="{rota}"', guia.text)
+        self.assertIn('id="guias-de-estudo"', guia.text)
+        self.assertNotIn('class="guia-escolhas"', guia.text)
+        self.assertEqual(guia.text.count('stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/'), 12)
         self.assertIn("/guia-do-provao", self.client.get("/sitemap.xml").text)
         for rota in ("/cartilhas", "/calculadora", "/links", "/vestibulares", "/blog", "/redacoes", "/formulario", "/visualizador_pdf", "/sobre"):
             r = self.client.get(rota, follow_redirects=True)
             self.assertEqual(r.status_code, 200, rota)
-            self.assertIn("Continuar no Meu Provão", r.text, rota)
+            self.assertIn("mp-rodape", r.text, rota)
 
     def test_galeria_so_pede_campos_publicos_exibidos(self):
         banco = MagicMock()

@@ -1,5 +1,5 @@
 {% from "seo_macros.html" import metadados %}
-{% from "caderno_macros.html" import recorte_lapis %}
+{% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -20,10 +20,9 @@
         <section class="intro" aria-labelledby="titulo">
             <div class="largura intro-miolo">
             <div class="intro-texto">
-            <h1 id="titulo">Encontre seu curso no <em>Provão Paulista</em></h1>
-            <p>Veja quantas vagas seu curso oferece e consulte as chamadas anteriores.</p>
-            <form class="busca-curso" method="get" action="{{ url_for('analises.painel') }}#resultado-ofertas">
-                <input type="hidden" name="aba" value="ofertas">
+            <h1 id="titulo">Seu curso no <em>Provão Paulista</em></h1>
+            <p>Veja vagas, chamadas anteriores e o que seus acertos dizem, no mesmo lugar.</p>
+            <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
                 <label for="curso-vagas">Curso, cidade ou faculdade</label>
                 <div class="busca-campo">
                     <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
@@ -50,26 +49,37 @@
         </section>
 
         <div class="largura home-embaixo">
-            <section class="atalhos-home" aria-labelledby="titulo-ferramentas">
-                <h2 id="titulo-ferramentas">Seu próximo passo</h2>
-                <a class="guia-jornada" href="{{ url_for('analises.jornada') }}">Da prova à matrícula</a>
-                <nav class="ferramentas" aria-label="Ferramentas do estudante">
-                    {% for destino, nome in [
-                        (url_for('analises.edicao_atual'), 'Datas do Provão 2026'),
-                        (url_for('analises.painel', aba='desempenho'), 'Comparar meus acertos'),
-                        (url_for('analises.painel', aba='chamadas'), 'Ver chamadas anteriores'),
-                        (url_for('analises.calculadora'), 'Nota e calculadora'),
-                        (url_for('analises.jornada', _anchor='guias-de-estudo'), 'Guias de estudo')
-                    ] %}
-                    <a href="{{ destino }}">{{ nome }}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11m-5-5 5 5-5 5"/></svg></a>
-                    {% endfor %}
-                </nav>
-            </section>
-            <section class="leitura folha-caderno" aria-labelledby="titulo-leitura">
+            <section class="home-comparar folha-caderno" aria-labelledby="titulo-ferramentas">
                 {{ recorte_lapis() }}
-                <h2 id="titulo-leitura"><span>30 acertos.</span> Onde esse resultado ficou?</h2>
-                <p>Na 3ª série de 2025, 30 acertos ficaram no meio da distribuição. Veja quantas provas empataram com essa pontuação.</p>
-                <a href="{{ url_for('analises.materia_30') }}">Ler a análise de 30 acertos</a>
+                <h2 id="titulo-ferramentas">Onde seus acertos ficaram?</h2>
+                <form action="{{ url_for('analises.painel') }}#resultado-acertos">
+                    <label>Ano<select name="ano">{% for a in anos|reverse %}<option>{{ a }}</option>{% endfor %}</select></label>
+                    <label>Série<select name="serie">{% for serie in series|reverse %}<option value="{{ serie }}">{{ serie|replace('EM-', '') }}</option>{% endfor %}</select></label>
+                    <label class="home-acertos">Total de acertos<input type="number" name="acertos" inputmode="numeric" min="0" max="90" required placeholder="Ex.: 30"></label>
+                    <button>Comparar acertos</button>
+                </form>
+                <a class="home-artigo" href="{{ url_for('analises.materia_30') }}">Veja como foi com 30 acertos em 2025</a>
+            </section>
+            <section class="home-agenda" aria-labelledby="titulo-agenda">
+                {% if evento %}
+                <time datetime="{{ evento.inicio.isoformat() }}" class="home-data"><span>{{ evento.inicio.day }}</span> {{ meses[evento.inicio.month-1][:3] }}</time>
+                <div>
+                    <h2 id="titulo-agenda">{{ evento.titulo }}</h2>
+                    <p>{{ evento.texto }}</p>
+                    <a href="{{ url_for('analises.edicao_atual', _anchor=evento.ancora) }}">Ver no calendário</a>
+                </div>
+                {% else %}
+                <div><h2 id="titulo-agenda">Calendário do Provão</h2><p>Veja o cronograma e consulte as listas na Vunesp.</p>
+                    <a href="{{ url_for('analises.edicao_atual') }}">Abrir calendário</a></div>
+                {% endif %}
+            </section>
+            <section class="home-estudar" aria-labelledby="titulo-estudar">
+                {{ colagem_tema('estudo') }}
+                <div>
+                    <h2 id="titulo-estudar">Treine com uma prova de verdade</h2>
+                    <p>Escolha sua série e abra os cadernos na hora. O gabarito fica ao lado.</p>
+                    <a href="{{ url_for('analises.jornada', _anchor='guias-de-estudo') }}">Abrir provas da minha série</a>
+                </div>
             </section>
         </div>
 

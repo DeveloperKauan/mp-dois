@@ -1,0 +1,22 @@
+{% extends "base_pesquisa.html" %}
+{% from "caderno_macros.html" import colagem_tema %}
+{% block titulo %}{{ 'Página não encontrada' if codigo == 404 else 'Página indisponível' }}{% endblock %}
+{% block descricao %}Encontre novamente seu caminho no Meu Provão.{% endblock %}
+{% block canonica %}{% endblock %}
+{% block seo %}<meta name="robots" content="noindex">{% endblock %}
+{% block painel %}
+<main class="research-main mp-erro" tabindex="-1" id="conteudo">
+    <section class="mp-cartaz" aria-labelledby="titulo-erro">
+        <div>
+            <span class="mp-codigo">{{ codigo }}</span>
+            <h1 id="titulo-erro">{{ 'Não encontramos essa página' if codigo == 404 else 'Esta página saiu do ar' }}</h1>
+            <p>{{ 'O endereço pode ter mudado. Volte ao início ou procure seu curso.' if codigo == 404 else 'Tente novamente em instantes. Você também pode voltar ao início.' }}</p>
+        </div>
+        {{ colagem_tema('busca') }}
+    </section>
+    <div class="mp-erro-acoes">
+        <a class="botao" href="{{ url_for('index_page') }}">Voltar ao início</a>
+        {% if codigo == 404 %}<a class="mp-link-acao" href="{{ url_for('analises.cursos') }}">Encontrar meu curso</a>{% endif %}
+    </div>
+</main>
+{% endblock %}

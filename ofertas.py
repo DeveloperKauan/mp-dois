@@ -29,14 +29,22 @@ analises.add_app_template_filter(identificador, "id_oferta")
 def codigo_do_relato():
     return {(o["local"],curso_completo(o)):codigo for codigo,o in catalogo().items()}
 
+def historico_da_oferta(oferta):
+    vinculo = historicos().get(identidade(oferta))
+    if not vinculo:
+        return None, []
+    k = (vinculo["semestre"], vinculo["instituicao"], vinculo["codigo"])
+    item = indice_chamadas().get(k)
+    return vinculo, sorted(item[2].items()) if item else []
+
+
 @analises.route("/ofertas/2026/<codigo>", methods=("GET", "POST"))
 def ficha(codigo):
     o = catalogo().get(codigo)
     if o is None:
         abort(404)
-    vinculo = historicos().get(identidade(o))
-    item = indice_chamadas().get((vinculo["semestre"], vinculo["instituicao"], vinculo["codigo"])) if vinculo else None
-    current_app.logger.info("evento=ficha_aberta historico=%s", bool(item))
+    vinculo, linhas = historico_da_oferta(o)
+    current_app.logger.info("evento=ficha_aberta historico=%s", bool(linhas))
     estado = estado_view(codigo=texto("codigo_chamada", 24))
     notas = ler("notas_relatadas_faixas.json")
     escolhas_faixa = notas["calculo_estimativas"]["faixas"]
@@ -47,10 +55,16 @@ def ficha(codigo):
     if estado.get("codigo"):
         acao_estado["codigo_chamada"] = estado["codigo"]
     acao_retorno = url_for("analises.ficha", codigo=codigo, _anchor="meu-resultado", **acao_estado)
-    pagina = render_template("ficha.html", o=o, codigo=codigo, vinculo=vinculo, faixa_simulada=faixa_simulada,
-                             linhas=sorted(item[2].items()) if item else [],
+    parcial = request.method == "POST" and request.headers.get("X-Meu-Provao") == "retorno"
+    por_chamada = {}
+    if parcial:
+        for (chamada, _grupo), quantidade in linhas:
+            por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
+    pagina = render_template("retorno_curso.html" if parcial else "ficha.html",
+                             o=o, codigo=codigo, vinculo=vinculo, faixa_simulada=faixa_simulada,
+                             linhas=linhas, por_chamada=por_chamada,
                              rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,
-                             estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno,
+                             estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno, parcial=parcial,
                              referencias=referencias_boletim(notas["boletim_relatos"]))
     if request.method == "POST":
         resposta = make_response(pagina)

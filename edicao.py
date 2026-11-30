@@ -1,6 +1,7 @@
 from calendar import Calendar, MONDAY
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from flask import render_template
 
@@ -72,6 +73,11 @@ DATAS = (
            "Escolha de uma opção para a lista de chamada, conforme as regras do edital.",
            date(2027, 2, 14)),
 )
+
+def proxima_data(hoje=None):
+    hoje = hoje if hoje is not None else datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+    return next((evento for evento in DATAS if (evento.fim or evento.inicio) >= hoje), None)
+
 
 SEM_DIA = (
     ("2027-03", "Março de 2027", "Previsão de abertura do portal de escolhas para o segundo semestre."),

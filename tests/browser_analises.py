@@ -16,10 +16,9 @@ def testar(browser, url, largura):
         assert largura_atual <= largura, (p.url, largura_atual, largura)
 
     p.goto(url)
-    p.get_by_role("link", name="Comparar meus acertos").click()
-    p.get_by_label("Ano da prova").select_option("2025")
-    p.get_by_role("combobox", name="Série", exact=True).select_option("EM-3ª série")
-    p.get_by_label("Seus acertos").fill("30")
+    p.locator(".home-comparar select[name=ano]").select_option("2025")
+    p.locator(".home-comparar select[name=serie]").select_option("EM-3ª série")
+    p.get_by_label("Total de acertos").fill("30")
     p.get_by_role("button", name="Comparar acertos").click()
     expect(p.get_by_text("47,45%")).to_be_visible()
     assert urlsplit(p.url).fragment == "resultado-acertos"
@@ -39,7 +38,7 @@ def testar(browser, url, largura):
         assert n == 310314
         p.go_back()
 
-    p.get_by_role("navigation", name="O Provão em dados").get_by_role("link", name="Cursos e vagas").click()
+    p.get_by_role("link", name="Ver cursos e vagas", exact=True).click()
     p.get_by_label("Curso, cidade ou instituição").fill("Estatística São Carlos")
     p.get_by_role("button", name="Buscar cursos").click()
     assert urlsplit(p.url).fragment == "resultado-ofertas"
