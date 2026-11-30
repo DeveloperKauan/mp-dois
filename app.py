@@ -15,7 +15,7 @@ CORS(app, origins=[
 ])
 
 # ── Carregamento do JSON para sugestões ──────────────────────────────────────
-JSON_FILE_PATH = 'output_multi_sheet.json'
+JSON_FILE_PATH = os.path.join(app.root_path, 'output_multi_sheet.json')
 
 def load_json_data():
     try:
@@ -31,7 +31,7 @@ def load_json_data():
 json_data_for_suggestions = load_json_data()
 
 # ── Sugestões de autocomplete ────────────────────────────────────────────────
-SUGGESTIONS_JSON_PATH = 'suggestions_data.json'
+SUGGESTIONS_JSON_PATH = os.path.join(app.root_path, 'suggestions_data.json')
 suggestions_data = {}
 try:
     with open(SUGGESTIONS_JSON_PATH, 'r', encoding='utf-8') as f:
@@ -49,6 +49,9 @@ SUPABASE_KEY: str = os.environ.get("SUPABASE_ANON_KEY",
 supabase_client: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 # ── Páginas ───────────────────────────────────────────────────────────────────
+from analises import analises
+app.register_blueprint(analises)
+
 @app.route('/')
 def index_page():
     return render_template('index.html')
@@ -355,8 +358,8 @@ def redacao_monitor_listar():
     try:
         body  = request.get_json()
         senha = body.get('senha', '')
-        MONITOR_SENHA = os.environ.get('MONITOR_SENHA', 'meuprovao2025')
-        if senha != MONITOR_SENHA:
+        MONITOR_SENHA = os.environ.get('MONITOR_SENHA')
+        if not MONITOR_SENHA or senha != MONITOR_SENHA:
             return jsonify({'error': 'Senha incorreta.'}), 403
 
         status_filtro = body.get('status')  # opcional
@@ -382,8 +385,8 @@ def redacao_corrigir():
     try:
         body  = request.get_json()
         senha = body.get('senha', '')
-        MONITOR_SENHA = os.environ.get('MONITOR_SENHA', 'meuprovao2025')
-        if senha != MONITOR_SENHA:
+        MONITOR_SENHA = os.environ.get('MONITOR_SENHA')
+        if not MONITOR_SENHA or senha != MONITOR_SENHA:
             return jsonify({'error': 'Senha incorreta.'}), 403
 
         redacao_id = body.get('id')
@@ -451,8 +454,8 @@ def redacao_publicar_seed():
     try:
         body  = request.get_json()
         senha = body.get('senha', '')
-        MONITOR_SENHA = os.environ.get('MONITOR_SENHA', 'meuprovao2025')
-        if senha != MONITOR_SENHA:
+        MONITOR_SENHA = os.environ.get('MONITOR_SENHA')
+        if not MONITOR_SENHA or senha != MONITOR_SENHA:
             return jsonify({'error': 'Senha incorreta.'}), 403
 
         redacoes = body.get('redacoes', [])
