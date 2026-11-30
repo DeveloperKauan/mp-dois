@@ -59,7 +59,7 @@
                         (url_for('analises.painel', aba='desempenho'), 'Comparar meus acertos'),
                         (url_for('analises.painel', aba='chamadas'), 'Ver chamadas anteriores'),
                         (url_for('analises.calculadora'), 'Nota e calculadora'),
-                        (url_for('analises.cartilhas'), 'Guias de estudo')
+                        (url_for('analises.jornada', _anchor='guias-de-estudo'), 'Guias de estudo')
                     ] %}
                     <a href="{{ destino }}">{{ nome }}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11m-5-5 5 5-5 5"/></svg></a>
                     {% endfor %}

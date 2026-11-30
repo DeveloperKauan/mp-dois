@@ -1,23 +1,16 @@
-{% extends "base_pesquisa.html" %}
-{% block titulo %}Leituras sobre o Provão Paulista{% endblock %}
-{% block descricao %}Entenda acertos, vagas, concorrência e listas de convocação do Provão Paulista com as análises do Meu Provão.{% endblock %}
-{% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
-  <header class="research-hero">
-    <h1>Leituras do Meu Provão</h1>
+<header class="research-hero">
+    <h2 id="guia-titulo-leituras">Leituras do Meu Provão</h2>
     <p class="abertura">O que as provas e as listas mostram, e o que não dá para concluir com esses dados.</p>
   </header>
   <section class="folha-caderno leitura-destaque">
-    <h2><a href="{{ url_for('analises.materia_30') }}">Fiz 30 acertos. Onde esse resultado ficou?</a></h2>
+    <h3><a href="{{ url_for('analises.materia_30') }}">Fiz 30 acertos. Onde esse resultado ficou?</a></h3>
     <p>A 3ª série de 2025 ajuda a entender por que quem ficou na mediana não tem exatamente metade das provas abaixo e metade acima.</p>
   </section>
   <section>
-    <h2>Da escolha do curso à chamada</h2>
+    <h3>Da escolha do curso à chamada</h3>
     <dl class="agenda">
       <div><dt><a href="{{ url_for('analises.cursos', leitura='ranking') }}#ranking-escolhas">Primeira opção e escolhas por vaga</a></dt><dd>Entenda como muda a ordem dos cursos quando entram as quatro escolhas e por que ofertas com poucas vagas pedem cuidado.</dd></div>
       <div><dt><a href="{{ url_for('analises.cursos', q='Medicina') }}">Onde pesquisar Medicina</a></dt><dd>Confira campus, turno e vagas na ficha. O número de escolhas por vaga não estima sua chance de passar.</dd></div>
-      <div><dt><a href="{{ url_for('analises.listas') }}">Como ler as chamadas antigas</a></dt><dd>Procure curso e semestre nas listas de 2025 para ingresso em 2026. Convocação não é matrícula nem nota de corte.</dd></div>
+      <div><dt><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Como ler as chamadas antigas</a></dt><dd>Procure curso e semestre nas listas de 2025 para ingresso em 2026. Convocação não é matrícula nem nota de corte.</dd></div>
     </dl>
   </section>
-</main>
-{% endblock %}

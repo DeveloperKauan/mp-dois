@@ -10,51 +10,76 @@
 ]}|tojson }}</script>
 {% endblock %}
 {% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
-<nav aria-label="Caminho até este curso" class="fontes"><a href="{{ url_for('index_page') }}">Início</a><a href="{{ url_for('analises.cursos', **estado) }}#resultado-ofertas">Voltar aos cursos</a></nav>
-<header class="research-hero"><h1>{{ o.curso }}</h1><p>{{ o.local }} · {{ o.turno }}<br>{{ o.campus }}</p>
-<nav class="ficha-atalhos" aria-label="Nesta oferta">
-<a href="#vagas">Vagas e escolhas</a><a href="#notas">Notas e corte</a><a href="#historico">Chamadas anteriores</a>
-</nav>
-</header>
-<section id="vagas"><h2>Vagas e escolhas</h2><p>Provão 2026, para ingresso no 1º semestre de 2027.</p>
-<dl class="metricas"><div><dt>Vagas</dt><dd>{{ o.vagas }}</dd></div><div><dt>Primeiras opções</dt><dd>{{ o.opcoes[0]|br }}</dd></div><div><dt>Escolhas ao todo</dt><dd>{{ o.opcoes|sum|br }}</dd></div></dl>
-{% if o.vagas %}<p>Foram <strong>{{ (o.opcoes[0]/o.vagas)|br(1) }}</strong> primeiras opções por vaga. Contando as quatro opções, foram <strong>{{ (o.opcoes|sum/o.vagas)|br(1) }}</strong> escolhas por vaga. Isso não indica a chance de entrar.</p>{% endif %}
-<p class="nota"><a href="https://alunoon.com.br/provao/">Alunoon</a>. {{ fonte }}</p></section>
-
-<section id="notas">
-<h2>Notas e corte</h2>
 {% set prova = contexto_prova() %}
-{% if prova %}<p>Você trouxe <strong>{{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}</strong>. Isso não é a nota do boletim e não pode ser comparado diretamente a um corte.</p>{% endif %}
-<p><strong>Não temos nota de corte oficial verificada para esta oferta.</strong> As listas anteriores não publicam notas, e a menor nota relatada por um aprovado não é a nota de corte.</p>
-<details>
-  <summary>O que encontramos nas notas de 2026?</summary>
-  <p>O Meu Provão recebeu {{ auditoria_notas.total_com_nota_numerica }} relatos com nota numérica da prova de {{ auditoria_notas.prova }}, para ingresso em {{ auditoria_notas.ingresso }}. Ao separar por instituição, curso, campus, turno e semestre, a maior amostra tinha {{ auditoria_notas.maior_celula_por_oferta_e_semestre[0] }} relatos. Isso não basta para comparar sua nota com segurança.</p>
-  <p class="fontes"><a href="{{ url_for('static', filename='pesquisa/relatos_auditoria.json') }}">Baixar apenas as contagens (JSON)</a></p>
-</details>
-<p class="fontes">
-    <a href="{{ url_for('analises.calculadora', **prova) }}">Entender como a nota oficial é calculada</a>
-    {% if prova %}<a href="{{ url_for('analises.painel', **prova) }}#resultado-acertos">Voltar à minha comparação de acertos</a>{% endif %}
-</p>
-</section>
+<main tabindex="-1" id="conteudo" class="research-main ficha-decisao">
+    <nav aria-label="Caminho até este curso" class="ficha-voltar"><a href="{{ url_for('analises.cursos', **estado) }}#resultado-ofertas">‹ Voltar aos cursos</a></nav>
+    <section id="vagas" class="ficha-cartao" aria-labelledby="titulo-curso">
+        <header class="ficha-capa">
+            <p class="ficha-campus">{{ o.local }} <span>·</span> {{ o.turno }}</p>
+            <h1 id="titulo-curso">{{ o.curso }}</h1>
+            <p>{{ o.campus }}</p>
+            <p class="ficha-edicao">{{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} · 1º semestre de 2027</p>
+        </header>
+        <dl class="ficha-numeros">
+            <div class="ficha-celula">
+                <dt>Notas aproximadas</dt>
+                <dd><a href="{{ url_for('analises.calculadora', modo='final') }}#relatos">Ver relatos de 2025</a></dd>
+                <dd class="ficha-legenda">{% if faixa_simulada %}Sua simulação: {% if faixa_simulada.de == 0 %}abaixo de {{ faixa_simulada.ate }}{% elif faixa_simulada.ate == 100 %}{{ faixa_simulada.de }} a 100{% else %}{{ faixa_simulada.de }} a menos de {{ faixa_simulada.ate }}{% endif %}{% else %}Amostra geral, sem corte por curso{% endif %}</dd>
+            </div>
+            <div class="ficha-celula">
+                <dt>Escolhas por vaga</dt>
+                <dd><strong>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</strong></dd>
+                <dd class="ficha-legenda">{% if o.vagas %}{{ (o.opcoes[0]/o.vagas)|br(1) }} se contar só a 1ª opção{% else %}Não há razão sem vagas{% endif %}</dd>
+            </div>
+            <div class="ficha-celula">
+                <dt>Chamadas anteriores</dt>
+                <dd><a href="#historico">{{ linhas[-1][0][0] ~ 'ª chamada' if linhas else 'Sem vínculo confirmado' }}</a></dd>
+                <dd class="ficha-legenda">Prova de 2025 · ingresso em 2026</dd>
+            </div>
+            <div class="ficha-celula">
+                <dt>Chances de passar</dt>
+                <dd><strong>Não estimadas</strong></dd>
+                <dd class="ficha-legenda">Escolhas não são chance</dd>
+            </div>
+        </dl>
+    </section>
 
-<section id="historico"><h2>Chamadas anteriores</h2>
-{% if linhas %}
-<p>A última lista consultada em que esta oferta aparece é a <strong>{{ linhas[-1][0][0] }}ª chamada</strong> do {{ vinculo.semestre }}º semestre de 2026. Código {{ vinculo.instituicao }} {{ vinculo.codigo }}. É o resultado da prova de 2025.</p>
-<table><thead><tr><th scope="col">Chamada</th><th scope="col">Grupo</th><th scope="col">Convocações</th></tr></thead>
-<tbody>{% for (ch,g),n in linhas %}<tr><td>{{ ch }}ª</td><td>{{ g }}</td><td>{{ n|br }}</td></tr>{% endfor %}</tbody></table>
-<p class="nota">Uma pessoa pode aparecer mais de uma vez. Convocação não é matrícula nem nota de corte.</p>
-{% else %}<p>Ainda falta confirmar quais chamadas antigas são deste curso, neste campus e turno.</p>{% endif %}
-{% if linhas %}
-<a href="{{ painel_url('chamadas',oferta='',instituicao=vinculo.instituicao,codigo=vinculo.codigo,semestre=vinculo.semestre,grupo='') }}#chamadas">Abrir listas desta oferta</a>
-{% else %}
-<a href="{{ painel_url('chamadas',instituicao='',codigo='',semestre='',grupo='',oferta=o.local.split(' · ')[0]+' '+o.curso.split(' (')[0]) }}#chamadas">Pesquisar nas listas por nome</a>
-{% endif %}
-</section>
-<section>
-<h2>Acompanhar esta edição</h2>
-<p>Confirme sua classificação e o prazo de matrícula na Vunesp. O histórico acima não substitui a lista oficial.</p>
-<p class="fontes"><a class="botao" href="{{ url_for('analises.edicao_atual') }}">Ver datas e portal da Vunesp</a><a href="{{ url_for('links_page',correcao=codigo) }}">Comunicar um erro nesta oferta</a></p>
-</section>
+    <div class="ficha-paineis">
+        <section id="notas" class="ficha-notas" aria-labelledby="titulo-notas">
+            <h2 id="titulo-notas">Onde minha nota entra?</h2>
+            {% if faixa_simulada %}<p>A faixa que você trouxe é da <strong>simulação de 2025</strong>. Ela não representa uma nota para entrar neste curso.</p>{% elif prova %}
+            <div class="ficha-seu-resultado"><strong>{{ prova.acertos }} acertos</strong><span>{{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}</span></div>
+            <p>Esse total não é a nota do boletim. Veja o que seus acertos significam entre provas da mesma série.</p>
+            {% else %}
+            <p>Se você tem só o total de acertos, comece pela sua série. A nota do boletim também leva em conta outras provas e a redação.</p>
+            {% endif %}
+            <p><strong>Não temos nota de corte oficial verificada para esta oferta.</strong> Os relatos de aprovados são uma referência histórica, não um corte.</p>
+            <a class="botao" href="{{ url_for('analises.calculadora', modo='final') }}#simular-nota">Simular minha nota de 2025</a>
+            <p class="ficha-link"><a href="{{ url_for('analises.painel', **prova) }}{% if prova %}#resultado-acertos{% endif %}">{{ 'Voltar à minha comparação de acertos' if prova else 'Comparar meus acertos' }}</a></p>
+        </section>
+
+        <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">
+            <h2 id="titulo-historico">Até onde chegou a chamada?</h2>
+            {% if linhas %}
+            <p class="ficha-ultima"><strong>{{ linhas[-1][0][0] }}ª chamada</strong><span>Prova de 2025 · {{ vinculo.semestre }}º semestre de 2026</span></p>
+            <details>
+                <summary>Ver convocações por grupo</summary>
+                <p class="nota">Oferta {{ vinculo.instituicao }} {{ vinculo.codigo }}. A mesma pessoa pode aparecer em mais de uma lista.</p>
+                <table><thead><tr><th scope="col">Chamada</th><th scope="col">Grupo</th><th scope="col">Convocações</th></tr></thead>
+                <tbody>{% for (ch,g),n in linhas %}<tr><td>{{ ch }}ª</td><td>{{ g }}</td><td>{{ n|br }}</td></tr>{% endfor %}</tbody></table>
+            </details>
+            <p class="ficha-link"><a href="{{ painel_url('chamadas',oferta='',instituicao=vinculo.instituicao,codigo=vinculo.codigo,semestre=vinculo.semestre,grupo='') }}#chamadas">Abrir listas desta oferta</a></p>
+            {% else %}
+            <p>Ainda falta confirmar se os registros antigos são do mesmo campus e turno. Isso não quer dizer que o curso não convocou.</p>
+            <p class="ficha-link"><a href="{{ painel_url('chamadas',instituicao='',codigo='',semestre='',grupo='',oferta=o.local.split(' · ')[0]+' '+o.curso.split(' (')[0]) }}#chamadas">Pesquisar nas listas por nome</a></p>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="ficha-proximo" aria-labelledby="titulo-proximo">
+        <div><h2 id="titulo-proximo">Acompanhe sua convocação</h2><p>Seu resultado e o prazo de matrícula ficam na Vunesp.</p></div>
+        <a class="botao" href="{{ url_for('analises.edicao_atual') }}">Ver datas e portal da Vunesp</a>
+    </section>
+    <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a><a href="{{ url_for('links_page',correcao=codigo) }}">Comunicar um erro</a></p>
 </main>
 {% endblock %}

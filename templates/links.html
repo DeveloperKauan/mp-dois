@@ -1,20 +1,15 @@
-{% extends "base_pesquisa.html" %}
-{% block titulo %}Canais de apoio e links úteis{% endblock %}
-{% block descricao %}Encontre o portal oficial do Provão Paulista, guias de estudo e o perfil público do Meu Provão.{% endblock %}
-{% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
-    <section class="painel">
-        <h1>Onde tirar dúvidas do Provão</h1>
+<section class="painel">
+        <h2 id="guia-titulo-apoio">Onde tirar dúvidas do Provão</h2>
         <p class="abertura">Use a Vunesp para seu resultado e os canais do Meu Provão para dúvidas sobre as nossas ferramentas.</p>
         {% if correcao %}
-        <h2>Corrigir dados de uma oferta</h2>
+        <h3>Corrigir dados de uma oferta</h3>
         <p>{{ correcao.curso }} · {{ correcao.local }} · {{ correcao.turno }}.</p>
         <p>Ao falar com o projeto, indique a oferta e a fonte oficial que encontrou. Não envie dados de estudantes.</p>
         {% endif %}
         <dl class="agenda">
             <div><dt><a href="https://provaopaulistaseriado.vunesp.com.br/">Portal da Vunesp</a></dt>
                 <dd>Área do estudante, edital, resultados e chamadas oficiais.</dd></div>
-            <div><dt><a href="{{ url_for('analises.cartilhas') }}">Guias de estudo</a></dt>
+            <div><dt><a href="{{ url_for('analises.jornada', _anchor='guias-de-estudo') }}">Guias de estudo</a></dt>
                 <dd>Materiais e ferramentas para entender a prova e se preparar.</dd></div>
             <div><dt><a href="https://www.instagram.com/meuprovao">Instagram do Meu Provão</a></dt>
                 <dd>Perfil público do projeto.</dd></div>
@@ -24,5 +19,3 @@
             {% endif %}
         </dl>
     </section>
-</main>
-{% endblock %}

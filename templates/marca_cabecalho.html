@@ -12,13 +12,10 @@
                     {% for destino, nome in [
                         ('analises.jornada', 'Da prova à matrícula'),
                         ('analises.cursos', 'Cursos e vagas'), ('analises.painel', 'Comparar acertos'),
-                        ('analises.listas', 'Chamadas anteriores'), ('analises.calculadora', 'Calculadora'),
-                        ('analises.cartilhas', 'Guias de estudo'), ('redacoes_page', 'Redações'),
-                        ('vestibulares_page', 'Vestibulares'), ('blog_page', 'Blog'),
-                        ('sobre_page', 'Sobre o projeto'), ('links_page', 'Links úteis')
+                        ('analises.listas', 'Chamadas anteriores'), ('analises.calculadora', 'Calculadora')
                     ] %}
-                    {% set atual = pagina_canonica|default(request.endpoint) %}
-                    <li><a href="{{ url_for(destino) }}"{% if atual == destino %} aria-current="page"{% endif %}>{{ nome }}</a></li>
+                    {% set atual = 'analises.listas' if aba|default('') == 'chamadas' else pagina_canonica|default(request.endpoint) %}
+                    <li><a href="{{ url_for('analises.cursos', aba='chamadas') if destino == 'analises.listas' else url_for(destino) }}"{% if atual == destino %} aria-current="page"{% endif %}>{{ nome }}</a></li>
                     {% endfor %}
                 </ul>
             </details>

@@ -37,7 +37,8 @@ def verificar(browser, base, largura):
     pagina.get_by_role("link", name="Estatística e Ciência de Dados (Bacharelado)", exact=True).click()
     conferir()
     assert parse_qs(urlsplit(pagina.url).query)["acertos"] == ["30"]
-    expect(pagina.locator("#notas")).to_contain_text("30 acertos na 3ª série de 2025")
+    expect(pagina.locator("#notas")).to_contain_text("30 acertos")
+    expect(pagina.locator("#notas")).to_contain_text("3ª série de 2025")
     expect(pagina.locator("#notas")).to_contain_text("Não temos nota de corte oficial verificada")
     expect(pagina.locator("#historico")).to_contain_text("3ª chamada")
     expect(pagina.locator("#vagas")).to_contain_text("1º semestre de 2027")
@@ -49,6 +50,21 @@ def verificar(browser, base, largura):
     expect(pagina.get_by_role("link", name="Abrir a área do estudante na Vunesp")).to_have_attribute(
         "href", "https://provaopaulistaseriado.vunesp.com.br/aluno"
     )
+    aliases = (
+        ("/cartilhas#provas", "estudos", "provas"),
+        ("/vestibulares#panel-fuvest", "vestibulares", "panel-fuvest"),
+        ("/visualizador_pdf#edicao-2025", "edital", "edicao-2025"),
+        ("/redacoes?vestibular=provao&ano=2025#galeria", "redacao", "galeria"),
+    )
+    for antiga, secao, ancora in aliases:
+        assert pagina.goto(base + antiga).ok, antiga
+        conferir("/guia-do-provao")
+        destino = urlsplit(pagina.url)
+        assert destino.fragment == ancora, pagina.url
+        assert parse_qs(destino.query)["secao"] == [secao], pagina.url
+        expect(pagina.locator("#" + ancora)).to_be_visible()
+    assert parse_qs(destino.query)["ano"] == ["2025"]
+    assert parse_qs(destino.query)["vestibular"] == ["provao"]
     assert all(r.netloc == base_host for r in rede), rede
     pagina.close()
 

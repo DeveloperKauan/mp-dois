@@ -19,7 +19,7 @@
 <section class="app-hero"><div class="hero-copy"><h1>Compartilhe sua nota de aprovado</h1><p>Consulte a nota final do seu boletim. O projeto guarda o relato para pesquisa. Não publicamos sua nota individual.</p></div></section>
 <section class="card-style research-form"><form id="dataForm" method="post">
 {% if request.args.get('enviado')=='1' %}<p role="status">Relato enviado. <a href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a>.</p>{% endif %}{% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
-<p>Não informe CPF, RA, senha ou link para o boletim. Para pedir a retirada do relato, use os <a href="{{ url_for('links_page') }}">canais do projeto</a>.</p>
+<p>Não informe CPF, RA, senha ou link para o boletim. Para pedir a retirada do relato, use os <a href="{{ url_for('analises.jornada', _anchor='apoio') }}">canais do projeto</a>.</p>
 <label>Nome para conferência interna<input required name="nome" maxlength="160" value="{{ request.form.get('nome','') }}"></label>
 <label>Buscar na lista de ofertas<input type="search" id="reduzirLista" placeholder="Ex.: Engenharia Guaratinguetá"></label><label>Oferta de curso<select required name="oferta"><option value="">Selecione curso, campus e turno</option>{% for id,(ies,curso) in pares.items() %}<option value="{{ id }}" {{ 'selected' if id==escolha }}>{{ ies }} · {{ curso }}{{ ' (histórico)' if id.startswith('legado-') }}</option>{% endfor %}</select></label>
 {% for campo,titulo,opcoes in [('grupo','Grupo',['A','B','C']),('cota','Modalidade',cotas),('ano','Ano de ingresso',['2024','2025','2026','2027']),('semestre','Semestre',semestres),('chamada','Chamada',chamadas)] %}

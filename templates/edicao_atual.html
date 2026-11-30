@@ -28,10 +28,10 @@
                 <p>Abra a <a href="{{ area }}">área do estudante na Vunesp</a> para consultar seu resultado quando sair. Veja as listas de convocação no <a href="{{ portal }}">portal oficial</a>. O Meu Provão não pede suas credenciais da Vunesp.</p>
             </details>
             <details><summary>Como sei qual é meu grupo?</summary>
-                <p>O grupo depende da sua rede de ensino e da sua trajetória escolar. Confira a seção 4 do edital e veja o <a href="{{ url_for('vestibulares_page') }}#panel-provao">resumo dos grupos A, B e C</a>.</p>
+                <p>O grupo depende da sua rede de ensino e da sua trajetória escolar. Confira a seção 4 do edital e veja o <a href="{{ url_for('analises.jornada', _anchor='panel-provao') }}">resumo dos grupos A, B e C</a>.</p>
             </details>
             <details><summary>Não fui chamado na primeira lista. O que faço?</summary>
-                <p>Continue conferindo as listas oficiais nas datas acima e veja as regras de matrícula e de espera. As <a href="{{ url_for('analises.listas') }}">chamadas anteriores</a> mostram o que aconteceu no passado, não se uma vaga vai abrir agora.</p>
+                <p>Continue conferindo as listas oficiais nas datas acima e veja as regras de matrícula e de espera. As <a href="{{ url_for('analises.cursos', aba='chamadas') }}">chamadas anteriores</a> mostram o que aconteceu no passado, não se uma vaga vai abrir agora.</p>
             </details>
             <details><summary>Fiz a prova, mas não escolhi curso a tempo. E agora?</summary>
                 <p>Fazer a prova não substitui registrar suas escolhas. Sem registro dentro do prazo, você não concorre às vagas do 1º semestre de 2027. Consulte o edital e a Vunesp antes de contar com uma etapa posterior.</p>

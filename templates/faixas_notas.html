@@ -1,0 +1,12 @@
+{% macro faixas_notas(serie, atual=none) -%}
+<div class="faixas-notas">
+{% for faixa in serie.faixas %}
+{% set destacada = atual == loop.index0 %}
+<div class="faixa-nota{% if destacada %} faixa-nota-sua{% endif %}">
+    <span class="faixa-rotulo">{% if faixa.de == 0 %}Abaixo de {{ faixa.ate }}{% elif faixa.ate == 100 %}{{ faixa.de }} a 100{% else %}{{ faixa.de }} a menos de {{ faixa.ate }}{% endif %}</span>
+    <span class="faixa-quantidade">{{ faixa.n }}{% if destacada %}<strong>Sua faixa</strong>{% endif %}</span>
+    <div class="faixa-trilho" aria-hidden="true"><span style="--parte:{{ (100 * faixa.n / serie.n)|round(1) }}%"></span></div>
+</div>
+{% endfor %}
+</div>
+{%- endmacro %}

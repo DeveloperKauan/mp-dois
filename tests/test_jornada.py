@@ -45,8 +45,11 @@ class JornadaTest(unittest.TestCase):
         qs = parse_qs(urlsplit(destino.replace("&amp;", "&")).query)
         self.assertEqual(qs["ano"], ["2025"])
         r = self.client.get("/ofertas/2026/"+codigo, query_string=filtros)
-        self.assertIn("30 acertos na 3ª série de 2025", r.text)
-        self.assertIn("não pode ser comparado diretamente a um corte", r.text)
+        self.assertIn("30 acertos", r.text)
+        self.assertIn("3ª série de 2025", r.text)
+        self.assertIn("Esse total não é a nota do boletim", r.text)
+        self.assertIn("Chances de passar", r.text)
+        self.assertIn("Não estimadas", r.text)
         self.assertIn("55071/4", r.text)
         self.assertIn("Ver datas e portal da Vunesp", r.text)
         self.assertEqual(r.headers["X-Robots-Tag"], "noindex")
@@ -58,11 +61,11 @@ class JornadaTest(unittest.TestCase):
 
     def test_guia_e_ligacoes(self):
         guia = self.client.get("/guia-do-provao")
-        for rota in ("/analises", "/calculadora", "/cursos-e-vagas", "/chamadas-anteriores", "/cartilhas", "/provao-2026"):
+        for rota in ("/analises", "/calculadora", "/cursos-e-vagas", "/cursos-e-vagas?aba=chamadas", "#guias-de-estudo", "/provao-2026"):
             self.assertIn(f'href="{rota}"', guia.text)
         self.assertIn("/guia-do-provao", self.client.get("/sitemap.xml").text)
         for rota in ("/cartilhas", "/calculadora", "/links", "/vestibulares", "/blog", "/redacoes", "/formulario", "/visualizador_pdf", "/sobre"):
-            r = self.client.get(rota)
+            r = self.client.get(rota, follow_redirects=True)
             self.assertEqual(r.status_code, 200, rota)
             self.assertIn("Continuar no Meu Provão", r.text, rota)
 
@@ -89,12 +92,12 @@ class JornadaTest(unittest.TestCase):
                 r = self.client.post(rota, json={"texto": "marcador sintético"})
                 self.assertEqual(r.status_code, 503)
                 self.assertNotIn("marcador sintético", r.text)
-                self.assertEqual(r.json["guia"], "/redacoes")
+                self.assertEqual(r.json["guia"], "/guia-do-provao#redacao")
             banco.table.assert_not_called()
-        pagina = self.client.get("/redacoes")
+        pagina = self.client.get("/guia-do-provao")
         self.assertIn("Abrir checklist de revisão", pagina.text)
         self.assertNotIn("noindex", pagina.headers.get("X-Robots-Tag", ""))
-        filtro = self.client.get("/redacoes?vestibular=provao")
+        filtro = self.client.get("/redacoes?vestibular=provao", follow_redirects=True)
         self.assertEqual(filtro.headers["X-Robots-Tag"], "noindex")
 
     def test_limites_e_denominadores(self):

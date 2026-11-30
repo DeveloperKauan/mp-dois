@@ -52,3 +52,9 @@ Rode `python pesquisa/auditar_disciplinas.py ANO arquivo.zip` para cruzar acerto
 Em 2023 e 2024 os percentuais das matérias aplicadas são compatíveis com a composição publicada. Em 2025 encontramos três diferenças: na 2ª série os pares de Matemática são compatíveis com 17 (18 previstos no edital) e os de Geografia com 7 (8 previstos); na 3ª, os de Biologia são compatíveis com 6 (8 previstas). Não inferimos a causa. A edição de 2025 continua com 90 itens nominais, mas a soma dos divisores implícitos dos campos objetivos é 88 na 2ª e na 3ª série. Isso não altera a mediana de 30 na 3ª: a distribuição já foi calculada somando os acertos tal como aparecem no CSV. Não recalculamos o percentual usando a composição nominal, nem usamos esses divisores como regra da nota oficial. Comparamos acertos de forma condicional à série e ao ano.
 
 O dado `redacao` nesta base vai de 0 a 10 nas três edições analisadas. Mantenha explícita a diferença entre a escala numérica do campo Seduc e a escala 0–20 usada na estimativa comunitária histórica. Não converta uma na outra sem fonte sobre a escala e o cálculo.
+
+### Faixas das notas relatadas e das estimativas
+
+`gerar_histogramas_relato.py` lê somente cinco campos numéricos da exportação privada das duas abas da planilha de notas para ingresso em 2026. Use `openpyxl` e rode `python pesquisa/gerar_histogramas_relato.py EXPORTACAO_PRIVADA.xlsx --retrato 2026-11-30` em ambiente autorizado. Não copie a planilha ao Git; somente o JSON agregado em `static/pesquisa/notas_relatadas_faixas.json` pode ser publicado.
+
+A grade de dez pontos é fundida até que cada categoria tenha dez ou mais relatos. Os grupos são não sobrepostos e não permitem filtros por curso. As notas autodeclaradas de boletim e as estimativas feitas pelo Meu Provão ficam em séries distintas; só a segunda é comparada com o cálculo da tela.

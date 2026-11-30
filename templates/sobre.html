@@ -168,7 +168,30 @@
     </section>
 
     <section class="card-style"><h2>Créditos do site</h2><p>Kauan Yuri e a equipe de voluntários do Meu Provão.</p></section>
-    <section class="card-style"><h2>De onde vêm os dados?</h2><p>Desempenho usa os microdados da Seduc-SP. Ofertas usam as escolhas publicadas pelo Alunoon, atribuídas à Vunesp. Convocações vêm das listas oficiais. Notas enviadas pela comunidade são relatos voluntários.</p><p><a href="/analises">Consultar dados e fontes</a> · <a href="/links">Pedir uma correção à equipe</a></p></section>
+    <section id="fontes" class="sobre-page-content" aria-labelledby="titulo-fontes">
+      <div class="sobre-section">
+        <h2 id="titulo-fontes">Fontes e método</h2>
+        <details><summary>Acertos nas provas de 2023 a 2025</summary>
+          <p>Usamos os microdados da Seduc-SP. A comparação considera a mesma série e edição, com presença nos dois dias e campos de acertos preenchidos. O número de acertos não é a nota oficial de ingresso.</p>
+          <p><a href="https://dados.educacao.sp.gov.br/dataset/microdados-de-alunos-do-sistema-de-avalia%C3%A7%C3%A3o-de-rendimento-escolar-do-estado-de-s%C3%A3o-paulo">Microdados da Seduc-SP</a></p>
+        </details>
+        <details><summary>Vagas, escolhas e chamadas</summary>
+          <p>Usamos o retrato do <a href="https://alunoon.com.br/provao/">Alunoon</a> de 28/11/2026, às 14h40, atribuído à Vunesp. Ele soma escolhas, não candidatos únicos: a mesma pessoa podia escolher até quatro ofertas. Os números são do ingresso em 2027.</p>
+          <p>O histórico de ingresso em 2026 vem das <a href="https://provaopaulistaseriado.vunesp.com.br/">listas de convocação da Vunesp</a> da prova de 2025. Convocação não comprova matrícula nem revela a nota de corte.</p>
+        </details>
+        <details>
+          <summary>Regras da nota oficial de 2026</summary>
+          <p>O resumo segue a seção 13 e o Anexo V do <a href="{{ edital_provao }}">Edital nº 10/2026</a>. A <a href="{{ retificacao_provao }}">retificação</a> muda anexos de vagas, não essas regras. O edital exige pontuações padronizadas, mas não dá uma fórmula pública para transformar só o total de acertos na nota oficial.</p>
+        </details>
+        <details open>
+          <summary>Relatos e simulação de notas de 2025</summary>
+          <p>A planilha voluntária de aprovados tem 173 notas finais declaradas, sem conferência dos boletins. Não são necessariamente 173 pessoas distintas. A maior amostra por instituição, curso, campus, turno e semestre tem seis relatos. Publicamos só faixas gerais com pelo menos dez registros, sem mostrar notas individuais.</p>
+          <p>Em 126 relatos foi possível aplicar a mesma simulação usada no site, com pesos de 15%, 25%, 35% e 25%. A comparação do usuário usa somente as estimativas dessa fórmula. A fórmula não é a do edital nem vale para 2026. Nos oito relatos completos do segundo semestre reservados para testar, o erro médio absoluto foi de 1,46 ponto; essa amostra pequena não garante a precisão para outro estudante.</p>
+          <p><a href="{{ url_for('static', filename='pesquisa/notas_relatadas_faixas.json') }}">Baixar as faixas agregadas (JSON)</a> · <a href="{{ url_for('static', filename='pesquisa/nota_comunidade.json') }}">Baixar resultados do teste</a></p>
+        </details>
+        <p><a href="{{ url_for('links_page') }}">Pedir uma correção à equipe</a></p>
+      </div>
+    </section>
 {% include 'marca_rodape.html' %}
 
     <script>

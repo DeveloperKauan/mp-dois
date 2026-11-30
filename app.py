@@ -43,6 +43,7 @@ except Exception as e:
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_ANON_KEY")
 supabase_client: Client | None = create_client(SUPABASE_URL, SUPABASE_KEY) if SUPABASE_URL and SUPABASE_KEY else None
+app.config["PROVAO_RELATOS_DISPONIVEIS"] = supabase_client is not None
 
 # ── Páginas ───────────────────────────────────────────────────────────────────
 from analises import analises, ler
@@ -60,12 +61,11 @@ def index_page():
 
 @app.route('/links')
 def links_page():
-    return render_template("links.html", correcao=catalogo().get(request.args.get("correcao")),
-                           relatos_disponiveis=supabase_client is not None)
+    return jornada.redirecionar_guia("apoio")
 
 @app.route('/visualizador_pdf')
 def visualizador_pdf_page():
-    return render_template('visualizador_pdf.html')
+    return jornada.redirecionar_guia("edital")
 
 # ── Rotas de sugestões (JSON local) ──────────────────────────────────────────
 @app.route('/get_json_categories')
@@ -158,7 +158,7 @@ def search_supabase():
 
 @app.route('/redacoes')
 def redacoes_page():
-    return render_template('redacoes.html')
+    return jornada.redirecionar_guia("redacao")
 
 # ── ROTA: Listar redações públicas (galeria) ──────────────────────────────────
 @app.route('/redacao/listar', methods=['GET'])
@@ -205,7 +205,7 @@ def redacao_listar():
 @app.post("/redacao/publicar_seed")
 def redacao_fluxo_pausado():
     return jsonify(error="Envio e monitoria de redações estão desativados neste site.",
-                   guia=url_for("redacoes_page")), 503
+                   guia=url_for("analises.jornada", _anchor="redacao")), 503
 
 
 # ── Novas páginas — Frente 3 ─────────────────────────────────────────────────
@@ -215,11 +215,11 @@ def sobre_page():
 
 @app.route('/vestibulares')
 def vestibulares_page():
-    return render_template('vestibulares.html')
+    return jornada.redirecionar_guia("vestibulares")
 
 @app.route('/blog')
 def blog_page():
-    return render_template('blog.html')
+    return jornada.redirecionar_guia("leituras")
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))
