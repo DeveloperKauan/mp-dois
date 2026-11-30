@@ -28,7 +28,7 @@
         {% if not devolutiva %}
         <dl class="retorno-resumo">
             <div><dt>Escolhas por vaga {{ info('Como contar escolhas por vaga?', 'Cada pessoa podia fazer até quatro escolhas. A razão não indica chance de passar.') }}</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
-            <div><dt>Chamadas anteriores</dt><dd><a href="#historico">{{ linhas[-1][0][0] ~ 'ª chamada' if linhas else 'Sem vínculo confirmado' }}</a></dd></div>
+            <div><dt>Chamadas anteriores</dt><dd><a href="#historico">{{ linhas[-1][0][0] ~ 'ª chamada' if linhas else 'N/A' }}</a></dd></div>
         </dl>
         {% endif %}
     </section>
@@ -39,7 +39,7 @@
             <h2 id="titulo-notas">E com meu resultado?</h2>
             <p>Confira o mínimo deste curso ou situe sua nota nas faixas de 2025.</p>
         </div>
-        <form method="post" action="{{ acao_retorno }}">
+        <details class="ex-edit" {% if not prova and not devolutiva %}open{% endif %}><summary>{{ "Usar outro resultado" if prova or devolutiva else "Informar meu resultado" }}</summary><form method="post" action="{{ acao_retorno }}">
             {{ persistir(privado, ()) }}
             <label>Qual resultado você tem?
                 <select name="tipo_resultado">
@@ -53,11 +53,12 @@
                        value="{{ devolutiva.valor if devolutiva else prova.acertos if compativel else '' }}" placeholder="Ex.: 32">
             </label>
             <button>Conferir meu resultado</button>
-        </form>
+        </form></details>
         {% if devolutiva or faixa_simulada %}{% include 'retorno_curso.html' %}{% endif %}
-        {% if prova %}<p class="nota">Você trouxe {{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}. Esse total não é a nota do boletim.</p>{% endif %}
-        {% if not devolutiva and not faixa_simulada %}<p class="nota">Não temos nota de corte oficial verificada para esta oferta.</p>{% endif %}
-        <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('analises.calculadora', modo='final') }}#simular-nota">Simular minha nota de 2025</a>{% if prova %}<a href="{{ url_for('analises.painel', ano=prova.ano,serie=prova.serie) }}#comparar">Voltar ao comparador de acertos</a>{% endif %}</p>
+        {% if prova %}<p class="nota">Você trouxe {{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}. Resultado da prova objetiva.</p>{% endif %}
+        {% if not devolutiva and not faixa_simulada %}<p class="nota">Menor nota relatada desta oferta: N/A.</p>{% endif %}
+        <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('analises.calculadora', modo='final') }}#simular-nota">Simular minha nota de 2025</a></p>
+        {% if prova %}{{ navegar(url_for('analises.resultado_estudante') ~ '#resultado-acertos', 'Voltar ao meu resultado', prova) }}{% endif %}
     </section>
 
         <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">
@@ -67,7 +68,8 @@
             <div class="nota">Oferta {{ vinculo.instituicao }} {{ vinculo.codigo }} · Por grupo {{ grupo_info() }}</div>
             <p class="ficha-link"><a href="{{ painel_url('chamadas',oferta='',instituicao=vinculo.instituicao,codigo=vinculo.codigo,semestre=vinculo.semestre,grupo='') }}#chamadas">Abrir listas desta oferta</a></p>
             {% else %}
-            <p>Ainda falta confirmar se os registros antigos são do mesmo campus e turno. Isso não quer dizer que o curso não convocou.</p>
+            <p>Ainda não temos o histórico de chamadas desta oferta.</p>
+            <div>{{ navegar(painel_url('ofertas',q=o.curso.split(' (')[0],pagina='') ~ '#resultado-ofertas','Buscar o mesmo curso em outros campi',privado) }}</div>
             <p class="ficha-link"><a href="{{ painel_url('chamadas',instituicao='',codigo='',semestre='',grupo='',oferta=o.local.split(' · ')[0]+' '+o.curso.split(' (')[0]) }}#chamadas">Pesquisar nas listas por nome</a></p>
             {% endif %}
         </section>

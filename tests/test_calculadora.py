@@ -7,6 +7,18 @@ class CalculadoraTest(unittest.TestCase):
     def setUp(self):
         self.c = app.test_client()
 
+    def test_meta_mostra_dois_caminhos_possiveis_ou_limite(self):
+        from calculadora import cenarios_meta
+        pesos = (15, 25, 35, 25)
+        caminhos = cenarios_meta(75, (55, 56, 69, 16), pesos)
+        self.assertEqual(len(caminhos), 2)
+        self.assertLess(caminhos[0][0], caminhos[1][0])
+        self.assertGreater(caminhos[0][1], caminhos[1][1])
+        for acertos, redacao in caminhos:
+            self.assertGreaterEqual((55*15 + 56*25 + acertos*35)/90 + redacao*25/20, 75)
+        self.assertEqual(cenarios_meta(100, (0, 0, 0, 0), pesos), [])
+        self.assertEqual(cenarios_meta(100, (90, 90, 0, 0), pesos), [(90, 20)])
+
     def test_escala_e_entrada_decimal(self):
         for red, total in [('20','100,0'),('16,5','95,6')]:
             r = self.c.get('/calculadora',query_string=dict(calcular=1,p1=90,p2=90,p3=90,red=red))

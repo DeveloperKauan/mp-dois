@@ -20,15 +20,20 @@ def contexto_prova():
     ano = request.values.get("ano", "")
     serie = request.values.get("serie", "")
     acertos = request.values.get("acertos", type=int)
-    if ano in ANOS and serie in SERIES and acertos is not None:
-        if 0 <= acertos <= sum(itens_comparaveis(ano, serie).values()):
-            return {"ano": ano, "serie": serie, "acertos": acertos}
-    return {}
+    if ano not in ANOS_JORNADA or serie not in SERIES or acertos is None or not 0 <= acertos <= 90:
+        return {}
+    if ano in ANOS and acertos > sum(itens_comparaveis(ano, serie).values()):
+        return {}
+    contexto = {"ano": ano, "serie": serie, "acertos": acertos}
+    expectativa = request.form.get("expectativa", type=int)
+    if serie != SERIES[-1] and expectativa is not None and 0 <= expectativa <= 90:
+        contexto["expectativa"] = expectativa
+    return contexto
 
 
 def redirecionar_guia(secao):
     """Não define fragmento: o navegador conserva a âncora da URL legada."""
-    estado = {k: v for k, v in contexto_prova().items() if k != "acertos"}
+    estado = {k: v for k, v in contexto_prova().items() if k in ("ano", "serie")}
     if secao == "redacao":
         vestibular = request.values.get("vestibular")
         ano = request.values.get("ano", "")
@@ -107,4 +112,4 @@ def resultado_estudante():
 
     return render_template("resultado_estudante.html", ano=ano, serie=serie, acertos=pontos,
                            expectativa=expectativa, posicao=posicao, projecao=projecao, limite=limite,
-                           ultima_serie=serie == SERIES[-1])
+                           anos=ANOS_JORNADA, series=SERIES, ultima_serie=serie == SERIES[-1])

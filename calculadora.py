@@ -1,4 +1,4 @@
-from math import isfinite
+from math import ceil, isfinite
 from flask import render_template, request
 
 from analises import analises, ler
@@ -62,6 +62,29 @@ def numero(texto, limite, inteiro=False):
     return int(valor) if inteiro else valor
 
 
+def cenarios_meta(meta, valores, pesos):
+    """Pares viáveis na fórmula histórica, com redação em décimos de ponto."""
+    p1, p2, referencia, _ = valores
+    acumulado = (p1 * pesos[0] + p2 * pesos[1]) / 90
+    pares = []
+    for acertos in range(91):
+        falta = meta - acumulado - acertos * pesos[2] / 90
+        decimos = max(0, ceil(falta * 200 / pesos[3] - 1e-9))
+        if decimos <= 200:
+            pares.append((acertos, decimos / 10))
+            if decimos == 0:
+                break
+    if len(pares) < 2:
+        return pares
+    # Mostra dois caminhos próximos ao cenário do aluno.
+    a = min(pares, key=lambda par: abs(par[0] - (referencia - 4)))
+    b = min(pares, key=lambda par: abs(par[0] - (referencia + 4)))
+    if a == b:
+        i = pares.index(a)
+        b = pares[i + 1 if i == 0 else i - 1]
+    return sorted((a, b))
+
+
 def faixa_da_nota(nota, faixas):
     """A fronteira pertence à faixa seguinte; a última inclui 100."""
     for indice, faixa in enumerate(faixas):
@@ -99,6 +122,9 @@ def calculadora():
     modelo = ler("nota_comunidade.json") if modo == "final" else None
     faixas = ler("notas_relatadas_faixas.json") if modo == "final" else None
     resultado = erro = None
+    meta_raw = request.form.get("meta", "").strip()
+    meta = numero(meta_raw, 100) if meta_raw else None
+    cenarios = None
     if modo != "oficial" and request.values.get("calcular"):
         if modo == "final":
             limites = (90,90,90,20)
@@ -106,7 +132,11 @@ def calculadora():
                        for k,lim in zip(("p1","p2","p3","red"), limites)]
             if None in valores:
                 erro = "Preencha as três provas com acertos inteiros de 0 a 90 e a redação com uma nota de 0 a 20."
+            elif meta_raw and meta is None:
+                erro = "Escolha uma meta de 0 a 100 pontos."
             else:
+                if meta is not None:
+                    cenarios = cenarios_meta(meta, valores, modelo["pesos"])
                 parcelas = [x*p/lim for x,p,lim in zip(valores,modelo["pesos"],limites)]
                 total = sum(parcelas)
                 indice = faixa_da_nota(round(total, 1), faixas["calculo_estimativas"]["faixas"])
@@ -123,7 +153,7 @@ def calculadora():
                 if resultado is None:
                     erro = "Poucos estudantes tiveram esse total nas duas edições. Ainda não temos uma previsão confiável para essa faixa."
     return render_template("calculadora.html", modelo=modelo, modo=modo, serie=serie, resultado=resultado,
-                           erro=erro, faixas=faixas, oficial=regras_2026() if modo == "oficial" else None, edital=EDITAL_2026, portal=AREA_ESTUDANTE)
+                           erro=erro, faixas=faixas, meta=meta, cenarios=cenarios, oficial=regras_2026() if modo == "oficial" else None, edital=EDITAL_2026, portal=AREA_ESTUDANTE)
 
 
 @analises.get("/cartilhas")

@@ -1,89 +1,21 @@
-{% from "seo_macros.html" import metadados %}
-{% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
-<!doctype html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Pesquise cursos e vagas, compare seus acertos e encontre o calendário do Provão Paulista.">
-    <title>Meu Provão | Provão Paulista: acertos, cursos e chamadas</title>
-    {{ metadados("Meu Provão | Provão Paulista", "Encontre vagas do Provão Paulista, compare seus acertos e consulte datas e chamadas.", url_publica("index_page")) }}
-    <script type="application/ld+json">{{ {"@context":"https://schema.org", "@type":"WebSite", "name":"Meu Provão", "url":url_publica("index_page"), "inLanguage":"pt-BR"}|tojson }}</script>
-    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
-</head>
-<body class="home">
-    {% include 'marca_cabecalho.html' %}
-
-    <main tabindex="-1" id="conteudo">
-        <section class="intro" aria-labelledby="titulo">
-            <div class="largura intro-miolo">
-            <div class="intro-texto">
-            <h1 id="titulo">Seus acertos no <em>Provão Paulista</em></h1>
-            <p>Veja sua posição na prova e uma referência para a próxima série.</p>
-            <a class="intro-acertos" href="#minha-prova">Analisar meus acertos ↓</a>
-            <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
-                <label for="curso-vagas">Curso, cidade ou faculdade</label>
-                <div class="busca-campo">
-                    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-                    <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Ex.: Medicina Bauru">
-                    <button>Buscar vagas</button>
-                </div>
-            </form>
-            </div>
-            <svg class="colagem" viewBox="0 0 275 232" aria-hidden="true" focusable="false">
-                <defs><pattern id="riscas" width="12" height="14" patternUnits="userSpaceOnUse"><path d="M0 13h12" stroke="#d7d7d7"/></pattern></defs>
-                <path d="m54 19 184 19-11 161-188 15 4-54-14-8 13-10-12-9 13-10-12-12 14-10-11-10 12-10-10-12 13-9-11-12 13-10-12-11z" fill="#000"/>
-                <path d="m61 13 184 19-11 161-188 15 4-54-14-8 13-10-12-9 13-10-12-12 14-10-11-10 12-10-10-12 13-9-11-12 13-10-12-11z" fill="#fff"/>
-                <path d="m61 13 184 19-11 161-188 15 4-54-14-8 13-10-12-9 13-10-12-12 14-10-11-10 12-10-10-12 13-9-11-12 13-10-12-11z" fill="url(#riscas)"/>
-                <path d="m105 28 62-12 2 18-62 12z" fill="var(--mp-dourado,#eea904)"/>
-                <g stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m90 135 19 35 16-5-9-39z" fill="#fff"/>
-                    <path d="m80 101 42-10 52-40 28 89-71-12-41 10q-16 4-20-13t10-24z" fill="#ed0707"/>
-                    <path d="m124 91 10 37-43 10q-16 4-20-13t9-24z" fill="#fff"/>
-                    <path d="m174 51 28 89M204 64l12-18m-5 40 21-8m-15 31 23 6" fill="none"/>
-                    <path d="m76 174-8 9m0-17-17 4" fill="none"/>
-                </g>
-            </svg>
-            </div>
-        </section>
-
-        <div class="largura home-embaixo">
-            <section id="minha-prova" class="home-comparar folha-caderno" aria-labelledby="titulo-ferramentas">
-                {{ recorte_lapis() }}
-                <h2 id="titulo-ferramentas">Qual prova você fez?</h2>
-                {% include "form_acertos.html" %}
-                <a class="home-artigo" href="{{ url_for('analises.materia_30') }}">Veja como foi com 30 acertos em 2025</a>
-            </section>
-            <section class="home-agenda" aria-labelledby="titulo-agenda">
-                {% if evento %}
-                <time datetime="{{ evento.inicio.isoformat() }}" class="home-data"><span>{{ evento.inicio.day }}</span> {{ meses[evento.inicio.month-1][:3] }}</time>
-                <div>
-                    <h2 id="titulo-agenda">{{ evento.titulo }}</h2>
-                    <p>{{ evento.texto }}</p>
-                    {% if evento.ancora in ("gabarito", "recurso-gabarito") %}
-                        {% include "orientacao_recurso.html" %}
-                    {% endif %}
-                    <a href="{{ url_for('analises.edicao_atual', _anchor=evento.ancora) }}">Ver no calendário</a>
-                </div>
-                {% else %}
-                <div><h2 id="titulo-agenda">Calendário do Provão</h2><p>Veja o cronograma e consulte as listas na Vunesp.</p>
-                    <a href="{{ url_for('analises.edicao_atual') }}">Abrir calendário</a></div>
-                {% endif %}
-            </section>
-            <section class="home-estudar" aria-labelledby="titulo-estudar">
-                {{ colagem_tema('estudo') }}
-                <div>
-                    <h2 id="titulo-estudar">Treine com uma prova de verdade</h2>
-                    <p>Escolha sua série e abra os cadernos na hora. O gabarito fica ao lado.</p>
-                    <a href="{{ url_for('analises.jornada', _anchor='guias-de-estudo') }}">Abrir provas da minha série</a>
-                </div>
-            </section>
-        </div>
-
-    </main>
-
-    {% include 'marca_rodape.html' %}
-</body>
-</html>
+{% extends 'base_pesquisa.html' %}
+{% from 'caderno_macros.html' import colagem_tema %}
+{% from 'experiencia.html' import etapas, destinos, icone %}
+{% block titulo %}Calculadora do Provão Paulista{% endblock %}
+{% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"WebSite","name":"Meu Provão","inLanguage":"pt-BR","url":url_publica("index_page")}|tojson }}</script>{% endblock %}
+{% block painel %}
+<main id="conteudo" class="ex-home">
+<section class="ex-cover"><div class="ex-shell ex-spread"><div class="ex-lead">
+<span class="ex-kicker">Provão Paulista · Calculadora</span>
+<div class="ex-cover-title"><h1>Como foi<br> <em>sua prova?</em></h1>{{ colagem_tema("conta") }}</div><p>Use seus acertos para acompanhar seu desempenho e explorar cursos.</p>
+<a href="{{ url_for('analises.cursos') }}">{{ icone('curso') }} Buscar cursos e vagas {{ icone('seta') }}</a>
+</div><section class="ex-sheet" id="minha-prova">{{ etapas(1) }}<h2>Minha prova</h2>
+{% include 'form_acertos.html' %}
+<a class="ex-small-link" href="{{ url_for('analises.calculadora',modo='final') }}">Simular a nota de 2025</a> · <a class="ex-small-link" href="{{ url_for('analises.calculadora') }}">Conferir as regras de 2026</a>
+</section></div></section>
+<div class="ex-shell ex-lower">
+<section><h2>Estudar</h2><div class="ex-study"><a href="{{ url_for('analises.jornada',secao='estudos') }}">{{ icone('prova') }}<span><b>Provas e gabaritos</b><small>Escolher minha série</small></span>{{ icone('seta') }}</a>
+<a href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer">{{ icone('sobre') }}<span><b>Monitoria gratuita</b><small>Entrar no WhatsApp</small></span>{{ icone('seta') }}</a></div></section>
+{% if evento %}<section class="home-agenda"><div class="ex-date">{{ icone('data') }}<time datetime="{{ evento.inicio.isoformat() }}">{{ evento.inicio.day }} {{ meses[evento.inicio.month-1][:3] }}</time><div><strong>{{ evento.titulo }}</strong><a href="{{ url_for('analises.edicao_atual', _anchor=evento.ancora) }}">Ver no calendário →</a></div></div>{% if evento.ancora in ('gabarito','recurso-gabarito') %}<details><summary>Prazo para recurso</summary><p>{{ evento.texto }}</p>{% include 'orientacao_recurso.html' %}</details>{% endif %}</section>{% endif %}
+<section><h2>Guias e comunidade</h2>{{ destinos() }}</section>
+</div></main>{% endblock %}

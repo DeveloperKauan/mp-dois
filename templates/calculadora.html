@@ -79,6 +79,8 @@
 {% if modo=='final' %}
 {% for k,n in [('p1','1ª série'),('p2','2ª série'),('p3','3ª série')] %}<label>Acertos na {{ n }}<input required type="number" inputmode="numeric" min="0" max="90" name="{{ k }}" value="{{ request.values.get(k,'')[:8] }}"></label>{% endfor %}
 <label>Redação (0 a 20)<input required inputmode="decimal" maxlength="8" name="red" placeholder="Ex.: 16,5" value="{{ request.values.get('red','')[:8] }}"></label>
+<details {% if request.form.get('meta') %}open{% endif %}><summary>Tenho uma meta de nota</summary>
+<label>Nota que quero atingir (0 a 100)<input name="meta" inputmode="decimal" maxlength="8" placeholder="Ex.: 75" value="{{ request.form.get('meta','') }}"></label></details>
 {% else %}
 <label>Prova que você já fez<select name="serie"><option value="1">1ª série</option><option value="2" {{ 'selected' if serie=='2' }}>2ª série</option></select></label>
 <label>Acertos de 0 a 90<input required type="number" inputmode="numeric" min="0" max="90" name="acertos" value="{{ request.values.get('acertos','')[:8] }}"></label>
@@ -93,6 +95,10 @@
   <h2 id="titulo-estimada">{{ resultado.total|br(1) }} de 100</h2>
   <div class="nota-regua" aria-hidden="true"><span style="--parte:{{ resultado.total }}%"></span></div>
   <div class="nota-escala" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+  {% if cenarios is not none %}<section class="ex-target"><h3>Sua meta de {{ meta|br(1) }} pontos</h3>
+  {% for acertos, redacao in cenarios %}<p><b>{{ acertos }} acertos</b> na 3ª série e <b>{{ redacao|br(1) }}</b> na redação.</p>
+  {% else %}<p>Com as duas primeiras provas informadas, essa meta fica acima do máximo da simulação.</p>{% endfor %}
+  <small>Simulação com os pesos de 2025.</small></section>{% endif %}
   <p>Calculamos a mesma estimativa para {{ faixas.calculo_estimativas.n }} relatos completos de aprovados. Veja onde o seu cálculo caiu entre eles.</p>
   {{ faixas_notas(faixas.calculo_estimativas, resultado.indice) }}
   <p class="nota">São estimativas feitas com a mesma fórmula, não notas do boletim nem chance de aprovação.</p>

@@ -21,9 +21,8 @@ class RetornoTest(unittest.TestCase):
         self.assertEqual(acima.status_code, 200)
         self.assertIn("Você atingiu o mínimo de 22 acertos", acima.text)
         self.assertIn("Isso não confirma aprovação", acima.text)
-        for label in ("Menores notas relatadas", "Mediana dos relatos", "Escolhas por vaga",
-                      "Chamadas anteriores", "Previsão de aprovação"):
-            self.assertIn(label, acima.text)
+        self.assertNotIn("Mediana dos relatos", acima.text)
+        self.assertNotIn("Previsão de aprovação", acima.text)
         self.assertIn("abaixo do mínimo", self.enviar("USP", "acertos", "21").text)
         self.assertIn("não tem esse piso", self.enviar("FATEC", "acertos", "10").text)
         self.assertIn('role="alert"', self.enviar("USP", "acertos", "22,2").text)
@@ -37,7 +36,7 @@ class RetornoTest(unittest.TestCase):
         self.assertIn("78 de 173", r.text)
         self.assertIn("70 a menos de 80", r.text)
         self.assertIn("Amostra geral de 2025, não do curso.", r.text)
-        self.assertIn("Sem dados para prever", r.text)
+        self.assertNotIn("Sem dados para prever", r.text)
         self.assertIn("25 de 173", self.enviar("USP", "boletim", "100").text)
         self.assertNotIn("Você atingiu", r.text)
         self.assertIn('role="alert"', self.enviar("USP", "boletim", "101").text)

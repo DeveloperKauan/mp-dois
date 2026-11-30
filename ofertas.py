@@ -63,6 +63,9 @@ def ficha(codigo):
     notas = ler("notas_relatadas_faixas.json")
     privado, faixa_simulada = contexto_da_consulta()
     devolutiva = conferir_curso(o, request.form, notas) if "tipo_resultado" in request.form else None
+    if devolutiva is None and privado.get("serie") == "EM-3ª série" and privado.get("ano") in ("2025", "2026"):
+        tipo = "acertos_2025" if privado["ano"] == "2025" else "acertos"
+        devolutiva = conferir_curso(o, {"tipo_resultado": tipo, "valor_resultado": str(privado["acertos"])}, notas)
     acao_estado = {k: v for k, v in estado.items() if k not in ("codigo", "acertos", "pontos", "faixa_simulada")}
     if estado.get("codigo"):
         acao_estado["codigo_chamada"] = estado["codigo"]

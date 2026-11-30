@@ -32,8 +32,8 @@ class JornadaTest(unittest.TestCase):
     def test_ficha_sem_vinculo_explicita_lacuna(self):
         codigo = next(k for k,o in catalogo().items() if identidade(o) not in historicos())
         resposta = self.client.get("/ofertas/2026/"+codigo)
-        self.assertIn("Ainda falta confirmar", resposta.text)
-        self.assertIn("Não temos nota de corte oficial verificada", resposta.text)
+        self.assertIn("Ainda não temos o histórico", resposta.text)
+        self.assertIn("Menor nota relatada desta oferta: N/A", resposta.text)
 
     def test_da_prova_a_ficha_sem_misturar_escalas(self):
         codigo = next(k for k, o in catalogo().items() if 'Estatística e Ciência de Dados' in o['curso'])
@@ -45,7 +45,7 @@ class JornadaTest(unittest.TestCase):
         self.assertEqual(r.headers["Cache-Control"], "private, no-store")
         self.assertIn("30 acertos", r.text)
         self.assertIn("3ª série de 2025", r.text)
-        self.assertIn("Esse total não é a nota do boletim", r.text)
+        self.assertIn("Resultado da prova objetiva.", r.text)
         self.assertIn("Conferir meu resultado", r.text)
         self.assertIn("55071/4", r.text)
         self.assertIn("Ver datas e portal da Vunesp", r.text)
@@ -58,7 +58,7 @@ class JornadaTest(unittest.TestCase):
 
     def test_guia_e_ligacoes(self):
         guia = self.client.get("/guia-do-provao")
-        for rota in ("/analises", "/calculadora", "/cursos-e-vagas", "/provao-2026"):
+        for rota in ("/sobre", "/formulario", "/cursos-e-vagas", "/provao-2026"):
             self.assertIn(f'href="{rota}"', guia.text)
         self.assertIn('id="guias-de-estudo"', guia.text)
         self.assertNotIn('class="guia-escolhas"', guia.text)
