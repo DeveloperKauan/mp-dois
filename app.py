@@ -51,13 +51,14 @@ supabase_client: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 # ── Páginas ───────────────────────────────────────────────────────────────────
 from analises import analises, ler
 from ofertas import catalogo, curso_completo, codigo_do_relato
+import calculadora
 from relatos import configurar, CHAMADAS
 configurar(app, lambda: supabase_client, json_data_for_suggestions)
 app.register_blueprint(analises)
 
 @app.route('/')
 def index_page():
-    return render_template('index.html', transicoes=ler('transicoes.json'))
+    return render_template('index.html')
 
 
 @app.route('/links')

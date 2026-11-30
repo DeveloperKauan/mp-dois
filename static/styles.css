@@ -3147,3 +3147,8 @@ body.sobre-body .sobre-divider { height: 1px !important; background: linear-grad
     body.sobre-body .sobre-section { padding: 20px !important; }
     body.sobre-body .stat-box { padding: 18px !important; }
 }
+
+.atalhos-estudante {display:flex;justify-content:center;flex-wrap:wrap;gap:0 1rem;background:#fff;color:#0a0a0a;padding:4px 12px;border-bottom:1px solid #ddd}
+.atalhos-estudante a {display:inline-flex;align-items:center;min-height:44px;color:#8a0b0b;font:700 .9rem Inter,Arial,sans-serif;text-decoration:underline;text-underline-offset:.2em}
+.guia-lista a {display:inline-block;padding:9px 0}
+@media(max-width:600px){.atalhos-estudante{gap:0 12px}.atalhos-estudante a{font-size:.83rem}}

@@ -217,6 +217,7 @@
             </nav>
         </div>
     </header>
+{% include 'atalhos.html' %}
 
     <nav class="action-hub" aria-label="Ações principais">
         <a href="#busca" class="hub-primary"><span class="hub-icon">⌕</span><span>Buscar</span></a>
@@ -230,12 +231,12 @@
         <section class="app-hero">
             <div class="hero-copy">
                 <p class="page-kicker">Meu Provão</p>
-                <h1>Decida seu próximo passo com dados reais.</h1>
-                <p>Simule sua nota, compare notas de aprovados e encontre o melhor caminho para entrar no ensino superior público.</p>
+                <h1>O que você quer saber sobre o Provão?</h1>
+                <p>Calcule sua nota, veja quantas pessoas escolheram seu curso e confira as chamadas anteriores.</p>
                 <div class="hero-actions">
                     <a href="/analises?aba=ofertas" class="nav-button primary-action">Pesquisar um curso</a>
                     <a class="nav-button" href="{{ url_for('analises.painel') }}">Comparar meus acertos</a>
-                    <button type="button" class="nav-button" id="heroToggleCalculator">Simular agora</button>
+                    <a class="nav-button" href="/calculadora">Calcular minha nota</a>
                     <a href="#busca" class="nav-button">Notas de aprovados</a>
                 </div>
             </div>
@@ -272,147 +273,7 @@
              Cenário ilustrativo do simulador
         ══════════════════════════════════════════════════ -->
         <section class="dashboard-grid">
-        <div class="containerCalculadora bento-card" id="calculatorContainer">
-            <div class="calculadora" style="padding:0;overflow:hidden;">
-
-                <div style="padding:1.1rem 1.5rem .9rem;border-bottom:1.5px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
-                    <div>
-                        <h3 style="margin:0 0 .2rem;font-size:1.05rem;color:#222;">Simulador de Nota</h3>
-                        <p style="font-size:11px;color:#bbb;margin:0;">Cenário com totais por série &middot; estimativa aproximada</p>
-                    </div>
-                    <span style="font-size:11px;background:#fff0f0;color:#cc0000;padding:3px 10px;border-radius:99px;font-weight:700;white-space:nowrap;">NOVO</span>
-                </div>
-
-                <div class="sim-wrap" id="simWrap">
-
-                    <p class="sim-sec-label" style="margin-top:.1rem;">Qual é a sua série atual?</p>
-                    <div class="sim-tabs">
-                        <button class="sim-tab active" onclick="simSetSerie(1)">1º ano</button>
-                        <button class="sim-tab"        onclick="simSetSerie(2)">2º ano</button>
-                        <button class="sim-tab"        onclick="simSetSerie(3)">3º ano (completo)</button>
-                    </div>
-
-                    <p class="sim-sec-label">Acertos por série (0 – 90)</p>
-                    <div class="sim-cards" id="simCards">
-
-                        <!-- PP1 — sempre visível -->
-                        <div class="sim-card" id="simCardP1">
-                            <div class="sim-card-top">
-                                <span class="sim-card-title">1º ano</span>
-                                <span class="sim-badge sim-badge-red">15%</span>
-                            </div>
-                            <input class="sim-num-input" type="number" id="simP1" min="0" max="90" value="55" oninput="simCalc()">
-                            <div class="sim-card-sub">acertos / 90</div>
-                        </div>
-
-                        <!-- PP2 real (série 2 e 3) -->
-                        <div class="sim-card sim-hidden" id="simCardP2">
-                            <div class="sim-card-top">
-                                <span class="sim-card-title">2º ano</span>
-                                <span class="sim-badge sim-badge-green">25%</span>
-                            </div>
-                            <input class="sim-num-input" type="number" id="simP2" min="0" max="90" value="57" oninput="simCalc()">
-                            <div class="sim-card-sub">acertos / 90</div>
-                        </div>
-
-                        <!-- PP2 projetado (série 1) -->
-                        <div class="sim-card sim-projected sim-hidden" id="simCardP2Proj">
-                            <div class="sim-card-top">
-                                <span class="sim-card-title">2º ano</span>
-                                <span class="sim-badge sim-badge-gray">25% · proj.</span>
-                            </div>
-                            <input class="sim-num-input sim-proj-val" type="number" id="simP2Proj" readonly tabindex="-1">
-                            <div class="sim-card-sub">estimado com base no PP1</div>
-                        </div>
-
-                        <!-- PP3 real (série 3) -->
-                        <div class="sim-card sim-hidden" id="simCardP3">
-                            <div class="sim-card-top">
-                                <span class="sim-card-title">3º ano</span>
-                                <span class="sim-badge sim-badge-blue">35%</span>
-                            </div>
-                            <input class="sim-num-input" type="number" id="simP3" min="0" max="90" value="67" oninput="simCalc()">
-                            <div class="sim-card-sub">acertos / 90</div>
-                        </div>
-
-                        <!-- PP3 projetado (série 1) -->
-                        <div class="sim-card sim-projected sim-hidden" id="simCardP3Proj">
-                            <div class="sim-card-top">
-                                <span class="sim-card-title">3º ano</span>
-                                <span class="sim-badge sim-badge-gray">35% · proj.</span>
-                            </div>
-                            <input class="sim-num-input sim-proj-val" type="number" id="simP3Proj1" readonly tabindex="-1">
-                            <div class="sim-card-sub">estimado com base no PP1</div>
-                        </div>
-
-                        <!-- PP3 opcional (série 2) -->
-                        <div class="sim-card sim-hidden" id="simCardP3Opt">
-                            <div class="sim-card-top">
-                                <span class="sim-card-title">3º ano</span>
-                                <span class="sim-badge sim-badge-blue">35% · opcional</span>
-                            </div>
-                            <input class="sim-num-input" type="number" id="simP3Opt" min="0" max="90" placeholder="—" oninput="simCalc()">
-                            <div class="sim-card-sub">acertos / 90 (se souber)</div>
-                        </div>
-
-                    </div><!-- /sim-cards -->
-
-                    <p class="sim-sec-label">Nota da redação (0 – 20)</p>
-                    <div class="sim-slider-row">
-                        <span class="sim-slider-label">Redação</span>
-                        <input type="range" class="sim-slider" id="simRed" min="0" max="20" step="0.333" value="16" oninput="simCalc()">
-                        <span class="sim-slider-val" id="simRedOut">16,0</span>
-                    </div>
-
-                    <label>Edição de referência para comparar os acertos da sua série <select id="simEdicao" onchange="simCalc()"><option>2025</option><option>2024</option><option>2023</option></select></label>
-                    <a id="compararSerie" class="nav-button" href="/analises">Comparar meus acertos</a>
-                    <div class="sim-insight sim-hidden" id="simInsight"></div>
-
-                    <p class="sim-sec-label">Resultado estimado</p>
-                    <div class="sim-result-block">
-                        <div class="sim-result-top">
-                            <span class="sim-result-num" id="simResNum">—</span>
-                            <span class="sim-result-label" id="simResLabel">Nota estimada</span>
-                        </div>
-                        <div class="sim-bar-range"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
-                        <div class="sim-bar-outer"><div class="sim-bar-inner" id="simBar" style="width:0%"></div></div>
-                        <table class="sim-breakdown">
-                            <tr>
-                                <td class="td-lbl">1º ano (× 15)</td>
-                                <td class="td-val" id="simB1">—</td>
-                                <td class="td-mini"><div class="sim-minibar"><div class="sim-minibar-fill" id="simMB1" style="width:0%"></div></div></td>
-                            </tr>
-                            <tr>
-                                <td class="td-lbl">2º ano (× 25)</td>
-                                <td class="td-val" id="simB2">—</td>
-                                <td class="td-mini"><div class="sim-minibar"><div class="sim-minibar-fill" id="simMB2" style="width:0%"></div></div></td>
-                            </tr>
-                            <tr>
-                                <td class="td-lbl">3º ano (× 35)</td>
-                                <td class="td-val" id="simB3">—</td>
-                                <td class="td-mini"><div class="sim-minibar"><div class="sim-minibar-fill" id="simMB3" style="width:0%"></div></div></td>
-                            </tr>
-                            <tr>
-                                <td class="td-lbl">Redação (× 25)</td>
-                                <td class="td-val" id="simBR">—</td>
-                                <td class="td-mini"><div class="sim-minibar"><div class="sim-minibar-fill" id="simMBR" style="width:0%"></div></div></td>
-                            </tr>
-                            <tr>
-                                <td class="td-lbl" style="padding-top:.45rem;">Total</td>
-                                <td class="td-val" style="padding-top:.45rem;" id="simBT">—</td>
-                                <td class="td-mini" style="padding-top:.45rem;"></td>
-                            </tr>
-                        </table>
-                        <p class="sim-disclaimer">
-                            <a href="/static/pesquisa/transicoes.json">Validação histórica dos acertos por série (JSON)</a>. Cenário aproximado com totais por série. Para conferir a regra da sua edição, consulte o <a href="/visualizador_pdf">edital</a>. </p>
-                    </div><!-- /result-block -->
-
-                </div><!-- /sim-wrap -->
-            </div><!-- /calculadora -->
-        </div>
-        <!-- ── FIM SIMULADOR ── -->
-
-        <!-- Busca -->
+        <section class="card-style bento-card" id="calculatorContainer"><h2>Já fez a prova?</h2><p>Use seus acertos para calcular a nota ou ver como foi sua série.</p><a class="nav-button primary-nav" href="/calculadora">Abrir a calculadora</a> <a href="/analises?aba=desempenho">Comparar acertos</a></section>
         <div class="search-container card-style bento-card" id="busca">
             <div class="search-fields">
                 <h2>Buscar notas</h2>
@@ -527,163 +388,6 @@
     document.addEventListener('DOMContentLoaded', () => {
 
         // ══════════════════════════════════════════════════
-        //  SIMULADOR DE NÚMERO ÚNICO
-        //  Fórmula: NÚ = (PP1/90)×15 + (PP2/90)×25 + (PP3/90)×35 + (Red/20)×25
-        // Transições empíricas calculadas em pesquisa/validar_projecoes.py.
-        // ══════════════════════════════════════════════════
-
-        const transicoes = {{ transicoes|tojson }};
-        const faixa = (serie, pontos) => transicoes[serie]?.faixas[Math.floor(pontos/10)*10];
-        let simSerie = 1;
-
-        function simShow(id) { const el = document.getElementById(id); if (el) el.classList.remove('sim-hidden'); }
-        function simHide(id) { const el = document.getElementById(id); if (el) el.classList.add('sim-hidden'); }
-        function simClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-        function simFmt(v) { return v.toFixed(3).replace('.', ','); }
-
-        window.simSetSerie = function(s) {
-            simSerie = s;
-            document.querySelectorAll('.sim-tab').forEach((t, i) => t.classList.toggle('active', i === s - 1));
-
-            ['simCardP1','simCardP2','simCardP2Proj','simCardP3','simCardP3Proj','simCardP3Opt'].forEach(id => simHide(id));
-
-            if (s === 1) {
-                simShow('simCardP1'); simShow('simCardP2Proj'); simShow('simCardP3Proj');
-            } else if (s === 2) {
-                simShow('simCardP1'); simShow('simCardP2'); simShow('simCardP3Opt');
-            } else {
-                simShow('simCardP1'); simShow('simCardP2'); simShow('simCardP3');
-            }
-            simCalc();
-        };
-
-        window.simCalc = function() {
-            const p1  = simClamp(parseFloat(document.getElementById('simP1').value) || 0, 0, 90);
-            const red = simClamp(parseFloat(document.getElementById('simRed').value) || 0, 0, 20);
-            document.getElementById('simRedOut').textContent = red.toFixed(1).replace('.', ',');
-
-            let p2, p3, isProj = false;
-
-            if (simSerie === 1) {
-                p2 = (faixa(1,p1)?.mediana ?? p1);
-                p3 = (faixa(2,p2)?.mediana ?? p2);
-                document.getElementById('simP2Proj').value  = p2;
-                document.getElementById('simP3Proj1').value = p3;
-                isProj = true;
-            } else if (simSerie === 2) {
-                p2 = simClamp(parseFloat(document.getElementById('simP2').value) || 0, 0, 90);
-                const p3OptEl  = document.getElementById('simP3Opt');
-                const p3OptVal = p3OptEl.value.trim();
-                if (p3OptVal !== '' && !isNaN(parseFloat(p3OptVal))) {
-                    p3 = simClamp(parseFloat(p3OptVal), 0, 90);
-                    isProj = false;
-                } else {
-                    p3 = (faixa(2,p2)?.mediana ?? p2);
-                    isProj = true;
-                }
-            } else {
-                p2 = simClamp(parseFloat(document.getElementById('simP2').value) || 0, 0, 90);
-                p3 = simClamp(parseFloat(document.getElementById('simP3').value) || 0, 0, 90);
-            }
-
-            const b1v = (p1 / 90) * 15;
-            const b2v = (p2 / 90) * 25;
-            const b3v = (p3 / 90) * 35;
-            const brv = (red / 20) * 25;
-            const total = b1v + b2v + b3v + brv;
-
-            document.getElementById('simB1').textContent  = simFmt(b1v);
-            document.getElementById('simB2').textContent  = simFmt(b2v);
-            document.getElementById('simB3').textContent  = simFmt(b3v);
-            document.getElementById('simBR').textContent  = simFmt(brv);
-            document.getElementById('simBT').textContent  = simFmt(total);
-            document.getElementById('simResNum').textContent = simFmt(total);
-            document.getElementById('simBar').style.width = Math.min(total, 100) + '%';
-            document.getElementById('simMB1').style.width = (b1v / 15 * 100) + '%';
-            document.getElementById('simMB2').style.width = (b2v / 25 * 100) + '%';
-            document.getElementById('simMB3').style.width = (b3v / 35 * 100) + '%';
-            document.getElementById('simMBR').style.width = (brv / 25 * 100) + '%';
-
-            document.getElementById('simResLabel').textContent =
-                isProj ? 'nota estimada (com projeção)' : 'nota estimada';
-
-            const ano = document.getElementById('simEdicao').value;
-            const atual = [p1, p2, p3][simSerie - 1];
-            const params = new URLSearchParams({ano, serie:'EM-'+simSerie+'ª série',acertos:atual});
-            document.getElementById('compararSerie').href = '/analises?'+params;
-            const ins = document.getElementById('simInsight');
-            ins.classList.remove('sim-hidden');
-            const delta = Math.min(2,90-p3)*35/90;
-            const deltaRed = Math.min(1,20-red)*25/20;
-            ins.textContent = 'No cenário exibido, somar até 2 acertos na terceira série acrescenta '+
-                simFmt(delta)+' ponto(s) ao total. Somar até 1 ponto na redação acrescenta '+simFmt(deltaRed)+'.';
-            if (simSerie < 3) {
-                const f = faixa(simSerie,atual);
-                if (f) ins.textContent += ' Na transição '+simSerie+'ª → '+(simSerie+1)+'ª série, estudantes desta faixa tiveram de '+f.p10+' a '+f.p90+' acertos entre os percentis 10 e 90 em 2024. Essa faixa incluiu '+String(f.cobertura).replace('.',',')+'% dos '+f.n_teste.toLocaleString('pt-BR')+' registros comparáveis em 2025.';
-                else ins.textContent += ' Sem faixa histórica suficiente, o cenário repete os acertos informados.';
-            }
-            const valores = {};
-            for (const id of ['simP1','simP2','simP3','simP3Opt','simRed','simEdicao']) {
-                valores[id] = document.getElementById(id).value;
-            }
-            localStorage.setItem('meuprovao_cenario_v1', JSON.stringify({serie:simSerie, valores, projetados: isProj}));
-            salvarNotaCalculada(simFmt(total));
-        };
-
-        // Inicializar
-        let serieInicial = 1;
-        try {
-            const salvo = JSON.parse(localStorage.getItem('meuprovao_cenario_v1'));
-            if (salvo && [1,2,3].includes(salvo.serie)) {
-                serieInicial = salvo.serie;
-                for (const id of ['simP1','simP2','simP3','simP3Opt','simRed','simEdicao']) {
-                    if (typeof salvo.valores[id]==='string') document.getElementById(id).value = salvo.valores[id];
-                }
-            }
-        } catch {}
-        simSetSerie(serieInicial);
-
-        // Toggle desktop
-        const toggleCalc   = document.getElementById('toggleCalculator');
-        const calcContainer = document.getElementById('calculatorContainer');
-        if (toggleCalc && calcContainer) {
-            toggleCalc.addEventListener('click', () => {
-                calcContainer.classList.toggle('visible');
-                if (calcContainer.classList.contains('visible'))
-                    setTimeout(() => calcContainer.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-            });
-        }
-
-        // Toggle mobile
-        const toggleCalcMobile = document.getElementById('toggleCalculatorMobile');
-        if (toggleCalcMobile && calcContainer) {
-            toggleCalcMobile.addEventListener('click', () => {
-                calcContainer.classList.toggle('visible');
-                if (mobileNav) mobileNav.classList.remove('active');
-                if (mobileMenuToggle) mobileMenuToggle.setAttribute('aria-expanded', 'false');
-                if (calcContainer.classList.contains('visible'))
-                    setTimeout(() => calcContainer.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-            });
-        }
-
-        const heroToggleCalculator = document.getElementById('heroToggleCalculator');
-        const hubToggleCalculator = document.getElementById('hubToggleCalculator');
-        [heroToggleCalculator, hubToggleCalculator].forEach(btn => {
-            if (!btn || !calcContainer) return;
-            btn.addEventListener('click', () => {
-                calcContainer.classList.add('visible');
-                setTimeout(() => calcContainer.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-            });
-        });
-
-        // ══════════════════════════════
-        //  NOTA SALVA
-        // ══════════════════════════════
-        function salvarNotaCalculada(nota) {
-            localStorage.setItem('minhaNotaCalculada', nota);
-            exibirNotaSalvaIndex();
-        }
-
         function exibirNotaSalvaIndex() {
             const notaSalva = localStorage.getItem('minhaNotaCalculada');
             const el = document.getElementById('notaSalvaDisplayIndex');
@@ -968,10 +672,7 @@
 
         if (closePopupButton && instructionPopup) {
             closePopupButton.addEventListener('click', () => instructionPopup.classList.remove('visible'));
-            if (!localStorage.getItem('meuprovao_popup_shown')) {
-                instructionPopup.classList.add('visible');
-                localStorage.setItem('meuprovao_popup_shown', 'true');
-            }
+
         }
 
         document.addEventListener('click', e => {

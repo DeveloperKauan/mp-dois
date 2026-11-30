@@ -1,0 +1,52 @@
+{
+  "auditoria": {
+    "1º semestre": {
+      "com_nota": 164,
+      "incompleto_ou_texto": 46,
+      "utilizados": 118
+    },
+    "2º semestre": {
+      "com_nota": 9,
+      "incompleto_ou_texto": 1,
+      "utilizados": 8
+    }
+  },
+  "grupos_validacao": 70,
+  "validacao_por_curso": {
+    "referencia": {
+      "n": 118,
+      "mae": 1.49,
+      "mediana_absoluta": 1.1,
+      "vies": 0.14,
+      "dentro_de_5": 114
+    },
+    "ajuste": {
+      "n": 118,
+      "mae": 1.48,
+      "mediana_absoluta": 1.04,
+      "vies": -0.07,
+      "dentro_de_5": 114
+    }
+  },
+  "modelo": "referencia",
+  "pesos": [
+    15.0,
+    25.0,
+    35.0,
+    25.0
+  ],
+  "segundo_semestre": {
+    "n": 8,
+    "mae": 1.46,
+    "mediana_absoluta": 1.49,
+    "vies": 0.97,
+    "dentro_de_5": 8
+  },
+  "referencia_segundo_semestre": {
+    "n": 8,
+    "mae": 1.46,
+    "mediana_absoluta": 1.49,
+    "vies": 0.97,
+    "dentro_de_5": 8
+  }
+}
