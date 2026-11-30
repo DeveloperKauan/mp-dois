@@ -1,0 +1,23 @@
+{% macro persistir(estado, exceto) -%}
+{% for campo, valor in estado.items() if campo not in exceto %}
+<input type="hidden" name="{{ campo }}" value="{{ valor }}">
+{% endfor %}
+{%- endmacro %}
+
+{% macro grafico(chart, legenda) -%}
+<figure class="distribuicao">
+    <svg viewBox="0 0 91 49" preserveAspectRatio="none" role="img" aria-label="{{ legenda }}">
+        <path d="{{ chart[0] }}" fill="none" stroke="currentColor" stroke-width=".82"/>
+        {% if chart[1] %}<path d="{{ chart[1] }}" fill="none" stroke="#a51c29" stroke-width="1.3"/>{% endif %}
+    </svg>
+    <div class="eixo" aria-hidden="true"><span>0</span><span>30</span><span>60</span><span>90 acertos</span></div>
+</figure>
+{%- endmacro %}
+
+{% macro posicoes(posicao) -%}
+<dl class="posicoes" aria-label="Posição entre as provas comparadas">
+{% for rotulo, n, p in posicao %}
+    <div><dt>{{ rotulo }}</dt><dd>{{ p|br(2) }}%</dd><dd class="qtd">{{ n|br }} provas</dd></div>
+{% endfor %}
+</dl>
+{%- endmacro %}

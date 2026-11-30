@@ -5508,7 +5508,7 @@ semestre,chamada,grupo,instituicao,codigo,curso_primeira_linha,convocacoes
 1,1,A,UNICAMP,49,Engenharia de Controle e Automação,2
 1,1,A,UNICAMP,5,Química,3
 1,1,A,UNICAMP,50,Química Tecnológica,2
-1,1,A,UNICAMP,51,Engenharia Física/ Física/ Física Médica e Biomédica/ Matemática/ Matemática Aplicada e,12
+1,1,A,UNICAMP,51,Engenharia Física/ Física/ Física Médica e Biomédica/ Matemática/ Matemática Aplicada e Computacional,12
 1,1,A,UNICAMP,53,Geologia,2
 1,1,A,UNICAMP,54,Geografia,2
 1,1,A,UNICAMP,55,Geografia,2
@@ -6160,7 +6160,7 @@ semestre,chamada,grupo,instituicao,codigo,curso_primeira_linha,convocacoes
 1,1,B,UNICAMP,46,Ciências Biológicas,1
 1,1,B,UNICAMP,49,Engenharia de Controle e Automação,1
 1,1,B,UNICAMP,5,Química,2
-1,1,B,UNICAMP,51,Engenharia Física/ Física/ Física Médica e Biomédica/ Matemática/ Matemática Aplicada e,2
+1,1,B,UNICAMP,51,Engenharia Física/ Física/ Física Médica e Biomédica/ Matemática/ Matemática Aplicada e Computacional,2
 1,1,B,UNICAMP,6,Ciências Biológicas,1
 1,1,B,UNICAMP,62,Tecnologia em Saneamento Ambiental,1
 1,1,B,UNICAMP,8,Engenharia Agrícola,2
@@ -7010,7 +7010,7 @@ semestre,chamada,grupo,instituicao,codigo,curso_primeira_linha,convocacoes
 1,1,C,UNICAMP,49,Engenharia de Controle e Automação,2
 1,1,C,UNICAMP,5,Química,2
 1,1,C,UNICAMP,50,Química Tecnológica,2
-1,1,C,UNICAMP,51,Engenharia Física/ Física/ Física Médica e Biomédica/ Matemática/ Matemática Aplicada e,2
+1,1,C,UNICAMP,51,Engenharia Física/ Física/ Física Médica e Biomédica/ Matemática/ Matemática Aplicada e Computacional,2
 1,1,C,UNICAMP,53,Geologia,1
 1,1,C,UNICAMP,55,Geografia,1
 1,1,C,UNICAMP,56,Licenciatura Integrada Química/Física,1
@@ -7840,7 +7840,7 @@ semestre,chamada,grupo,instituicao,codigo,curso_primeira_linha,convocacoes
 1,2,A,UNICAMP,42,Ciência da Computação,1
 1,2,A,UNICAMP,47,Ciências Econômicas,2
 1,2,A,UNICAMP,48,Arquitetura e Urbanismo,1
-1,2,A,UNICAMP,51,Engenharia Física/ Física/ Física Médica e Biomédica/ Matemática/ Matemática Aplicada e,2
+1,2,A,UNICAMP,51,Engenharia Física/ Física/ Física Médica e Biomédica/ Matemática/ Matemática Aplicada e Computacional,2
 1,2,A,UNICAMP,54,Geografia,1
 1,2,A,UNICAMP,56,Licenciatura Integrada Química/Física,1
 1,2,A,UNICAMP,6,Ciências Biológicas,1

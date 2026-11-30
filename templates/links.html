@@ -1,170 +1,23 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Grupos de WhatsApp, Discord, monitorias gratuitas e canais oficiais do Meu Provão em um só lugar.">
-    <title>Links Úteis - MEUPROVAO</title>
-    <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-</head>
-<body class="app-shell links-os">
-    <header class="top-nav">
-        <div class="nav-inner">
-            <div class="nav-left">
-                <a href="{{url_for('index_page')}}"><img src="{{ url_for('static', filename='logo.png') }}" alt="Logo MEUPROVAO" class="header-logo"></a>
-            </div>
-
-            <!-- Botão Hambúrguer (visível apenas em mobile) -->
-            <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
-
-            <!-- Navegação para Desktop (visível apenas em desktop) -->
-                                    <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
-            </div>
-
-            <!-- Menu Mobile (inicialmente oculto, controlado por JS e CSS) -->
-                                    <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
-            </nav>
-        </div>
-    </header>
-{% include 'atalhos.html' %}
-
-    <nav class="action-hub" aria-label="Ações principais">
-        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
-        <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
-        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
-        <a href="{{ url_for('links_page') }}" class="hub-primary"><span class="hub-icon">?</span><span>Apoio</span></a>
-    </nav>
-
-    <div class="main-container">
-        <section class="app-hero">
-            <div class="hero-copy">
-                <p class="page-kicker">Hub de apoio</p>
-                <h1>Comunidade, monitoria e canais oficiais em um só lugar.</h1>
-                <p>Entre nos grupos, acompanhe novidades e participe das monitorias gratuitas do Meu Provão.</p>
-            </div>
-            <aside class="hero-panel">
-                <p class="section-label">Atalho recomendado</p>
-                <div class="metric-stack">
-                    <div class="metric-tile"><strong>WhatsApp</strong><span>dúvidas rápidas e avisos importantes</span></div>
-                    <div class="metric-tile"><strong>Discord</strong><span>estudo em comunidade e interação em tempo real</span></div>
-                </div>
-            </aside>
-        </section>
-        <div class="search-container card-style" style="text-align: center;">
-            {% if correcao %}<h2>Corrigir dados de uma oferta</h2><p>{{ correcao.curso }} · {{ correcao.local }} · {{ correcao.turno }}</p>
-<a href="https://wa.me/5516994297281?text={{ ('Correção no Meu Provão: '+url_for('analises.ficha',codigo=request.args.get('correcao'),_external=True)+' — o que encontrei: ')|urlencode }}">Enviar correção pelo WhatsApp</a>{% endif %}<h2>Nossa Comunidade e Recursos</h2>
-            <p style="margin-bottom: 30px;">Conecte-se conosco, tire dúvidas e contribua!</p>
-        </div>
-
-        <div class="links-container">
-            <div class="link-card">
-                <img src="{{ url_for('static', filename='discordlogo.png') }}" alt="Logo Discord" class="link-logo">
-                <h3>Discord Oficial</h3>
-                <p>Participe da nossa comunidade no Discord para interações em tempo real, grupos de estudo e mais.</p>
-                <a href="https://discord.gg/NFmkM5kNPX" target="_blank" class="link-button">Acessar Discord</a>
-            </div>
-
-            <div class="link-card">
-                <img src="{{ url_for('static', filename='whatslogo.png') }}" alt="Logo WhatsApp" class="link-logo">
-                <h3>WhatsApp: Chat Geral e Monitorias</h3>
-                <p>Grupo principal para dúvidas rápidas, avisos e discussões sobre as monitorias.</p>
-                <a href="https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS" target="_blank" class="link-button">Entrar no Grupo</a>
-            </div>
-
-            <div class="link-card">
-                <img src="{{ url_for('static', filename='forms.jpg') }}" alt="Logo Formulário" class="link-logo">
-                <h3>Seja um Monitor!</h3>
-                <p>Tem interesse em ajudar outros estudantes? Inscreva-se para ser um monitor no projeto Meu Provão.</p>
-                <a href="https://forms.gle/heoRkGXLRSGtpTAW8" target="_blank" class="link-button">Formulário para Monitores</a>
-            </div>
-
-            <div class="link-card">
-                <img src="{{ url_for('static', filename='forms.jpg') }}" alt="Logo Formulário" class="link-logo">
-                <h3>Inscreva-se nas Monitorias</h3>
-                <p>Precisa de ajuda nos estudos? Inscreva-se aqui para participar das nossas monitorias gratuitas.</p>
-                <a href="https://forms.gle/G5oHxBsNgPRox8yG7" target="_blank" class="link-button">Formulário para Alunos</a>
-            </div>
-            
-            <div class="link-card">
-                <img src="{{ url_for('static', filename='Instagramlogo.png') }}" alt="Logo Instagram" class="link-logo">
-                <h3>Siga-nos no Instagram</h3>
-                <p>Fique por dentro das novidades, dicas e informações importantes acompanhando nosso perfil.</p>
-                <a href="https://www.instagram.com/meuprovao" target="_blank" class="link-button">Acessar Instagram</a>
-            </div>
-        </div>
-    </div>
-
-    <footer class="footer">
-        <div class="footer-inner">
-            <div class="footer-section">
-                <h3>Grupo de Apoio</h3>
-                <p>Entre no grupo do WhatsApp e tire suas dúvidas com outros candidatos!</p>
-                <a class="group-link nav-button" href="https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS" target="_blank">Entrar no Grupo</a>
-            </div>
-            <div class="footer-section">
-                <h3>Contato</h3>
-                <div class="contact-container">
-                    <div class="contact-box">
-                        <p><strong>Kauan Yuri</strong></p>
-                        <p><a href="https://wa.me/5516994297281" target="_blank"><i class="icon-whatsapp"></i> 16 99429-7281</a></p>
-                        <p><a href="https://www.instagram.com/dev.kauan" target="_blank"><i class="icon-instagram"></i> @dev.kauan</a></p>
-                    </div>
-                    <div class="contact-box">
-                        <p><strong>Felipe Galvão</strong></p>
-                        <p><a href="https://wa.me/5516992145809" target="_blank"><i class="icon-whatsapp"></i> 16 99214-5809</a></p> <p><a href="https://www.instagram.com/felipe.prazeresz" target="_blank"><i class="icon-instagram"></i> @felipe.prazeresz</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2024 MEUPROVAO. Todos os direitos reservados.</p>
-        </div>
-    </footer>
-    <script>
-        // Script para exibir nota salva, se houver (opcional nesta página, mas para consistência)
-        document.addEventListener('DOMContentLoaded', () => {
-            const notaSalva = localStorage.getItem('minhaNotaCalculada');
-            const displayElement = document.getElementById('notaSalvaDisplayLinks');
-            if (displayElement) {
-                if (notaSalva) {
-                    displayElement.textContent = `Nota: ${notaSalva}`;
-                    // displayElement.style.display = 'inline-block'; // This line is commented out to keep the element hidden
-                } else {
-                    displayElement.style.display = 'none'; // Ensures it's hidden if no note (already default)
-                }
-                // To be absolutamente certo de que permanece oculto nesta página:
-                displayElement.style.display = 'none';
-            }
-
-            // --- Mobile Menu Toggle ---
-            const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
-            const mobileNav = document.querySelector('.mobile-nav');
-
-            if (mobileMenuToggle && mobileNav) {
-                mobileMenuToggle.addEventListener('click', () => {
-                    mobileNav.classList.toggle('active');
-                    const isExpanded = mobileNav.classList.contains('active');
-                    mobileMenuToggle.setAttribute('aria-expanded', isExpanded);
-                });
-            }
-            // --- Fim Mobile Menu Toggle ---
-        });
-    </script>
-</body>
-</html>
+{% extends "base_pesquisa.html" %}
+{% block titulo %}Canais de apoio e links úteis{% endblock %}
+{% block descricao %}Encontre o portal oficial do Provão Paulista, guias de estudo e o perfil público do Meu Provão.{% endblock %}
+{% block painel %}
+<main id="conteudo" class="research-main">
+    <section class="painel">
+        <h1>Links úteis</h1>
+        {% if correcao %}
+        <h2>Corrigir dados de uma oferta</h2>
+        <p>{{ correcao.curso }} · {{ correcao.local }} · {{ correcao.turno }}.</p>
+        <p>Ao falar com o projeto, indique a oferta e a fonte oficial que encontrou. Não envie dados de estudantes.</p>
+        {% endif %}
+        <dl class="agenda">
+            <div><dt><a href="https://provaopaulistaseriado.vunesp.com.br/">Portal da Vunesp</a></dt>
+                <dd>Área do estudante, edital, resultados e chamadas oficiais.</dd></div>
+            <div><dt><a href="{{ url_for('analises.cartilhas') }}">Guias de estudo</a></dt>
+                <dd>Materiais e ferramentas para entender a prova e se preparar.</dd></div>
+            <div><dt><a href="https://www.instagram.com/meuprovao">Instagram do Meu Provão</a></dt>
+                <dd>Perfil público do projeto.</dd></div>
+        </dl>
+    </section>
+</main>
+{% endblock %}

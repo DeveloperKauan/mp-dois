@@ -1,0 +1,30 @@
+{% extends "base_pesquisa.html" %}
+{% from "pesquisa_macros.html" import grafico, posicoes %}
+{% block titulo %}Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?{% endblock %}
+{% block descricao %}Na 3ª série do Provão Paulista 2025, veja quantas provas ficaram acima de 30 acertos, abaixo ou empatadas. Baixe a distribuição agregada.{% endblock %}
+{% block dados_estruturados %}
+<script type="application/ld+json">{{ {"@context":"https://schema.org", "@type":"Article", "headline":titulo, "description":descricao, "inLanguage":"pt-BR", "mainEntityOfPage":canonica, "author":{"@type":"Organization","name":"Meu Provão","url":url_publica("sobre_page")}, "publisher":{"@type":"Organization","name":"Meu Provão"}, "citation":sed}|tojson }}</script>
+{% endblock %}
+{% block painel %}
+<main id="conteudo" class="research-main">
+    <article class="painel materia">
+        <h1>Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</h1>
+        {% if mediana == 30 %}
+        <p class="abertura"><strong>Você ficou no meio da distribuição.</strong> Na parte de múltipla escolha, 30 foi a pontuação mediana entre as {{ total|br }} provas analisadas.</p>
+        {% else %}
+        <p class="abertura">A pontuação mediana foi <strong>{{ mediana }} acertos</strong> entre as {{ total|br }} provas analisadas.</p>
+        {% endif %}
+        {{ posicoes(posicao) }}
+        {{ grafico(chart, 'Distribuição dos acertos na 3ª série de 2025, com destaque para 30. Os valores exatos estão no CSV.') }}
+        <p>Quando muita gente tem a mesma pontuação, esse grupo fica na faixa de empate. Por isso, mesmo no meio da distribuição, não precisam existir exatamente 50% abaixo e 50% acima.</p>
+        <p><a class="botao" href="{{ url_for('analises.painel', aba='desempenho', ano=2025, serie=serie, acertos=30) }}#comparar">Comparar meus acertos</a></p>
+        <p class="nota">{{ (g.registros-total)|br }} registros ficaram fora da comparação.</p>
+        <details><summary>De onde vieram os números?</summary>
+            <p>O arquivo da 3ª série tem {{ g.registros|br }} registros. Entraram os registros com participação nos dois dias, nota considerada para o cálculo das médias da Seduc e campos de acertos preenchidos para a comparação.</p>
+            <p>A base de 2025 para a 3ª série conta até 88 acertos na prova objetiva; o caderno tinha 90 questões. O cálculo não inclui a redação, os pesos de ingresso ou as provas de outras séries. A posição aqui não é sua posição na seleção nem indica sua chance de entrar em um curso.</p>
+            <p><a href="{{ sed }}">Microdados e dicionário da Seduc-SP</a></p>
+        </details>
+        <p><a href="{{ url_for('analises.csv_30') }}">Baixar distribuição de acertos (CSV)</a></p>
+    </article>
+</main>
+{% endblock %}

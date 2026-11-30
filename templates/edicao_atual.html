@@ -1,0 +1,39 @@
+{% extends "base_pesquisa.html" %}
+{% block titulo %}Provão Paulista 2026: gabarito, resultados e chamadas{% endblock %}
+{% block descricao %}Veja onde consultar o gabarito, seu boletim e as chamadas do Provão Paulista 2026 para ingresso em 2027. Datas do edital e links oficiais.{% endblock %}
+{% block painel %}
+<main id="conteudo" class="research-main">
+    <article class="painel materia">
+        <h1>Datas do Provão Paulista 2026</h1>
+        <p class="abertura">Para ingresso em 2027. O edital marcou 27 de novembro de 2026 como último dia de escolha de cursos para o 1º semestre.</p>
+        <p><a class="botao" href="{{ area }}">Abrir a área do estudante na Vunesp</a></p>
+        <h2>Gabarito, resultados e chamadas</h2>
+        <dl class="agenda">{% for iso, data, etapa in datas %}
+            <div><dt><time datetime="{{ iso }}">{{ data }}</time></dt><dd>{{ etapa }}</dd></div>
+        {% endfor %}</dl>
+        <p class="nota">Calendário conferido em 30/11/2026. As datas previstas podem mudar. Use o portal oficial para confirmar sua chamada e o prazo de matrícula.</p>
+        <p class="fontes"><a href="{{ edital }}#page=27">Cronograma no Edital nº 10/2026</a><a href="{{ retificacao }}">Retificação do edital</a></p>
+        <p><a href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas de 2026</a></p>
+
+        <section id="perguntas" class="perguntas">
+            <h2>Dúvidas de quem fez a prova</h2>
+            <details><summary>Com meus acertos, dá para saber se eu passei?</summary>
+                <p>Ainda não. A nota oficial combina as provas e a redação; a classificação depende do curso, do grupo e das vagas. Nenhum relato de aprovado diz qual é o corte.</p>
+                <p><a href="{{ url_for('analises.calculadora') }}">Entender a nota de 2026</a> · <a href="{{ url_for('analises.painel') }}">Comparar meus acertos com provas anteriores</a></p>
+            </details>
+            <details><summary>Onde vejo minha nota e minha classificação?</summary>
+                <p>Abra a <a href="{{ area }}">área do estudante na Vunesp</a> para consultar seu resultado quando sair. Veja as listas de convocação no <a href="{{ portal }}">portal oficial</a>. O Meu Provão não pede suas credenciais da Vunesp.</p>
+            </details>
+            <details><summary>Como sei qual é meu grupo?</summary>
+                <p>O grupo depende da sua rede de ensino e da sua trajetória escolar. Confira a seção 4 do edital e veja o <a href="{{ url_for('vestibulares_page') }}#panel-provao">resumo dos grupos A, B e C</a>.</p>
+            </details>
+            <details><summary>Não fui chamado na primeira lista. O que faço?</summary>
+                <p>Continue conferindo as listas oficiais nas datas acima e veja as regras de matrícula e de espera. As <a href="{{ url_for('analises.listas') }}">chamadas anteriores</a> mostram o que aconteceu no passado, não se uma vaga vai abrir agora.</p>
+            </details>
+            <details><summary>Fiz a prova, mas não escolhi curso a tempo. E agora?</summary>
+                <p>Fazer a prova não substitui registrar suas escolhas. Sem registro dentro do prazo, você não concorre às vagas do 1º semestre de 2027. Consulte o edital e a Vunesp antes de contar com uma etapa posterior.</p>
+            </details>
+        </section>
+    </article>
+</main>
+{% endblock %}

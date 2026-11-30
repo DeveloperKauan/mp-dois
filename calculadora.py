@@ -2,6 +2,7 @@ from math import isfinite
 from flask import render_template, request
 
 from analises import analises, ler
+from edicao import AREA_ESTUDANTE, EDITAL_2026
 
 
 def numero(texto, limite, inteiro=False):
@@ -16,13 +17,13 @@ def numero(texto, limite, inteiro=False):
 
 @analises.get("/calculadora")
 def calculadora():
-    modelo = ler("nota_comunidade.json")
-    modo = request.args.get("modo", "final")
-    if modo not in ("final", "proxima"):
-        modo = "final"
+    modo = request.args.get("modo", "final" if request.args.get("calcular") else "oficial")
+    if modo not in ("final", "proxima", "oficial"):
+        modo = "oficial"
     serie = request.args.get("serie", "1")
+    modelo = ler("nota_comunidade.json") if modo == "final" else None
     resultado = erro = None
-    if request.args.get("calcular"):
+    if modo != "oficial" and request.args.get("calcular"):
         if modo == "final":
             limites = (90,90,90,20)
             valores = [numero(request.args.get(k), lim, lim==90)
@@ -49,7 +50,8 @@ def calculadora():
                                      inicio=inicio,fim=fim, acertos=pontos)
                 else:
                     erro = "Poucos estudantes tiveram esse total nas duas edições. Ainda não temos uma previsão confiável para essa faixa."
-    return render_template("calculadora.html",modelo=modelo,modo=modo,serie=serie,resultado=resultado,erro=erro)
+    return render_template("calculadora.html", modelo=modelo, modo=modo, serie=serie, resultado=resultado,
+                           erro=erro, edital=EDITAL_2026, portal=AREA_ESTUDANTE)
 
 
 @analises.get("/cartilhas")

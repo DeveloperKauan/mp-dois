@@ -1,35 +1,26 @@
-# 📚 Provão Paulista - Visualizador de Notas
+# Meu Provão
 
-O [**MeuProvão**](https://provao-1.onrender.com) é um projeto desenvolvido para auxiliar estudantes que prestarão o **Provão Paulista**, proporcionando uma maneira simples de visualizar as notas de corte e estatísticas de aprovação. Assim como o **MeuSisu**, nosso objetivo é oferecer dados relevantes para que os vestibulandos possam tomar decisões mais informadas sobre suas escolhas de curso e instituição.
+O [Meu Provão](https://provao.onrender.com/) é um projeto educacional para estudantes e famílias acompanharem o Provão Paulista. Kauan Yuri e Felipe Galvão mantêm o projeto com a comunidade.
 
-## 🚀 Objetivo do Projeto
+O site reúne dados públicos agregados: distribuição de acertos, escolhas por vaga, convocações históricas por oferta e calendário oficial. A nota oficial e a classificação são consultadas na Vunesp. Os agregados são gerados fora do servidor; a consulta não baixa nem processa microdados individuais.
 
-Muitos estudantes enfrentam dificuldades ao tentar prever suas chances de ingresso no ensino superior através do **Provão Paulista**. Com esta ferramenta, buscamos democratizar o acesso às informações sobre notas de corte, permitindo que os candidatos:
+## Rodar e revisar a atualização
 
-✅ Verifiquem as notas de alunos aprovados em diferentes cursos e instituições;  
-✅ Filtem os resultados por categoria, instituição e curso de interesse;  
-✅ Tenham uma melhor estimativa de suas chances com base nas notas anteriores.
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+gunicorn -b 127.0.0.1:8000 app:app
+```
 
-## 🖥️ Como Funciona?
+- **Interface:** `tests/browser_home.py`, `tests/browser_analises.py` e `tests/browser_recursos.py` exercitam Chromium em tamanhos de celular e desktop. O percurso de 30 acertos até curso e chamadas usa os agregados reais.
+- **Dados:** [fontes e reprodução](pesquisa/README.md) e [validação temporal](pesquisa/VALIDACAO.md). Microdados e PDFs nominais ficam fora do Git.
+- **Linguagem e SEO:** [escuta de estudantes, descoberta e publicação](documentos/DESCOBERTA.md).
+- **Desempenho:** [procedimento de medição](tests/DESEMPENHO.md). Os números são de laboratório, não de produção.
 
-1. O usuário seleciona uma **categoria** correspondente ao curso desejado.
-2. Pode filtrar por **instituição** (opcional) e escolher o curso de interesse.
-3. O sistema retorna os alunos aprovados e suas respectivas **notas** para ajudar na análise comparativa.
+## Publicação
 
-## 📝 Como Contribuir?
+O serviço Render usa `gunicorn app:app`, com a porta fornecida pela hospedagem. A origem canônica padrão é `https://provao.onrender.com`; só altere `PROVAO_URL_PUBLICA` se houver uma mudança de domínio confirmada. Use `PROVAO_INDEXAVEL=0` em prévias.
 
-Nosso banco de dados depende da contribuição da comunidade! Caso você já tenha realizado o **Provão Paulista**, compartilhe sua nota preenchendo nosso formulário:
-
-🔗 [Formulário de Contribuição](https://forms.gle/2cgZPhm3xofxtYFB8)
-
-Se você é um estudante aprovado, sua participação ajudará milhares de outros vestibulandos a tomarem decisões mais informadas!
-
-## 🔧 Tecnologias Utilizadas
-
-- **Front-end:** HTML, CSS e JavaScript  
-- **Back-end:** Flask (Python)  
-- **Banco de Dados:** JSON (com possibilidade de expansão para um banco relacional)  
-
-## 💡 Acesse o projeto!
-
-### https://provao-1.onrender.com
+Se a monitoria legada estiver habilitada no ambiente, configure `MONITOR_SENHA` como segredo no Render. Não registre segredos no Git. Depois de publicar, confirme na URL pública `/`, `/provao-2026`, `/analises`, `/calculadora`, `/robots.txt`, `/sitemap.xml` e o download do CSV agregado.

@@ -1,10 +1,9 @@
-from collections import Counter
 from functools import lru_cache
 from hashlib import sha256
 
-from flask import abort, render_template, request
+from flask import abort, current_app, render_template
 
-from analises import analises, chamadas, ler
+from analises import analises, estado_view, indice_chamadas, ler, texto
 
 def identidade(o):
     return tuple(o[k] for k in ("local", "campus", "curso", "turno"))
@@ -35,14 +34,9 @@ def ficha(codigo):
     if o is None:
         abort(404)
     vinculo = historicos().get(identidade(o))
-    contagens = Counter()
-    if vinculo:
-        for r in chamadas():
-            if all(r[k] == vinculo[k] for k in ("instituicao","codigo","semestre")):
-                contagens[r["chamada"], r["grupo"]] += int(r["convocacoes"])
-    from flask import current_app
-    current_app.logger.info("evento=ficha_aberta historico=%s", bool(vinculo))
+    item = indice_chamadas().get((vinculo["semestre"], vinculo["instituicao"], vinculo["codigo"])) if vinculo else None
+    current_app.logger.info("evento=ficha_aberta historico=%s", bool(item))
+    estado = estado_view(codigo=texto("codigo_chamada", 24))
     return render_template("ficha.html", o=o, codigo=codigo, vinculo=vinculo,
-                           linhas=sorted(contagens.items()), fonte=ler("ofertas.json")["fonte"],
-                           busca=request.args.get("q",""), ordem=request.args.get("ordem","todas"),
-                           pagina=request.args.get("pagina",1,type=int))
+                           linhas=sorted(item[2].items()) if item else [],
+                           fonte=ler("ofertas.json")["fonte"], estado=estado)
