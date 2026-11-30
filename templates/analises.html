@@ -4,14 +4,15 @@
 {% block descricao %}{{ {'desempenho':'Compare seus acertos no Provão Paulista de 2023 a 2025. Veja quantas provas ficaram abaixo, acima ou empataram.', 'ofertas':'Veja vagas e escolhas por curso, campus e turno no Provão Paulista 2026, para ingresso em 2027.', 'chamadas':'Consulte convocações anteriores por curso, instituição, semestre e grupo. Prova de 2025, ingresso em 2026.'}[aba] }}{% endblock %}
 {% block canonica %}{{ url_publica(pagina_canonica) }}{% endblock %}
 {% block painel %}
-<main id="conteudo" class="research-main">
+<main tabindex="-1" id="conteudo" class="research-main">
 <nav class="research-tabs" aria-label="O Provão em dados">
     {% for id, nome in [('desempenho','Meus acertos'),('ofertas','Cursos e vagas'),('chamadas','Chamadas')] %}
     <a href="{{ painel_url(id) }}" {% if aba==id %}aria-current="page"{% endif %}>{{ nome }}</a>
     {% endfor %}
 </nav>
 {% if aba == 'desempenho' %}
-<section class="painel" id="desempenho">
+<section class="painel painel-principal" id="desempenho">
+    <div class="pergunta">
     <h1 id="comparar">Compare seus acertos</h1>
     <p class="abertura">Veja quantas provas ficaram abaixo, empataram ou ficaram acima da sua.</p>
     <form action="{{ url_for('analises.painel') }}#comparar">
@@ -19,19 +20,27 @@
         {{ persistir(estado, ('ano','serie','acertos','materia','pontos')) }}
         <label>Ano da prova<select name="ano">{% for a in anos %}<option {{ 'selected' if a==ano }}>{{ a }}</option>{% endfor %}</select></label>
         <label>Série<select name="serie">{% for s in series %}<option value="{{ s }}" {{ 'selected' if s==serie }}>{{ s|replace('EM-', '') }}</option>{% endfor %}</select></label>
-        <label>Acertos de 0 a 90<input type="number" inputmode="numeric" min="0" max="90" name="acertos" value="{{ nota_raw }}"></label>
+        <label>Seus acertos (opcional)<input type="number" inputmode="numeric" min="0" max="90" name="acertos" value="{{ nota_raw }}"></label>
         <button>Comparar acertos</button>
     </form>
+    </div>
+    {% if nota_raw and not posicao or quartis %}
+    <div class="resultado-analise" id="resultado-acertos" {% if quartis %}aria-labelledby="titulo-resultado"{% endif %}>
     {% if nota_raw and not posicao %}<p class="aviso" role="alert">Informe um número inteiro de 0 a {{ max_base }} acertos {% if max_base < 90 %}para esta série. O caderno tinha 90 questões, mas nem todas entram no total dos microdados.{% else %}para esta série.{% endif %}</p>{% endif %}
     {% if quartis %}
-        {% if posicao %}<h2>Com {{ nota }} {{ 'acerto' if nota == 1 else 'acertos' }}</h2>{{ posicoes(posicao) }}{% endif %}
+        {% if posicao %}
+        <h2 id="titulo-resultado">Com {{ nota }} {{ 'acerto' if nota == 1 else 'acertos' }} na {{ serie|replace('EM-', '') }} de {{ ano }}</h2>
+        {{ posicoes(posicao) }}
+        {% else %}<h2 id="titulo-resultado">Como foi a {{ serie|replace('EM-', '') }} de {{ ano }}?</h2>{% endif %}
         <p>Na {{ serie|replace('EM-', '') }} de {{ ano }}, o resultado do meio foi <strong>{{ quartis[1] }} acertos</strong>. Ao todo, comparamos {{ g.completos|br }} provas.</p>
         {{ grafico(chart, 'Distribuição dos acertos. Os valores exatos estão no download da base agregada.') }}
-        <p class="nota">A comparação usa só a prova objetiva. Ela não mostra sua classificação na seleção.{% if itens_reduzidos %} Nesta série, os microdados usam um total de até {{ max_base }} acertos, diferente das 90 questões do caderno.{% endif %}</p>
+        <p class="nota">O gráfico mostra a prova objetiva. Essa comparação não é sua classificação para entrar na faculdade.{% if itens_reduzidos %} Nesta série, os microdados usam um total de até {{ max_base }} acertos, diferente das 90 questões do caderno.{% endif %}</p>
     {% endif %}
+    </div>{% endif %}
+    <div class="apoio-analise">
     <p class="proximo"><a href="{{ url_for('analises.materia_30') }}">Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</a></p>
     <details {% if leitura %}open{% endif %} id="disciplinas">
-        <summary>Ver resultados por disciplina</summary>
+        <summary>Comparar uma disciplina</summary>
         <form action="{{ url_for('analises.painel') }}#disciplinas">
             <input type="hidden" name="aba" value="desempenho">
             <input type="hidden" name="ano" value="{{ ano }}"><input type="hidden" name="serie" value="{{ serie }}">
@@ -59,27 +68,31 @@
         <ul>{% for rede,n in g.redes.items() %}<li>{{ rede }}: {{ g.redes_incluidas.get(rede,0)|br }} de {{ n|br }} registros incluídos.</li>{% endfor %}</ul>
     </details>
     <p class="fontes"><a href="{{ url_for('static',filename='pesquisa/'+ano+'.json') }}">Baixar base agregada (JSON)</a><a href="{{ sed }}">Microdados e dicionário da Seduc-SP</a></p>
+    </div>
 </section>
 {% elif aba == 'ofertas' %}
-<section class="painel" id="ofertas">
+<section class="painel painel-principal" id="ofertas">
+    <div class="pergunta">
     <h1>Cursos e vagas</h1>
     <p class="abertura">Escolhas do Provão 2026 para ingresso no 1º semestre de 2027.</p>
     <form action="{{ url_for('analises.painel') }}#ofertas">
         <input type="hidden" name="aba" value="ofertas">
         {{ persistir(estado, ('q','ordem','pagina')) }}
         <label>Curso, cidade ou instituição<input type="search" name="q" maxlength="160" value="{{ busca }}" placeholder="Ex.: Estatística São Carlos"></label>
-        <label>Ordenar por<select name="ordem"><option value="todas">Todas as escolhas por vaga</option><option value="primeira" {{ 'selected' if ordem=='primeira' }}>Primeiras opções por vaga</option></select></label>
+        <label>Ordenar por<select name="ordem"><option value="todas">Escolhas por vaga</option><option value="primeira" {{ 'selected' if ordem=='primeira' }}>Primeiras opções por vaga</option></select></label>
         <button>Buscar cursos</button>
     </form>
-    {% if ofertas %}<p class="nota">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}. Abra um curso para ver o campus, o turno e as chamadas anteriores vinculadas.</p>
+    </div>
+    <div class="resultado-analise" aria-labelledby="titulo-ofertas">
+    {% if ofertas %}<h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}</h2><p class="nota">Abra um curso para consultar a oferta e suas chamadas anteriores, quando houver vínculo confirmado.</p>
     <ul class="ofertas">
     {% for o in ofertas %}
         <li>
             <div><a class="nome-oferta" href="{{ ficha_url(o|id_oferta) }}">{{ o.curso }}</a>
             <p>{{ o.local }} · {{ o.turno }}<br>{{ o.campus }}</p></div>
             <dl class="metricas"><div><dt>Vagas</dt><dd>{{ o.vagas }}</dd></div>
-            <div><dt>1ª opção/vaga</dt><dd>{{ (o.opcoes[0]/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
-            <div><dt>Todas/vaga</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div></dl>
+            <div><dt>1ª opção por vaga</dt><dd>{{ (o.opcoes[0]/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
+            <div><dt>Escolhas por vaga</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div></dl>
         </li>
     {% endfor %}
     </ul>
@@ -90,7 +103,9 @@
         {% if pagina < ultima %}<a href="{{ painel_url('ofertas', pagina=pagina+1) }}#ofertas">Próxima</a>{% endif %}
     </nav>
     {% endif %}
-    {% else %}<p class="aviso">Nenhuma oferta encontrada. Tente só o nome do curso ou da cidade. <a href="{{ painel_url('ofertas',q='',pagina='') }}#ofertas">Limpar busca</a>.</p>{% endif %}
+    {% else %}<h2 id="titulo-ofertas">Nenhuma oferta encontrada</h2><p>Tente só o nome do curso ou da cidade. <a href="{{ painel_url('ofertas',q='',pagina='') }}#ofertas">Limpar busca</a>.</p>{% endif %}
+    </div>
+    <div class="apoio-analise">
     <details>
         <summary>O que significa “por vaga”?</summary>
         <p>Dividimos as escolhas pelo número de vagas daquela oferta. Na coluna de 1ª opção, só entram as escolhas de quem colocou o curso no topo. Na outra, contamos as quatro opções. A mesma pessoa pode ter escolhido cursos diferentes. Nenhuma dessas razões é a chance de passar.</p>
@@ -109,39 +124,62 @@
     </details>
     <p class="nota">Dados de <a href="https://alunoon.com.br/provao/">Alunoon</a>. {{ base.fonte }}</p>
     <p class="fontes"><a href="{{ url_for('static',filename='pesquisa/ofertas.json') }}">Baixar ofertas (JSON)</a><a href="{{ url_for('analises.edicao_atual') }}">Cronograma oficial de 2026</a></p>
+    </div>
 </section>
 {% else %}
-<section class="painel" id="chamadas">
+<section class="painel painel-principal" id="chamadas">
+    <div class="pergunta">
     <h1>Chamadas anteriores</h1>
     <p class="abertura">Prova de 2025, para ingresso em 2026.</p>
     <form action="{{ url_for('analises.painel') }}#chamadas">
         <input type="hidden" name="aba" value="chamadas">
         {{ persistir(estado, ('oferta','grupo','semestre','instituicao','codigo')) }}
-        <label>Curso, instituição ou código<input type="search" name="oferta" maxlength="160" value="{{ consulta }}" placeholder="Ex.: USP 55071/4"></label>
+        {% if codigo and ies %}
+        <input type="hidden" name="instituicao" value="{{ ies }}"><input type="hidden" name="codigo" value="{{ codigo }}">
+        <p class="nota">Filtrando {{ ies }} {{ codigo }}. <a href="{{ painel_url('chamadas',instituicao='',codigo='',oferta='') }}#chamadas">Limpar seleção</a></p>
+        {% else %}
+        <label class="query-principal">Curso, instituição ou código<input type="search" name="oferta" maxlength="160" value="{{ consulta }}" placeholder="Ex.: USP 55071/4"></label>
+        {% endif %}
         <label>Semestre de ingresso<select name="semestre"><option value="">Todos</option>{% for s in ['1','2'] %}<option value="{{ s }}" {{ 'selected' if s==semestre }}>{{ s }}º semestre</option>{% endfor %}</select></label>
         <label>Grupo<select name="grupo"><option value="">Todos</option>{% for g in ['A','B','C'] %}<option {{ 'selected' if g==grupo_chamada }}>{{ g }}</option>{% endfor %}</select></label>
         <button>Buscar nas listas</button>
     </form>
-    {% if codigo or ies %}<p class="aviso">Oferta selecionada: <strong>{{ ies }} {{ codigo }}</strong>. <a href="{{ painel_url('chamadas',instituicao='',codigo='',oferta='') }}#chamadas">Limpar seleção</a>.</p>{% endif %}
-    {% if convocacoes %}
-    {% if n_ofertas == 1 %}
-        {% set _, inst, cod, descricao = identificadas[0] %}
-        <h2>{{ descricao }}</h2><p class="nota">{{ inst }}, código {{ cod }}.</p>
+    </div>
+    <div class="resultado-analise">
+    {% if not consulta and not codigo and not ies and not grupo_chamada and not semestre %}
+        <h2>Até que chamada chegou seu curso?</h2>
+        <p>Busque pelo nome ou pelo código da oferta. O mesmo curso pode ter listas diferentes em cada campus, turno e semestre.</p>
+        <details>
+            <summary>Ver o total de convocações por chamada</summary>
+            <p>{{ convocacoes|br }} ocorrências nas listas consultadas. Isso não é uma contagem de pessoas.</p>
+            {% include 'tabela_chamadas.html' %}
+        </details>
+    {% elif not convocacoes %}
+        <h2>Nenhuma convocação encontrada</h2>
+        <p>Tente só o código ou deixe semestre e grupo em “Todos”. O resultado não prova que ninguém foi chamado.</p>
+    {% elif n_ofertas == 1 %}
+        {% set sem, inst, cod, descricao = identificadas[0] %}
+        <h2>{{ descricao }}</h2>
+        <p class="nota">{{ inst }} {{ cod }} · {{ sem }}º semestre de 2026{% if grupo_chamada %} · Grupo {{ grupo_chamada }}{% endif %}</p>
+        <p>A última lista consultada em que a oferta aparece neste recorte é a <strong>{{ contagens[-1][0][1] }}ª chamada</strong>.</p>
+        {% include 'tabela_chamadas.html' %}
     {% else %}
-        <p>As contagens abaixo somam {{ n_ofertas|br }} ofertas por semestre. Para saber até que chamada um curso apareceu, escolha a oferta certa.</p>
-        {% if consulta or codigo or ies %}
-        <ul class="ranking">{% for sem, inst, cod, nome in identificadas %}
-            <li><a href="{{ painel_url('chamadas',semestre=sem,instituicao=inst,codigo=cod,oferta='') }}#chamadas">{{ nome }} · {{ inst }} {{ cod }} · {{ sem }}º semestre</a></li>
-        {% endfor %}</ul>{% if n_ofertas > identificadas|length %}<p>Mostrando até 15 ofertas. Para encontrar outra, tente o código ou refine a busca.</p>{% endif %}
-        {% endif %}
+        <h2>Escolha a oferta que você quer consultar</h2>
+        <p>{{ n_ofertas|br }} combinações de oferta e semestre encontradas.{% if n_ofertas > identificadas|length %} A lista mostra as primeiras {{ identificadas|length }}. Use o código para encontrar outra.{% endif %}</p>
+        <ul class="lista-chamadas">{% for sem, inst, cod, nome in identificadas %}
+            <li><a href="{{ painel_url('chamadas',semestre=sem,instituicao=inst,codigo=cod,oferta='') }}#chamadas">{{ nome }}<small>{{ inst }} {{ cod }} · {{ sem }}º semestre de 2026</small></a></li>
+        {% endfor %}</ul>
+        <details>
+            <summary>Ver o total deste recorte</summary>
+            <p>{{ convocacoes|br }} ocorrências somadas entre essas ofertas e semestres.</p>
+            {% include 'tabela_chamadas.html' %}
+        </details>
     {% endif %}
-    <p><strong>{{ posteriores|br }} de {{ convocacoes|br }} convocações</strong> apareceram após a primeira chamada de cada semestre.</p>
-    <table><thead><tr><th scope="col">Semestre</th><th scope="col">Chamada</th><th scope="col">Convocações</th></tr></thead><tbody>
-    {% for (sem,ch),n in contagens %}<tr><td>{{ sem }}º</td><td>{{ ch }}ª</td><td>{{ n|br }}</td></tr>{% endfor %}
-    </tbody></table>
-    {% else %}<p class="aviso">Nenhuma convocação encontrada nesse recorte. Tente buscar pelo código ou deixar semestre e grupo em “Todos”.</p>{% endif %}
+    </div>
+    <div class="apoio-analise">
     <p class="nota">Consultamos seis listas do 1º semestre e três do 2º. A mesma pessoa pode aparecer mais de uma vez. A lista mostra convocações, não matrículas nem nota de corte.</p>
     <p class="fontes"><a href="{{ url_for('static',filename='pesquisa/chamadas.csv') }}">Baixar contagens (CSV)</a><a href="https://provaopaulistaseriado.vunesp.com.br/">Listas da Vunesp</a></p>
+    </div>
 </section>
 {% endif %}
 </main>

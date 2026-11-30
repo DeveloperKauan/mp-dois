@@ -13,25 +13,11 @@
     {% block dados_estruturados %}{% endblock %}
     <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='analises.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
 </head>
 <body class="research">
-<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-<header class="research-nav">
-    <a class="research-brand" href="{{ url_for('index_page') }}">Meu<span>Provão</span></a>
-    <nav aria-label="Ferramentas do estudante">
-        <a href="{{ url_for('analises.calculadora') }}">Calculadora</a>
-        <a href="{{ url_for('analises.painel', aba='desempenho') }}">Meus acertos</a>
-        <a href="{{ url_for('analises.cursos') }}">Cursos e vagas</a>
-        <a href="{{ url_for('analises.listas') }}">Chamadas</a>
-        <a href="{{ url_for('analises.edicao_atual') }}">Datas de 2026</a>
-    </nav>
-</header>
+{% include 'marca_cabecalho.html' %}
 {% block painel %}{% endblock %}
-<footer class="research-foot">
-    <a href="{{ url_for('index_page') }}">Início</a>
-    <a href="{{ url_for('analises.cartilhas') }}">Guias de estudo</a>
-    <a href="{{ url_for('sobre_page') }}">Sobre o projeto</a>
-    <a href="{{ url_for('links_page') }}">Links úteis</a>
-</footer>
+{% include 'marca_rodape.html' %}
 </body>
 </html>

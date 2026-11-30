@@ -10,60 +10,59 @@
     <script type="application/ld+json">{{ {"@context":"https://schema.org", "@type":"WebSite", "name":"Meu Provão", "url":url_publica("index_page"), "inLanguage":"pt-BR"}|tojson }}</script>
     <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
 </head>
 <body>
-    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-    <header class="cabecalho">
-        <div class="largura cabecalho-miolo">
-            <a href="{{ url_for('index_page') }}" class="marca" aria-label="Meu Provão, início">
-                <img src="{{ url_for('static', filename='home-logo.webp') }}" width="72" height="50" alt="">
-                <span>Meu Provão</span>
-            </a>
-            <nav aria-label="Sobre o Meu Provão">
-                <a href="{{ url_for('sobre_page') }}">Sobre</a>
-                <a href="{{ url_for('links_page') }}">Links úteis</a>
-            </nav>
-        </div>
-    </header>
+    {% include 'marca_cabecalho.html' %}
 
-    <main id="conteudo" class="largura">
+    <main tabindex="-1" id="conteudo" class="largura">
         <section class="intro" aria-labelledby="titulo">
-            <h1 id="titulo">Encontre seu curso no Provão Paulista</h1>
-            <p>Busque pelo nome do curso ou da cidade. Veja vagas, escolhas e chamadas anteriores sem fazer cadastro.</p>
+            <div class="intro-texto">
+            <h1 id="titulo">Encontre seu curso no <em>Provão Paulista</em></h1>
+            <p>Busque pelo nome do curso ou da cidade. Veja quantas vagas o curso oferece e consulte as chamadas anteriores.</p>
             <form class="busca-curso" method="get" action="{{ url_for('analises.painel') }}">
                 <input type="hidden" name="aba" value="ofertas">
                 <label for="curso-vagas">Curso, cidade ou faculdade</label>
                 <input id="curso-vagas" name="q" maxlength="120" placeholder="Ex.: Computação São Carlos">
                 <button>Buscar vagas</button>
             </form>
+            </div>
+            <svg class="colagem" viewBox="0 0 275 232" aria-hidden="true" focusable="false">
+                <defs><pattern id="riscas" width="12" height="14" patternUnits="userSpaceOnUse"><path d="M0 13h12" stroke="#d7d7d7"/></pattern></defs>
+                <path d="m54 19 184 19-11 161-188 15 4-54-14-8 13-10-12-9 13-10-12-12 14-10-11-10 12-10-10-12 13-9-11-12 13-10-12-11z" fill="#000"/>
+                <path d="m61 13 184 19-11 161-188 15 4-54-14-8 13-10-12-9 13-10-12-12 14-10-11-10 12-10-10-12 13-9-11-12 13-10-12-11z" fill="#fff"/>
+                <path d="m61 13 184 19-11 161-188 15 4-54-14-8 13-10-12-9 13-10-12-12 14-10-11-10 12-10-10-12 13-9-11-12 13-10-12-11z" fill="url(#riscas)"/>
+                <path d="m94 29 86-16 4 24-86 16z" fill="#eea904"/>
+                <g stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m90 135 19 35 16-5-9-39z" fill="#eea904"/>
+                    <path d="m80 101 42-10 52-40 28 89-71-12-41 10q-16 4-20-13t10-24z" fill="#ed0707"/>
+                    <path d="m124 91 10 37-43 10q-16 4-20-13t9-24z" fill="#eea904"/>
+                    <path d="m174 51 28 89M204 64l12-18m-5 40 21-8m-15 31 23 6" fill="none"/>
+                    <path d="m76 174-8 9m0-17-17 4" fill="none"/>
+                </g>
+            </svg>
         </section>
 
-        <nav class="ferramentas" aria-label="Ferramentas do estudante">
-            <a href="{{ url_for('analises.edicao_atual') }}" class="datas-provao">Datas do Provão 2026</a>
-            <a href="{{ url_for('analises.painel', aba='desempenho') }}">Comparar meus acertos</a>
-            <a href="{{ url_for('analises.calculadora') }}">Nota e calculadora</a>
-            <a href="{{ url_for('analises.painel', aba='chamadas') }}">Ver chamadas anteriores</a>
-            <a href="{{ url_for('analises.cartilhas') }}">Guias de estudo</a>
-        </nav>
-
-        <p class="chamada-duvida"><a href="{{ url_for('analises.edicao_atual') }}#perguntas">Meus acertos já dizem se eu passo?</a></p>
-
-        <section class="leitura" aria-labelledby="titulo-leitura">
-            <h2 id="titulo-leitura">Onde seus acertos ficaram?</h2>
-            <p>Na 3ª série de 2025, 30 acertos foram o resultado do meio entre as provas analisadas. Veja o que isso quer dizer e compare com a sua edição.</p>
-            <a href="{{ url_for('analises.materia_30') }}">Ler a análise de 30 acertos</a>
-        </section>
+        <div class="home-embaixo">
+            <section class="atalhos-home" aria-labelledby="titulo-ferramentas">
+                <h2 id="titulo-ferramentas">O que você quer consultar?</h2>
+                <nav class="ferramentas" aria-label="Ferramentas do estudante">
+                    <a href="{{ url_for('analises.edicao_atual') }}">Datas do Provão 2026</a>
+                    <a href="{{ url_for('analises.painel', aba='desempenho') }}">Comparar meus acertos</a>
+                    <a href="{{ url_for('analises.calculadora') }}">Nota e calculadora</a>
+                    <a href="{{ url_for('analises.painel', aba='chamadas') }}">Ver chamadas anteriores</a>
+                    <a href="{{ url_for('analises.cartilhas') }}">Guias de estudo</a>
+                </nav>
+            </section>
+            <section class="leitura" aria-labelledby="titulo-leitura">
+                <h2 id="titulo-leitura">30 acertos: onde esse resultado ficou?</h2>
+                <p>30 foi o resultado do meio na 3ª série de 2025. Veja quantas provas ficaram abaixo, acima ou empataram.</p>
+                <a href="{{ url_for('analises.materia_30') }}">Ler a análise de 30 acertos</a>
+            </section>
+        </div>
 
     </main>
 
-    <footer class="rodape">
-        <div class="largura rodape-miolo">
-            <nav aria-label="Material e apoio">
-                <a href="{{ url_for('vestibulares_page') }}">Vestibulares</a>
-                <a href="{{ url_for('links_page') }}">Apoio ao estudante</a>
-            </nav>
-            <p class="contatos"><a href="{{ url_for('sobre_page') }}">Conheça o projeto</a></p>
-        </div>
-    </footer>
+    {% include 'marca_rodape.html' %}
 </body>
 </html>

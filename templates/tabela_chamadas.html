@@ -1,0 +1,4 @@
+<table>
+    <thead><tr><th scope="col">Semestre</th><th scope="col">Chamada</th><th scope="col">Convocações</th></tr></thead>
+    <tbody>{% for (sem,ch),n in contagens %}<tr><td>{{ sem }}º</td><td>{{ ch }}ª</td><td>{{ n|br }}</td></tr>{% endfor %}</tbody>
+</table>

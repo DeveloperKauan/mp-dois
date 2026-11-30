@@ -3,7 +3,7 @@
 {% block descricao %}{{ o.curso }} no Provão Paulista 2026: {{ o.vagas }} vagas, {{ o.opcoes[0] }} primeiras opções, campus {{ o.campus }} e {{ o.turno }}.{% endblock %}
 {% block canonica %}{{ url_publica('analises.ficha',codigo=codigo) }}{% endblock %}
 {% block painel %}
-<main id="conteudo" class="research-main">
+<main tabindex="-1" id="conteudo" class="research-main">
 <p><a href="{{ url_for('analises.painel', aba='ofertas', **estado) }}#ofertas">Voltar aos cursos</a></p>
 <header class="research-hero"><h1>{{ o.curso }}</h1><p>{{ o.local }} · {{ o.turno }}<br>{{ o.campus }}</p></header>
 <section><h2>Vagas e escolhas</h2><p>Provão 2026, para ingresso no 1º semestre de 2027.</p>

@@ -19,7 +19,7 @@ def testar(browser, url, largura):
     p.get_by_role("link", name="Comparar meus acertos").click()
     p.get_by_label("Ano da prova").select_option("2025")
     p.get_by_role("combobox", name="Série", exact=True).select_option("EM-3ª série")
-    p.get_by_label("Acertos de 0 a 90").fill("30")
+    p.get_by_label("Seus acertos").fill("30")
     p.get_by_role("button", name="Comparar acertos").click()
     expect(p.get_by_text("47,45%")).to_be_visible()
     tela()

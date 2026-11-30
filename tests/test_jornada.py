@@ -30,7 +30,7 @@ class JornadaTest(unittest.TestCase):
             for g in app.ler(ano+".json").values():
                 for h in g["por_disciplina"].values():
                     self.assertEqual(sum(h.values()), g["completos"])
-        self.assertIn("0 a 90", self.client.get("/analises?acertos=91").get_data(as_text=True))
+        self.assertIn("0 a 88", self.client.get("/analises?acertos=91").get_data(as_text=True))
 
 if __name__ == "__main__":
     unittest.main()

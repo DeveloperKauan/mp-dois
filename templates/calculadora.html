@@ -2,7 +2,7 @@
 {% block titulo %}Calculadora do Provão{% endblock %}
 {% block descricao %}Entenda os pesos do Provão Paulista 2026 e por que acertos não são nota oficial. Consulte cenários históricos sem promessa de aprovação.{% endblock %}
 {% block painel %}
-<main id="conteudo" class="research-main">
+<main tabindex="-1" id="conteudo" class="research-main">
 <nav class="research-tabs" aria-label="O que calcular">
 {% for id, nome in [('oficial','Nota de 2026'),('proxima','Próxima prova'),('final','Estimativa de 2025')] %}
     <a href="{{ url_for('analises.calculadora', modo=id) }}" {% if modo==id %}aria-current="page"{% endif %}>{{ nome }}</a>

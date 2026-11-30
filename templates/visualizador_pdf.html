@@ -11,46 +11,14 @@
         .edital-documentos h2 { line-height: 1.2; margin-bottom: .55rem; }
         .edital-documentos a { display: inline-flex; align-items: center; min-height: 44px; color: #8a0b0b; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
 </head>
 <body class="app-shell edital-os">
 
-    <header class="top-nav">
-        <div class="nav-inner">
-            <div class="nav-left">
-                <a href="{{ url_for('index_page') }}"><img src="{{ url_for('static', filename='logo.png') }}" alt="Logo MEUPROVAO" class="header-logo"></a>
-            </div>
+    {% include 'marca_cabecalho.html' %}
 
-            <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
 
-                        <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('analises.edicao_atual') }}"   class="nav-button primary-nav">Datas do Provão</a>
-            </div>
-
-                        <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('analises.edicao_atual') }}"   class="nav-button">Datas do Provão</a>
-            </nav>
-        </div>
-    </header>
-{% include 'atalhos.html' %}
-
-    <nav class="action-hub" aria-label="Ações principais">
-        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
-        <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
-        <a href="{{ url_for('analises.edicao_atual') }}"><span>Datas</span></a>
-        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
-    </nav>
-
-    <main class="main-container">
+    <main tabindex="-1" id="conteudo" class="main-container">
         <section class="app-hero">
             <div class="hero-copy">
                 <h1>Edital do Provão Paulista</h1>
@@ -70,31 +38,8 @@
         </section>
     </main>
 
-    <footer class="footer">
-        <div class="footer-inner">
-            <div class="footer-section">
-                <h3>Apoio ao estudante</h3>
-                <p><a href="{{ url_for('links_page') }}">Ver materiais e canais do Meu Provão</a></p>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 MEUPROVAO. Todos os direitos reservados.</p>
-        </div>
-    </footer>
+    {% include 'marca_rodape.html' %}
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
-            const mobileNav = document.querySelector('.mobile-nav');
 
-            if (mobileMenuToggle && mobileNav) {
-                mobileMenuToggle.addEventListener('click', () => {
-                    mobileNav.classList.toggle('active');
-                    const isExpanded = mobileNav.classList.contains('active');
-                    mobileMenuToggle.setAttribute('aria-expanded', isExpanded);
-                });
-            }
-        });
-    </script>
 </body>
 </html>

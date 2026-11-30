@@ -5,100 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Envie sua nota do Provão Paulista e ajude outros estudantes a entenderem cortes reais, cotas e possibilidades de aprovação.">
     <title>Formulário de notas - MEUPROVAO</title>
-    <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <style>.research-form{padding:24px}.research-form form,.research-form label{display:grid;gap:8px}.research-form form{gap:16px}.research-form select,.research-form input:not([type=checkbox]){width:100%;min-width:0;padding:10px;font:inherit}.research-form label:has(input[type=checkbox]){display:block}</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
 </head>
 <body class="app-shell form-os">
 
-    <div id="formPopup" class="popup"> <div id="formPopupContent" class="popup-content">
-            <h2>Atenção!</h2>
-            <p>Caso não saiba sua nota, aperte em "Minha Nota" e use nossa calculadora para descobrir.</p>
-            <p>Após isso, volte aqui e preencha o formulário.</p>
-            <p class="highlight-text">Apresente apenas sua primeira opção e tenha certeza dos dados que está colocando.</p>
-            <button id="closeFormPopup" class="popup-button">Entendi</button>
-        </div>
-    </div>
+    {% include 'marca_cabecalho.html' %}
 
-    <header class="top-nav">
-        <div class="nav-inner">
-            <div class="nav-left">
-                <a href="{{url_for('index_page')}}"><img src="{{ url_for('static', filename='logo.png') }}" alt="Logo MEUPROVAO" class="header-logo"></a>
-            </div>
 
-            <!-- Botão Hambúrguer (visível apenas em mobile) -->
-            <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
-
-            <!-- Navegação para Desktop (visível apenas em desktop) -->
-                                    <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
-            </div>
-
-            <!-- Menu Mobile (inicialmente oculto, controlado por JS e CSS) -->
-                                    <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
-            </nav>
-        </div>
-    </header>
-{% include 'atalhos.html' %}
-
-    <nav class="action-hub" aria-label="Ações principais">
-        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
-        <a href="/vestibulares"><span class="hub-icon">§</span>Guias</a>
-        <a href="#dataForm" class="hub-primary"><span class="hub-icon">＋</span><span>Enviar</span></a>
-        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
-    </nav>
-
-    <div class="main-container">
+    <main class="main-container" tabindex="-1" id="conteudo">
 <section class="app-hero"><div class="hero-copy"><h1>Compartilhe sua nota de aprovado</h1><p>Consulte a nota final do seu boletim. Seu relato ajuda quem procura o mesmo curso.</p></div></section>
 <section class="card-style research-form"><form id="dataForm" method="post">
-{% if request.args.get('enviado')=='1' %}<p role="status">Relato enviado. Consulte os resultados em <a href="/#busca">Buscar</a>.</p>{% endif %}{% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
+{% if request.args.get('enviado')=='1' %}<p role="status">Relato enviado. <a href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a>.</p>{% endif %}{% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
 <label>Nome para conferência interna<input required name="nome" maxlength="160" value="{{ request.form.get('nome','') }}"></label>
 <label>Buscar na lista de ofertas<input type="search" id="reduzirLista" placeholder="Ex.: Engenharia Guaratinguetá"></label><label>Oferta de curso<select required name="oferta"><option value="">Selecione curso, campus e turno</option>{% for id,(ies,curso) in pares.items() %}<option value="{{ id }}" {{ 'selected' if id==escolha }}>{{ ies }} · {{ curso }}{{ ' (histórico)' if id.startswith('legado-') }}</option>{% endfor %}</select></label>
 {% for campo,titulo,opcoes in [('grupo','Grupo',['A','B','C']),('cota','Modalidade',cotas),('ano','Ano de ingresso',['2024','2025','2026','2027']),('semestre','Semestre',semestres),('chamada','Chamada',chamadas)] %}
 <label>{{ titulo }}<select name="{{ campo }}" {{ 'required' if campo in ['grupo','cota'] }}><option value="">{{ 'Selecione' if campo in ['grupo','cota'] else 'Não sei informar' }}</option>{% for v in opcoes %}<option {{ 'selected' if request.form.get(campo)==v }}>{{ v }}</option>{% endfor %}</select></label>{% endfor %}
 <label>Nota final do boletim<input type="number" step="any" min="0" max="100" required name="nota" value="{{ request.form.get('nota','') }}"></label>
 <label><input type="checkbox" name="confirmado" required> Conferi a nota no meu resultado oficial.</label><button class="nav-button primary-nav">Enviar relato</button>
-</form></section></div>
-    <footer class="footer">
-        <div class="footer-inner">
-            <div class="footer-section">
-                <h3>Grupo de Apoio</h3>
-                <p>Entre no grupo do WhatsApp e tire suas dúvidas com outros candidatos!</p>
-                <a class="group-link nav-button" href="https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS" target="_blank">Entrar no Grupo</a>
-            </div>
-            <div class="footer-section">
-                <h3>Contato</h3>
-                <div class="contact-container">
-                    <div class="contact-box">
-                        <p><strong>Kauan Yuri</strong></p>
-                        <p><a href="https://wa.me/5516994297281" target="_blank"><i class="icon-whatsapp"></i> 16 99429-7281</a></p>
-                        <p><a href="https://www.instagram.com/dev.kauan" target="_blank"><i class="icon-instagram"></i> @dev.kauan</a></p>
-                    </div>
-                    <div class="contact-box">
-                        <p><strong>Felipe Galvão</strong></p>
-                        <p><a href="https://wa.me/5516992145809" target="_blank"><i class="icon-whatsapp"></i> 16 99214-5809</a></p> <p><a href="https://www.instagram.com/felipe.prazeresz" target="_blank"><i class="icon-instagram"></i> @felipe.prazeresz</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2024 MEUPROVAO. Todos os direitos reservados.</p>
-        </div>
-    </footer>
+</form></section></main>
+    {% include 'marca_rodape.html' %}
 
 <script>
 const lista=document.querySelector('select[name=oferta]');
@@ -110,4 +38,4 @@ document.getElementById('reduzirLista').addEventListener('input',e=>{
  lista.replaceChildren(...opcoes.filter(o=>!o.value||termos.every(t=>normalizar(o.text).includes(t))));
  if ([...lista.options].some(o=>o.value===atual)) lista.value=atual;
 });
-const t=document.querySelector('.mobile-menu-toggle');t.addEventListener('click',()=>t.setAttribute('aria-expanded',document.querySelector('.mobile-nav').classList.toggle('active')));</script></body></html>
+</script></body></html>

@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Dicas, guias e novidades sobre o Provão Paulista Seriado. Tudo que você precisa saber para se preparar.">
     <title>Novidades - MEUPROVAO</title>
-    <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <style>
         .blog-body { font-family: var(--font-reading, 'Inter', sans-serif); }
@@ -378,45 +375,14 @@
         body.dark-mode .sidebar-tag     { border-color: #555; color: #e0e0e0; }
         body.dark-mode .modal-close button { background: #333; color: #e0e0e0; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
 </head>
 <body class="app-shell blog-body">
 
-    <header class="top-nav">
-        <div class="nav-inner">
-            <div class="nav-left">
-                <a href="{{ url_for('index_page') }}">
-                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo MEUPROVAO" class="header-logo">
-                </a>
-            </div>
-            <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
-                                    <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
-            </div>
-                                    <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
-            </nav>
-        </div>
-    </header>
-{% include 'atalhos.html' %}
+    {% include 'marca_cabecalho.html' %}
 
-    <nav class="action-hub" aria-label="Ações principais">
-        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
-        <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
-        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
-        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
-    </nav>
 
-    <section class="blog-hero">
+    <section class="blog-hero" tabindex="-1" id="conteudo">
         <p class="blog-hero-eyebrow">Blog & Novidades</p>
         <h1>Fique por dentro de tudo</h1>
         <p>Atualizações do projeto, dicas de estudo, análises de dados e muito mais.</p>
@@ -445,7 +411,7 @@
                 <a href="{{ url_for('index_page') }}"        class="sidebar-link"><span class="sidebar-link-icon">🔍</span> Buscar notas de corte</a>
                 <a href="{{ url_for('vestibulares_page') }}" class="sidebar-link"><span class="sidebar-link-icon">📚</span> Guia de vestibulares</a>
                 <a href="{{ url_for('formulario_page') }}"   class="sidebar-link"><span class="sidebar-link-icon">📝</span> Enviar minha nota</a>
-                <a href="https://discord.gg/NFmkM5kNPX" target="_blank" class="sidebar-link"><span class="sidebar-link-icon">💬</span> Discord da comunidade</a>
+                <a href="{{ url_for('links_page') }}" class="sidebar-link"><span class="sidebar-link-icon">💬</span> Canais do projeto</a>
                 <a href="{{ url_for('links_page') }}"        class="sidebar-link"><span class="sidebar-link-icon">🔗</span> Todos os links</a>
             </div>
             <div class="sidebar-card">
@@ -483,31 +449,7 @@
         </div>
     </div>
 
-    <footer class="footer">
-        <div class="footer-inner">
-            <div class="footer-section">
-                <h3>Grupo de Apoio</h3>
-                <p>Entre no grupo do WhatsApp e tire suas dúvidas!</p>
-                <a class="group-link nav-button" href="https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS" target="_blank">Entrar no Grupo</a>
-            </div>
-            <div class="footer-section">
-                <h3>Contato</h3>
-                <div class="contact-container">
-                    <div class="contact-box">
-                        <p><strong>Kauan Yuri</strong></p>
-                        <p><a href="https://wa.me/5516994297281" target="_blank">16 99429-7281</a></p>
-                    </div>
-                    <div class="contact-box">
-                        <p><strong>Felipe Galvão</strong></p>
-                        <p><a href="https://wa.me/5516992145809" target="_blank">16 99214-5809</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2024 MEUPROVAO. Todos os direitos reservados.</p>
-        </div>
-    </footer>
+    {% include 'marca_rodape.html' %}
 
     <script>
     // ══════════════════════════════════════════════
@@ -763,15 +705,6 @@
     document.addEventListener('DOMContentLoaded', () => {
         renderPosts();
 
-        // Mobile menu
-        const toggle = document.querySelector('.mobile-menu-toggle');
-        const nav    = document.querySelector('.mobile-nav');
-        if (toggle && nav) {
-            toggle.addEventListener('click', () => {
-                nav.classList.toggle('active');
-                toggle.setAttribute('aria-expanded', nav.classList.contains('active'));
-            });
-        }
 
         // Sidebar tags
         document.querySelectorAll('.sidebar-tag').forEach(tag => {

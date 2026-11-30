@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Guias completos sobre vestibulares paulistas: Provão Paulista, FUVEST, UNICAMP, UNESP e mais.">
     <title>Vestibulares - MEUPROVAO</title>
-    <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <style>
         :root {
@@ -117,8 +114,8 @@
         .vest-tab.active { color: var(--red); border-bottom-color: var(--red); }
 
         /* ── CONTENT PANELS ── */
-        .vest-panel { display: none; }
-        .vest-panel.active { display: block; }
+        .vest-com-js .vest-panel:not(.active) { display: none; }
+        .vest-panel { scroll-margin-top: 4.5rem; }
 
         /* ── CARD DE VESTIBULAR ── */
         .vest-main {
@@ -353,46 +350,15 @@
         body.dark-mode .tips-box ul li { color: #ccc; }
         body.dark-mode .tl-item h4     { color: #f0f0f0; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
 </head>
 <body class="app-shell vest-body">
 
-    <header class="top-nav">
-        <div class="nav-inner">
-            <div class="nav-left">
-                <a href="{{ url_for('index_page') }}">
-                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo MEUPROVAO" class="header-logo">
-                </a>
-            </div>
-            <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
-                                    <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('analises.edicao_atual') }}"   class="nav-button primary-nav">Datas do Provão</a>
-            </div>
-                                    <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('analises.edicao_atual') }}"   class="nav-button">Datas do Provão</a>
-            </nav>
-        </div>
-    </header>
-{% include 'atalhos.html' %}
+    {% include 'marca_cabecalho.html' %}
 
-    <nav class="action-hub" aria-label="Ações principais">
-        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
-        <a href="{{ url_for('vestibulares_page') }}" class="hub-primary"><span class="hub-icon">§</span><span>Guias</span></a>
-        <a href="{{ url_for('analises.edicao_atual') }}"><span>Datas</span></a>
-        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
-    </nav>
 
     <!-- HERO -->
-    <section class="vest-hero">
+    <section class="vest-hero" tabindex="-1" id="conteudo">
         <p class="vest-hero-eyebrow">Guia completo</p>
         <h1>Entenda os principais vestibulares de SP</h1>
         <p>Provão Paulista, Fuvest e ENEM — tudo que você precisa saber em um só lugar, sem enrolação.</p>
@@ -400,23 +366,23 @@
 
     <!-- TABS -->
     <div class="vest-tabs-wrap">
-        <div class="vest-tabs" role="tablist">
-            <a class="vest-tab active" data-panel="provao" role="tab" aria-selected="true">
-                🏆 Provão Paulista
+        <nav class="vest-tabs" aria-label="Vestibulares neste guia">
+            <a class="vest-tab active" data-panel="provao" href="#panel-provao">
+                Provão Paulista
             </a>
-            <a class="vest-tab" data-panel="fuvest" role="tab" aria-selected="false">
-                📚 Fuvest
+            <a class="vest-tab" data-panel="fuvest" href="#panel-fuvest">
+                Fuvest
             </a>
-            <a class="vest-tab" data-panel="enem" role="tab" aria-selected="false">
-                📝 ENEM
+            <a class="vest-tab" data-panel="enem" href="#panel-enem">
+                Enem
             </a>
-        </div>
+        </nav>
     </div>
 
     <!-- ════════════════════════════════════════
          PANEL: PROVÃO PAULISTA
     ════════════════════════════════════════ -->
-    <div class="vest-panel active" id="panel-provao">
+    <div class="vest-panel active" tabindex="-1" id="panel-provao">
         <div class="vest-main fade-in">
             <h2>Provão Paulista Seriado</h2>
             <p class="vest-intro">O Provão permite disputar vagas nas Fatecs, na Unesp, na Unicamp, na Univesp e na USP. O calendário e as regras abaixo são da prova de 2026, para ingresso em 2027.</p>
@@ -454,7 +420,7 @@
     <!-- ════════════════════════════════════════
          PANEL: FUVEST
     ════════════════════════════════════════ -->
-    <div class="vest-panel" id="panel-fuvest">
+    <div class="vest-panel" tabindex="-1" id="panel-fuvest">
         <div class="vest-main fade-in">
             <div class="vest-badge badge-fuvest">📚 Tradicional</div>
             <h2>Fuvest</h2>
@@ -545,7 +511,7 @@
             <div class="vest-cta">
                 <h3>Entre para a nossa comunidade</h3>
                 <p>Monitores da USP prontos para ajudar com Fuvest no Discord</p>
-                <a href="https://discord.gg/NFmkM5kNPX" target="_blank">Acessar Discord →</a>
+                <a href="{{ url_for('links_page') }}">Ver canais do projeto</a>
             </div>
         </div>
     </div>
@@ -553,7 +519,7 @@
     <!-- ════════════════════════════════════════
          PANEL: ENEM
     ════════════════════════════════════════ -->
-    <div class="vest-panel" id="panel-enem">
+    <div class="vest-panel" tabindex="-1" id="panel-enem">
         <div class="vest-main fade-in">
             <div class="vest-badge badge-enem">📝 Nacional</div>
             <h2>ENEM</h2>
@@ -656,63 +622,27 @@
     </div>
 
     <!-- FOOTER -->
-    <footer class="footer">
-        <div class="footer-inner">
-            <div class="footer-section">
-                <h3>Apoio ao estudante</h3>
-                <p><a href="{{ url_for('links_page') }}">Ver materiais e canais do Meu Provão</a></p>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2024 MEUPROVAO. Todos os direitos reservados.</p>
-        </div>
-    </footer>
+    {% include 'marca_rodape.html' %}
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Mobile menu
-            const toggle = document.querySelector('.mobile-menu-toggle');
-            const nav    = document.querySelector('.mobile-nav');
-            if (toggle && nav) {
-                toggle.addEventListener('click', () => {
-                    nav.classList.toggle('active');
-                    toggle.setAttribute('aria-expanded', nav.classList.contains('active'));
+
+            const tabs = [...document.querySelectorAll('.vest-tab')];
+            const panels = [...document.querySelectorAll('.vest-panel')];
+            function mostrarPainel() {
+                const atual = panels.find(p => '#'+p.id === location.hash) || panels[0];
+                panels.forEach(p => { p.classList.toggle('active', p === atual); });
+                tabs.forEach(a => {
+                    const ativa = a.hash === '#'+atual.id;
+                    a.classList.toggle('active', ativa);
+                    if (ativa) a.setAttribute('aria-current','location');
+                    else a.removeAttribute('aria-current');
                 });
+                document.body.classList.add('vest-com-js');
             }
+            addEventListener('hashchange', mostrarPainel);
+            mostrarPainel();
 
-            // Tab switching
-            const tabs   = document.querySelectorAll('.vest-tab');
-            const panels = document.querySelectorAll('.vest-panel');
-
-            tabs.forEach(tab => {
-                tab.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    const target = tab.dataset.panel;
-
-                    tabs.forEach(t   => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
-                    panels.forEach(p => p.classList.remove('active'));
-
-                    tab.classList.add('active');
-                    tab.setAttribute('aria-selected','true');
-                    const panel = document.getElementById(`panel-${target}`);
-                    if (panel) {
-                        panel.classList.add('active');
-                        // Trigger fade-in for newly visible panel
-                        panel.querySelectorAll('.fade-in').forEach(el => {
-                            el.classList.remove('visible');
-                            setTimeout(() => el.classList.add('visible'), 60);
-                        });
-                    }
-                });
-            });
-
-            // Scroll animations
-            const obs = new IntersectionObserver(entries => {
-                entries.forEach(e => {
-                    if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
-                });
-            }, { threshold: 0.1 });
-            document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
         });
     </script>
 </body>

@@ -34,7 +34,7 @@ def verificar(browser, base, largura):
     assert resposta.ok
     assert pagina.evaluate("document.documentElement.scrollWidth") == largura
     assert pagina.get_by_role("link", name="Instagram do Meu Provão").is_visible()
-    assert not any(urlsplit(pedido).path.lower().endswith((".png", ".webp", ".jpg")) and "icone" not in pedido
+    assert not any(urlsplit(pedido).path.lower().endswith((".png", ".webp", ".jpg")) and urlsplit(pedido).path not in ("/static/home-icone.png", "/static/home-logo.webp")
                    for pedido in pedidos), pedidos
     assert all(urlsplit(pedido).netloc == urlsplit(base).netloc for pedido in pedidos), pedidos
     pagina.close()

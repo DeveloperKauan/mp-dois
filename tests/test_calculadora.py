@@ -24,4 +24,4 @@ class CalculadoraTest(unittest.TestCase):
 
     def test_atalhos_presentes_nas_paginas(self):
         for url in ('/','/vestibulares','/blog','/formulario','/links','/redacoes','/sobre','/visualizador_pdf','/analises','/cartilhas'):
-            self.assertIn('Ferramentas do estudante',self.c.get(url).get_data(as_text=True),url)
+            self.assertIn('Navegação principal',self.c.get(url).get_data(as_text=True),url)
