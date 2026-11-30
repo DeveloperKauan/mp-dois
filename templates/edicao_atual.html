@@ -79,6 +79,9 @@
                             </p>
                             <h4>{{ evento.titulo }}</h4>
                             <p>{{ evento.texto }}</p>
+                            {% if evento.ancora == "recurso-gabarito" %}
+                                {% include "orientacao_recurso.html" %}
+                            {% endif %}
                         </li>
                         {% endfor %}
                     </ol>
