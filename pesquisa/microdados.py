@@ -12,7 +12,7 @@ acertos = ["acertos_" + d for d in disciplinas]
 percentuais = ["porc_" + d for d in disciplinas]
 campos = ["SERIE_ANO", "NOMEDEP", "particip_lg_cn", "particip_mat_ch", "status_nota"]
 grupos = defaultdict(lambda: dict(registros=0, completos=0, hist=Counter(), redes=Counter(),
-                                  somas=Counter(), contagens=Counter(), dias=0, elegiveis=0, redes_incluidas=Counter(), redacao=Counter()))
+                                  somas=Counter(), contagens=Counter(), dias=0, elegiveis=0, redes_incluidas=Counter(), redacao=Counter(), por_disciplina={d: Counter() for d in disciplinas}))
 with ZipFile(caminho) as z:
     nome, = [n for n in z.namelist() if "Ensino Medio PROVAO" in n]
     with z.open(nome) as arquivo:
@@ -34,6 +34,7 @@ with ZipFile(caminho) as z:
                 g["completos"] += len(validas)
                 g["hist"].update(validas[acertos].sum(axis=1).astype(int).value_counts().to_dict())
                 for d in disciplinas:
+                    g["por_disciplina"][d].update(validas["acertos_"+d].astype(int).value_counts().to_dict())
                     valores = pd.to_numeric(validas["porc_"+d].dropna().astype(str).str.replace(",", "."), errors="raise").dropna()
                     if not valores.between(0, 100).all():
                         raise ValueError("Percentual fora da escala")

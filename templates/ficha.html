@@ -1,0 +1,20 @@
+{% extends "base_pesquisa.html" %}{% block painel %}
+<main class="research-main">
+<a href="{{ url_for('analises.painel', aba='ofertas', q=busca, ordem=ordem, pagina=pagina) }}#ofertas">← Voltar aos cursos</a>
+<header class="research-hero"><h1>{{ o.curso }}</h1><p>{{ o.local }} · {{ o.campus }} · {{ o.turno }}</p></header>
+<section><h2>Escolhas na edição de 2026</h2><p><b>{{ o.vagas }} vagas</b> · {{ o.opcoes[0]|br }} primeiras opções · {{ o.opcoes|sum|br }} escolhas ao todo.</p>
+{% if o.vagas %}<p>{{ (o.opcoes[0]/o.vagas)|br(1) }} primeiras opções por vaga. Contando as quatro preferências, são {{ (o.opcoes|sum/o.vagas)|br(1) }} escolhas por vaga.</p>{% endif %}
+<p><a href="https://alunoon.com.br/provao/">Alunoon</a> · {{ fonte }}</p></section>
+<section><h2>Chamadas anteriores</h2>{% if vinculo %}<p>Ingresso em 2026 · 1º semestre · código {{ vinculo.codigo }} na lista da {{ vinculo.instituicao }}. Essas chamadas são de quem começou a faculdade em 2026. As escolhas acima são para entrar depois. A mesma pessoa pode aparecer em mais de uma lista.</p>
+<table><tr><th>Chamada</th><th>Grupo</th><th>Convocações</th></tr>{% for (ch,g),n in linhas %}<tr><td>{{ ch }}ª</td><td>{{ g }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
+{% else %}<p>Ainda falta confirmar quais chamadas antigas são deste curso, neste campus e turno.</p>{% endif %}
+<a href="{{ url_for('analises.painel',aba='chamadas',oferta=o.local.split(' · ')[0]+' '+o.curso) }}">Pesquisar nas listas por nome</a> · <a href="https://provaopaulistaseriado.vunesp.com.br/">Portal oficial</a></section>
+<section><h2>Notas informadas por aprovados</h2><p>São contribuições voluntárias. A mediana resume quem enviou a nota. Os relatos antigos podem reunir diferentes turnos ou campi. Os enviados com a identificação desta oferta aparecem abaixo.</p>
+<p id="relatos" role="status">Consultando relatos…</p>
+<a href="{{ url_for('formulario_page',oferta=codigo) }}">Enviar minha nota de aprovado</a> · <a href="{{ url_for('links_page',correcao=codigo) }}">Comunicar um erro nesta oferta</a>
+</section></main>
+<script>
+fetch({{ url_for('notas_da_oferta',codigo=codigo)|tojson }}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{
+ document.getElementById('relatos').textContent=d.resumo;
+}).catch(()=>document.getElementById('relatos').textContent='Consulta indisponível agora. Tente novamente mais tarde.');
+</script>{% endblock %}

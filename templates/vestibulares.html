@@ -382,6 +382,7 @@
             </nav>
         </div>
     </header>
+{% include 'atalhos.html' %}
 
     <nav class="action-hub" aria-label="Ações principais">
         <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
@@ -515,7 +516,7 @@
             <div class="tips-box">
                 <h3>💡 Dicas do Meu Provão</h3>
                 <ul>
-                    <li>Use nossa plataforma para ver notas de corte reais de quem foi aprovado — dados de 2025 e 2026 disponíveis</li>
+                    <li>Use nossa plataforma para ver notas informadas por aprovados de quem foi aprovado — dados de 2025 e 2026 disponíveis</li>
                     <li>O 3º ano vale 50% — priorize-o, mas não negligencie o 2º (35%)</li>
                     <li>Cotas são cumulativas: use a mais específica para você — maior chance de aprovação</li>
                     <li>Listas de espera são reais: muitos alunos entram na 2ª ou 3ª chamada</li>
@@ -524,9 +525,9 @@
             </div>
 
             <div class="vest-cta">
-                <h3>Veja as notas de corte reais</h3>
+                <h3>Veja as notas informadas por aprovados</h3>
                 <p>Dados coletados de aprovados reais em 2025 e 2026</p>
-                <a href="{{ url_for('index_page') }}">Buscar notas de corte →</a>
+                <a href="{{ url_for('index_page') }}">Buscar relatos de aprovados →</a> · <a href="/analises?aba=ofertas">Comparar ofertas de curso</a>
             </div>
         </div>
     </div>
