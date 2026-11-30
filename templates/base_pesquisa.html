@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Compare seus acertos no Provão Paulista e consulte escolhas por vaga e chamadas por curso.">
+    <title>Análises do Provão Paulista | Meu Provão</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<link rel="stylesheet" href="/static/analises.css"></head><body class="research"><header class="top-nav">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <a href="{{ url_for('index_page') }}">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo MEUPROVAO" class="header-logo">
+                </a>
+            </div>
+            <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
+                                    <div class="nav-actions desktop-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
+            </div>
+                                    <nav class="mobile-nav">
+                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
+                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
+                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
+                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
+                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
+                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
+            </nav>
+        </div>
+    </header>
+
+    <nav class="action-hub" aria-label="Ações principais">
+        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
+        <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
+        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
+        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
+    </nav>
+
+
+{% block painel %}{% endblock %}
+<footer class="research-foot"><a href="/">Meu Provão</a><a href="/sobre">Sobre o projeto</a></footer>
+<script>
+const toggle = document.querySelector('.mobile-menu-toggle');
+const menu = document.querySelector('.mobile-nav');
+toggle.addEventListener('click', () => {
+  toggle.setAttribute('aria-expanded', menu.classList.toggle('active'));
+});
+</script></body></html>

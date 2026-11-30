@@ -31,7 +31,7 @@ def load_json_data():
 json_data_for_suggestions = load_json_data()
 
 # ── Sugestões de autocomplete ────────────────────────────────────────────────
-SUGGESTIONS_JSON_PATH = os.path.join(app.root_path, 'suggestions_data.json')
+SUGGESTIONS_JSON_PATH = os.path.join(app.static_folder, 'suggestions_data.json')
 suggestions_data = {}
 try:
     with open(SUGGESTIONS_JSON_PATH, 'r', encoding='utf-8') as f:
@@ -49,20 +49,20 @@ SUPABASE_KEY: str = os.environ.get("SUPABASE_ANON_KEY",
 supabase_client: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 # ── Páginas ───────────────────────────────────────────────────────────────────
-from analises import analises
+from analises import analises, ler
+from ofertas import catalogo, curso_completo, codigo_do_relato
+from relatos import configurar, CHAMADAS
+configurar(app, lambda: supabase_client, json_data_for_suggestions)
 app.register_blueprint(analises)
 
 @app.route('/')
 def index_page():
-    return render_template('index.html')
+    return render_template('index.html', transicoes=ler('transicoes.json'))
 
-@app.route('/formulario')
-def formulario_page():
-    return render_template('formulario.html')
 
 @app.route('/links')
 def links_page():
-    return render_template('links.html')
+    return render_template('links.html', correcao=catalogo().get(request.args.get('correcao')))
 
 @app.route('/visualizador_pdf')
 def visualizador_pdf_page():
@@ -97,11 +97,11 @@ def get_json_courses():
 
 @app.route('/get_all_institutions')
 def get_all_institutions():
-    return jsonify(suggestions_data.get('institutions', []))
+    return jsonify(sorted(set(suggestions_data.get('institutions', [])) | {o['local'] for o in catalogo().values()}))
 
 @app.route('/get_all_courses')
 def get_all_courses():
-    return jsonify(suggestions_data.get('courses', []))
+    return jsonify(sorted(set(suggestions_data.get('courses', [])) | {curso_completo(o) for o in catalogo().values()}))
 
 # ── Nova rota: valores únicos disponíveis para os filtros ────────────────────
 @app.route('/get_filter_options')
@@ -137,10 +137,7 @@ def get_filter_options():
             .not_.is_("chamada", "null")
             .execute()
         )
-        chamadas_ordem = [
-            "1ª chamada", "2ª chamada", "3ª chamada",
-            "1ª lista de espera", "2ª lista de espera", "3ª lista de espera",
-        ]
+        chamadas_ordem = CHAMADAS
         chamadas_brutos = set(r["chamada"] for r in resp_chs.data if r.get("chamada"))
         chamadas = [c for c in chamadas_ordem if c in chamadas_brutos]
 
@@ -158,7 +155,7 @@ def get_filter_options():
 def search_supabase():
     try:
         data = request.get_json()
-        app.logger.info(f"Payload recebido em /search_supabase: {data}")
+
 
         selected_category    = data.get('category')
         selected_institution = data.get('institution')
@@ -168,16 +165,22 @@ def search_supabase():
         selected_semestre    = data.get('semestre')        # "1º semestre" | "2º semestre" | None
         selected_chamada     = data.get('chamada')         # "1ª chamada" | … | None
 
-        if not selected_category:
-            return jsonify({"error": "Categoria (tipo_cota) é obrigatória."}), 400
+        grupo = data.get("grupo")
+        if grupo and grupo not in ("A","B","C"):
+            return jsonify(error="Grupo inválido"), 400
+        if not any((selected_category,grupo,selected_institution,selected_course,selected_ano,selected_semestre,selected_chamada)):
+            return jsonify({"error": "Escolha ao menos um filtro."}), 400
 
         query = (
             supabase_client.table("dados_formulario")
-            .select("instituicao, curso, numero_unico, tipo_cota, semestre, chamada, ano_resultado", count='exact')
+            .select("instituicao, curso, numero_unico, grupo, tipo_cota, semestre, chamada, ano_resultado", count='exact')
         )
 
         # ── Filtros existentes ──
-        query = query.ilike("tipo_cota", f"{selected_category}%")
+        if grupo:
+            query = query.in_("grupo", [grupo, "Grupo "+grupo])
+        if selected_category:
+            query = query.ilike("tipo_cota", f"{selected_category}%")
 
         if selected_course:
             query = query.ilike("curso", f"%{selected_course.strip()}%")
@@ -204,6 +207,9 @@ def search_supabase():
         app.logger.info(f"Supabase: count={response.count}")
 
         if hasattr(response, 'data'):
+            for row in response.data:
+                row["oferta_id"] = codigo_do_relato().get((row["instituicao"],row["curso"]))
+            app.logger.info("evento=busca_relatos vazio=%s", not bool(response.data))
             return jsonify(response.data)
         else:
             return jsonify({"error": "Erro ao buscar dados no Supabase"}), 500
@@ -511,4 +517,4 @@ def blog_page():
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))
-    app.run(debug=True, host='0.0.0.0', port=port)
+    app.run(debug=False, host='0.0.0.0', port=port)

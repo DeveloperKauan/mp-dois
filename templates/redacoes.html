@@ -110,12 +110,24 @@
             const filter = document.getElementById('vestibularFilter');
             const button = document.getElementById('loadRedacoes');
 
+            const origem = new URLSearchParams(location.search);
+            const ano = /^20\d{2}$/.test(origem.get('ano')) ? origem.get('ano') : '';
+            if ([...filter.options].some(o=>o.value===origem.get('vestibular'))) filter.value=origem.get('vestibular');
+            if (ano) {
+                const aviso = document.createElement('p');
+                aviso.textContent = 'Edição selecionada: '+ano+' · ';
+                const todas = document.createElement('a');
+                todas.href='/redacoes'; todas.textContent='Ver todas as edições';
+                aviso.appendChild(todas); filter.before(aviso);
+            }
             async function loadRedacoes() {
                 status.textContent = 'Carregando redações...';
                 list.innerHTML = '';
-                const params = filter.value ? `?vestibular=${encodeURIComponent(filter.value)}` : '';
+                const params = new URLSearchParams();
+                if (filter.value) params.set('vestibular',filter.value);
+                if (ano) params.set('ano',ano);
                 try {
-                    const response = await fetch(`/redacao/listar${params}`);
+                    const response = await fetch(`/redacao/listar?${params}`);
                     if (!response.ok) throw new Error('Não foi possível carregar a galeria.');
                     const data = await response.json();
                     if (!Array.isArray(data) || data.length === 0) {

@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Compare notas de corte do Provão Paulista, simule sua nota e encontre o melhor curso. Dados reais de aprovados de 2023 a 2025.">
+    <meta name="description" content="Consulte relatos de aprovados do Provão Paulista, simule sua nota e encontre o melhor curso. Dados reais de aprovados de 2023 a 2025.">
     <title>MEUPROVAO</title>
     <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
         /* ── Simulador: estilos isolados com prefixo .sim-* para não colidir com styles.css ── */
         .sim-wrap {
@@ -220,7 +220,7 @@
 
     <nav class="action-hub" aria-label="Ações principais">
         <a href="#busca" class="hub-primary"><span class="hub-icon">⌕</span><span>Buscar</span></a>
-        <button type="button" id="hubToggleCalculator"><span class="hub-icon">∑</span><span>Simular</span></button>
+        <a href="/vestibulares"><span class="hub-icon">§</span><span>Guias</span></a>
         <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
         <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
     </nav>
@@ -233,10 +233,10 @@
                 <h1>Decida seu próximo passo com dados reais.</h1>
                 <p>Simule sua nota, compare notas de aprovados e encontre o melhor caminho para entrar no ensino superior público.</p>
                 <div class="hero-actions">
-                    <a href="#busca" class="nav-button primary-action">Buscar notas</a>
-                    <a class="nav-button" href="{{ url_for('analises.painel') }}">Análises do Provão</a>
+                    <a href="/analises?aba=ofertas" class="nav-button primary-action">Pesquisar um curso</a>
+                    <a class="nav-button" href="{{ url_for('analises.painel') }}">Comparar meus acertos</a>
                     <button type="button" class="nav-button" id="heroToggleCalculator">Simular agora</button>
-                    <a href="{{ url_for('formulario_page') }}" class="nav-button">Enviar minha nota</a>
+                    <a href="#busca" class="nav-button">Notas de aprovados</a>
                 </div>
             </div>
             <aside class="hero-panel">
@@ -261,7 +261,7 @@
         <div id="popup" class="popup">
             <div id="popupContent" class="popup-content">
                 <h2>Observação</h2>
-                <p>As notas exibidas são baseadas nos dados disponíveis e podem não representar o corte exato para aprovação. No futuro, teremos dados mais completos.</p>
+                <p>As notas desta busca foram informadas por aprovados. Consulte a edição, o grupo e a chamada de cada relato.</p>
                 <button id="closePopup" class="popup-button">Entendi</button>
             </div>
         </div>
@@ -269,7 +269,7 @@
         <!-- ══════════════════════════════════════════════════
              SIMULADOR DE NÚMERO ÚNICO
              Fórmula: NÚ = (PP1/90)×15 + (PP2/90)×25 + (PP3/90)×35 + (Red/20)×25
-             Validada em 123 registros reais de aprovados 2026 (97% dentro de ±5 pts)
+             Cenário ilustrativo do simulador
         ══════════════════════════════════════════════════ -->
         <section class="dashboard-grid">
         <div class="containerCalculadora bento-card" id="calculatorContainer">
@@ -278,7 +278,7 @@
                 <div style="padding:1.1rem 1.5rem .9rem;border-bottom:1.5px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
                     <div>
                         <h3 style="margin:0 0 .2rem;font-size:1.05rem;color:#222;">Simulador de Nota</h3>
-                        <p style="font-size:11px;color:#bbb;margin:0;">Baseado em dados reais de aprovados 2026 &middot; estimativa aproximada</p>
+                        <p style="font-size:11px;color:#bbb;margin:0;">Cenário com totais por série &middot; estimativa aproximada</p>
                     </div>
                     <span style="font-size:11px;background:#fff0f0;color:#cc0000;padding:3px 10px;border-radius:99px;font-weight:700;white-space:nowrap;">NOVO</span>
                 </div>
@@ -364,6 +364,8 @@
                         <span class="sim-slider-val" id="simRedOut">16,0</span>
                     </div>
 
+                    <label>Edição de referência para comparar os acertos da sua série <select id="simEdicao" onchange="simCalc()"><option>2025</option><option>2024</option><option>2023</option></select></label>
+                    <a id="compararSerie" class="nav-button" href="/analises">Comparar meus acertos</a>
                     <div class="sim-insight sim-hidden" id="simInsight"></div>
 
                     <p class="sim-sec-label">Resultado estimado</p>
@@ -402,8 +404,7 @@
                             </tr>
                         </table>
                         <p class="sim-disclaimer">
-                            Estimativa baseada em 123 registros reais de aprovados 2026 (97% dentro de ±5 pts). O cálculo oficial da VUNESP usa pesos por disciplina — com total de acertos por série há margem de ~1–2 pts. Use como referência, não como nota oficial.
-                        </p>
+                            <a href="/static/pesquisa/transicoes.json">Validação histórica dos acertos por série (JSON)</a>. Cenário aproximado com totais por série. Para conferir a regra da sua edição, consulte o <a href="/visualizador_pdf">edital</a>. </p>
                     </div><!-- /result-block -->
 
                 </div><!-- /sim-wrap -->
@@ -528,11 +529,11 @@
         // ══════════════════════════════════════════════════
         //  SIMULADOR DE NÚMERO ÚNICO
         //  Fórmula: NÚ = (PP1/90)×15 + (PP2/90)×25 + (PP3/90)×35 + (Red/20)×25
-        //  Projeções (regressão linear sobre n=123 aprovados 2026):
-        //    1º ano → PP2 = 0.757×PP1+14.35 | PP3 = 0.502×PP1+41.47
-        //    2º ano → PP3 = 0.656×PP2+32.05 (substituído se PP3-opcional preenchido)
+        // Transições empíricas calculadas em pesquisa/validar_projecoes.py.
         // ══════════════════════════════════════════════════
 
+        const transicoes = {{ transicoes|tojson }};
+        const faixa = (serie, pontos) => transicoes[serie]?.faixas[Math.floor(pontos/10)*10];
         let simSerie = 1;
 
         function simShow(id) { const el = document.getElementById(id); if (el) el.classList.remove('sim-hidden'); }
@@ -564,8 +565,8 @@
             let p2, p3, isProj = false;
 
             if (simSerie === 1) {
-                p2 = simClamp(Math.round(0.757 * p1 + 14.35), 0, 90);
-                p3 = simClamp(Math.round(0.502 * p1 + 41.47), 0, 90);
+                p2 = (faixa(1,p1)?.mediana ?? p1);
+                p3 = (faixa(2,p2)?.mediana ?? p2);
                 document.getElementById('simP2Proj').value  = p2;
                 document.getElementById('simP3Proj1').value = p3;
                 isProj = true;
@@ -577,7 +578,7 @@
                     p3 = simClamp(parseFloat(p3OptVal), 0, 90);
                     isProj = false;
                 } else {
-                    p3 = simClamp(Math.round(0.656 * p2 + 32.05), 0, 90);
+                    p3 = (faixa(2,p2)?.mediana ?? p2);
                     isProj = true;
                 }
             } else {
@@ -606,26 +607,41 @@
             document.getElementById('simResLabel').textContent =
                 isProj ? 'nota estimada (com projeção)' : 'nota estimada';
 
-            // Insight motivacional
+            const ano = document.getElementById('simEdicao').value;
+            const atual = [p1, p2, p3][simSerie - 1];
+            const params = new URLSearchParams({ano, serie:'EM-'+simSerie+'ª série',acertos:atual});
+            document.getElementById('compararSerie').href = '/analises?'+params;
             const ins = document.getElementById('simInsight');
-            if (simSerie === 1) {
-                const p3proj = simClamp(Math.round(0.502 * p1 + 41.47), 0, 90);
-                ins.classList.remove('sim-hidden');
-                ins.innerHTML = `Aprovados em 2026 cresceram em média <strong>+15,8 acertos</strong> do 1º para o 3º ano. Seu PP3 projetado é <strong>${p3proj} acertos</strong> — mas você pode superar essa marca com estudo direcionado.`;
-            } else if (simSerie === 2) {
-                const p3proj = simClamp(Math.round(0.656 * p2 + 32.05), 0, 90);
-                ins.classList.remove('sim-hidden');
-                ins.innerHTML = `Aprovados em 2026 cresceram em média <strong>+14 acertos</strong> do 2º para o 3º ano. Seu PP3 projetado é <strong>${p3proj} acertos</strong>. Preencha o campo 3º ano para simular um valor diferente.`;
-            } else {
-                ins.classList.add('sim-hidden');
+            ins.classList.remove('sim-hidden');
+            const delta = Math.min(2,90-p3)*35/90;
+            const deltaRed = Math.min(1,20-red)*25/20;
+            ins.textContent = 'No cenário exibido, somar até 2 acertos na terceira série acrescenta '+
+                simFmt(delta)+' ponto(s) ao total. Somar até 1 ponto na redação acrescenta '+simFmt(deltaRed)+'.';
+            if (simSerie < 3) {
+                const f = faixa(simSerie,atual);
+                if (f) ins.textContent += ' Na transição '+simSerie+'ª → '+(simSerie+1)+'ª série, estudantes desta faixa tiveram de '+f.p10+' a '+f.p90+' acertos entre os percentis 10 e 90 em 2024. Essa faixa incluiu '+String(f.cobertura).replace('.',',')+'% dos '+f.n_teste.toLocaleString('pt-BR')+' registros comparáveis em 2025.';
+                else ins.textContent += ' Sem faixa histórica suficiente, o cenário repete os acertos informados.';
             }
-
-            // Salva nota para comparação com notas de corte
+            const valores = {};
+            for (const id of ['simP1','simP2','simP3','simP3Opt','simRed','simEdicao']) {
+                valores[id] = document.getElementById(id).value;
+            }
+            localStorage.setItem('meuprovao_cenario_v1', JSON.stringify({serie:simSerie, valores, projetados: isProj}));
             salvarNotaCalculada(simFmt(total));
         };
 
         // Inicializar
-        simSetSerie(1);
+        let serieInicial = 1;
+        try {
+            const salvo = JSON.parse(localStorage.getItem('meuprovao_cenario_v1'));
+            if (salvo && [1,2,3].includes(salvo.serie)) {
+                serieInicial = salvo.serie;
+                for (const id of ['simP1','simP2','simP3','simP3Opt','simRed','simEdicao']) {
+                    if (typeof salvo.valores[id]==='string') document.getElementById(id).value = salvo.valores[id];
+                }
+            }
+        } catch {}
+        simSetSerie(serieInicial);
 
         // Toggle desktop
         const toggleCalc   = document.getElementById('toggleCalculator');
@@ -710,10 +726,6 @@
         let allInstitutions = [];
         let allCourses      = [];
 
-        const SUPABASE_URL      = 'https://iradczvlimgyukwbwqcl.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyYWRjenZsaW1neXVrd2J3cWNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDgxMTQwMDcsImV4cCI6MjA2MzY5MDAwN30.CcLvcjhUaNvgSEHFunka_Er-RQ8iwMKInP5lvIrlqIY';
-        const supabaseClient    = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
         // Mobile menu
         if (mobileMenuToggle && mobileNav) {
             mobileMenuToggle.addEventListener('click', () => {
@@ -794,22 +806,8 @@
         }
 
         function validateInputsAndToggleButton() {
-            const catOk   = categorySelect.value !== '';
-            const grpOk   = groupSelect.value !== '';
-            const instV   = institutionInput.value.trim();
-            const courseV = courseInput.value.trim();
-            let canEnable = false;
-            if (catOk || grpOk) {
-                const instOk   = instV === '' || allInstitutions.includes(instV);
-                const courseOk = courseV === '' || allCourses.includes(courseV);
-                if (instOk && courseOk) canEnable = true;
-            } else {
-                const instFV   = instV !== '' && allInstitutions.includes(instV);
-                const courseFV = courseV !== '' && allCourses.includes(courseV);
-                if ((instFV && courseV === '') || (courseFV && instV === '') || (instFV && courseFV)) canEnable = true;
-            }
-            if (!catOk && !grpOk && instV === '' && courseV === '') canEnable = false;
-            if (searchButton) searchButton.disabled = !canEnable;
+            searchButton.disabled = ![categorySelect,groupSelect,institutionInput,courseInput,anoSelect,semestreSelect,chamadaSelect]
+                .some(el => el && el.value.trim());
         }
 
         function performSearch() {
@@ -821,25 +819,17 @@
             const selSemestre = semestreSelect ? semestreSelect.value  : '';
             const selChamada  = chamadaSelect  ? chamadaSelect.value   : '';
 
-            if (!selCat && !selGrp && !selInst && !selCourse) {
+            if (!selCat && !selGrp && !selInst && !selCourse && !selAno && !selSemestre && !selChamada) {
                 alert('Por favor, selecione ou preencha pelo menos um campo para buscar.');
                 return;
             }
-            if (selInst   && !allInstitutions.includes(selInst)) {
-                alert('Instituição inválida. Por favor, selecione uma da lista ou limpe o campo.');
-                institutionInput.focus(); return;
-            }
-            if (selCourse && !allCourses.includes(selCourse)) {
-                alert('Curso inválido. Por favor, selecione um da lista ou limpe o campo.');
-                courseInput.focus(); return;
-            }
-
             if (resultsSection) resultsSection.style.display = 'block';
             if (peopleListDiv)  peopleListDiv.innerHTML = '';
             if (loadingDiv)     loadingDiv.style.display = 'flex';
             if (searchButton)   searchButton.disabled = true;
 
             const payload = {
+                grupo: selGrp || null,
                 category:     selCat    || null,
                 institution:  selInst   || null,
                 course:       selCourse || null,
@@ -854,21 +844,14 @@
                 body:    JSON.stringify(payload),
             })
             .then(res => {
-                if (!res.ok) return res.json().then(e => Promise.reject(e));
+                if (!res.ok) throw new Error("Tente novamente.");
                 return res.json();
             })
             .then(data => {
                 if (loadingDiv)   loadingDiv.style.display = 'none';
                 if (searchButton) searchButton.disabled = false;
 
-                // Filtro de grupo (client-side — campo não está no payload da API)
-                let filtered = Array.isArray(data) ? data : [];
-                if (selGrp) filtered = filtered.filter(p => {
-                    const g = (p.grupo || '').trim();
-                    return g === `Grupo ${selGrp}` || g === selGrp;
-                });
-
-                displayResults(filtered);
+                displayResults(Array.isArray(data) ? data : []);
                 setTimeout(() => {
                     if (resultsSection)
                         resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -887,7 +870,9 @@
             peopleListDiv.innerHTML = '';
             if (results && results.length > 0) {
                 results.sort((a, b) => (parseFloat(b.numero_unico) || 0) - (parseFloat(a.numero_unico) || 0));
-                results.forEach(item => {
+                results.forEach(raw => {
+                    const escapar = valor => String(valor).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+                    const item = Object.fromEntries(Object.entries(raw).map(([k,v])=>[k, typeof v==='string' ? escapar(v) : v]));
                     const card    = document.createElement('div');
                     card.className = 'result-card';
                     const score = item.numero_unico !== null ? parseFloat(item.numero_unico) : null;
@@ -906,7 +891,7 @@
                         <div class="result-tags-row">${tagAno}${tagSem}${tagCh}</div>
                         <p><strong>Instituição:</strong> ${item.instituicao || 'N/A'}</p>
                         <p><strong>Curso:</strong> ${item.curso || 'N/A'}</p>
-                        <p><strong>Nota:</strong> ${item.numero_unico !== null ? parseFloat(item.numero_unico).toFixed(3) : 'N/A'}</p>
+                        <p><strong>Nota informada:</strong> ${item.numero_unico !== null ? parseFloat(item.numero_unico).toFixed(3) : 'N/A'}</p>
                         <p><strong>Cota:</strong> ${item.tipo_cota || 'N/A'}</p>
                     `;
                     const toggle = document.createElement('button');
@@ -926,6 +911,10 @@
                         toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
                         toggle.textContent = expanded ? 'Ocultar detalhes' : 'Ver detalhes';
                     });
+                    const ver = document.createElement('a');
+                    ver.textContent = item.oferta_id ? 'Abrir ficha da oferta' : 'Procurar ofertas deste curso';
+                    ver.href = item.oferta_id ? '/ofertas/2026/'+item.oferta_id : '/analises?aba=ofertas&q='+encodeURIComponent(raw.curso || '');
+                    content.appendChild(ver);
                     content.appendChild(toggle);
                     content.appendChild(pane);
                     card.appendChild(bar);
@@ -943,21 +932,11 @@
         }
 
         function updateResultCardsAppearance() {
-            const notaSalva = localStorage.getItem('minhaNotaCalculada');
-            const notaCalc  = notaSalva ? parseFloat(notaSalva.replace(',', '.')) : null;
-            document.querySelectorAll('.result-card').forEach(card => {
-                const bar   = card.querySelector('.result-card-indicator');
-                if (!bar) return;
-                const notaCorte = card.dataset.score ? parseFloat(card.dataset.score) : null;
-                bar.classList.remove('bar-green', 'bar-red', 'bar-neutral');
-                if (notaCalc !== null && notaCorte !== null)
-                    bar.classList.add(notaCalc >= notaCorte ? 'bar-green' : 'bar-red');
-                else
-                    bar.classList.add('bar-neutral');
-            });
+            document.querySelectorAll('.result-card-indicator').forEach(bar => bar.classList.add('bar-neutral'));
         }
 
         // Event listeners — busca
+        [anoSelect,semestreSelect,chamadaSelect].forEach(el=>el?.addEventListener('change',validateInputsAndToggleButton));
         if (categorySelect) categorySelect.addEventListener('change', validateInputsAndToggleButton);
         if (groupSelect)    groupSelect.addEventListener('change', validateInputsAndToggleButton);
 

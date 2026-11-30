@@ -66,7 +66,8 @@
             </aside>
         </section>
         <div class="search-container card-style" style="text-align: center;">
-            <h2>Nossa Comunidade e Recursos</h2>
+            {% if correcao %}<h2>Corrigir dados de uma oferta</h2><p>{{ correcao.curso }} · {{ correcao.local }} · {{ correcao.turno }}</p>
+<a href="https://wa.me/5516994297281?text={{ ('Correção no Meu Provão: '+url_for('analises.ficha',codigo=request.args.get('correcao'),_external=True)+' — o que encontrei: ')|urlencode }}">Enviar correção pelo WhatsApp</a>{% endif %}<h2>Nossa Comunidade e Recursos</h2>
             <p style="margin-bottom: 30px;">Conecte-se conosco, tire dúvidas e contribua!</p>
         </div>
 
