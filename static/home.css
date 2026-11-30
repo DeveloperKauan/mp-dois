@@ -41,8 +41,8 @@ body.home { margin: 0; color: var(--mp-preto); background: var(--mp-branco); fon
 }
 .ferramentas a:hover { text-decoration: underline; }
 .ferramentas a svg { flex: none; }
-.leitura { padding: clamp(1.25rem,3vw,2.5rem); background: var(--mp-rubor); border-radius: 1.6rem 1.6rem 3.2rem 1.6rem; }
-.leitura h2 span { display: block; color: var(--mp-link); font-size: clamp(2.25rem,4vw,3.3rem); margin-bottom: .18em; }
+.leitura { padding: 1.65rem clamp(1.55rem,4vw,2.65rem) 1.3rem; }
+.leitura h2 span { display: block; color: var(--mp-link); font-size: clamp(2.25rem,4vw,3.3rem); margin-bottom: .22em; padding-right: 2.5rem; }
 .leitura p { margin-top: .75rem; color: var(--mp-cinza); }
 .leitura a { display: inline-flex; align-items: center; min-height: 44px; margin-top: .23rem; color: var(--mp-link); font-weight: 730; }
 @media (min-width: 43rem) {

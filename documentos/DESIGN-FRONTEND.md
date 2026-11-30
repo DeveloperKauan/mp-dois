@@ -10,3 +10,6 @@ A versão de **Sobre** indicada pelo projeto é a referência: uma faixa vermelh
 - [Incredibly Pretty Websites](https://github.com/badmuriss/incredibly-pretty-websites): testar ritmo, hierarquia e composição nas larguras reais antes de concluir.
 
 A Manrope vem da [família distribuída pelo Google Fonts](https://github.com/google/fonts/tree/main/ofl/manrope) sob SIL OFL. A versão latina é servida pelo próprio site e usada só na tipografia de destaque; o texto corrido usa a fonte do sistema. Não há chamadas externas de fonte nem dependência de JavaScript para buscar ou comparar. A licença acompanha o arquivo em `static/fontes/`.
+
+## Passada de acabamento
+Aplicamos “value first” ao que acontece depois do clique: as buscas de cursos e chamadas levam ao resultado, e a matéria mostra os números e a ação de comparar antes da explicação. As áreas de leitura ganharam uma folha pautada, fita e lápis desenhado no próprio site. Resultados, filtros e tabelas ficaram sem textura. A decisão segue a separação entre elementos decorativos e operacionais dos dois guias.

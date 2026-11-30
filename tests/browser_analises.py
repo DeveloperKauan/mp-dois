@@ -42,6 +42,7 @@ def testar(browser, url, largura):
     p.get_by_role("navigation", name="O Provão em dados").get_by_role("link", name="Cursos e vagas").click()
     p.get_by_label("Curso, cidade ou instituição").fill("Estatística São Carlos")
     p.get_by_role("button", name="Buscar cursos").click()
+    assert urlsplit(p.url).fragment == "resultado-ofertas"
     assert parse_qs(urlsplit(p.url).query)["acertos"] == ["30"]
     tela()
     p.get_by_role("link", name="Estatística e Ciência de Dados (Bacharelado)", exact=True).click()
@@ -54,6 +55,7 @@ def testar(browser, url, largura):
     p.get_by_role("link", name="Limpar seleção").click()
     p.get_by_label("Curso, instituição ou código").fill("oferta-que-nao-existe-999")
     p.get_by_role("button", name="Buscar nas listas").click()
+    assert urlsplit(p.url).fragment == "resultado-chamadas"
     expect(p.get_by_text("Nenhuma convocação encontrada", exact=False)).to_be_visible()
 
     p.goto(url + "/analises?ano=2025&acertos=89")

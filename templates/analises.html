@@ -75,7 +75,7 @@
     <div class="pergunta">
     <h1>Cursos e vagas</h1>
     <p class="abertura">Escolhas do Provão 2026 para ingresso no 1º semestre de 2027.</p>
-    <form action="{{ url_for('analises.painel') }}#ofertas">
+    <form action="{{ url_for('analises.painel') }}#resultado-ofertas">
         <input type="hidden" name="aba" value="ofertas">
         {{ persistir(estado, ('q','ordem','pagina')) }}
         <label>Curso, cidade ou instituição<input type="search" name="q" maxlength="160" value="{{ busca }}" placeholder="Ex.: Estatística São Carlos"></label>
@@ -83,7 +83,7 @@
         <button>Buscar cursos</button>
     </form>
     </div>
-    <div class="resultado-analise" aria-labelledby="titulo-ofertas">
+    <div class="resultado-analise" id="resultado-ofertas" aria-labelledby="titulo-ofertas">
     {% if ofertas %}<h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}</h2><p class="nota">Abra um curso para consultar a oferta e suas chamadas anteriores, quando houver vínculo confirmado.</p>
     <ul class="ofertas">
     {% for o in ofertas %}
@@ -131,7 +131,7 @@
     <div class="pergunta">
     <h1>Chamadas anteriores</h1>
     <p class="abertura">Prova de 2025, para ingresso em 2026.</p>
-    <form action="{{ url_for('analises.painel') }}#chamadas">
+    <form action="{{ url_for('analises.painel') }}#resultado-chamadas">
         <input type="hidden" name="aba" value="chamadas">
         {{ persistir(estado, ('oferta','grupo','semestre','instituicao','codigo')) }}
         {% if codigo and ies %}
@@ -145,7 +145,7 @@
         <button>Buscar nas listas</button>
     </form>
     </div>
-    <div class="resultado-analise">
+    <div class="resultado-analise" id="resultado-chamadas">
     {% if not consulta and not codigo and not ies and not grupo_chamada and not semestre %}
         <h2>Até que chamada chegou seu curso?</h2>
         <p>Busque pelo nome ou pelo código da oferta. O mesmo curso pode ter listas diferentes em cada campus, turno e semestre.</p>

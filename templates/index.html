@@ -1,4 +1,5 @@
 {% from "seo_macros.html" import metadados %}
+{% from "caderno_macros.html" import recorte_lapis %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -20,8 +21,8 @@
             <div class="largura intro-miolo">
             <div class="intro-texto">
             <h1 id="titulo">Encontre seu curso no <em>Provão Paulista</em></h1>
-            <p>Busque vagas por curso, cidade ou faculdade. Veja também as chamadas anteriores.</p>
-            <form class="busca-curso" method="get" action="{{ url_for('analises.painel') }}">
+            <p>Veja quantas vagas seu curso oferece e consulte as chamadas anteriores.</p>
+            <form class="busca-curso" method="get" action="{{ url_for('analises.painel') }}#resultado-ofertas">
                 <input type="hidden" name="aba" value="ofertas">
                 <label for="curso-vagas">Curso, cidade ou faculdade</label>
                 <div class="busca-campo">
@@ -63,9 +64,10 @@
                     {% endfor %}
                 </nav>
             </section>
-            <section class="leitura" aria-labelledby="titulo-leitura">
+            <section class="leitura folha-caderno" aria-labelledby="titulo-leitura">
+                {{ recorte_lapis() }}
                 <h2 id="titulo-leitura"><span>30 acertos.</span> Onde esse resultado ficou?</h2>
-                <p>30 foi o resultado do meio na 3ª série de 2025. Veja quantas provas ficaram abaixo, acima ou empataram.</p>
+                <p>Na 3ª série de 2025, 30 acertos ficaram no meio da distribuição. Veja quantas provas empataram com essa pontuação.</p>
                 <a href="{{ url_for('analises.materia_30') }}">Ler a análise de 30 acertos</a>
             </section>
         </div>

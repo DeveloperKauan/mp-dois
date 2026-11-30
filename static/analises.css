@@ -107,3 +107,9 @@ a{color:var(--vinho);text-underline-offset:.19em}
   .research-main #ofertas input[type=search] { min-width: 11rem; }
   #ofertas .pergunta form label:first-of-type { flex-grow:2; }
 }
+
+:is(#resultado-ofertas,#resultado-chamadas) { scroll-margin-top: 1.25rem; }
+.materia-abertura { padding: clamp(1.65rem,4.6vw,3.25rem); margin-bottom: clamp(1.2rem,3.5vw,2.35rem); }
+.materia-abertura h1 { color: var(--mp-link); max-width: 22ch; }
+.materia-abertura .caderno-lapis { top: -.72rem; }
+.materia .materia-acao { margin-block: .9rem 1.15rem; }

@@ -49,6 +49,7 @@ def rotas(chromium, url):
     pagina.get_by_label("Curso, cidade ou faculdade").fill("USP São Carlos")
     pagina.get_by_role("button", name="Buscar vagas").click()
     pagina.wait_for_url("**/analises?**")
+    assert urlsplit(pagina.url).fragment == "resultado-ofertas"
     assert parse_qs(urlsplit(pagina.url).query)["q"] == ["USP São Carlos"]
     assert "São Carlos" in pagina.locator("main").inner_text()
     pagina.close()
