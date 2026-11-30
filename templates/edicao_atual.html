@@ -1,24 +1,101 @@
 {% extends "base_pesquisa.html" %}
 {% block titulo %}Provão Paulista 2026: gabarito, resultados e chamadas{% endblock %}
 {% block descricao %}Veja onde consultar o gabarito, seu boletim e as chamadas do Provão Paulista 2026 para ingresso em 2027. Datas do edital e links oficiais.{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='calendario.css') }}">{% endblock %}
 {% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main pagina-calendario">
-    <article class="painel materia">
-        <h1>Datas do Provão Paulista 2026</h1>
-        <p class="abertura">Para ingresso em 2027. O edital marcou 27 de novembro de 2026 como último dia de escolha de cursos para o 1º semestre.</p>
-        <p><a class="botao" href="{{ area }}">Abrir a área do estudante na Vunesp</a></p>
-        <nav class="ficha-atalhos" aria-label="Nesta edição">
-            {% for ancora, nome, ix in [('gabarito','Gabarito',0), ('resultado-vunesp','Desempenho III',3), ('listas-vunesp','1ª chamada prevista',4)] %}
-            <a href="#{{ ancora }}"><span>{{ nome }}</span><strong><time datetime="{{ datas[ix][0] }}">{{ datas[ix][1] }}</time></strong></a>
+<main tabindex="-1" id="conteudo" class="pagina-calendario">
+    <header class="cal-capa">
+        <div class="cal-miolo cal-abertura">
+            <div>
+                <h1>Datas do <span>Provão Paulista 2026</span></h1>
+                <p>Gabarito, resultados e chamadas para ingresso em 2027.</p>
+                <p><a class="cal-oficial" href="{{ area }}">Abrir a área do estudante na Vunesp</a></p>
+            </div>
+            <svg class="cal-colagem" aria-hidden="true" focusable="false" viewBox="0 0 200 183" width="200" height="183">
+                <defs><pattern id="cal-reticula" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.4" cy="1.4" r="0.8" fill="#23191a"/></pattern></defs>
+                <path d="M29 37 185 48l-13 116-74 3-85-8 5-48 3-15 1-28z" fill="#23191a"/>
+                <path d="m13 141 71 12 76-1 10 21-77 5-85-13z" fill="url(#cal-reticula)"/>
+                <path d="m15 22 159 12-9 112-78 11-80-13z" fill="#fffaf4" stroke="#23191a" stroke-width="3" stroke-linejoin="round"/>
+                <path d="m15 22 159 12-2 26L12 48z" fill="#ed0707" stroke="#23191a" stroke-width="3" stroke-linejoin="round"/>
+                <path d="m42 14-3 28m97-22-3 28" stroke="#23191a" stroke-width="7" stroke-linecap="round"/>
+                <path d="m82 16 44 2-2 13-43-3 1-4-1-3z" fill="#eea904" stroke="#23191a" stroke-width="1.2"/>
+                <path d="m31 74 110 8m-112 13 107 8m-109 13 106 8M58 65l-5 69m35-67-5 70m36-68-5 71" fill="none" stroke="#d5bcb6" stroke-width="2"/>
+                <path d="m90 85 28 2-3 19-27-2z" fill="#fff4f4" stroke="#a80009" stroke-width="2.5"/>
+                <path d="m96 94 5 4 10-8" fill="none" stroke="#a80009" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="m96 137 56-32 12 17-55 32-20 2z" fill="#fff" stroke="#23191a" stroke-width="3" stroke-linejoin="round"/>
+                <path d="m101 135 51-29 11 16-51 29z" fill="#ed0707"/>
+                <path d="m96 147 4 7-11 2z" fill="#23191a"/>
+            </svg>
+        </div>
+    </header>
+
+    <article class="research-main cal-corpo">
+        <nav class="cal-destaques" aria-label="Nesta edição">
+            {% for evento, rotulo in destaques %}
+            <a href="#{{ evento.ancora }}"><span>{{ rotulo }}</span><time datetime="{{ evento.inicio.isoformat() }}">{{ evento.data_inicial }}</time></a>
             {% endfor %}
         </nav>
-        <h2>Gabarito, resultados e chamadas</h2>
-        <dl class="agenda">{% for iso, data, etapa in datas %}
-            <div{% if loop.index0 == 0 %} id="gabarito"{% elif loop.index0 == 3 %} id="resultado-vunesp"{% elif loop.index0 == 4 %} id="listas-vunesp"{% endif %}><dt><time datetime="{{ iso }}">{{ data }}</time></dt><dd>{{ etapa }}</dd></div>
-        {% endfor %}</dl>
-        <p class="nota">Calendário conferido em 30/11/2026. As datas previstas podem mudar. Use o portal oficial para confirmar sua chamada e o prazo de matrícula.</p>
-        <p class="fontes"><a href="{{ edital }}#page=27">Cronograma no Edital nº 10/2026</a><a href="{{ retificacao }}">Retificação do edital</a></p>
-        <p><a href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas de 2026</a></p>
+        <section aria-labelledby="titulo-calendario">
+            <h2 id="titulo-calendario">Gabarito, resultados e chamadas</h2>
+            <p>Selecione um dia marcado para ver o que acontece. A linha tracejada indica um dia de um prazo de vários dias.</p>
+            <nav class="cal-indice" aria-label="Meses do calendário">
+                {% for mes in meses %}<a href="#{{ mes.id }}">{{ mes.curto }}</a>{% endfor %}
+                <a href="#meses-sem-dia">Mar a jun: sem dia</a>
+            </nav>
+            {% for mes in meses %}
+            <section class="cal-mes" id="{{ mes.id }}" aria-labelledby="titulo-{{ mes.id }}">
+                <h3 id="titulo-{{ mes.id }}">{{ mes.nome }}</h3>
+                <div class="cal-mes-miolo">
+                    <table class="cal-grade" aria-labelledby="titulo-{{ mes.id }}">
+                        <thead><tr>{% for sigla, nome in semana %}<th scope="col" aria-label="{{ nome }}">{{ sigla }}</th>{% endfor %}</tr></thead>
+                        <tbody>
+                        {% for linha in mes.grade %}
+                            <tr>{% for celula in linha %}
+                                <td{% if not celula %} class="cal-vazio"{% endif %}>
+                                    {% if celula and celula.eventos %}
+                                        <a class="cal-dia cal-marcado{% if celula.intervalo %} cal-intervalo{% endif %}"
+                                           href="#{{ celula.eventos[0].ancora }}"
+                                           aria-label="{{ celula.falada }}: {{ celula.eventos|map(attribute='titulo')|join('; ') }}">
+                                            <time datetime="{{ celula.dia.isoformat() }}">{{ celula.dia.day }}</time>
+                                        </a>
+                                    {% elif celula %}
+                                        <time class="cal-dia" datetime="{{ celula.dia.isoformat() }}">{{ celula.dia.day }}</time>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}</tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    <ol class="cal-eventos" aria-label="Etapas de {{ mes.nome }}">
+                        {% for evento in mes.eventos %}
+                        <li id="{{ evento.ancora }}" tabindex="-1">
+                            <p class="cal-data">
+                            {% if evento.fim %}
+                                <time datetime="{{ evento.inicio.isoformat() }}">{{ evento.inicio.day }}</time>{{ evento.separador }}<time datetime="{{ evento.fim.isoformat() }}">{{ evento.data_final }}</time>
+                                <span class="cal-periodo">Prazo</span>
+                            {% else %}
+                                <time datetime="{{ evento.inicio.isoformat() }}">{{ evento.data_inicial }}</time>
+                            {% endif %}
+                            </p>
+                            <h4>{{ evento.titulo }}</h4>
+                            <p>{{ evento.texto }}</p>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            </section>
+            {% endfor %}
+        </section>
+
+        <section id="meses-sem-dia" class="cal-sem-dia" aria-labelledby="titulo-sem-dia">
+            <h2 id="titulo-sem-dia">Previsões sem dia definido</h2>
+            <p>O edital informa só o mês dessas etapas. Confirme o dia na Vunesp quando for divulgado.</p>
+            <dl class="agenda">
+                {% for iso, mes, etapa in sem_dia %}<div><dt><time datetime="{{ iso }}">{{ mes }}</time></dt><dd>{{ etapa }}</dd></div>{% endfor %}
+            </dl>
+        </section>
+        <p class="nota">O edital marcou 27 de novembro de 2026 como último dia de escolha de cursos para o 1º semestre. Calendário conferido em 30/11/2026. As datas previstas podem mudar.</p>
+        <p class="fontes"><a href="{{ edital }}#page=27">Cronograma no Edital nº 10/2026</a><a href="{{ retificacao }}">Retificação do edital</a><a href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas de 2026</a></p>
 
         <section id="perguntas" class="perguntas">
             <h2>Dúvidas de quem fez a prova</h2>

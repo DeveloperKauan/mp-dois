@@ -18,3 +18,10 @@ Aplicamos “value first” ao que acontece depois do clique: as buscas de curso
 1. **Leitura no celular:** conferimos as oito páginas principais. O guia ganhou quatro pontos de entrada curtos; o calendário destaca gabarito, desempenho e primeira chamada; o resultado de cursos agrupa as métricas por oferta.
 2. **Entendimento:** a faixa na ficha é apenas referência histórica, não filtro ou recomendação. O texto da calculadora indica o período coberto e aponta para o edital. As chamadas identificam que a última aparição é entre as listas consultadas.
 3. **Funcionamento:** navegação responsiva com e sem JavaScript; confirmação de que a galeria não mostra botões inertes e não mistura uma resposta antiga com o filtro atual.
+
+## Retorno direto e calendário: cinco passagens
+1. **Referência.** A versão de desenvolvimento e as capturas indicadas pelo projeto foram usadas para recuperar o retorno dado ao aluno ao consultar um curso. As colagens usam vermelho, papel, recortes escuros e fita pequena, em vez de trazer de volta os números individuais do site antigo.
+2. **Hierarquia.** O resultado vem primeiro; os cinco campos entram numa única unidade. As dicas curtas têm ⓘ acessível, e a régua da simulação mostra a escala sem substituir os dados. O calendário é uma grade de mês, com prazos sem dia em separado.
+3. **Integridade.** A ficha testa o requisito de 2026 ou compara a nota autodeclarada de 2025 com o agregado da mesma prova. A menor faixa e a faixa que contém a mediana não são cortes por curso. Não há probabilidade inventada. O formulário envia só o necessário por POST, sem guardar resultado ou colocá-lo na URL.
+4. **Uso no celular.** Verificamos layout, erros, ícones de informação pelo teclado e percurso com e sem JavaScript. Nenhum calendário ou dica depende de hover.
+5. **Regressão.** Repetimos o percurso até as oito páginas principais, links legados, chamada oficial e testes da galeria. A identificação de oferta e os dados de fontes não mudaram.

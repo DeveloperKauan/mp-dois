@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "info_macros.html" import info, grupo_info with context %}
+{% from "caderno_macros.html" import recorte_lapis %}
 {% block titulo %}{{ o.curso }} — {{ o.local }}, {{ o.turno }}{% endblock %}
 {% block descricao %}{{ o.curso }} no Provão Paulista 2026: {{ o.vagas }} vagas, {{ o.opcoes[0] }} primeiras opções, campus {{ o.campus }} e {{ o.turno }}.{% endblock %}
 {% block canonica %}{{ url_publica('analises.ficha',codigo=codigo) }}{% endblock %}
@@ -20,61 +22,78 @@
             <p>{{ o.campus }}</p>
             <p class="ficha-edicao">{{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} · 1º semestre de 2027</p>
         </header>
-        <dl class="ficha-numeros">
-            <div class="ficha-celula">
-                <dt>Notas aproximadas</dt>
-                <dd><a href="{{ url_for('analises.calculadora', modo='final') }}#relatos">Faixas gerais de 2025</a></dd>
-                <dd class="ficha-legenda">{% if faixa_simulada %}Sua simulação: {% if faixa_simulada.de == 0 %}abaixo de {{ faixa_simulada.ate }}{% elif faixa_simulada.ate == 100 %}{{ faixa_simulada.de }} a 100{% else %}{{ faixa_simulada.de }} a menos de {{ faixa_simulada.ate }}{% endif %}{% else %}Amostra geral, sem corte por curso{% endif %}</dd>
-            </div>
-            <div class="ficha-celula">
-                <dt>Escolhas por vaga</dt>
-                <dd><strong>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</strong></dd>
-                <dd class="ficha-legenda">{% if o.vagas %}{{ (o.opcoes[0]/o.vagas)|br(1) }} se contar só a 1ª opção{% else %}Não há razão sem vagas{% endif %}</dd>
-            </div>
-            <div class="ficha-celula">
-                <dt>Chamadas anteriores</dt>
-                <dd><a href="#historico">{{ linhas[-1][0][0] ~ 'ª chamada' if linhas else 'Sem vínculo confirmado' }}</a></dd>
-                <dd class="ficha-legenda">Prova de 2025 · ingresso em 2026</dd>
-            </div>
-            <div class="ficha-celula">
-                <dt>Chances de passar</dt>
-                <dd><strong>Não estimadas</strong></dd>
-                <dd class="ficha-legenda">Escolhas não são chance</dd>
-            </div>
+        {% if not devolutiva %}
+        <dl class="retorno-resumo">
+            <div><dt>Escolhas por vaga {{ info('Como contar escolhas por vaga?', 'Cada pessoa podia fazer até quatro escolhas. A razão não indica chance de passar.') }}</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
+            <div><dt>Chamadas anteriores</dt><dd><a href="#historico">{{ linhas[-1][0][0] ~ 'ª chamada' if linhas else 'Sem vínculo confirmado' }}</a></dd></div>
         </dl>
+        {% endif %}
     </section>
 
-    <div class="ficha-paineis">
-        <section id="notas" class="ficha-notas" aria-labelledby="titulo-notas">
-            <h2 id="titulo-notas">Onde minha nota entra?</h2>
-            {% if faixa_simulada %}<p>A faixa que você trouxe é da <strong>simulação de 2025</strong>. Ela não representa uma nota para entrar neste curso.</p>{% elif prova %}
-            <div class="ficha-seu-resultado"><strong>{{ prova.acertos }} acertos</strong><span>{{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}</span></div>
-            <p>Esse total não é a nota do boletim. Veja o que seus acertos significam entre provas da mesma série.</p>
-            {% else %}
-            <p>Se você tem só o total de acertos, comece pela sua série. A nota do boletim também leva em conta outras provas e a redação.</p>
-            {% endif %}
-            <p><strong>Não temos nota de corte oficial verificada para esta oferta.</strong> Os relatos de aprovados são uma referência histórica, não um corte.</p>
-            <a class="botao" href="{{ url_for('analises.calculadora', modo='final') }}#simular-nota">Simular minha nota de 2025</a>
-            <p class="ficha-link"><a href="{{ url_for('analises.painel', **prova) }}{% if prova %}#resultado-acertos{% endif %}">{{ 'Voltar à minha comparação de acertos' if prova else 'Comparar meus acertos' }}</a></p>
-        </section>
+    <section id="notas" class="ficha-notas retorno-curso" aria-labelledby="titulo-notas">
+        <div class="retorno-abertura folha-caderno">
+            {{ recorte_lapis() }}
+            <h2 id="titulo-notas">E com meu resultado?</h2>
+            <p>Confira o mínimo deste curso ou situe sua nota nas faixas de 2025.</p>
+        </div>
+        <form method="post" action="{{ acao_retorno }}">
+            <label>Qual resultado você tem?
+                <select name="tipo_resultado">
+                    <option value="acertos" {% if not devolutiva or devolutiva.tipo == 'acertos' %}selected{% endif %}>Acertos na 3ª prova (2026)</option>
+                    <option value="boletim" {% if devolutiva and devolutiva.tipo == 'boletim' %}selected{% endif %}>Nota final no boletim de 2025</option>
+                </select>
+            </label>
+            <label>Meu resultado
+                <input name="valor_resultado" inputmode="decimal" required maxlength="12"
+                       value="{{ devolutiva.valor if devolutiva else '' }}" placeholder="Ex.: 32">
+            </label>
+            <button>Conferir meu resultado</button>
+        </form>
+        {% if devolutiva %}
+        <div id="meu-resultado" tabindex="-1" class="retorno-painel" role="{{ 'alert' if devolutiva.erro else 'status' }}">
+            {% if devolutiva.erro %}<strong>{{ devolutiva.erro }}</strong>
+            {% elif devolutiva.estado == 'atinge' %}
+            <strong>Você atingiu o mínimo de 22 acertos.</strong><p>Isso não confirma aprovação.</p>
+            {% elif devolutiva.estado == 'abaixo' %}
+            <strong>Seu resultado fica abaixo do mínimo de 22 acertos.</strong><p>Confira pelo gabarito definitivo.</p>
+            {% elif devolutiva.estado == 'sem_piso' %}
+            <strong>Esta instituição não tem esse piso de acertos.</strong><p>A aprovação depende da classificação.</p>
+            {% elif devolutiva.estado == 'faixa' %}
+            <span class="retorno-rotulo">Sua faixa · boletim de 2025</span><strong>{{ devolutiva.faixa }}</strong><p>{{ devolutiva.relatos }} de {{ devolutiva.total }} notas relatadas ficaram nessa faixa. Amostra geral de 2025, não do curso.</p>
+            {% else %}<strong>Consulte os requisitos no edital.</strong>{% endif %}
+        </div>
+        {% elif faixa_simulada %}
+        <div id="meu-resultado" tabindex="-1" class="retorno-painel">
+            <strong>Sua simulação: {{ rotulo_simulacao|lower }}</strong>
+            <p>Estimativa de 2025. Não é uma nota do boletim nem um corte.</p>
+        </div>
+        {% endif %}
+        {% if (devolutiva and not devolutiva.erro) or (faixa_simulada and not devolutiva) %}
+        <dl class="retorno-indicadores">
+            <div><dt>Menores notas relatadas</dt><dd>{{ referencias.menores or 'Sem faixa publicada' }}</dd></div>
+            <div><dt>Mediana dos relatos</dt><dd>{{ referencias.mediana or 'Sem faixa publicada' }}</dd></div>
+            <div><dt>Escolhas por vaga</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
+            <div><dt>Chamadas anteriores</dt><dd><a href="#historico">{{ linhas[-1][0][0] ~ 'ª chamada' if linhas else 'Sem vínculo' }}</a></dd></div>
+            <div><dt>Previsão de aprovação</dt><dd>Sem dados para prever</dd></div>
+        </dl>
+        <div class="nota retorno-origem">Notas: amostra geral da prova de 2025. Escolhas: ingresso em 2027. Chamadas: ingresso em 2026. {{ info('Por que não mostramos a nota mais baixa exata?', 'Publicamos faixas com pelo menos dez relatos e não notas individuais. Os relatos não são cortes por curso.') }}</div>
+        {% endif %}
+        {% if prova %}<p class="nota">Você trouxe {{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}. Esse total não é a nota do boletim.</p>{% endif %}
+        {% if not devolutiva and not faixa_simulada %}<p class="nota">Não temos nota de corte oficial verificada para esta oferta.</p>{% endif %}
+        <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('analises.calculadora', modo='final') }}#simular-nota">Simular minha nota de 2025</a>{% if prova %}<a href="{{ url_for('analises.painel', **prova) }}#resultado-acertos">Voltar à minha comparação de acertos</a>{% endif %}</p>
+    </section>
 
         <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">
             <h2 id="titulo-historico">Até onde chegou a chamada?</h2>
             {% if linhas %}
             <p class="ficha-ultima"><strong>{{ linhas[-1][0][0] }}ª chamada</strong><span>Última nas listas consultadas · {{ vinculo.semestre }}º semestre de 2026</span></p>
-            <details>
-                <summary>Ver convocações por grupo</summary>
-                <p class="nota">Oferta {{ vinculo.instituicao }} {{ vinculo.codigo }}. A mesma pessoa pode aparecer em mais de uma lista.</p>
-                <table><thead><tr><th scope="col">Chamada</th><th scope="col">Grupo</th><th scope="col">Convocações</th></tr></thead>
-                <tbody>{% for (ch,g),n in linhas %}<tr><td>{{ ch }}ª</td><td>{{ g }}</td><td>{{ n|br }}</td></tr>{% endfor %}</tbody></table>
-            </details>
+            <div class="nota">Oferta {{ vinculo.instituicao }} {{ vinculo.codigo }} · Por grupo {{ grupo_info() }}</div>
             <p class="ficha-link"><a href="{{ painel_url('chamadas',oferta='',instituicao=vinculo.instituicao,codigo=vinculo.codigo,semestre=vinculo.semestre,grupo='') }}#chamadas">Abrir listas desta oferta</a></p>
             {% else %}
             <p>Ainda falta confirmar se os registros antigos são do mesmo campus e turno. Isso não quer dizer que o curso não convocou.</p>
             <p class="ficha-link"><a href="{{ painel_url('chamadas',instituicao='',codigo='',semestre='',grupo='',oferta=o.local.split(' · ')[0]+' '+o.curso.split(' (')[0]) }}#chamadas">Pesquisar nas listas por nome</a></p>
             {% endif %}
         </section>
-    </div>
 
     <section class="ficha-proximo" aria-labelledby="titulo-proximo">
         <div><h2 id="titulo-proximo">Acompanhe sua convocação</h2><p>Seu resultado e o prazo de matrícula ficam na Vunesp.</p></div>

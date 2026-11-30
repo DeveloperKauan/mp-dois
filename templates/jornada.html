@@ -1,10 +1,12 @@
 {% extends "base_pesquisa.html" %}
+{% from "caderno_macros.html" import colagem_tema %}
 {% block titulo %}Guia do Provão Paulista: da prova à matrícula{% endblock %}
 {% block descricao %}Treine com cadernos e gabaritos, entenda a redação e o edital, compare seus acertos e acompanhe cursos, vagas e chamadas.{% endblock %}
 {% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main estudo guia">
-    <header class="research-hero estudo-abertura">
+    <header class="research-hero estudo-abertura painel-capa folha-caderno">
+        {{ colagem_tema("estudo") }}
         <h1>Da prova à matrícula</h1>
         {% if not secao %}
         <p class="abertura">Escolha a etapa em que você está. Não precisa fazer cadastro nem passar pelas etapas anteriores.</p>

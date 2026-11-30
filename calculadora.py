@@ -3,6 +3,7 @@ from flask import render_template, request
 
 from analises import analises, ler
 from edicao import AREA_ESTUDANTE, EDITAL_2026
+from retorno import estado_minimo
 
 
 PESOS_2026 = {
@@ -43,10 +44,8 @@ def regras_2026():
         else:
             soma = pontos = sum(parcelas)
     if not erro and pontos is not None:
-        if instituicao in {"usp", "unesp", "unicamp"}:
-            minimo = "atinge" if pontos >= 22 else "abaixo"
-        elif instituicao in {"fatec", "univesp"}:
-            minimo = "sem_piso"
+        estado = estado_minimo(instituicao, pontos)
+        minimo = estado if estado != "sem_regra" else None
     return dict(regime=regime, composicao=PESOS_2026.get(regime), area=area, areas=AREAS_2026,
                 pesos_area=tuple(zip(DISCIPLINAS_III, AREAS_2026[area][1])) if area in AREAS_2026 else None,
                 minimo=minimo, erro=erro, acertos=acertos[:4], instituicao=instituicao,
