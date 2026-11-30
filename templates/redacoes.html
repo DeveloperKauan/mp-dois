@@ -34,7 +34,7 @@
   <section id="galeria" aria-labelledby="titulo-galeria">
     <h3 id="titulo-galeria">Exemplos corrigidos</h3>
     <p>Ao ler um exemplo, compare a estrutura e o feedback. As provas não usam necessariamente a mesma escala de nota.</p>
-    <div class="research-form" role="group" aria-label="Filtrar galeria">
+    <div id="filtrosRedacoes" class="research-form" role="group" aria-label="Filtrar galeria" hidden>
       <label for="vestibularFilter">Vestibular
         <select id="vestibularFilter" name="vestibular">
           <option value="">Todos</option><option value="provao">Provão Paulista</option><option value="fuvest">Fuvest</option><option value="enem">Enem</option>
@@ -42,7 +42,7 @@
       </label>
       <button id="loadRedacoes" type="button">Buscar exemplos</button>
     </div>
-    <noscript><p>A prática acima funciona sem JavaScript. Ative-o se quiser consultar o acervo de exemplos.</p></noscript>
+    <p id="avisoRedacoes">A prática acima funciona sem JavaScript. Ative-o para consultar o acervo de exemplos.</p>
     <p id="redacoesStatus" role="status"></p>
     <div id="redacoesList" class="redacoes-lista"></div>
   </section>
@@ -54,6 +54,9 @@
             const status = document.getElementById('redacoesStatus');
             const filter = document.getElementById('vestibularFilter');
             const button = document.getElementById('loadRedacoes');
+            document.getElementById('filtrosRedacoes').hidden = false;
+            document.getElementById('avisoRedacoes').hidden = true;
+            let pedido = null;
 
             const origem = new URLSearchParams(location.search);
             const ano = /^20\d{2}$/.test(origem.get('ano')) ? origem.get('ano') : '';
@@ -66,15 +69,19 @@
                 aviso.appendChild(todas); filter.before(aviso);
             }
             async function loadRedacoes() {
+                pedido?.abort();
+                const atual = new AbortController();
+                pedido = atual;
                 status.textContent = 'Carregando redações...';
-                list.innerHTML = '';
+                list.replaceChildren();
                 const params = new URLSearchParams();
                 if (filter.value) params.set('vestibular',filter.value);
                 if (ano) params.set('ano',ano);
                 try {
-                    const response = await fetch(`/redacao/listar?${params}`);
+                    const response = await fetch(`/redacao/listar?${params}`, {signal: atual.signal});
                     if (!response.ok) throw new Error('Não foi possível carregar a galeria.');
                     const data = await response.json();
+                    if (pedido !== atual) return;
                     if (!Array.isArray(data) || data.length === 0) {
                         status.textContent = 'Nenhuma redação pública encontrada para esse filtro.';
                         return;
@@ -107,6 +114,7 @@
                         list.appendChild(card);
                     });
                 } catch (error) {
+                    if (pedido !== atual || error.name === 'AbortError') return;
                     status.textContent = 'Não foi possível carregar as redações. Use “Buscar exemplos” para tentar de novo.';
                 }
             }

@@ -13,12 +13,12 @@
         {% endif %}
     </header>
     {% if not secao %}
-    <ol class="trilha-provao">
-        <li><h2>Vou prestar o Provão</h2><p>Faça uma prova anterior da sua série e confira as regras da sua edição.</p><p class="fontes"><a href="#guias-de-estudo">Abrir guias de estudo</a><a href="#edital">Ler o edital</a></p></li>
-        <li><h2>Já sei meus acertos</h2><p>Veja onde sua pontuação ficou entre provas da mesma série e edição. Acertos não são a nota oficial.</p><p class="fontes"><a href="{{ url_for('analises.painel') }}">Comparar meus acertos</a><a href="{{ url_for('analises.calculadora') }}">Entender a nota oficial</a></p></li>
-        <li><h2>Quero escolher um curso</h2><p>Abra uma oferta para ver vagas, escolhas por vaga, o que se sabe sobre notas e as chamadas vinculadas.</p><p class="fontes"><a href="{{ url_for('analises.cursos') }}">Encontrar meu curso</a></p></li>
-        <li><h2>Estou esperando a chamada</h2><p>Confirme sua convocação e as regras de matrícula na Vunesp. As listas antigas mostram o que aconteceu em outra edição.</p><p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver o calendário e o portal oficial</a><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Consultar chamadas anteriores</a></p></li>
-    </ol>
+    <ul class="guia-escolhas">
+        <li><h2>Vou prestar o Provão</h2><p>Treine com a prova da sua série.</p><p class="fontes"><a href="#guias-de-estudo">Abrir guias de estudo</a><a href="#edital">Ler o edital</a></p></li>
+        <li><h2>Já sei meus acertos</h2><p>Compare com a mesma série e edição.</p><p class="fontes"><a href="{{ url_for('analises.painel') }}">Comparar meus acertos</a><a href="{{ url_for('analises.calculadora') }}">Entender a nota oficial</a></p></li>
+        <li><h2>Quero escolher um curso</h2><p>Confira campus, turno e vagas na ficha.</p><p class="fontes"><a href="{{ url_for('analises.cursos') }}">Encontrar meu curso</a></p></li>
+        <li><h2>Estou esperando a chamada</h2><p>Veja as datas e confirme no portal oficial.</p><p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver o calendário e o portal oficial</a><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Consultar chamadas anteriores</a></p></li>
+    </ul>
     <nav class="ficha-atalhos guia-indice" aria-label="Neste guia">
         {% for ancora, rotulo, arquivo in secoes.values() %}<a href="#{{ ancora }}">{{ rotulo }}</a>{% endfor %}
     </nav>

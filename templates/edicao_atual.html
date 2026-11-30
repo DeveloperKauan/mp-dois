@@ -2,13 +2,15 @@
 {% block titulo %}Provão Paulista 2026: gabarito, resultados e chamadas{% endblock %}
 {% block descricao %}Veja onde consultar o gabarito, seu boletim e as chamadas do Provão Paulista 2026 para ingresso em 2027. Datas do edital e links oficiais.{% endblock %}
 {% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
+<main tabindex="-1" id="conteudo" class="research-main pagina-calendario">
     <article class="painel materia">
         <h1>Datas do Provão Paulista 2026</h1>
         <p class="abertura">Para ingresso em 2027. O edital marcou 27 de novembro de 2026 como último dia de escolha de cursos para o 1º semestre.</p>
         <p><a class="botao" href="{{ area }}">Abrir a área do estudante na Vunesp</a></p>
         <nav class="ficha-atalhos" aria-label="Nesta edição">
-            <a href="#gabarito">Gabarito</a><a href="#resultado-vunesp">Resultado</a><a href="#listas-vunesp">Chamadas e matrícula</a>
+            {% for ancora, nome, ix in [('gabarito','Gabarito',0), ('resultado-vunesp','Desempenho III',3), ('listas-vunesp','1ª chamada prevista',4)] %}
+            <a href="#{{ ancora }}"><span>{{ nome }}</span><strong><time datetime="{{ datas[ix][0] }}">{{ datas[ix][1] }}</time></strong></a>
+            {% endfor %}
         </nav>
         <h2>Gabarito, resultados e chamadas</h2>
         <dl class="agenda">{% for iso, data, etapa in datas %}
