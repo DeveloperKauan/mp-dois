@@ -121,3 +121,7 @@ body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(
 .mp-continuar .mp-miolo { display:flex; flex-wrap:wrap; align-items:center; gap:0 1.3rem; }
 .mp-continuar a { color:var(--mp-link); font-weight:740; display:inline-flex; min-height:44px; align-items:center; }
 .mp-continuar .mp-ver-trilha { font-weight:600; font-size:.92rem; }
+#fontes { scroll-margin-top:1.2rem; }
+#fontes summary { cursor:pointer; min-height:44px; padding:.65rem 0; color:var(--mp-link); font-weight:720; }
+#fontes details { border-top:1px solid var(--mp-borda); }
+#fontes details p { margin:0 0 1rem; }

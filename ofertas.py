@@ -37,7 +37,10 @@ def ficha(codigo):
     item = indice_chamadas().get((vinculo["semestre"], vinculo["instituicao"], vinculo["codigo"])) if vinculo else None
     current_app.logger.info("evento=ficha_aberta historico=%s", bool(item))
     estado = estado_view(codigo=texto("codigo_chamada", 24))
-    return render_template("ficha.html", o=o, codigo=codigo, vinculo=vinculo,
+    escolhas_faixa = ler("notas_relatadas_faixas.json")["calculo_estimativas"]["faixas"]
+    faixa_id = texto("faixa_simulada", 12)
+    faixa_simulada = next((f for f in escolhas_faixa if faixa_id == f'{f["de"]}-{f["ate"]}'), None)
+    return render_template("ficha.html", o=o, codigo=codigo, vinculo=vinculo, faixa_simulada=faixa_simulada,
                            linhas=sorted(item[2].items()) if item else [],
                            fonte=ler("ofertas.json")["fonte"], estado=estado,
                            auditoria_notas=ler("relatos_auditoria.json"))

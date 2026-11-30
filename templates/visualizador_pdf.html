@@ -1,15 +1,9 @@
-{% extends "base_pesquisa.html" %}
-{% block titulo %}Editais do Provão Paulista: 2026 e 2025{% endblock %}
-{% block descricao %}Abra o edital e a retificação do Provão Paulista 2026 para ingresso em 2027. Consulte também os documentos da prova de 2025.{% endblock %}
-{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
-{% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main estudo">
-    <header class="research-hero estudo-abertura">
-        <h1>Edital do Provão Paulista</h1>
+<header class="research-hero estudo-abertura">
+        <h2 id="guia-titulo-edital">Edital do Provão Paulista</h2>
         <p class="abertura">Escolha pelo ano em que você fez a prova, não pelo ano de entrada na faculdade.</p>
     </header>
     <section class="edital-documentos" aria-labelledby="edicao-2026">
-        <h2 id="edicao-2026">Prova de 2026: ingresso em 2027</h2>
+        <h3 id="edicao-2026">Prova de 2026: ingresso em 2027</h3>
         <p>Abra o edital junto com a retificação, que atualiza os anexos de vagas. Os grupos estão nas seções 4 e 5; a composição da prova, os pesos e os critérios da redação estão nos anexos IV, V e VI.</p>
         <ul class="estudo-documentos">
             <li><a href="{{ edital_provao }}" type="application/pdf">Edital de 2026 (PDF)</a></li>
@@ -19,11 +13,9 @@
         <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver o calendário em texto</a></p>
     </section>
     <section class="edital-documentos" aria-labelledby="edicao-2025">
-        <h2 id="edicao-2025">Prova de 2025: ingresso em 2026</h2>
+        <h3 id="edicao-2025">Prova de 2025: ingresso em 2026</h3>
         <ul class="estudo-documentos">
             <li><a href="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}" type="application/pdf">Arquivo do edital de 2025 (PDF, 9,6 MB)</a></li>
             <li><a href="https://www.vunesp.com.br/SEED2503">Todos os documentos de 2025 na Vunesp</a></li>
         </ul>
     </section>
-</main>
-{% endblock %}

@@ -1,0 +1,52 @@
+{
+    "edicao_prova": 2025,
+    "ano_ingresso": 2026,
+    "retrato_conferido_em": "2026-11-30",
+    "minimo_por_faixa": 10,
+    "intervalos": "[de, ate), exceto a última faixa, que inclui 100",
+    "boletim_relatos": {
+        "n": 173,
+        "faixas": [
+            {
+                "de": 0,
+                "ate": 60,
+                "n": 13
+            },
+            {
+                "de": 60,
+                "ate": 70,
+                "n": 57
+            },
+            {
+                "de": 70,
+                "ate": 80,
+                "n": 78
+            },
+            {
+                "de": 80,
+                "ate": 100,
+                "n": 25
+            }
+        ]
+    },
+    "calculo_estimativas": {
+        "n": 126,
+        "faixas": [
+            {
+                "de": 0,
+                "ate": 70,
+                "n": 50
+            },
+            {
+                "de": 70,
+                "ate": 80,
+                "n": 60
+            },
+            {
+                "de": 80,
+                "ate": 100,
+                "n": 16
+            }
+        ]
+    }
+}

@@ -1,14 +1,9 @@
-{% extends "base_pesquisa.html" %}
-{% block titulo %}Como praticar redação para o Provão Paulista{% endblock %}
-{% block descricao %}Use uma rotina de escrita e revisão para treinar redação. Consulte exemplos corrigidos quando estiverem disponíveis.{% endblock %}
-{% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
-  <header class="research-hero">
-    <h1>Treine sua redação</h1>
+<header class="research-hero">
+    <h2 id="guia-titulo-redacao">Treine sua redação</h2>
     <p class="abertura">Leia a proposta, escreva seu texto e revise antes de comparar com um exemplo corrigido.</p>
   </header>
   <section aria-labelledby="pratica-redacao">
-      <h2 id="pratica-redacao">Da proposta à revisão</h2>
+      <h3 id="pratica-redacao">Da proposta à revisão</h3>
       <ol class="trilha-provao">
           <li>Leia a proposta inteira. Marque o tema e o tipo de texto que ela pede.</li>
           <li>Antes de começar, escreva em uma frase a ideia que você quer defender. Anote dois argumentos que a sustentam.</li>
@@ -24,10 +19,10 @@
           <li><label><input type="checkbox"> Conferi o limite e as regras da prova.</label></li>
         </ul>
       </details>
-      <p><a href="{{ url_for('visualizador_pdf_page') }}">Conferir as regras de redação da minha edição</a></p>
+      <p><a href="{{ url_for('analises.jornada', _anchor='edital') }}">Conferir as regras de redação da minha edição</a></p>
   </section>
   <section aria-labelledby="treino-autoral">
-    <h2 id="treino-autoral">Uma proposta para praticar</h2>
+    <h3 id="treino-autoral">Uma proposta para praticar</h3>
     <p class="leitura-destaque folha-caderno"><strong>Tema de treino, não oficial:</strong> como a escola pode ajudar estudantes a reconhecer informações falsas que circulam nas redes?</p>
     <details>
       <summary>Ver um exemplo de planejamento</summary>
@@ -37,7 +32,7 @@
     </details>
   </section>
   <section id="galeria" aria-labelledby="titulo-galeria">
-    <h2 id="titulo-galeria">Exemplos corrigidos</h2>
+    <h3 id="titulo-galeria">Exemplos corrigidos</h3>
     <p>Ao ler um exemplo, compare a estrutura e o feedback. As provas não usam necessariamente a mesma escala de nota.</p>
     <div class="research-form" role="group" aria-label="Filtrar galeria">
       <label for="vestibularFilter">Vestibular
@@ -45,13 +40,13 @@
           <option value="">Todos</option><option value="provao">Provão Paulista</option><option value="fuvest">Fuvest</option><option value="enem">Enem</option>
         </select>
       </label>
-      <button id="loadRedacoes" type="button">Atualizar galeria</button>
+      <button id="loadRedacoes" type="button">Buscar exemplos</button>
     </div>
     <noscript><p>A prática acima funciona sem JavaScript. Ative-o se quiser consultar o acervo de exemplos.</p></noscript>
     <p id="redacoesStatus" role="status"></p>
     <div id="redacoesList" class="redacoes-lista"></div>
   </section>
-</main>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
 
@@ -67,7 +62,7 @@
                 const aviso = document.createElement('p');
                 aviso.textContent = 'Edição selecionada: '+ano+' · ';
                 const todas = document.createElement('a');
-                todas.href='/redacoes'; todas.textContent='Ver todas as edições';
+                todas.href={{ url_for('analises.jornada', secao='redacao', _anchor='galeria')|tojson }}; todas.textContent='Ver todas as edições';
                 aviso.appendChild(todas); filter.before(aviso);
             }
             async function loadRedacoes() {
@@ -112,13 +107,12 @@
                         list.appendChild(card);
                     });
                 } catch (error) {
-                    status.textContent = 'Não foi possível carregar as redações. Use “Atualizar galeria” para tentar de novo.';
+                    status.textContent = 'Não foi possível carregar as redações. Use “Buscar exemplos” para tentar de novo.';
                 }
             }
 
             button.addEventListener('click', loadRedacoes);
             filter.addEventListener('change', loadRedacoes);
-            loadRedacoes();
+            if (origem.get("secao") === "redacao") loadRedacoes();
         });
     </script>
-{% endblock %}

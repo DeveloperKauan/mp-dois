@@ -1,15 +1,33 @@
 {% extends "base_pesquisa.html" %}
 {% block titulo %}Guia do Provão Paulista: da prova à matrícula{% endblock %}
-{% block descricao %}Entenda seus acertos, consulte a nota oficial, explore cursos e vagas e acompanhe as chamadas do Provão Paulista.{% endblock %}
+{% block descricao %}Treine com cadernos e gabaritos, entenda a redação e o edital, compare seus acertos e acompanhe cursos, vagas e chamadas.{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
 {% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
-    <h1>Da prova à matrícula</h1>
-    <p class="abertura">Escolha a etapa em que você está. Você não precisa fazer cadastro nem passar pelas etapas anteriores.</p>
+<main tabindex="-1" id="conteudo" class="research-main estudo guia">
+    <header class="research-hero estudo-abertura">
+        <h1>Da prova à matrícula</h1>
+        {% if not secao %}
+        <p class="abertura">Escolha a etapa em que você está. Não precisa fazer cadastro nem passar pelas etapas anteriores.</p>
+        {% else %}
+        <p><a href="{{ url_for('analises.jornada') }}">Ir ao início do guia</a></p>
+        {% endif %}
+    </header>
+    {% if not secao %}
     <ol class="trilha-provao">
-        <li><h2>Vou prestar o Provão</h2><p>Entenda as regras da sua edição e comece pelos materiais de estudo.</p><p class="fontes"><a href="{{ url_for('analises.cartilhas') }}">Abrir guias de estudo</a><a href="{{ url_for('visualizador_pdf_page') }}">Ler o edital</a></p></li>
+        <li><h2>Vou prestar o Provão</h2><p>Faça uma prova anterior da sua série e confira as regras da sua edição.</p><p class="fontes"><a href="#guias-de-estudo">Abrir guias de estudo</a><a href="#edital">Ler o edital</a></p></li>
         <li><h2>Já sei meus acertos</h2><p>Veja onde sua pontuação ficou entre provas da mesma série e edição. Acertos não são a nota oficial.</p><p class="fontes"><a href="{{ url_for('analises.painel') }}">Comparar meus acertos</a><a href="{{ url_for('analises.calculadora') }}">Entender a nota oficial</a></p></li>
-        <li><h2>Quero escolher um curso</h2><p>Encontre o campus e o turno. Abra uma oferta para ver vagas, escolhas por vaga, a cobertura do histórico de notas e as chamadas vinculadas.</p><p class="fontes"><a href="{{ url_for('analises.cursos') }}">Encontrar meu curso</a></p></li>
-        <li><h2>Estou esperando a chamada</h2><p>Use as listas antigas para entender o histórico. Confirme a sua convocação, o prazo e as regras de matrícula na Vunesp.</p><p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver o calendário e o portal oficial</a><a href="{{ url_for('analises.listas') }}">Consultar chamadas anteriores</a></p></li>
+        <li><h2>Quero escolher um curso</h2><p>Abra uma oferta para ver vagas, escolhas por vaga, o que se sabe sobre notas e as chamadas vinculadas.</p><p class="fontes"><a href="{{ url_for('analises.cursos') }}">Encontrar meu curso</a></p></li>
+        <li><h2>Estou esperando a chamada</h2><p>Confirme sua convocação e as regras de matrícula na Vunesp. As listas antigas mostram o que aconteceu em outra edição.</p><p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver o calendário e o portal oficial</a><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Consultar chamadas anteriores</a></p></li>
     </ol>
+    <nav class="ficha-atalhos guia-indice" aria-label="Neste guia">
+        {% for ancora, rotulo, arquivo in secoes.values() %}<a href="#{{ ancora }}">{{ rotulo }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+    {% for chave in ordem %}
+    {% set ancora, rotulo, arquivo = secoes[chave] %}
+    <section id="{{ ancora }}" class="guia-secao" aria-labelledby="guia-titulo-{{ chave }}">
+        {% include arquivo %}
+    </section>
+    {% endfor %}
 </main>
 {% endblock %}

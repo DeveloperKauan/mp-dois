@@ -5,6 +5,54 @@ from analises import analises, ler
 from edicao import AREA_ESTUDANTE, EDITAL_2026
 
 
+PESOS_2026 = {
+    "regular": (("Seriado I (2024)", 25), ("Seriado II (2025)", 25),
+                ("Seriado III, múltipla escolha (2026)", 30), ("Redação (2026)", 20)),
+    "eja": (("Seriado III, múltipla escolha (2026)", 80), ("Redação (2026)", 20)),
+}
+AREAS_2026 = {
+    "humanas": ("Humanas e Artes", (2, 1, 2, 1, 2)),
+    "exatas": ("Exatas e Tecnológicas", (1, 3, 1, 2, 1)),
+    "biologicas": ("Biológicas e Saúde", (2, 1, 1, 3, 1)),
+}
+AREAS_ACERTOS = (("ling_iii", "Linguagens", 24), ("mat_iii", "Matemática", 18),
+                 ("hum_iii", "Ciências Humanas", 24), ("nat_iii", "Ciências da Natureza", 24))
+DISCIPLINAS_III = ("Linguagens", "Matemática", "Ciências Humanas", "Ciências da Natureza", "Redação")
+
+
+def regras_2026():
+    regime = request.args.get("regime", "regular")
+    if regime not in {*PESOS_2026, "outro"}:
+        regime = "outro"
+    area = request.args.get("area", "")
+    instituicao = request.args.get("instituicao_minimo", "")
+    acertos = request.args.get("acertos_iii", "")
+    minimo = erro = soma = None
+    pontos = numero(acertos, 90, inteiro=True) if acertos else None
+    campos = [(chave, nome, maximo, request.args.get(chave, ""))
+              for chave, nome, maximo in AREAS_ACERTOS]
+    tem_areas = any(valor for _, _, _, valor in campos)
+    if acertos and pontos is None:
+        erro = "Informe um número inteiro de 0 a 90 para os acertos do Seriado III."
+    if not erro and tem_areas:
+        parcelas = [numero(valor, maximo, inteiro=True) for _, _, maximo, valor in campos]
+        if None in parcelas:
+            erro = "Preencha as quatro áreas com acertos inteiros dentro dos limites indicados."
+        elif pontos is not None and pontos != sum(parcelas):
+            erro = "O total informado difere da soma das áreas. Corrija um deles ou preencha só as áreas."
+        else:
+            soma = pontos = sum(parcelas)
+    if not erro and pontos is not None:
+        if instituicao in {"usp", "unesp", "unicamp"}:
+            minimo = "atinge" if pontos >= 22 else "abaixo"
+        elif instituicao in {"fatec", "univesp"}:
+            minimo = "sem_piso"
+    return dict(regime=regime, composicao=PESOS_2026.get(regime), area=area, areas=AREAS_2026,
+                pesos_area=tuple(zip(DISCIPLINAS_III, AREAS_2026[area][1])) if area in AREAS_2026 else None,
+                minimo=minimo, erro=erro, acertos=acertos[:4], instituicao=instituicao,
+                soma=soma, campos=[(c,n,m,v[:4]) for c,n,m,v in campos], tem_areas=tem_areas)
+
+
 def numero(texto, limite, inteiro=False):
     try:
         valor = float(texto.strip().replace(",", "."))
@@ -15,6 +63,14 @@ def numero(texto, limite, inteiro=False):
     return int(valor) if inteiro else valor
 
 
+def faixa_da_nota(nota, faixas):
+    """A fronteira pertence à faixa seguinte; a última inclui 100."""
+    for indice, faixa in enumerate(faixas):
+        if faixa["de"] <= nota < faixa["ate"] or nota == faixa["ate"] == 100:
+            return indice
+    return None
+
+
 @analises.get("/calculadora")
 def calculadora():
     modo = request.args.get("modo", "final" if request.args.get("calcular") else "oficial")
@@ -22,6 +78,7 @@ def calculadora():
         modo = "oficial"
     serie = request.args.get("serie", "1")
     modelo = ler("nota_comunidade.json") if modo == "final" else None
+    faixas = ler("notas_relatadas_faixas.json") if modo == "final" else None
     resultado = erro = None
     if modo != "oficial" and request.args.get("calcular"):
         if modo == "final":
@@ -32,7 +89,12 @@ def calculadora():
                 erro = "Preencha as três provas com acertos inteiros de 0 a 90 e a redação com uma nota de 0 a 20."
             else:
                 parcelas = [x*p/lim for x,p,lim in zip(valores,modelo["pesos"],limites)]
-                resultado = dict(total=sum(parcelas), parcelas=parcelas, acertos=valores[2])
+                total = sum(parcelas)
+                indice = faixa_da_nota(round(total, 1), faixas["calculo_estimativas"]["faixas"])
+                faixa = faixas["calculo_estimativas"]["faixas"][indice] if indice is not None else None
+                chave_faixa = f'{faixa["de"]}-{faixa["ate"]}' if faixa else None
+                resultado = dict(total=round(total, 1), parcelas=parcelas, acertos=valores[2],
+                                 indice=indice, chave_faixa=chave_faixa)
         else:
             pontos = numero(request.args.get("acertos"),90,True)
             if serie not in ("1","2") or pontos is None:
@@ -51,7 +113,7 @@ def calculadora():
                 else:
                     erro = "Poucos estudantes tiveram esse total nas duas edições. Ainda não temos uma previsão confiável para essa faixa."
     return render_template("calculadora.html", modelo=modelo, modo=modo, serie=serie, resultado=resultado,
-                           erro=erro, edital=EDITAL_2026, portal=AREA_ESTUDANTE)
+                           erro=erro, faixas=faixas, oficial=regras_2026() if modo == "oficial" else None, edital=EDITAL_2026, portal=AREA_ESTUDANTE)
 
 
 @analises.get("/cartilhas")

@@ -10,12 +10,13 @@ from ofertas import catalogo
 DOMINIO_PADRAO = "https://provao.onrender.com"
 PUBLICAS = (
     "index_page", "analises.jornada", "analises.edicao_atual", "analises.painel", "analises.cursos",
-    "analises.listas", "analises.materia_30", "analises.calculadora", "analises.cartilhas",
-    "sobre_page", "vestibulares_page", "links_page", "visualizador_pdf_page", "blog_page", "redacoes_page",
+    "analises.materia_30", "analises.calculadora", "sobre_page",
 )
 PARAMETROS_DE_USO = {"acertos", "pontos", "ano", "serie", "q", "oferta", "pagina", "materia",
                     "grupo", "semestre", "instituicao", "codigo", "codigo_chamada", "calcular",
-                    "p1", "p2", "p3", "red", "ordem", "correcao", "vestibular", "leitura"}
+                    "p1", "p2", "p3", "red", "ordem", "correcao", "vestibular", "leitura", "secao",
+                    "regime", "area", "instituicao_minimo", "acertos_iii",
+                    "ling_iii", "mat_iii", "hum_iii", "nat_iii", "faixa_simulada"}
 
 
 def origem_publica(url):
@@ -36,6 +37,7 @@ def configurar_seo(app, dominio, indexavel=True):
         ep = request.endpoint or ""
         return (not indexavel or
                 bool(PARAMETROS_DE_USO.intersection(request.args)) or
+                (ep == "analises.cursos" and request.args.get("aba") == "chamadas") or
                 (ep == "analises.calculadora" and request.args.get("modo") not in (None, "oficial")))
 
     app.add_template_global(url_publica)

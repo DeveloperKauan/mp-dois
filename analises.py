@@ -10,7 +10,7 @@ from functools import lru_cache
 from itertools import accumulate
 from pathlib import Path
 
-from flask import Blueprint, Response, current_app, render_template, request, url_for
+from flask import Blueprint, Response, current_app, redirect, render_template, request, url_for
 
 analises = Blueprint("analises", __name__)
 dados = Path(__file__).resolve().parent / "static" / "pesquisa"
@@ -18,9 +18,9 @@ disciplinas = dict(lp="Português", li="Inglês", bio="Biologia", fis="Física",
                    mat="Matemática", geo="Geografia", his="História", fil="Filosofia", soc="Sociologia")
 ANOS = ("2023", "2024", "2025")
 ABAS = ("desempenho", "ofertas", "chamadas")
-ENDPOINT_ABAS = {"desempenho": "analises.painel", "ofertas": "analises.cursos", "chamadas": "analises.listas"}
+ENDPOINT_ABAS = {"desempenho": "analises.painel", "ofertas": "analises.cursos", "chamadas": "analises.cursos"}
 CAMPOS = ("ano", "serie", "acertos", "materia", "pontos", "q", "ordem", "pagina", "oferta", "grupo",
-          "semestre", "instituicao", "codigo")
+          "semestre", "instituicao", "codigo", "faixa_simulada")
 EDITAIS = {
     "2023": "https://saresp.vunesp.com.br/sumarioexecutivo.pdf",
     "2024": "https://midiasstoragesec.blob.core.windows.net/001/2024/08/edital-provo-paulista-1_compressed.pdf",
@@ -65,7 +65,7 @@ def estado_view(**mudancas):
 
 
 def painel_url(aba, **mudancas):
-    return url_for(ENDPOINT_ABAS[aba], **estado_view(**mudancas))
+    return url_for(ENDPOINT_ABAS[aba], **estado_view(**mudancas), **({"aba": "chamadas"} if aba == "chamadas" else {}))
 
 
 analises.add_app_template_global(painel_url)
@@ -252,14 +252,18 @@ def dados_chamadas():
 
 
 @analises.get("/cursos-e-vagas", defaults={"aba_fixa": "ofertas"}, endpoint="cursos")
-@analises.get("/chamadas-anteriores", defaults={"aba_fixa": "chamadas"}, endpoint="listas")
 @analises.get("/analises")
 def painel(aba_fixa=None):
-    aba = aba_fixa or op("aba", ABAS)
+    aba = "chamadas" if aba_fixa == "ofertas" and op("aba", ABAS) == "chamadas" else (aba_fixa or op("aba", ABAS))
     if not aba:
         aba = "chamadas" if "oferta" in request.args else "ofertas" if "q" in request.args else "desempenho"
     contexto = dict(desempenho=dados_desempenho, ofertas=dados_ofertas, chamadas=dados_chamadas)[aba]()
     return render_template("analises.html", aba=aba, estado=estado_view(), pagina_canonica=ENDPOINT_ABAS[aba], **contexto)
+
+
+@analises.get("/chamadas-anteriores")
+def listas():
+    return redirect(painel_url("chamadas"), code=301)
 
 
 def chart(hist, destaque):

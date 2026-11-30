@@ -78,7 +78,7 @@
     <div class="pergunta">
     <h1>Cursos e vagas</h1>
     <p class="abertura">Escolhas do Provão 2026 para ingresso no 1º semestre de 2027.</p>
-    <form action="{{ url_for('analises.painel') }}#resultado-ofertas">
+    <form action="{{ url_for('analises.cursos') }}#resultado-ofertas">
         <input type="hidden" name="aba" value="ofertas">
         {{ persistir(estado, ('q','ordem','pagina')) }}
         <label>Curso, cidade ou instituição<input type="search" name="q" maxlength="160" value="{{ busca }}" placeholder="Ex.: Estatística São Carlos"></label>
@@ -134,7 +134,7 @@
     <div class="pergunta">
     <h1>Chamadas anteriores</h1>
     <p class="abertura">Prova de 2025, para ingresso em 2026.</p>
-    <form action="{{ url_for('analises.painel') }}#resultado-chamadas">
+    <form action="{{ url_for('analises.cursos') }}#resultado-chamadas">
         <input type="hidden" name="aba" value="chamadas">
         {{ persistir(estado, ('oferta','grupo','semestre','instituicao','codigo')) }}
         {% if codigo and ies %}
