@@ -1,3 +1,11 @@
+@font-face {
+  font-family: Manrope;
+  src: url("fontes/manrope-latin.woff2") format("woff2");
+  font-weight: 650 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Identidade Meu Provão. Vermelho e branco na estrutura; dourado somente em detalhes. */
 :root {
   color-scheme: light;
@@ -14,7 +22,8 @@
   --mp-papel: #fafafa;
   --mp-rubor: #fff4f4;
   --mp-fonte: system-ui, sans-serif;
-  --mp-raio: .35rem;
+  --mp-display: Manrope, system-ui, sans-serif;
+  --mp-raio: .9rem;
   --mp-largura: 69rem;
 }
 .mp-miolo { width: min(100% - 2rem, var(--mp-largura)); margin-inline: auto; }
@@ -32,7 +41,7 @@
 .mp-nav > a, .mp-menu summary { min-height: 44px; display: flex; align-items: center; font-size: .94rem; }
 .mp-nav > a:not([aria-current]) { text-decoration: none; }
 .mp-menu { position: relative; margin: 0; }
-.mp-menu summary { gap: .3rem; padding: 0 .64rem; border: 1px solid #ffffffa6; border-radius: var(--mp-raio); cursor: pointer; list-style: none; }
+.mp-menu summary { gap: .3rem; padding: 0 .85rem; border: 1px solid #ffffffa6; border-radius: 999px; cursor: pointer; list-style: none; }
 .mp-menu summary::-webkit-details-marker { display: none; }
 .mp-menu summary:hover { background: var(--mp-acao-hover); }
 .mp-menu[open] summary svg { transform: rotate(180deg); }
@@ -57,7 +66,7 @@ body.app-shell {
   --oxygen: var(--mp-branco); --silver: var(--mp-papel); --muted-ink: var(--mp-cinza);
   --primary-color: var(--mp-vermelho); --accent-color: var(--mp-link);
   --red: var(--mp-vermelho); --gold: var(--mp-rubor);
-  --font-display: var(--mp-fonte); --font-reading: var(--mp-fonte);
+  --font-display: var(--mp-display); --font-reading: var(--mp-fonte);
   background: var(--mp-papel); color: var(--mp-preto);
 }
 .app-shell :is(.vest-hero,.blog-hero,.app-hero) {

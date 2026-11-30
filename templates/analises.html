@@ -15,7 +15,7 @@
     <div class="pergunta">
     <h1 id="comparar">Compare seus acertos</h1>
     <p class="abertura">Veja quantas provas ficaram abaixo, empataram ou ficaram acima da sua.</p>
-    <form action="{{ url_for('analises.painel') }}#comparar">
+    <form action="{{ url_for('analises.painel') }}#resultado-acertos">
         <input type="hidden" name="aba" value="desempenho">
         {{ persistir(estado, ('ano','serie','acertos','materia','pontos')) }}
         <label>Ano da prova<select name="ano">{% for a in anos %}<option {{ 'selected' if a==ano }}>{{ a }}</option>{% endfor %}</select></label>

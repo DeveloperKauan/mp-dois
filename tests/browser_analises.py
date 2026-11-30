@@ -22,6 +22,7 @@ def testar(browser, url, largura):
     p.get_by_label("Seus acertos").fill("30")
     p.get_by_role("button", name="Comparar acertos").click()
     expect(p.get_by_text("47,45%")).to_be_visible()
+    assert urlsplit(p.url).fragment == "resultado-acertos"
     tela()
 
     if largura == 360:
