@@ -6,7 +6,7 @@ h1, h2, p { margin: 0; }
 .intro {
   min-width: 0; margin-top: clamp(.8rem, 2vw, 1.65rem); padding: clamp(1.1rem,4vw,3.45rem);
   position: relative; display: grid; align-items: center;
-  border: 1px solid #dfd6bd; background: var(--mp-linhas), var(--mp-forro);
+  border: 1px solid #f0dada; border-radius: .6rem; background: var(--mp-branco);
 }
 h1 { max-width: 17ch; font-size: clamp(2.15rem,5.1vw,4.4rem); line-height: .99; letter-spacing: -.055em; font-weight: 870; }
 h1 em { color: var(--mp-link); font-style: normal; }
@@ -18,18 +18,18 @@ h1 em { color: var(--mp-link); font-style: normal; }
   border: 1px solid var(--mp-preto); padding: .55rem .75rem; font: inherit;
 }
 .busca-curso input { width: 100%; color: var(--mp-preto); background: var(--mp-branco); }
-.busca-curso button { background: var(--mp-preto); color: var(--mp-branco); font-weight: 760; cursor: pointer; }
-.busca-curso button:hover { color: var(--mp-laranja); }
+.busca-curso button { background: var(--mp-acao); border-color: var(--mp-acao); color: var(--mp-branco); font-weight: 760; cursor: pointer; }
+.busca-curso button:hover { background: var(--mp-acao-hover); border-color: var(--mp-acao-hover); }
 .colagem { display: none; }
 .home-embaixo { display: grid; gap: 1.6rem; padding-block: clamp(1.4rem,4vw,2.6rem) 2.5rem; align-items: start; }
 .home-embaixo h2 { font-size: clamp(1.25rem,2.8vw,2rem); line-height: 1.08; letter-spacing: -.032em; }
 .ferramentas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: .95rem; margin-top: .85rem; }
 .ferramentas a {
   display: flex; align-items: center; min-height: 48px; border-top: 1px solid var(--mp-borda);
-  padding: .45rem 0; font-weight: 690; color: var(--mp-preto);
+  padding: .45rem 0; font-weight: 690; color: var(--mp-link);
 }
-.ferramentas a:hover { color: var(--mp-link); }
-.leitura { padding: 1.15rem; background: var(--mp-branco); border: 1px solid #000; box-shadow: .22rem .22rem var(--mp-laranja); }
+.ferramentas a:hover { color: var(--mp-preto); }
+.leitura { padding: 1.15rem; border: 1px solid #f0dada; border-radius: .6rem; background: var(--mp-rubor); }
 .leitura p { margin-top: .6rem; color: var(--mp-cinza); }
 .leitura a { display: inline-flex; align-items: center; min-height: 44px; margin-top: .2rem; font-weight: 700; }
 @media (min-width: 38rem) {
