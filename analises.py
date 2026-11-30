@@ -23,8 +23,27 @@ def chamadas():
     with (dados / "chamadas.csv").open(encoding="utf-8", newline="") as arquivo:
         return list(csv.DictReader(arquivo))
 
+@analises.app_template_filter("br")
+def numero_br(valor, casas=0):
+    return f"{valor:,.{casas}f}".translate(str.maketrans(",.", ".,"))
+
+@lru_cache(maxsize=1)
+def mudancas_preferencia():
+    ofertas = [o for o in ler("ofertas.json")["ofertas"] if o["vagas"] > 0]
+    def postos(primeira):
+        valores = [(o["opcoes"][0] if primeira else sum(o["opcoes"])) / o["vagas"] for o in ofertas]
+        ranking = {}
+        for posicao, valor in enumerate(sorted(valores, reverse=True), 1):
+            ranking.setdefault(valor, posicao)
+        return [ranking[valor] for valor in valores]
+    linhas = list(zip(ofertas, postos(False), postos(True)))
+    return sorted(linhas, key=lambda linha: abs(linha[1] - linha[2]), reverse=True)[:3]
+
 @analises.get("/analises")
 def painel():
+    aba = request.args.get("aba", "")
+    if aba not in {"desempenho", "ofertas", "chamadas"}:
+        aba = "chamadas" if "oferta" in request.args else "ofertas" if "q" in request.args else "desempenho"
     ano = request.args.get("ano", "2025")
     if ano not in {"2023", "2024", "2025"}:
         ano = "2025"
@@ -52,6 +71,11 @@ def painel():
     termos = chave(busca).split()
     ofertas = [o for o in base["ofertas"] if all(t in chave(" ".join(o[c] for c in
                ("curso","turno","local","campus"))) for t in termos)]
+    ordem = request.args.get("ordem", "todas")
+    def razao(oferta):
+        escolhas = oferta["opcoes"]
+        return (escolhas[0] if ordem == "primeira" else sum(escolhas)) / oferta["vagas"] if oferta["vagas"] else -1
+    ofertas.sort(key=razao, reverse=True)
     pagina = max(1, min(request.args.get("pagina", 1, type=int), (len(ofertas)+24)//25))
     consulta = request.args.get("oferta", "").strip()
     contagens = {}
@@ -60,7 +84,18 @@ def painel():
             continue
         par = (linha["semestre"], linha["chamada"])
         contagens[par] = contagens.get(par, 0) + int(linha["convocacoes"])
-    return render_template("analises.html", **dict(ano=ano,series=series,serie=serie,g=grupo,
+    primeira = sum(n for (_, ch), n in contagens.items() if ch == "1")
+    convocacoes = sum(contagens.values())
+    hist_redacao = sorted((float(k), v) for k, v in grupo.get("redacao", {}).items())
+    n_redacao = sum(v for _, v in hist_redacao)
+    acumulado = 0
+    mediana_redacao = None
+    for valor, n in hist_redacao:
+        acumulado += n
+        if acumulado * 2 >= n_redacao:
+            mediana_redacao = valor
+            break
+    return render_template("analises.html", **dict(mudancas=mudancas_preferencia(), aba=aba, ordem=ordem, posteriores=convocacoes-primeira, convocacoes=convocacoes, n_redacao=n_redacao, mediana_redacao=mediana_redacao, ano=ano,series=series,serie=serie,g=grupo,
         hist=hist, maximo=max((n for _,n in hist), default=1), nota=nota,posicao=posicao,
         quartis=[quantil(q) for q in (.25,.5,.75)], disciplinas=disciplinas,base=base,
         ofertas=ofertas[(pagina-1)*25:pagina*25], quantidade=len(ofertas), pagina=pagina,busca=busca, consulta=consulta, contagens=sorted(contagens.items())))
