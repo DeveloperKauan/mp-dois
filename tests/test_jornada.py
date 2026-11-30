@@ -3,7 +3,6 @@ import re
 import unittest
 from unittest.mock import MagicMock, patch
 from types import SimpleNamespace
-from urllib.parse import parse_qs, urlsplit
 
 import app
 from ofertas import catalogo, historicos, identidade
@@ -39,12 +38,11 @@ class JornadaTest(unittest.TestCase):
     def test_da_prova_a_ficha_sem_misturar_escalas(self):
         codigo = next(k for k, o in catalogo().items() if 'Estatística e Ciência de Dados' in o['curso'])
         filtros = {"ano": "2025", "serie": "EM-3ª série", "acertos": 30}
-        prova = self.client.get("/analises", query_string=filtros)
-        links = re.findall(r'href="([^"]+)"', prova.text)
-        destino = next(u for u in links if '/cursos-e-vagas?' in u and 'acertos=30' in u)
-        qs = parse_qs(urlsplit(destino.replace("&amp;", "&")).query)
-        self.assertEqual(qs["ano"], ["2025"])
-        r = self.client.get("/ofertas/2026/"+codigo, query_string=filtros)
+        prova = self.client.post("/analises", data=filtros)
+        self.assertNotIn('acertos=30', prova.text)
+        self.assertIn('name="acertos" value="30"', prova.text)
+        r = self.client.post("/ofertas/2026/"+codigo, data=filtros)
+        self.assertEqual(r.headers["Cache-Control"], "private, no-store")
         self.assertIn("30 acertos", r.text)
         self.assertIn("3ª série de 2025", r.text)
         self.assertIn("Esse total não é a nota do boletim", r.text)

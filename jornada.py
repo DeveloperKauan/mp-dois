@@ -17,9 +17,9 @@ SECOES_GUIA = {
 @analises.app_template_global()
 def contexto_prova():
     """Leva os acertos da consulta, não uma nota oficial nem dados de boletim."""
-    ano = request.args.get("ano", "")
-    serie = request.args.get("serie", "")
-    acertos = request.args.get("acertos", type=int)
+    ano = request.values.get("ano", "")
+    serie = request.values.get("serie", "")
+    acertos = request.values.get("acertos", type=int)
     if ano in ANOS and serie in SERIES and acertos is not None:
         if 0 <= acertos <= sum(itens_comparaveis(ano, serie).values()):
             return {"ano": ano, "serie": serie, "acertos": acertos}
@@ -28,16 +28,16 @@ def contexto_prova():
 
 def redirecionar_guia(secao):
     """Não define fragmento: o navegador conserva a âncora da URL legada."""
-    estado = contexto_prova()
+    estado = {k: v for k, v in contexto_prova().items() if k != "acertos"}
     if secao == "redacao":
-        vestibular = request.args.get("vestibular")
-        ano = request.args.get("ano", "")
+        vestibular = request.values.get("vestibular")
+        ano = request.values.get("ano", "")
         if vestibular in {"provao", "fuvest", "enem"}:
             estado["vestibular"] = vestibular
         if len(ano) == 4 and ano.startswith("20") and ano.isascii() and ano.isdigit():
             estado["ano"] = ano
     elif secao == "apoio":
-        codigo = request.args.get("correcao", "")
+        codigo = request.values.get("correcao", "")
         if len(codigo) == 16 and all(c in "0123456789abcdef" for c in codigo):
             estado["correcao"] = codigo
     return redirect(url_for("analises.jornada", secao=secao, **estado), code=301)
@@ -54,10 +54,10 @@ def alias_cartilhas():
 def jornada():
     from ofertas import catalogo
 
-    secao = request.args.get("secao")
+    secao = request.values.get("secao")
     if secao not in SECOES_GUIA:
         secao = None
-    correcao = catalogo().get(request.args.get("correcao")) if request.args.get("correcao") else None
+    correcao = catalogo().get(request.values.get("correcao")) if request.values.get("correcao") else None
     if correcao and not secao:
         secao = "apoio"
     ordem = ([secao] if secao else []) + [s for s in SECOES_GUIA if s != secao]

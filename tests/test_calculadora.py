@@ -31,7 +31,7 @@ class CalculadoraTest(unittest.TestCase):
         self.assertEqual(r.text.count('class="faixa-nota faixa-nota-sua"'), 1)
         self.assertIn("126 relatos", r.text)
         self.assertIn("173 relatos", r.text)
-        self.assertIn('href="/cursos-e-vagas?faixa_simulada=70-80"', r.text)
+        self.assertIn('name="faixa_simulada" value="70-80"', r.text)
         from ofertas import catalogo
         codigo = next(iter(catalogo()))
         ficha = self.c.get(f"/ofertas/2026/{codigo}?faixa_simulada=70-80")

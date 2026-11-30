@@ -21,3 +21,11 @@
 {% endfor %}
 </dl>
 {%- endmacro %}
+
+{% macro navegar(destino, rotulo, dados, classe='') -%}
+{% if dados %}
+<form class="passagem" method="post" action="{{ destino }}">
+    {{ persistir(dados, ()) }}<button class="{{ classe }}">{{ rotulo }}</button>
+</form>
+{% else %}<a class="{{ classe }}" href="{{ destino }}">{{ rotulo }}</a>{% endif %}
+{%- endmacro %}

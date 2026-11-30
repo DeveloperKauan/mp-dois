@@ -10,7 +10,7 @@
     <fieldset class="provas-mesa">
         <legend>Qual é a sua série?</legend>
         {% for s in (1, 2, 3) %}
-        <input class="mp-sr" id="prova-serie-{{ s }}" name="prova-serie" type="radio" {{ 'checked' if s == 3 else '' }}>
+        <input class="mp-sr" id="prova-serie-{{ s }}" form="comparar-simulado" name="serie" value="EM-{{ s }}ª série" type="radio" {{ 'checked' if s == 3 else '' }}>
         <label for="prova-serie-{{ s }}">{{ s }}ª série</label>
         {% endfor %}
         <div class="provas-folhas">

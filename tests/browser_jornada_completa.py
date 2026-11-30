@@ -17,26 +17,34 @@ def verificar(browser, base, largura):
     def conferir(destino=None):
         if destino:
             assert urlsplit(pagina.url).path == destino
-        assert pagina.evaluate("document.documentElement.scrollWidth") == largura, pagina.url
+        pagina.wait_for_load_state("load")
+        pagina.evaluate("document.fonts.ready")
+        medida = pagina.evaluate("document.documentElement.scrollWidth")
+        assert medida == largura, (pagina.url, largura, medida)
 
     pagina.goto(base)
     pagina.locator("main").get_by_role("link", name="Abrir provas da minha série").click()
     conferir("/guia-do-provao")
     if pasta := os.environ.get("PROVAO_JORNADA_ARTEFATOS"):
         pagina.screenshot(path=str(Path(pasta) / f"Guia-{largura}.png"), full_page=True)
-    pagina.locator("main").get_by_role("link", name="Comparar meus acertos").click()
+    pagina.locator('label[for="prova-serie-1"]').click()
+    pagina.get_by_role("button", name="Comparar meus acertos").click()
+    expect(pagina.get_by_role("combobox", name="Série", exact=True)).to_have_value("EM-1ª série")
     pagina.get_by_label("Ano da prova").select_option("2025")
     pagina.get_by_role("combobox", name="Série", exact=True).select_option("EM-3ª série")
     pagina.get_by_label("Seus acertos").fill("30")
     pagina.get_by_role("button", name="Comparar acertos").click()
     expect(pagina.get_by_text("47,45%")).to_be_visible()
-    pagina.get_by_role("link", name="Ver cursos e vagas", exact=True).click()
+    pagina.get_by_role("button", name="Ver cursos e vagas", exact=True).click()
     conferir("/cursos-e-vagas")
     pagina.get_by_label("Curso, cidade ou instituição").fill("Estatística São Carlos")
     pagina.get_by_role("button", name="Buscar cursos").click()
-    pagina.get_by_role("link", name="Estatística e Ciência de Dados (Bacharelado)", exact=True).click()
+    pagina.get_by_role("button", name="Estatística e Ciência de Dados (Bacharelado)", exact=True).click()
     conferir()
-    assert parse_qs(urlsplit(pagina.url).query)["acertos"] == ["30"]
+    assert "acertos" not in parse_qs(urlsplit(pagina.url).query)
+    expect(pagina.locator("#notas [name=valor_resultado]")).to_have_value("30")
+    expect(pagina.locator("#notas select")).to_have_value("acertos_2025")
+    assert all("acertos=" not in r.query for r in rede)
     expect(pagina.locator("#notas")).to_contain_text("30 acertos")
     expect(pagina.locator("#notas")).to_contain_text("3ª série de 2025")
     expect(pagina.locator("#notas")).to_contain_text("Não temos nota de corte oficial verificada")

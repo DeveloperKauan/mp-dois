@@ -28,8 +28,8 @@
         <dl class="retorno-indicadores">
             <div><dt>Menores notas relatadas</dt><dd>{{ referencias.menores or 'Sem faixa publicada' }}</dd></div>
             <div><dt>Mediana dos relatos</dt><dd>{{ referencias.mediana or 'Sem faixa publicada' }}</dd></div>
-            <div><dt>Escolhas por vaga</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
-            <div><dt>Chamadas anteriores</dt><dd>{% if linhas and not parcial %}<a href="#historico">{{ linhas[-1][0][0] }}ª chamada</a>{% elif linhas %}{{ linhas[-1][0][0] }}ª chamada{% else %}Sem vínculo{% endif %}</dd></div>
+            <div><dt>Escolhas por vaga · ingresso 2027</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
+            <div><dt>Chamadas anteriores · ingresso 2026</dt><dd>{% if linhas and not parcial %}<a href="#historico">{{ linhas[-1][0][0] }}ª chamada</a>{% elif linhas %}{{ linhas[-1][0][0] }}ª chamada{% else %}Sem vínculo{% endif %}</dd></div>
             <div><dt>Previsão de aprovação</dt><dd>Sem dados para prever</dd></div>
         </dl>
         {% if por_chamada %}

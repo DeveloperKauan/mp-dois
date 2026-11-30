@@ -59,6 +59,42 @@ def verificar(browser, base, largura, js):
     assert p.goto(base + "/pagina-que-nao-existe").status == 404
     expect(p.get_by_role("link", name="Voltar ao início")).to_be_visible()
     tela("Página não encontrada")
+    p.goto(base + "/calculadora?modo=final")
+    for campo, valor in (("p1", "66"), ("p2", "67"), ("p3", "68"), ("red", "15,5")):
+        p.locator(f"[name={campo}]").fill(valor)
+    with p.expect_response(lambda r: r.request.method == "POST") as envio:
+        p.get_by_role("button", name="Calcular estimativa de 2025").click()
+    assert envio.value.headers["cache-control"] == "private, no-store"
+    assert not urlsplit(envio.value.url).query and not urlsplit(p.url).query
+    assert urlsplit(p.url).fragment == "resultado"
+    expect(p.locator(".nota-sua")).to_be_in_viewport()
+
+    if js:
+        menu = p.locator(".mp-menu summary")
+        menu.focus()
+        p.keyboard.press("Enter")
+        p.keyboard.press("Tab")
+        p.keyboard.press("Escape")
+        expect(menu).to_be_focused()
+        assert not p.locator(".mp-menu").evaluate("m => m.open")
+    p.locator("footer").get_by_role("link", name="Links úteis").click()
+    expect(p.locator(".guia-principal").get_by_role("link", name="Portal da Vunesp")).to_be_visible()
+    p.goto(base + "/provao-2026")
+    p.get_by_role("link", name="Conferir as regras no edital").click()
+    expect(p.locator(".guia-principal#edital")).to_be_visible()
+    p.goto(base + "/calculadora")
+    p.get_by_role("link", name="Fontes e método").click()
+    expect(p.locator("#titulo-fontes")).to_be_in_viewport()
+    p.goto(base + "/redacoes")
+    if js:
+        expect(p.locator("#redacoesStatus")).to_contain_text("Não foi possível")
+    expect(p.locator(".leitura-destaque").first).to_be_in_viewport()
+    p.get_by_text("Abrir checklist de revisão", exact=True).click()
+    caixa = p.locator(".checklist-redacao input").first
+    caixa.check()
+    expect(caixa).to_be_checked()
+    p.get_by_role("link", name="Conferir as regras de redação da minha edição").click()
+    expect(p.locator(".guia-principal#edital")).to_be_visible()
     assert not erros, erros
     p.close()
 

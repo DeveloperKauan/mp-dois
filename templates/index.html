@@ -52,7 +52,7 @@
             <section class="home-comparar folha-caderno" aria-labelledby="titulo-ferramentas">
                 {{ recorte_lapis() }}
                 <h2 id="titulo-ferramentas">Onde seus acertos ficaram?</h2>
-                <form action="{{ url_for('analises.painel') }}#resultado-acertos">
+                <form method="post" action="{{ url_for('analises.painel') }}#resultado-acertos">
                     <label>Ano<select name="ano">{% for a in anos|reverse %}<option>{{ a }}</option>{% endfor %}</select></label>
                     <label>Série<select name="serie">{% for serie in series|reverse %}<option value="{{ serie }}">{{ serie|replace('EM-', '') }}</option>{% endfor %}</select></label>
                     <label class="home-acertos">Total de acertos<input type="number" name="acertos" inputmode="numeric" min="0" max="90" required placeholder="Ex.: 30"></label>

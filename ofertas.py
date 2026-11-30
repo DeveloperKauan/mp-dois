@@ -38,6 +38,20 @@ def historico_da_oferta(oferta):
     return vinculo, sorted(item[2].items()) if item else []
 
 
+def contexto_da_consulta():
+    from jornada import contexto_prova
+
+    privado = contexto_prova()
+    chave = request.values.get("faixa_simulada")
+    faixa = None
+    if chave:
+        faixas = ler("notas_relatadas_faixas.json")["calculo_estimativas"]["faixas"]
+        faixa = next((f for f in faixas if chave == f'{f["de"]}-{f["ate"]}'), None)
+        if faixa is not None:
+            privado["faixa_simulada"] = chave
+    return privado, faixa
+
+
 @analises.route("/ofertas/2026/<codigo>", methods=("GET", "POST"))
 def ficha(codigo):
     o = catalogo().get(codigo)
@@ -47,11 +61,9 @@ def ficha(codigo):
     current_app.logger.info("evento=ficha_aberta historico=%s", bool(linhas))
     estado = estado_view(codigo=texto("codigo_chamada", 24))
     notas = ler("notas_relatadas_faixas.json")
-    escolhas_faixa = notas["calculo_estimativas"]["faixas"]
-    faixa_id = texto("faixa_simulada", 12)
-    faixa_simulada = next((f for f in escolhas_faixa if faixa_id == f'{f["de"]}-{f["ate"]}'), None)
-    devolutiva = conferir_curso(o, request.form, notas) if request.method == "POST" else None
-    acao_estado = {k: v for k, v in estado.items() if k != "codigo"}
+    privado, faixa_simulada = contexto_da_consulta()
+    devolutiva = conferir_curso(o, request.form, notas) if "tipo_resultado" in request.form else None
+    acao_estado = {k: v for k, v in estado.items() if k not in ("codigo", "acertos", "pontos", "faixa_simulada")}
     if estado.get("codigo"):
         acao_estado["codigo_chamada"] = estado["codigo"]
     acao_retorno = url_for("analises.ficha", codigo=codigo, _anchor="meu-resultado", **acao_estado)
@@ -61,7 +73,7 @@ def ficha(codigo):
         for (chamada, _grupo), quantidade in linhas:
             por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
     pagina = render_template("retorno_curso.html" if parcial else "ficha.html",
-                             o=o, codigo=codigo, vinculo=vinculo, faixa_simulada=faixa_simulada,
+                             o=o, codigo=codigo, privado=privado, vinculo=vinculo, faixa_simulada=faixa_simulada,
                              linhas=linhas, por_chamada=por_chamada,
                              rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,
                              estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno, parcial=parcial,

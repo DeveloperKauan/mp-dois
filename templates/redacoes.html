@@ -2,6 +2,16 @@
     <h2 id="guia-titulo-redacao">Treine sua redação</h2>
     <p class="abertura">Leia a proposta, escreva seu texto e revise antes de comparar com um exemplo corrigido.</p>
   </header>
+  <section aria-labelledby="treino-autoral">
+    <h3 id="treino-autoral">Uma proposta para praticar</h3>
+    <p class="leitura-destaque folha-caderno"><strong>Tema de treino, não oficial:</strong> como a escola pode ajudar estudantes a reconhecer informações falsas que circulam nas redes?</p>
+    <details>
+      <summary>Ver um exemplo de planejamento</summary>
+      <p><strong>Ideia principal:</strong> a escola ajuda quando ensina os alunos a investigar uma informação, em vez de só mandar desconfiar dela.</p>
+      <p><strong>Primeiro argumento:</strong> buscar quem publicou e comparar com fontes independentes permite distinguir evidência de boato. <strong>Segundo argumento:</strong> praticar essa investigação em grupo ajuda o estudante a explicar sua conclusão.</p>
+      <p><strong>Possível solução:</strong> propor uma atividade semanal em que a turma verifica uma notícia, explica o que descobriu e registra as fontes consultadas.</p>
+    </details>
+  </section>
   <section aria-labelledby="pratica-redacao">
       <h3 id="pratica-redacao">Da proposta à revisão</h3>
       <ol class="trilha-provao">
@@ -19,17 +29,7 @@
           <li><label><input type="checkbox"> Conferi o limite e as regras da prova.</label></li>
         </ul>
       </details>
-      <p><a href="{{ url_for('analises.jornada', _anchor='edital') }}">Conferir as regras de redação da minha edição</a></p>
-  </section>
-  <section aria-labelledby="treino-autoral">
-    <h3 id="treino-autoral">Uma proposta para praticar</h3>
-    <p class="leitura-destaque folha-caderno"><strong>Tema de treino, não oficial:</strong> como a escola pode ajudar estudantes a reconhecer informações falsas que circulam nas redes?</p>
-    <details>
-      <summary>Ver um exemplo de planejamento</summary>
-      <p><strong>Ideia principal:</strong> a escola ajuda quando ensina os alunos a investigar uma informação, em vez de só mandar desconfiar dela.</p>
-      <p><strong>Primeiro argumento:</strong> buscar quem publicou e comparar com fontes independentes permite distinguir evidência de boato. <strong>Segundo argumento:</strong> praticar essa investigação em grupo ajuda o estudante a explicar sua conclusão.</p>
-      <p><strong>Possível solução:</strong> propor uma atividade semanal em que a turma verifica uma notícia, explica o que descobriu e registra as fontes consultadas.</p>
-    </details>
+      <p><a href="{{ url_for('analises.jornada', secao='edital', _anchor='edital') }}">Conferir as regras de redação da minha edição</a></p>
   </section>
   <section id="galeria" aria-labelledby="titulo-galeria">
     <h3 id="titulo-galeria">Exemplos corrigidos</h3>

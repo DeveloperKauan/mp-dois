@@ -23,3 +23,11 @@
         </nav>
     </div>
 </header>
+<script>
+document.querySelector('.mp-menu').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && event.currentTarget.open) {
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary').focus();
+    }
+});
+</script>

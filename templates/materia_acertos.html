@@ -19,7 +19,10 @@
             {% endif %}
         </header>
         {{ posicoes(posicao) }}
-        <p class="materia-acao"><a class="botao" href="{{ url_for('analises.painel', aba='desempenho', ano=2025, serie=serie, acertos=30) }}#comparar">Comparar meus acertos</a></p>
+        <form class="materia-acao" method="post" action="{{ url_for('analises.painel', _anchor='comparar') }}">
+            <input type="hidden" name="ano" value="2025"><input type="hidden" name="serie" value="{{ serie }}"><input type="hidden" name="acertos" value="30">
+            <button class="botao">Comparar meus acertos</button>
+        </form>
         {{ grafico(chart, 'Distribuição dos acertos na 3ª série de 2025, com destaque para 30. Os valores exatos estão no CSV.') }}
         <p>Quando muita gente tem a mesma pontuação, esse grupo fica na faixa de empate. Por isso, mesmo no meio da distribuição, não precisam existir exatamente 50% abaixo e 50% acima.</p>
         <p class="nota">{{ (g.registros-total)|br }} registros ficaram fora da comparação.</p>
