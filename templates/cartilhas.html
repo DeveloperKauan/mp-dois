@@ -1,16 +1,66 @@
 {% extends "base_pesquisa.html" %}
 {% block titulo %}Guias de estudo do Provão Paulista{% endblock %}
-{% block descricao %}Veja guias de estudo, provas anteriores e ferramentas para se preparar para o Provão Paulista.{% endblock %}
+{% block descricao %}Treine com os cadernos e gabaritos oficiais do Provão Paulista por série. Aprenda a corrigir o simulado e a planejar a próxima revisão.{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
 {% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
-  <header class="research-hero"><h1>Guias de estudo</h1></header>
-  <section><h2>Por onde começar?</h2>
-    <ul class="guia-lista">
-      <li><a href="/vestibulares">Entender como funciona o Provão Paulista</a></li>
-      <li><a href="/redacoes">Estudar com exemplos de redação corrigida</a></li>
-      <li><a href="/visualizador_pdf">Ler as regras da minha edição</a></li>
-      <li><a href="/analises?aba=ofertas">Ver os cursos, os campi e as vagas</a></li>
-    </ul>
-  </section>
+<main tabindex="-1" id="conteudo" class="research-main estudo">
+    <header class="research-hero estudo-abertura">
+        <h1>Guias de estudo</h1>
+        <p class="abertura">Faça uma prova da sua série, corrija pelo gabarito e use os erros para escolher o que revisar.</p>
+        <p class="fontes"><a class="botao" href="#provas">Escolher minha série</a><a href="{{ url_for('visualizador_pdf_page') }}">Ler as regras da minha edição</a></p>
+    </header>
+    <section id="provas" aria-labelledby="titulo-provas">
+        <h2 id="titulo-provas">Treine com as provas de 2025</h2>
+        <p>São os cadernos da aplicação principal, versão 1, publicados pela Vunesp. Use o gabarito do mesmo dia e da mesma versão. Os PDFs só abrem quando você toca no link.</p>
+        {% set base = "https://stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/" %}
+        {% set series = [
+            (1, "101", "LT-CNT-1%C2%AASerieEM_024", "151", "MT-CHSA-1%C2%AASerieEM_020"),
+            (2, "201", "LT-CNT-2%C2%AASerieEM_024", "251", "MT-CHSA-2%C2%AASerieEM_024"),
+            (3, "301", "LT-CNT-RD-3%C2%AASerieEM_024", "351", "MT-CHSA-3%C2%AASerieEM_024")
+        ] %}
+        {% for serie, cod1, cad1, cod2, cad2 in series %}
+        {% set prefixo = base ~ serie ~ "%C2%BA%20Ano%20EM%20-%20Prova%20Principal_" %}
+        <details class="estudo-serie">
+            <summary>{{ serie }}ª série do ensino médio</summary>
+            <div class="estudo-dias">
+                {% for dia, cod, cad, tema in [(1, cod1, cad1, 'Linguagens e Ciências da Natureza'), (2, cod2, cad2, 'Matemática e Ciências Humanas')] %}
+                <div>
+                    <h3>{{ dia }}º dia</h3>
+                    <p>{{ tema }}{% if dia == 1 and serie == 3 %} e Redação{% endif %}</p>
+                    <p class="fontes">
+                        <a href="{{ prefixo }}{{ cod }}_{{ cad }}_1.pdf" type="application/pdf" aria-label="Caderno (PDF): {{ serie }}ª série, {{ dia }}º dia">Caderno (PDF)</a>
+                        <a href="{{ prefixo }}{{ cod }}_Gabarito_1.pdf" type="application/pdf" aria-label="Gabarito (PDF): {{ serie }}ª série, {{ dia }}º dia">Gabarito (PDF)</a>
+                    </p>
+                </div>
+                {% endfor %}
+            </div>
+        </details>
+        {% endfor %}
+        <p class="fontes"><a href="https://provaopaulistaseriado.vunesp.com.br/">Ver outras versões e anos na Vunesp</a></p>
+    </section>
+    <section aria-labelledby="titulo-revisao">
+        <h2 id="titulo-revisao">Como revisar o simulado</h2>
+        <ol class="estudo-passos">
+            <li><strong>Resolva sem olhar o gabarito.</strong> Marque as questões em que você chutou ou ficou em dúvida. Se não der para fazer tudo de uma vez, faça um bloco por dia.</li>
+            <li><strong>Corrija e anote o motivo do erro.</strong> Faltou entender a matéria, interpretar o enunciado ou conferir a conta? Anote também as questões que acertou por sorte.</li>
+            <li><strong>Escolha um assunto para retomar.</strong> Revise um erro que se repetiu. Depois tente as questões de novo sem olhar a sua resolução anterior.</li>
+        </ol>
+        <p class="fontes"><a href="{{ edital_provao }}#page=35">Conteúdo programático de 2026 (PDF)</a></p>
+    </section>
+    <section aria-labelledby="titulo-redacao">
+        <h2 id="titulo-redacao">Se sua etapa tem redação</h2>
+        <p>Escreva um texto para o tema do caderno. Na revisão, confira se respondeu ao tema, sustentou sua ideia com argumentos e ligou um parágrafo ao outro. Leia os critérios da sua edição antes de comparar com exemplos.</p>
+        <p class="fontes"><a href="{{ edital_provao }}#page=33">Critérios do Provão 2026 (PDF)</a><a href="{{ url_for('redacoes_page', vestibular='provao') }}">Ver exemplos corrigidos do Provão</a></p>
+    </section>
+    <section aria-labelledby="titulo-depois">
+        <h2 id="titulo-depois">Depois da prova oficial</h2>
+        <p>Se você já tem os acertos de uma prova oficial, compare com a distribuição da mesma série e edição, quando disponível. A faixa histórica da próxima prova serve para planejar o estudo, não para prever aprovação.</p>
+        <p class="fontes"><a href="{{ url_for('analises.painel') }}">Comparar meus acertos</a><a href="{{ url_for('analises.calculadora', modo='proxima') }}">Ver faixa histórica da próxima prova</a><a href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a></p>
+    </section>
+    <section id="escolher-curso">
+        <h2>Use a cartilha para conhecer o curso</h2>
+        <p>Antes de escolher, compare o campus, o turno, a grade e o deslocamento. Uma nota relatada na cartilha não é o corte oficial. Confirme as regras de ingresso no edital e acompanhe as convocações da sua edição.</p>
+        <p class="fontes"><a href="{{ url_for('analises.cursos', q='Medicina') }}">Pesquisar Medicina</a><a href="{{ url_for('analises.cursos', q='Engenharia') }}">Pesquisar Engenharias</a><a href="{{ url_for('analises.cursos') }}">Pesquisar outros cursos</a></p>
+    </section>
 </main>
 {% endblock %}

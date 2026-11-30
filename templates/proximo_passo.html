@@ -1,0 +1,27 @@
+{% set atual = pagina_canonica|default(request.endpoint) %}
+{% set passos = {
+    'analises.cartilhas': ('Fez a prova? Compare seus acertos', 'analises.painel', ''),
+    'analises.painel': ('Entender como os acertos viram nota', 'analises.calculadora', ''),
+    'analises.calculadora': ('Encontrar meu curso e ver as vagas', 'analises.cursos', ''),
+    'analises.cursos': ('Entender as chamadas anteriores', 'analises.listas', ''),
+    'analises.listas': ('Ver o calendário e as listas oficiais', 'analises.edicao_atual', ''),
+    'analises.edicao_atual': ('Conferir as regras no edital', 'visualizador_pdf_page', ''),
+    'analises.materia_30': ('Comparar meus acertos com as provas anteriores', 'analises.painel', ''),
+    'vestibulares_page': ('Planejar meus estudos', 'analises.cartilhas', ''),
+    'visualizador_pdf_page': ('Voltar ao calendário do Provão', 'analises.edicao_atual', ''),
+    'blog_page': ('Abrir o guia do Provão', 'analises.jornada', ''),
+    'redacoes_page': ('Voltar aos guias de estudo', 'analises.cartilhas', ''),
+    'sobre_page': ('Ir ao guia do Provão', 'analises.jornada', ''),
+    'links_page': ('Retomar minha jornada no Provão', 'analises.jornada', ''),
+    'formulario_page': ('Ver os cursos e os dados disponíveis', 'analises.cursos', '')
+} %}
+{% if atual in passos %}
+{% set rotulo, destino, ancora = passos[atual] %}
+{% set recorte = contexto_prova() if destino in ('analises.painel','analises.cursos','analises.calculadora') else {} %}
+<nav class="mp-continuar" aria-label="Continuar no Meu Provão">
+    <div class="mp-miolo">
+        <a href="{{ url_for(destino, **recorte) }}{{ ancora }}">{{ rotulo }}</a>
+        {% if destino != 'analises.jornada' %}<a class="mp-ver-trilha" href="{{ url_for('analises.jornada') }}">Ver todas as etapas</a>{% endif %}
+    </div>
+</nav>
+{% endif %}

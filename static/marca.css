@@ -116,3 +116,8 @@ body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(
 @media (forced-colors: active) {
   .folha-caderno::before, .caderno-lapis { display:none; }
 }
+
+.mp-continuar { padding-block: 1.15rem; background: var(--mp-rubor); }
+.mp-continuar .mp-miolo { display:flex; flex-wrap:wrap; align-items:center; gap:0 1.3rem; }
+.mp-continuar a { color:var(--mp-link); font-weight:740; display:inline-flex; min-height:44px; align-items:center; }
+.mp-continuar .mp-ver-trilha { font-weight:600; font-size:.92rem; }

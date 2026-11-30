@@ -4,7 +4,7 @@
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main">
 <nav class="research-tabs" aria-label="O que calcular">
-{% for id, nome in [('oficial','Nota de 2026'),('proxima','Próxima prova'),('final','Estimativa de 2025')] %}
+{% for id, nome in [('oficial','Boletim de 2026'),('proxima','Próxima prova'),('final','Simulação de 2025')] %}
     <a href="{{ url_for('analises.calculadora', modo=id) }}" {% if modo==id %}aria-current="page"{% endif %}>{{ nome }}</a>
 {% endfor %}
 </nav>
@@ -12,7 +12,8 @@
 {% if modo == 'oficial' %}
 <h1>Entenda sua nota de 2026</h1>
 <p class="abertura">Somar os acertos não dá a nota oficial. A Vunesp padroniza as pontuações e a terceira prova tem pesos diferentes conforme o curso.</p>
-<p><a class="botao" href="{{ portal }}">Acessar a área do estudante</a></p>
+<p><a class="botao" href="{{ portal }}">Acompanhar minha nota na Vunesp</a></p>
+<p>Só tem o total de acertos? <a href="{{ url_for('analises.painel', **contexto_prova()) }}">Compare com a mesma série e edição</a>.</p>
 <h2>O que entra na nota?</h2>
 <p>Para quem terminou o Ensino Médio regular de três anos em 2026, o edital prevê:</p>
 <table><thead><tr><th scope="col">Prova</th><th scope="col">Peso</th></tr></thead><tbody>
@@ -41,7 +42,7 @@
 <div id="resultado">
 {% if erro %}<p class="aviso" role="alert">{{ erro }}</p>{% elif resultado %}
 {% if modo=='final' %}
-<p class="result">Estimativa histórica: <strong>{{ resultado.total|br(1) }} de 100</strong>. Para sua nota oficial, consulte o boletim.</p>
+<p class="result">Estimativa histórica: <strong>{{ resultado.total|br(1) }} de 100</strong>. Não use essa estimativa para comparar cortes ou decidir se passou. A nota oficial está no boletim da sua edição.</p>
 <details><summary>Como fizemos a conta?</summary><p>As três provas contribuíram com {{ resultado.parcelas[:3]|map('br',1)|join(' + ') }} pontos. A redação contribuiu com {{ resultado.parcelas[3]|br(1) }}.</p></details>
 {% else %}{% set f=resultado.faixa %}
 <p class="result"><strong>{{ f.p10 }} a {{ f.p90 }} acertos</strong> foi a faixa do meio na prova de 2024 para quem tinha de {{ resultado.inicio }} a {{ resultado.fim }} no ano anterior. A mediana foi {{ f.mediana }}.</p>

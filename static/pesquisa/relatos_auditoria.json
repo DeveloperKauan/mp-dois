@@ -1,0 +1,10 @@
+{
+  "prova": 2025,
+  "ingresso": 2026,
+  "tipo": "Relatos voluntários de aprovados, sem validação de boletim",
+  "total_com_nota_numerica": 173,
+  "por_aba": [164, 9],
+  "maior_celula_por_oferta_e_semestre": [6, 1],
+  "chave_oferta": ["instituicao", "curso", "campus", "turno"],
+  "notas_publicadas": false
+}

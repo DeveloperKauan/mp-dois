@@ -36,6 +36,9 @@
         {{ grafico(chart, 'Distribuição dos acertos. Os valores exatos estão no download da base agregada.') }}
         <p class="nota">O gráfico mostra a prova objetiva. Essa comparação não é sua classificação para entrar na faculdade.{% if itens_reduzidos %} Nesta série, os microdados usam um total de até {{ max_base }} acertos, diferente das 90 questões do caderno.{% endif %}</p>
     {% endif %}
+    {% if posicao %}
+    <p class="fontes"><a class="botao" href="{{ url_for('analises.cursos', ano=ano, serie=serie, acertos=nota) }}">Ver cursos e vagas</a><a href="{{ url_for('analises.calculadora', ano=ano, serie=serie, acertos=nota) }}">Entender a nota oficial</a></p>
+    {% endif %}
     </div>{% endif %}
     <div class="apoio-analise">
     <p class="proximo"><a href="{{ url_for('analises.materia_30') }}">Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</a></p>
@@ -111,7 +114,7 @@
         <p>Dividimos as escolhas pelo número de vagas daquela oferta. Na coluna de 1ª opção, só entram as escolhas de quem colocou o curso no topo. Na outra, contamos as quatro opções. A mesma pessoa pode ter escolhido cursos diferentes. Nenhuma dessas razões é a chance de passar.</p>
         <p>{{ base.totais[0]|br }} ofertas, {{ base.totais[1]|br }} vagas e {{ base.totais[2]|br }} escolhas na base.</p>
     </details>
-    <details>
+    <details id="ranking-escolhas" {% if request.args.get("leitura") == "ranking" %}open{% endif %}>
         <summary>Quais cursos mais mudam de posição?</summary>
         <p>Reordenamos as {{ mudancas.n|br }} ofertas com vaga usando apenas primeiras opções. A posição 1 é a maior razão. Empates ficam na mesma posição.</p>
         {% for titulo, linhas in [('Todas as ofertas', mudancas.extremas), ('Só ofertas com 5 vagas ou mais', mudancas.robustas)] %}

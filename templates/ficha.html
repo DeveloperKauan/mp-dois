@@ -2,14 +2,41 @@
 {% block titulo %}{{ o.curso }} — {{ o.local }}, {{ o.turno }}{% endblock %}
 {% block descricao %}{{ o.curso }} no Provão Paulista 2026: {{ o.vagas }} vagas, {{ o.opcoes[0] }} primeiras opções, campus {{ o.campus }} e {{ o.turno }}.{% endblock %}
 {% block canonica %}{{ url_publica('analises.ficha',codigo=codigo) }}{% endblock %}
+{% block dados_estruturados %}
+<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Meu Provão","item":url_publica("index_page")},
+    {"@type":"ListItem","position":2,"name":"Cursos e vagas","item":url_publica("analises.cursos")},
+    {"@type":"ListItem","position":3,"name":o.curso,"item":canonica}
+]}|tojson }}</script>
+{% endblock %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main">
-<p><a href="{{ url_for('analises.painel', aba='ofertas', **estado) }}#ofertas">Voltar aos cursos</a></p>
-<header class="research-hero"><h1>{{ o.curso }}</h1><p>{{ o.local }} · {{ o.turno }}<br>{{ o.campus }}</p></header>
-<section><h2>Vagas e escolhas</h2><p>Provão 2026, para ingresso no 1º semestre de 2027.</p>
+<nav aria-label="Caminho até este curso" class="fontes"><a href="{{ url_for('index_page') }}">Início</a><a href="{{ url_for('analises.cursos', **estado) }}#resultado-ofertas">Voltar aos cursos</a></nav>
+<header class="research-hero"><h1>{{ o.curso }}</h1><p>{{ o.local }} · {{ o.turno }}<br>{{ o.campus }}</p>
+<nav class="ficha-atalhos" aria-label="Nesta oferta">
+<a href="#vagas">Vagas e escolhas</a><a href="#notas">Notas e corte</a><a href="#historico">Chamadas anteriores</a>
+</nav>
+</header>
+<section id="vagas"><h2>Vagas e escolhas</h2><p>Provão 2026, para ingresso no 1º semestre de 2027.</p>
 <dl class="metricas"><div><dt>Vagas</dt><dd>{{ o.vagas }}</dd></div><div><dt>Primeiras opções</dt><dd>{{ o.opcoes[0]|br }}</dd></div><div><dt>Escolhas ao todo</dt><dd>{{ o.opcoes|sum|br }}</dd></div></dl>
 {% if o.vagas %}<p>Foram <strong>{{ (o.opcoes[0]/o.vagas)|br(1) }}</strong> primeiras opções por vaga. Contando as quatro opções, foram <strong>{{ (o.opcoes|sum/o.vagas)|br(1) }}</strong> escolhas por vaga. Isso não indica a chance de entrar.</p>{% endif %}
 <p class="nota"><a href="https://alunoon.com.br/provao/">Alunoon</a>. {{ fonte }}</p></section>
+
+<section id="notas">
+<h2>Notas e corte</h2>
+{% set prova = contexto_prova() %}
+{% if prova %}<p>Você trouxe <strong>{{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}</strong>. Isso não é a nota do boletim e não pode ser comparado diretamente a um corte.</p>{% endif %}
+<p><strong>Não temos nota de corte oficial verificada para esta oferta.</strong> As listas anteriores não publicam notas, e a menor nota relatada por um aprovado não é a nota de corte.</p>
+<details>
+  <summary>O que encontramos nas notas de 2026?</summary>
+  <p>O Meu Provão recebeu {{ auditoria_notas.total_com_nota_numerica }} relatos com nota numérica da prova de {{ auditoria_notas.prova }}, para ingresso em {{ auditoria_notas.ingresso }}. Ao separar por instituição, curso, campus, turno e semestre, a maior amostra tinha {{ auditoria_notas.maior_celula_por_oferta_e_semestre[0] }} relatos. Isso não basta para comparar sua nota com segurança.</p>
+  <p class="fontes"><a href="{{ url_for('static', filename='pesquisa/relatos_auditoria.json') }}">Baixar apenas as contagens (JSON)</a></p>
+</details>
+<p class="fontes">
+    <a href="{{ url_for('analises.calculadora', **prova) }}">Entender como a nota oficial é calculada</a>
+    {% if prova %}<a href="{{ url_for('analises.painel', **prova) }}#resultado-acertos">Voltar à minha comparação de acertos</a>{% endif %}
+</p>
+</section>
 
 <section id="historico"><h2>Chamadas anteriores</h2>
 {% if linhas %}
@@ -24,6 +51,10 @@
 <a href="{{ painel_url('chamadas',instituicao='',codigo='',semestre='',grupo='',oferta=o.local.split(' · ')[0]+' '+o.curso.split(' (')[0]) }}#chamadas">Pesquisar nas listas por nome</a>
 {% endif %}
 </section>
-<p><a href="{{ url_for('links_page',correcao=codigo) }}">Comunicar um erro nesta oferta</a></p>
+<section>
+<h2>Acompanhar esta edição</h2>
+<p>Confirme sua classificação e o prazo de matrícula na Vunesp. O histórico acima não substitui a lista oficial.</p>
+<p class="fontes"><a class="botao" href="{{ url_for('analises.edicao_atual') }}">Ver datas e portal da Vunesp</a><a href="{{ url_for('links_page',correcao=codigo) }}">Comunicar um erro nesta oferta</a></p>
+</section>
 </main>
 {% endblock %}

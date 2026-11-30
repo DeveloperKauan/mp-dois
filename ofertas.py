@@ -39,4 +39,5 @@ def ficha(codigo):
     estado = estado_view(codigo=texto("codigo_chamada", 24))
     return render_template("ficha.html", o=o, codigo=codigo, vinculo=vinculo,
                            linhas=sorted(item[2].items()) if item else [],
-                           fonte=ler("ofertas.json")["fonte"], estado=estado)
+                           fonte=ler("ofertas.json")["fonte"], estado=estado,
+                           auditoria_notas=ler("relatos_auditoria.json"))

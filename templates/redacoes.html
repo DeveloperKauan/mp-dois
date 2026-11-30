@@ -1,52 +1,57 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Galeria de redações corrigidas do Provão Paulista com notas por competência e feedbacks dos monitores.">
-    <title>Redações - MEUPROVAO</title>
-    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
-</head>
-<body class="app-shell redacoes-os">
-    {% include 'marca_cabecalho.html' %}
-
-
-    <main tabindex="-1" id="conteudo" class="main-container">
-        <section class="app-hero">
-            <div class="hero-copy">
-                <p class="page-kicker">Galeria de redações</p>
-                <h1>Exemplos corrigidos para estudar melhor.</h1>
-                <p>Veja redações públicas, notas por competência e feedbacks gerais enviados pelos monitores.</p>
-            </div>
-            <aside class="hero-panel">
-                <p class="section-label">Filtro rápido</p>
-                <div class="search-fields" style="grid-template-columns:1fr;">
-                    <div class="form-group">
-                        <label for="vestibularFilter">Vestibular</label>
-                        <select id="vestibularFilter">
-                            <option value="">Todos</option>
-                            <option value="enem">ENEM</option>
-                            <option value="fuvest">Fuvest</option>
-                            <option value="provao">Provão Paulista</option>
-                        </select>
-                    </div>
-                    <button id="loadRedacoes" class="nav-button primary-action" type="button">Atualizar galeria</button>
-                </div>
-            </aside>
-        </section>
-
-        <noscript><p>Ative o JavaScript para consultar a galeria. <a href="{{ url_for('analises.cartilhas') }}">Ver guias de estudo</a>.</p></noscript>
-        <section class="card-style redacoes-resultados">
-            <h2>Redações públicas</h2>
-            <div id="redacoesStatus" role="status" class="no-results-info"></div>
-            <div id="redacoesList" class="bento-grid" style="margin-top:16px;"></div>
-        </section>
-    </main>
-
-    {% include 'marca_rodape.html' %}
-
+{% extends "base_pesquisa.html" %}
+{% block titulo %}Como praticar redação para o Provão Paulista{% endblock %}
+{% block descricao %}Use uma rotina de escrita e revisão para treinar redação. Consulte exemplos corrigidos quando estiverem disponíveis.{% endblock %}
+{% block painel %}
+<main tabindex="-1" id="conteudo" class="research-main">
+  <header class="research-hero">
+    <h1>Treine sua redação</h1>
+    <p class="abertura">Leia a proposta, escreva seu texto e revise antes de comparar com um exemplo corrigido.</p>
+  </header>
+  <section aria-labelledby="pratica-redacao">
+      <h2 id="pratica-redacao">Da proposta à revisão</h2>
+      <ol class="trilha-provao">
+          <li>Leia a proposta inteira. Marque o tema e o tipo de texto que ela pede.</li>
+          <li>Antes de começar, escreva em uma frase a ideia que você quer defender. Anote dois argumentos que a sustentam.</li>
+          <li>Releia seu rascunho: ele responde à proposta? Os argumentos estão explicados? A conclusão fecha o que você defendeu?</li>
+      </ol>
+      <details class="checklist-redacao">
+        <summary>Abrir checklist de revisão</summary>
+        <p>As marcações ficam nesta página. Não envie seu texto nem seus dados pessoais.</p>
+        <ul>
+          <li><label><input type="checkbox"> Respondi ao que o enunciado pediu.</label></li>
+          <li><label><input type="checkbox"> Expliquei por que cada argumento sustenta minha ideia.</label></li>
+          <li><label><input type="checkbox"> Revisei clareza, pontuação e repetições.</label></li>
+          <li><label><input type="checkbox"> Conferi o limite e as regras da prova.</label></li>
+        </ul>
+      </details>
+      <p><a href="{{ url_for('visualizador_pdf_page') }}">Conferir as regras de redação da minha edição</a></p>
+  </section>
+  <section aria-labelledby="treino-autoral">
+    <h2 id="treino-autoral">Uma proposta para praticar</h2>
+    <p class="leitura-destaque folha-caderno"><strong>Tema de treino, não oficial:</strong> como a escola pode ajudar estudantes a reconhecer informações falsas que circulam nas redes?</p>
+    <details>
+      <summary>Ver um exemplo de planejamento</summary>
+      <p><strong>Ideia principal:</strong> a escola ajuda quando ensina os alunos a investigar uma informação, em vez de só mandar desconfiar dela.</p>
+      <p><strong>Primeiro argumento:</strong> buscar quem publicou e comparar com fontes independentes permite distinguir evidência de boato. <strong>Segundo argumento:</strong> praticar essa investigação em grupo ajuda o estudante a explicar sua conclusão.</p>
+      <p><strong>Possível solução:</strong> propor uma atividade semanal em que a turma verifica uma notícia, explica o que descobriu e registra as fontes consultadas.</p>
+    </details>
+  </section>
+  <section id="galeria" aria-labelledby="titulo-galeria">
+    <h2 id="titulo-galeria">Exemplos corrigidos</h2>
+    <p>Ao ler um exemplo, compare a estrutura e o feedback. As provas não usam necessariamente a mesma escala de nota.</p>
+    <div class="research-form" role="group" aria-label="Filtrar galeria">
+      <label for="vestibularFilter">Vestibular
+        <select id="vestibularFilter" name="vestibular">
+          <option value="">Todos</option><option value="provao">Provão Paulista</option><option value="fuvest">Fuvest</option><option value="enem">Enem</option>
+        </select>
+      </label>
+      <button id="loadRedacoes" type="button">Atualizar galeria</button>
+    </div>
+    <noscript><p>A prática acima funciona sem JavaScript. Ative-o se quiser consultar o acervo de exemplos.</p></noscript>
+    <p id="redacoesStatus" role="status"></p>
+    <div id="redacoesList" class="redacoes-lista"></div>
+  </section>
+</main>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
 
@@ -82,7 +87,7 @@
                     status.textContent = `${data.length} ${data.length === 1 ? 'redação encontrada' : 'redações encontradas'}.`;
                     data.forEach(item => {
                         const card = document.createElement('article');
-                        card.className = 'link-card';
+                        card.className = 'redacao-exemplo';
                         function linha(tag, texto) {
                             const elemento = document.createElement(tag);
                             elemento.textContent = texto;
@@ -96,7 +101,7 @@
                             const url = new URL(item.arquivo_url || item.drive_url || '', location.origin);
                             if ((item.arquivo_url || item.drive_url) && ['http:', 'https:'].includes(url.protocol)) {
                                 const link = document.createElement('a');
-                                link.className = 'link-button';
+                                link.className = 'botao';
                                 link.href = url.href;
                                 link.target = '_blank';
                                 link.rel = 'noopener noreferrer';
@@ -116,5 +121,4 @@
             loadRedacoes();
         });
     </script>
-</body>
-</html>
+{% endblock %}

@@ -60,3 +60,4 @@ body.home { margin: 0; color: var(--mp-preto); background: var(--mp-branco); fon
   .busca-curso button { grid-column: 1 / -1; width: calc(100% + .5rem); margin-inline-start: -.5rem; }
   .busca-campo { border-radius: 1.4rem; }
 }
+.guia-jornada { display:inline-flex; align-items:center; min-height:44px; color:var(--mp-link); font-weight:730; }

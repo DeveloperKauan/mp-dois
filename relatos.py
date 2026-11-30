@@ -1,9 +1,8 @@
 import hashlib
 import math
 from functools import lru_cache
-from statistics import median
 
-from flask import jsonify, render_template, request
+from flask import jsonify, redirect, render_template, request, url_for
 
 from ofertas import catalogo, curso_completo, historicos, identidade
 
@@ -53,10 +52,9 @@ def configurar(app, cliente, antigos):
                         semestre=sem,chamada=ch)).execute()
                 except Exception:
                     app.logger.warning("evento=envio_relato resultado=erro")
-                    erro = "Não conseguimos confirmar o envio. Consulte os relatos antes de tentar novamente."
+                    erro = "Não conseguimos confirmar o envio. Procure a equipe do Meu Provão antes de tentar novamente."
                 else:
                     app.logger.info("evento=envio_relato resultado=confirmado")
-                    from flask import redirect, url_for
                     return redirect(url_for("formulario_page", enviado="1", oferta=escolha),303)
         return render_template("formulario.html", pares=pares,cotas=antigos.keys(),escolha=escolha,
                                semestres=SEMESTRES,chamadas=CHAMADAS,erro=erro), (400 if erro else 200)
@@ -66,22 +64,5 @@ def configurar(app, cliente, antigos):
         o = catalogo().get(codigo)
         if o is None:
             return jsonify(error="Oferta não encontrada"),404
-        try:
-            rows=[]
-            while True:
-                lote=cliente().table("dados_formulario").select("numero_unico,ano_resultado").eq(
-                    "instituicao",o["local"]).eq("curso",curso_completo(o)).order("ano_resultado").order("numero_unico").range(len(rows),len(rows)+499).execute().data
-                rows.extend(lote)
-                if len(lote)<500: break
-        except Exception:
-            return jsonify(error="Consulta indisponível"),503
-        from collections import defaultdict
-        grupos=defaultdict(list)
-        for r in rows:
-            if r.get("numero_unico") is not None:
-                grupos[str(r.get("ano_resultado") or "Ano desconhecido")].append(float(r["numero_unico"]))
-        partes=[]
-        for ano,valores in sorted(grupos.items()):
-            med=f"{median(valores):.2f}".replace(".",",")
-            partes.append(f"{ano}: 1 relato, nota {med}." if len(valores)==1 else f"{ano}: {len(valores)} relatos, mediana {med}.")
-        return jsonify(resumo=" ".join(partes) or "Ainda não há relatos identificados para esta oferta.")
+        return jsonify(error="A consulta de notas individuais foi desativada.",
+                       ficha=url_for("analises.ficha", codigo=codigo, _anchor="notas")), 410

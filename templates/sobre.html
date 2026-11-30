@@ -1,3 +1,4 @@
+{% from "seo_macros.html" import metadados %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -17,6 +18,7 @@
         .fade-in.visible { opacity: 1; transform: translateY(0); }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
+    {{ metadados('Sobre o Meu Provão: apoio para estudantes', 'Conheça a história do Meu Provão e o trabalho da equipe de voluntários.', url_publica('sobre_page')) }}
 </head>
 <body class="app-shell sobre-body">
 
