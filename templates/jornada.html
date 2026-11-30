@@ -7,7 +7,7 @@
 <main tabindex="-1" id="conteudo" class="research-main estudo guia">
     <header class="mp-cartaz">
         <div>
-            <h1>Da prova à matrícula</h1>
+            <h1>{{ secoes[secao][1] if secao else 'Estudar' }}</h1>
             <p>{{ 'Escolha sua série e comece pela prova. Não precisa de cadastro.' if not secao or secao == 'estudos' else 'Provas, redação e regras do Provão Paulista.' }}</p>
         </div>
         {{ colagem_tema("estudo") }}

@@ -5,6 +5,7 @@
 {% block titulo %}{{ {'desempenho':'Compare seus acertos','ofertas':'Cursos e vagas','chamadas':'Chamadas anteriores'}[aba] }}{% endblock %}
 {% block descricao %}{{ {'desempenho':'Compare seus acertos no Provão Paulista de 2023 a 2025. Veja quantas provas ficaram abaixo, acima ou empataram.', 'ofertas':'Veja vagas e escolhas por curso, campus e turno no Provão Paulista 2026, para ingresso em 2027.', 'chamadas':'Consulte convocações anteriores por curso, instituição, semestre e grupo. Prova de 2025, ingresso em 2026.'}[aba] }}{% endblock %}
 {% block canonica %}{{ url_publica(pagina_canonica) }}{% endblock %}
+{% from 'experiencia.html' import etapas %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main">
 {% if aba == 'chamadas' %}
@@ -77,9 +78,10 @@
 </section>
 {% elif aba == 'ofertas' %}
 <section class="painel painel-principal" id="ofertas">
+{% if privado %}{{ etapas(3) }}{% endif %}
     <div class="pergunta">
     <header class="painel-capa folha-caderno">{{ colagem_tema("curso") }}<h1>Cursos e vagas</h1>
-    <p class="abertura">Escolha curso, campus ou turno. Veja as vagas de 2027, as chamadas de 2026 e o que seu resultado diz.</p></header>
+    <p class="abertura">Vagas para ingresso em 2027.</p></header>
     <form method="{{ 'post' if privado else 'get' }}" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
         <input type="hidden" name="aba" value="ofertas">
         {{ persistir(estado, ('q','ordem','pagina','acertos','pontos','faixa_simulada')) }}
@@ -95,16 +97,17 @@
     {% for o in ofertas %}
         <li>
             <div>{{ navegar(ficha_url(o|id_oferta), o.curso, privado, 'nome-oferta') }}
-            <p>{{ o.local }} · {{ o.turno }}<br>{{ o.campus }}</p></div>
-            <dl class="metricas"><div><dt>Vagas · ingresso 2027</dt><dd>{{ o.vagas }}</dd></div>
+            <p>{{ o.local }}{% if o.turno not in o.curso %} · {{ o.turno }}{% endif %}</p></div>
+            <dl class="metricas"><div><dt>Vagas</dt><dd>{{ o.vagas }}</dd></div>
             {% if ordem == 'primeira' %}
-            <div><dt>1ª opção/vaga · 2027</dt><dd>{{ (o.opcoes[0]/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
+            <div><dt>1ª opção/vaga</dt><dd>{{ (o.opcoes[0]/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
             {% else %}
-            <div><dt>Escolhas/vaga · 2027</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
+            <div><dt>Escolhas/vaga</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
             {% endif %}
             {% set historico = historicos.get(o|id_oferta) %}
-            <div><dt>Última lista vista ({{ (historico[0] ~ 'º sem. ') if historico else '' }}2026)</dt><dd>{{ historico[1] ~ 'ª chamada' if historico else 'Sem vínculo' }}</dd></div></dl>
-            <details class="curso-conferir" name="consulta-curso">
+            <div><dt>Nota</dt><dd class="ex-na" aria-label="Nota histórica indisponível">N/A</dd></div></dl>
+            {% if historico %}<small>{{ historico[1] }}ª chamada · ingresso 2026</small>{% endif %}
+            {% if not privado %}<details class="curso-conferir" name="consulta-curso">
                 <summary>Conferir meu resultado<span class="mp-sr">: {{ o.curso }}, {{ o.turno }}</span></summary>
                 <form class="curso-form" method="post" action="{{ ficha_url(o|id_oferta) }}#meu-resultado">
                     {{ persistir(privado, ()) }}
@@ -120,7 +123,7 @@
                 </form>
                 <p class="mp-feedback curso-mensagem" role="status"></p>
                 <div class="curso-devolutiva"></div>
-            </details>
+            </details>{% endif %}
         </li>
     {% endfor %}
     </ul>

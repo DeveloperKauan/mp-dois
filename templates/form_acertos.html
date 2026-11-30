@@ -1,7 +1,6 @@
-<form method="post" action="{{ url_for('analises.resultado_estudante') }}#resultado-acertos">
-    <label>Ano<select name="ano">{% for a in anos|reverse %}<option {{ 'selected' if a == ano_escolhido }}>{{ a }}</option>{% endfor %}</select></label>
-    <label>Série<select name="serie">{% for serie in series|reverse %}<option value="{{ serie }}" {{ 'selected' if serie == serie_escolhida }}>{{ serie|replace('EM-', '') }}</option>{% endfor %}</select></label>
-    <label class="home-acertos">Total de acertos<input type="number" name="acertos" inputmode="numeric" min="0" max="90" value="{{ acertos|default('') }}" required placeholder="Ex.: 30"></label>
-    <label class="home-acertos">Expectativa para a próxima prova (opcional)<input name="expectativa" type="number" min="0" max="90" inputmode="numeric" value="{{ expectativa|default('') }}" placeholder="Quantos acertos você espera?"></label>
-    <button>Comparar acertos</button>
-</form>
+<form class="ex-form" method="post" action="{{ url_for('analises.resultado_estudante') }}#resultado-acertos">
+<div class="ex-pair"><label>Ano da prova<select name="ano" required><option value="">Escolha o ano</option>{% for a in anos|reverse %}<option {{ 'selected' if a == ano_escolhido }}>{{ a }}</option>{% endfor %}</select></label>
+<label>Série<select name="serie" required><option value="">Escolha a série</option>{% for s in series %}<option value="{{ s }}" {{ 'selected' if s == serie_escolhida }}>{{ s|replace('EM-', '') }}</option>{% endfor %}</select></label></div>
+<label>Total de acertos<input type="number" name="acertos" min="0" max="90" inputmode="numeric" placeholder="0 a 90" value="{{ acertos|default('') }}" required></label>
+<details class="ex-guess" {% if expectativa %}open{% endif %}><summary>Informar expectativa para a próxima prova</summary><label>Acertos esperados<input type="number" name="expectativa" min="0" max="90" value="{{ expectativa|default('') }}" inputmode="numeric"></label></details>
+<button>Ver meu resultado →</button></form>

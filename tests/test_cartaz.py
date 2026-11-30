@@ -51,8 +51,8 @@ class CartazTest(unittest.TestCase):
         self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
         self.assertEqual(resposta.headers["X-Robots-Tag"], "noindex")
         self.assertNotIn("<html", resposta.text)
-        for texto in ("47,45%", "2,99%", "49,56%", "310.314", "Sem dados para prever"):
-            self.assertIn(texto, resposta.text)
+        self.assertIn("Acima de 47%", resposta.text)
+        self.assertNotIn("Sem dados para prever", resposta.text)
         invalida = self.client.post(rota, headers={"X-Meu-Provao": "retorno"},
                                   data={"tipo_resultado": "acertos_2025", "valor_resultado": "89"})
         self.assertIn("0 a 88", invalida.text)

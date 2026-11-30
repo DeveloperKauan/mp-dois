@@ -58,7 +58,7 @@ app.register_blueprint(analises)
 
 @app.route('/')
 def index_page():
-    return render_template('index.html', evento=proxima_data(), meses=MESES, anos=jornada.ANOS_JORNADA, ano_escolhido=analises_anos[-1], series=jornada.SERIES)
+    return render_template('index.html', evento=proxima_data(), meses=MESES, anos=jornada.ANOS_JORNADA, ano_escolhido=None, series=jornada.SERIES)
 
 
 @app.route('/links')
