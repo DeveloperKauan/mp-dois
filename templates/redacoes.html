@@ -5,49 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Galeria de redações corrigidas do Provão Paulista com notas por competência e feedbacks dos monitores.">
     <title>Redações - MEUPROVAO</title>
-    <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
 </head>
 <body class="app-shell redacoes-os">
-    <header class="top-nav">
-        <div class="nav-inner">
-            <div class="nav-left">
-                <a href="{{ url_for('index_page') }}">
-                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo MEUPROVAO" class="header-logo">
-                </a>
-            </div>
-            <button class="mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
-                                    <div class="nav-actions desktop-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
-            </div>
-                                    <nav class="mobile-nav">
-                <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
-                <a href="{{ url_for('vestibulares_page') }}" class="nav-button">Vestibulares</a>
-                <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
-                <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
-                <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
-            </nav>
-        </div>
-    </header>
-{% include 'atalhos.html' %}
+    {% include 'marca_cabecalho.html' %}
 
-    <nav class="action-hub" aria-label="Ações principais">
-        <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
-        <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
-        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
-        <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
-    </nav>
 
-    <main class="main-container">
+    <main tabindex="-1" id="conteudo" class="main-container">
         <section class="app-hero">
             <div class="hero-copy">
                 <p class="page-kicker">Galeria de redações</p>
@@ -71,40 +37,18 @@
             </aside>
         </section>
 
-        <section class="card-style">
+        <noscript><p>Ative o JavaScript para consultar a galeria. <a href="{{ url_for('analises.cartilhas') }}">Ver guias de estudo</a>.</p></noscript>
+        <section class="card-style redacoes-resultados">
             <h2>Redações públicas</h2>
-            <div id="redacoesStatus" class="no-results-info">Carregando redações...</div>
+            <div id="redacoesStatus" role="status" class="no-results-info"></div>
             <div id="redacoesList" class="bento-grid" style="margin-top:16px;"></div>
         </section>
     </main>
 
-    <footer class="footer">
-        <div class="footer-inner">
-            <div class="footer-section">
-                <h3>Grupo de Apoio</h3>
-                <p>Entre no grupo do WhatsApp e tire suas dúvidas com outros candidatos.</p>
-                <a class="group-link nav-button" href="https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS" target="_blank">Entrar no Grupo</a>
-            </div>
-            <div class="footer-section">
-                <h3>Correção e estudo</h3>
-                <p>Use os exemplos como referência e participe da comunidade para receber orientações.</p>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2024 MEUPROVAO. Todos os direitos reservados.</p>
-        </div>
-    </footer>
+    {% include 'marca_rodape.html' %}
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const toggle = document.querySelector('.mobile-menu-toggle');
-            const nav = document.querySelector('.mobile-nav');
-            if (toggle && nav) {
-                toggle.addEventListener('click', () => {
-                    nav.classList.toggle('active');
-                    toggle.setAttribute('aria-expanded', nav.classList.contains('active'));
-                });
-            }
 
             const list = document.getElementById('redacoesList');
             const status = document.getElementById('redacoesStatus');
@@ -135,23 +79,35 @@
                         status.textContent = 'Nenhuma redação pública encontrada para esse filtro.';
                         return;
                     }
-                    status.textContent = `${data.length} redação(ões) encontradas.`;
+                    status.textContent = `${data.length} ${data.length === 1 ? 'redação encontrada' : 'redações encontradas'}.`;
                     data.forEach(item => {
                         const card = document.createElement('article');
                         card.className = 'link-card';
-                        const nota = item.nota_total !== null && item.nota_total !== undefined ? item.nota_total : 'N/A';
-                        const url = item.arquivo_url || item.drive_url || '#';
-                        card.innerHTML = `
-                            <p class="page-kicker">${item.vestibular || 'redação'} · ${item.ano || 'ano não informado'}</p>
-                            <h3>${item.tema || 'Tema não informado'}</h3>
-                            <p><strong>Nota:</strong> ${nota}</p>
-                            <p>${item.feedback_geral || 'Feedback público ainda não cadastrado.'}</p>
-                            ${url !== '#' ? `<a class="link-button" href="${url}" target="_blank">Abrir redação</a>` : ''}
-                        `;
+                        function linha(tag, texto) {
+                            const elemento = document.createElement(tag);
+                            elemento.textContent = texto;
+                            card.appendChild(elemento);
+                        }
+                        linha('p', [item.vestibular || 'Redação', item.ano].filter(Boolean).join(' · '));
+                        linha('h3', item.tema || 'Tema não informado');
+                        if (item.nota_total != null) linha('p', `Nota: ${item.nota_total}`);
+                        if (item.feedback_geral) linha('p', item.feedback_geral);
+                        try {
+                            const url = new URL(item.arquivo_url || item.drive_url || '', location.origin);
+                            if ((item.arquivo_url || item.drive_url) && ['http:', 'https:'].includes(url.protocol)) {
+                                const link = document.createElement('a');
+                                link.className = 'link-button';
+                                link.href = url.href;
+                                link.target = '_blank';
+                                link.rel = 'noopener noreferrer';
+                                link.textContent = 'Abrir redação';
+                                card.appendChild(link);
+                            }
+                        } catch (_) { /* Há exemplos sem arquivo válido. */ }
                         list.appendChild(card);
                     });
                 } catch (error) {
-                    status.textContent = error.message || 'Erro ao carregar redações.';
+                    status.textContent = 'Não foi possível carregar as redações. Use “Atualizar galeria” para tentar de novo.';
                 }
             }
 

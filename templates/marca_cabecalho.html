@@ -1,0 +1,26 @@
+<a class="mp-pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="mp-cabecalho">
+    <div class="mp-miolo">
+        <a class="mp-logo" href="{{ url_for('index_page') }}" aria-label="Meu Provão, início">
+            <img src="{{ url_for('static', filename='home-logo.webp') }}" width="144" height="100" alt="">
+        </a>
+        <nav class="mp-nav" aria-label="Navegação principal">
+            <a class="mp-datas" href="{{ url_for('analises.edicao_atual') }}"{% if request.endpoint == 'analises.edicao_atual' %} aria-current="page"{% endif %}>Calendário</a>
+            <details class="mp-menu">
+                <summary>Menu <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+                <ul>
+                    {% for destino, nome in [
+                        ('analises.cursos', 'Cursos e vagas'), ('analises.painel', 'Comparar acertos'),
+                        ('analises.listas', 'Chamadas anteriores'), ('analises.calculadora', 'Calculadora'),
+                        ('analises.cartilhas', 'Guias de estudo'), ('redacoes_page', 'Redações'),
+                        ('vestibulares_page', 'Vestibulares'), ('blog_page', 'Blog'),
+                        ('sobre_page', 'Sobre o projeto'), ('links_page', 'Links úteis')
+                    ] %}
+                    {% set atual = pagina_canonica|default(request.endpoint) %}
+                    <li><a href="{{ url_for(destino) }}"{% if atual == destino %} aria-current="page"{% endif %}>{{ nome }}</a></li>
+                    {% endfor %}
+                </ul>
+            </details>
+        </nav>
+    </div>
+</header>

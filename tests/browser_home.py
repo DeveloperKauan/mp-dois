@@ -23,6 +23,10 @@ def rotas(chromium, url):
         pagina.goto(url, wait_until="networkidle")
         assert pagina.locator("h1").is_visible()
         assert pagina.evaluate("document.documentElement.scrollWidth") == largura
+        assert pagina.locator(".intro").evaluate("(el) => el.getBoundingClientRect().width") == largura
+        assert pagina.get_by_role("button", name="Buscar vagas").evaluate(
+            "(el) => el.getBoundingClientRect().height >= 44 && el.getBoundingClientRect().bottom < innerHeight"
+        )
         assert all(urlsplit(r).netloc == urlsplit(url).netloc for r in rede), rede
         assert not any("/get_" in r or "/search_supabase" in r for r in rede), rede
         for link in (
@@ -45,6 +49,7 @@ def rotas(chromium, url):
     pagina.get_by_label("Curso, cidade ou faculdade").fill("USP São Carlos")
     pagina.get_by_role("button", name="Buscar vagas").click()
     pagina.wait_for_url("**/analises?**")
+    assert urlsplit(pagina.url).fragment == "resultado-ofertas"
     assert parse_qs(urlsplit(pagina.url).query)["q"] == ["USP São Carlos"]
     assert "São Carlos" in pagina.locator("main").inner_text()
     pagina.close()

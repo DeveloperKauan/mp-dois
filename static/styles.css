@@ -3050,7 +3050,7 @@ h1 { line-height: 1.05; }
 
 /* ════ SOBRE ════ */
 body.sobre-body .sobre-hero {
-    background: linear-gradient(135deg, var(--pulse) 0%, var(--wine) 100%) !important;
+    background: var(--mp-vermelho-fundo, linear-gradient(135deg, var(--pulse), var(--wine))) !important;
     color: #fff !important;
     padding: clamp(40px,7vw,72px) clamp(20px,5vw,48px) clamp(48px,8vw,80px) !important;
     text-align: center !important; overflow: hidden !important;
@@ -3069,14 +3069,14 @@ body.sobre-body .sobre-hero h1 {
     color: #fff !important; margin: 0 auto 20px !important;
     max-width: 760px !important; opacity: 1 !important; animation: none !important;
 }
-body.sobre-body .sobre-hero h1 em { font-style: normal !important; border-bottom: 3px solid rgba(255,215,0,.75) !important; }
+body.sobre-body .sobre-hero h1 em { font-style: normal; text-decoration: underline solid var(--mp-dourado, #eea904) .07em; text-underline-offset: .14em; }
 body.sobre-body .sobre-hero-sub {
     color: rgba(255,255,255,0.88) !important; font-size: clamp(1rem,2vw,1.12rem) !important;
     line-height: 1.75 !important; max-width: 580px !important;
     margin: 0 auto !important; opacity: 1 !important; animation: none !important;
 }
 body.sobre-body .sobre-hero-bar {
-    width: 48px !important; height: 4px !important; background: rgba(255,215,0,.8) !important;
+    width: 48px !important; height: 4px !important; background: var(--mp-dourado, #eea904) !important;
     border-radius: 2px !important; margin: 28px auto 0 !important;
     opacity: 1 !important; animation: none !important;
 }
