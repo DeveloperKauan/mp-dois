@@ -190,3 +190,23 @@ a{color:var(--vinho);text-underline-offset:.19em}
 @media(max-width:38rem) {
   .regras-nota form > label:nth-of-type(-n+2) { flex-basis:100%; }
 }
+
+.pagina-calendario .ficha-atalhos {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.5rem;
+  margin:1rem 0 1.6rem;
+}
+.pagina-calendario .ficha-atalhos a {
+  flex-direction:column; align-items:start; justify-content:center; padding:.65rem .8rem;
+  min-height:63px; border:1px solid #f0dfdc; background:var(--mp-rubor); border-radius:.85rem; text-decoration:none;
+}
+.pagina-calendario .ficha-atalhos a:hover { text-decoration:underline; }
+.pagina-calendario .ficha-atalhos span { color:var(--mp-cinza); font-size:.82rem; }
+.pagina-calendario .ficha-atalhos strong { font:800 1.05rem/1.35 var(--mp-display); }
+.research-main .ofertas { display:grid; gap:.65rem; }
+.research-main .ofertas > li { border:1px solid #e7deda; border-radius:.9rem; padding:.55rem .9rem .7rem; }
+.ofertas .metricas dd { color:var(--mp-link); }
+#filtrosRedacoes[hidden] { display:none; }
+@media (max-width:32rem) {
+  .calculadora-pagina .research-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:.2rem; }
+  .calculadora-pagina .research-tabs a { text-align:center; padding:.35rem .3rem; line-height:1.25; }
+}

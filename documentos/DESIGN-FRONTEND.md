@@ -13,3 +13,8 @@ A Manrope vem da [família distribuída pelo Google Fonts](https://github.com/go
 
 ## Passada de acabamento
 Aplicamos “value first” ao que acontece depois do clique: as buscas de cursos e chamadas levam ao resultado, e a matéria mostra os números e a ação de comparar antes da explicação. As áreas de leitura ganharam uma folha pautada, fita e lápis desenhado no próprio site. Resultados, filtros e tabelas ficaram sem textura. A decisão segue a separação entre elementos decorativos e operacionais dos dois guias.
+
+## Terceira revisão: acabamento e verificação
+1. **Leitura no celular:** conferimos as oito páginas principais. O guia ganhou quatro pontos de entrada curtos; o calendário destaca gabarito, desempenho e primeira chamada; o resultado de cursos agrupa as métricas por oferta.
+2. **Entendimento:** a faixa na ficha é apenas referência histórica, não filtro ou recomendação. O texto da calculadora indica o período coberto e aponta para o edital. As chamadas identificam que a última aparição é entre as listas consultadas.
+3. **Funcionamento:** navegação responsiva com e sem JavaScript; confirmação de que a galeria não mostra botões inertes e não mistura uma resposta antiga com o filtro atual.

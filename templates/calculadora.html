@@ -3,7 +3,7 @@
 {% block titulo %}Calculadora do Provão{% endblock %}
 {% block descricao %}Entenda os pesos do Provão Paulista 2026 e por que acertos não são nota oficial. Consulte cenários históricos sem promessa de aprovação.{% endblock %}
 {% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
+<main tabindex="-1" id="conteudo" class="research-main calculadora-pagina">
 <nav class="research-tabs" aria-label="O que calcular">
 {% for id, nome in [('oficial','Boletim de 2026'),('proxima','Próxima prova'),('final','Simulação de 2025')] %}
     <a href="{{ url_for('analises.calculadora', modo=id) }}" {% if modo==id %}aria-current="page"{% endif %}>{{ nome }}</a>
@@ -14,7 +14,7 @@
 <h1>Entenda sua nota de 2026</h1>
 <p class="abertura">Somar os acertos não dá a nota oficial. A Vunesp padroniza as pontuações e a terceira prova tem pesos diferentes conforme o curso.</p>
 <p><a class="botao" href="{{ portal }}">Acompanhar minha nota na Vunesp</a></p>
-<p>Só tem o total de acertos? <a href="{{ url_for('analises.painel', **contexto_prova()) }}">Compare com a mesma série e edição</a>.</p>
+<p>Só tem o total de acertos? <a href="{{ url_for('analises.painel', **contexto_prova()) }}">Veja as comparações de 2023 a 2025</a>. Ainda não temos essa distribuição para a prova de 2026.</p>
 <section class="regras-nota" id="regras">
   <h2>Veja quais regras se aplicam a você</h2>
   <form method="get" action="{{ url_for('analises.calculadora') }}#regras">
@@ -31,7 +31,7 @@
       <option value="{{ id }}" {{ 'selected' if oficial.instituicao == id }}>{{ nome }}</option>{% endfor %}
     </select></label>
     <label>Acertos no Seriado III (opcional)<input name="acertos_iii" type="number" min="0" max="90" step="1" inputmode="numeric" value="{{ oficial.acertos }}"></label>
-    <details class="regras-somar" {% if oficial.tem_areas and oficial.erro %}open{% endif %}>
+    <details class="regras-somar" {% if oficial.tem_areas %}open{% endif %}>
       <summary>Não sei o total. Quero somar por área.</summary>
       <div class="regras-campos">{% for chave, nome, maximo, valor in oficial.campos %}
         <label>{{ nome }} (0 a {{ maximo }})<input name="{{ chave }}" type="number" min="0" max="{{ maximo }}" step="1" inputmode="numeric" value="{{ valor }}"></label>
@@ -44,6 +44,9 @@
   {% if oficial.minimo == 'atinge' %}<p class="result"><strong>Você atingiu o mínimo de 22 acertos.</strong> Isso não garante classificação.</p>
   {% elif oficial.minimo == 'abaixo' %}<p class="aviso"><strong>Seu total fica abaixo do mínimo de 22 acertos</strong> exigido para essa instituição.</p>
   {% elif oficial.minimo == 'sem_piso' %}<p class="result"><strong>O edital não fixa mínimo de acertos para essa instituição.</strong> A classificação continua dependendo das outras regras.</p>{% endif %}
+  {% if not oficial.minimo and not oficial.erro and oficial.instituicao %}
+  <p class="nota">{% if oficial.instituicao in ('usp','unesp','unicamp') %}O mínimo desta instituição é de 22 acertos no Seriado III.{% elif oficial.instituicao in ('fatec','univesp') %}O edital não fixa mínimo de acertos para esta instituição.{% endif %}</p>
+  {% endif %}
   {% if oficial.minimo %}<p class="nota">Use o gabarito definitivo. Se ainda estiver usando o preliminar, esta conferência também é preliminar.</p>{% endif %}
   {% if oficial.composicao %}
   <h3>Peso de cada prova</h3>
@@ -59,7 +62,7 @@
   {% endif %}
   <details><summary>O que o mínimo de 22 significa?</summary><p>USP, Unesp e Unicamp exigem pelo menos 22 acertos no Seriado III. Fatecs e Univesp não fixam esse mínimo no edital. É um requisito, não uma nota de corte.</p></details>
 </section>
-<p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver datas da edição 2026</a><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a></p>
+<p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver datas da edição 2026</a><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a><a href="{{ edital }}#page=22">Ler a seção 13 e o Anexo V do edital</a></p>
 {% else %}
 <h1>{{ 'Simule sua nota de 2025' if modo=='final' else 'Como pode ser a próxima prova?' }}</h1>
 {% if modo=='final' %}
@@ -88,7 +91,7 @@
   <p>Calculamos a mesma estimativa para {{ faixas.calculo_estimativas.n }} relatos completos de aprovados. Veja onde o seu cálculo caiu entre eles.</p>
   {{ faixas_notas(faixas.calculo_estimativas, resultado.indice) }}
   <p class="nota">São estimativas feitas com a mesma fórmula, não notas do boletim nem chance de aprovação.</p>
-  {% if resultado.chave_faixa %}<p><a class="botao" href="{{ url_for('analises.cursos', faixa_simulada=resultado.chave_faixa) }}">Ver cursos com minha faixa</a></p>{% endif %}
+  {% if resultado.chave_faixa %}<p><a class="botao" href="{{ url_for('analises.cursos', faixa_simulada=resultado.chave_faixa) }}">Ver cursos e vagas</a></p><p class="nota">Sua faixa aparece na ficha como referência histórica. Ela não filtra cursos nem recomenda onde você passa.</p>{% endif %}
 </section>
 <details><summary>Como fizemos a conta?</summary><p>As três provas contribuíram com {{ resultado.parcelas[:3]|map('br',1)|join(' + ') }} pontos. A redação contribuiu com {{ resultado.parcelas[3]|br(1) }}.</p></details>
 {% else %}{% set f=resultado.faixa %}

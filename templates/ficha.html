@@ -23,7 +23,7 @@
         <dl class="ficha-numeros">
             <div class="ficha-celula">
                 <dt>Notas aproximadas</dt>
-                <dd><a href="{{ url_for('analises.calculadora', modo='final') }}#relatos">Ver relatos de 2025</a></dd>
+                <dd><a href="{{ url_for('analises.calculadora', modo='final') }}#relatos">Faixas gerais de 2025</a></dd>
                 <dd class="ficha-legenda">{% if faixa_simulada %}Sua simulação: {% if faixa_simulada.de == 0 %}abaixo de {{ faixa_simulada.ate }}{% elif faixa_simulada.ate == 100 %}{{ faixa_simulada.de }} a 100{% else %}{{ faixa_simulada.de }} a menos de {{ faixa_simulada.ate }}{% endif %}{% else %}Amostra geral, sem corte por curso{% endif %}</dd>
             </div>
             <div class="ficha-celula">
@@ -61,7 +61,7 @@
         <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">
             <h2 id="titulo-historico">Até onde chegou a chamada?</h2>
             {% if linhas %}
-            <p class="ficha-ultima"><strong>{{ linhas[-1][0][0] }}ª chamada</strong><span>Prova de 2025 · {{ vinculo.semestre }}º semestre de 2026</span></p>
+            <p class="ficha-ultima"><strong>{{ linhas[-1][0][0] }}ª chamada</strong><span>Última nas listas consultadas · {{ vinculo.semestre }}º semestre de 2026</span></p>
             <details>
                 <summary>Ver convocações por grupo</summary>
                 <p class="nota">Oferta {{ vinculo.instituicao }} {{ vinculo.codigo }}. A mesma pessoa pode aparecer em mais de uma lista.</p>

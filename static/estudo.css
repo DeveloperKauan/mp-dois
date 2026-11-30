@@ -22,3 +22,21 @@
 .research-main.guia .guia-secao { scroll-margin-top: 1rem; }
 .research-main.guia .guia-indice { border-block: 1px solid var(--linha); padding-block: .3rem; }
 .research-main.guia .guia-secao + .guia-secao { margin-top: 2.2rem; }
+
+.guia-escolhas {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.7rem,3vw,1.1rem);
+    margin:1.35rem 0 1.5rem; padding:0; list-style:none;
+}
+.guia-escolhas > li {
+    min-width:0; background:#fff9f7; border:1px solid #eadcda; border-radius:1rem 1rem 1.8rem 1rem;
+    padding:clamp(.75rem,3vw,1.25rem); display:flex; flex-direction:column;
+}
+.guia-escolhas > li:nth-child(2) { background:var(--mp-rubor); }
+.guia-escolhas > li h2 { font-size:clamp(1.15rem,3.1vw,1.5rem); color:var(--mp-link); margin-bottom:.2rem; }
+.guia-escolhas > li > p:not(.fontes) { margin:.3rem 0 .4rem; color:var(--mp-cinza); font-size:.92rem; }
+.guia-escolhas > li .fontes { margin-top:auto; }
+.guia-escolhas .fontes a { font-size:.9rem; font-weight:690; }
+@media (max-width:30rem) {
+    .guia-escolhas { grid-template-columns:1fr; }
+    .guia-escolhas > li .fontes { column-gap:.75rem; }
+}

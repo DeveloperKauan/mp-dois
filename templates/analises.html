@@ -77,7 +77,7 @@
 <section class="painel painel-principal" id="ofertas">
     <div class="pergunta">
     <h1>Cursos e vagas</h1>
-    <p class="abertura">Escolhas do Provão 2026 para ingresso no 1º semestre de 2027.</p>
+    <p class="abertura">Encontre seu curso por cidade, campus ou faculdade. Ofertas para o 1º semestre de 2027.</p>
     <form action="{{ url_for('analises.cursos') }}#resultado-ofertas">
         <input type="hidden" name="aba" value="ofertas">
         {{ persistir(estado, ('q','ordem','pagina')) }}
@@ -87,7 +87,7 @@
     </form>
     </div>
     <div class="resultado-analise" id="resultado-ofertas" aria-labelledby="titulo-ofertas">
-    {% if ofertas %}<h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}</h2><p class="nota">Abra um curso para consultar a oferta e suas chamadas anteriores, quando houver vínculo confirmado.</p>
+    {% if ofertas %}<h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}</h2><p class="nota">Abra um curso para ver as vagas e o histórico disponível.</p>
     <ul class="ofertas">
     {% for o in ofertas %}
         <li>

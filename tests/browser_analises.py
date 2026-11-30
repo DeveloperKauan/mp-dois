@@ -63,7 +63,7 @@ def testar(browser, url, largura):
     p.goto(url + "/calculadora")
     expect(p.get_by_role("heading", name="Entenda sua nota de 2026")).to_be_visible()
     p.get_by_role("link", name="Datas da edição 2026").click()
-    expect(p.get_by_text("18 jan 2027", exact=True)).to_be_visible()
+    expect(p.locator("#listas-vunesp").get_by_text("18 jan 2027", exact=True)).to_be_visible()
     tela()
     p.close()
 
