@@ -54,7 +54,7 @@ class Evento:
 
 DATAS = (
     Evento("gabarito", date(2026, 12, 7), "Gabarito",
-           "Disponível a partir das 20h, no horário de Brasília."),
+           "Gabarito previsto para 7/12 às 20h, horário de Brasília."),
     Evento("recurso-gabarito", date(2026, 12, 7), "Recurso contra o gabarito",
            "Prazo para contestar o gabarito.", date(2026, 12, 8)),
     Evento("resposta-gabarito", date(2026, 12, 14), "Resultado dos recursos do gabarito",

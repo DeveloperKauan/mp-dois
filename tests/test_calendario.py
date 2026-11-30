@@ -1,8 +1,9 @@
 import unittest
 from datetime import date
+from unittest.mock import patch
 
 from app import app
-from edicao import calendario_mensal
+from edicao import calendario_mensal, proxima_data
 
 
 class CalendarioTest(unittest.TestCase):
@@ -36,3 +37,33 @@ class CalendarioTest(unittest.TestCase):
             self.assertIn(f'datetime="2027-{mes}"', r.text)
             self.assertNotIn(f'datetime="2027-{mes}-01"', r.text)
         self.assertIn("Previsões sem dia definido", r.text)
+
+    def assert_orientacao_recurso(self, html):
+        self.assertIn("Após a divulgação efetiva do gabarito", html)
+        self.assertIn("até 24 horas", html)
+        self.assertIn("um recurso justificado por questão", html)
+        self.assertIn("15.2 e 15.4", html)
+        self.assertIn('href="https://www.vunesp.com.br/SEED2602"', html)
+        self.assertIn("Área do Estudante → Recurso", html)
+
+    def test_orientacao_no_card_da_proxima_etapa(self):
+        for dia, ancora in ((6, "gabarito"), (7, "gabarito"),
+                            (8, "recurso-gabarito"), (9, "resposta-gabarito")):
+            with self.subTest(dia=dia), patch("app.proxima_data", return_value=proxima_data(date(2026, 12, dia))):
+                resposta = app.test_client().get("/")
+                self.assertEqual(resposta.status_code, 200)
+                card = resposta.text.split('<section class="home-agenda"', 1)[1].split("</section>", 1)[0]
+                self.assertIn(f'/provao-2026#{ancora}"', card)
+                if dia <= 8:
+                    self.assert_orientacao_recurso(card)
+                else:
+                    self.assertNotIn("Área do Estudante → Recurso", card)
+                    self.assertNotIn("24 horas", card)
+                if dia <= 7:
+                    self.assertIn("previsto para 7/12 às 20h, horário de Brasília", card)
+
+    def test_orientacao_no_evento_de_recurso(self):
+        resposta = app.test_client().get("/provao-2026")
+        self.assertEqual(resposta.status_code, 200)
+        evento = resposta.text.split('<li id="recurso-gabarito"', 1)[1].split("</li>", 1)[0]
+        self.assert_orientacao_recurso(evento)
