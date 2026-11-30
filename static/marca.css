@@ -7,6 +7,7 @@
   --mp-dourado: #eea904;
   --mp-acao: #c8000c;
   --mp-acao-hover: #a80009;
+  --mp-vermelho-fundo: linear-gradient(135deg, var(--mp-acao), #8a0b0b);
   --mp-link: #ad0000;
   --mp-cinza: #515151;
   --mp-borda: #d5d5d5;
@@ -59,13 +60,13 @@ body.app-shell {
   --font-display: var(--mp-fonte); --font-reading: var(--mp-fonte);
   background: var(--mp-papel); color: var(--mp-preto);
 }
-.app-shell :is(.vest-hero,.sobre-hero,.blog-hero,.app-hero) {
+.app-shell :is(.vest-hero,.blog-hero,.app-hero) {
   background: var(--mp-branco);
   color: var(--mp-preto);
   box-shadow: none;
   border-radius: 0;
 }
-.app-shell :is(.vest-hero,.sobre-hero,.blog-hero,.app-hero) :is(h1,p) { color: var(--mp-preto); }
+.app-shell :is(.vest-hero,.blog-hero,.app-hero) :is(h1,p) { color: var(--mp-preto); }
 .app-shell :is(.fade-in,.fade-in.visible) { opacity: 1; transform: none; animation: none; }
 .app-shell :is(.card-style,.info-card,.blog-post-card,.sidebar-card) { border-radius: var(--mp-raio); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -82,3 +83,6 @@ body.app-shell {
   .app-shell .vest-tabs { padding-inline: .4rem; }
   .app-shell .vest-tab { padding-inline: .5rem; }
 }
+
+/* A abertura de Sobre mantém a identidade editorial do projeto, não o visual dos formulários. */
+body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(1.8rem,5vw,3.2rem); }

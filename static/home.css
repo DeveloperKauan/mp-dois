@@ -6,20 +6,21 @@ h1, h2, p { margin: 0; }
 .intro {
   min-width: 0; margin-top: clamp(.8rem, 2vw, 1.65rem); padding: clamp(1.1rem,4vw,3.45rem);
   position: relative; display: grid; align-items: center;
-  border: 1px solid #f0dada; border-radius: .6rem; background: var(--mp-branco);
+  border-radius: clamp(1rem,3vw,2rem); background: var(--mp-vermelho-fundo); color: var(--mp-branco);
 }
 h1 { max-width: 17ch; font-size: clamp(2.15rem,5.1vw,4.4rem); line-height: .99; letter-spacing: -.055em; font-weight: 870; }
-h1 em { color: var(--mp-link); font-style: normal; }
+h1 em { color: inherit; font-style: normal; text-decoration: underline solid var(--mp-dourado) .06em; text-underline-offset: .15em; }
 .intro p { max-width: 49ch; margin-top: .82rem; }
 .busca-curso { margin-top: 1.3rem; display: grid; gap: .45rem; min-width: 0; }
 .busca-curso label { font-weight: 720; font-size: .91rem; }
 .busca-curso input, .busca-curso button {
   min-height: 48px; min-width: 0; border-radius: var(--mp-raio);
-  border: 1px solid var(--mp-preto); padding: .55rem .75rem; font: inherit;
+  border: 1px solid var(--mp-branco); padding: .55rem .75rem; font: inherit;
 }
 .busca-curso input { width: 100%; color: var(--mp-preto); background: var(--mp-branco); }
-.busca-curso button { background: var(--mp-acao); border-color: var(--mp-acao); color: var(--mp-branco); font-weight: 760; cursor: pointer; }
-.busca-curso button:hover { background: var(--mp-acao-hover); border-color: var(--mp-acao-hover); }
+.busca-curso button { background: var(--mp-branco); border-color: var(--mp-branco); color: var(--mp-link); font-weight: 760; cursor: pointer; }
+.busca-curso button:hover { background: var(--mp-rubor); border-color: var(--mp-rubor); }
+.intro :focus-visible { outline-color: var(--mp-branco); }
 .colagem { display: none; }
 .home-embaixo { display: grid; gap: 1.6rem; padding-block: clamp(1.4rem,4vw,2.6rem) 2.5rem; align-items: start; }
 .home-embaixo h2 { font-size: clamp(1.25rem,2.8vw,2rem); line-height: 1.08; letter-spacing: -.032em; }
@@ -36,7 +37,7 @@ h1 em { color: var(--mp-link); font-style: normal; }
   .busca-curso { grid-template-columns: minmax(0,1fr) max-content; }
   .busca-curso label { grid-column: 1 / -1; }
   .intro { grid-template-columns: minmax(0,3fr) minmax(130px,1.25fr); column-gap: clamp(.6rem,2vw,2.2rem); }
-  .colagem { display: block; width: 100%; max-height: 300px; }
+  .colagem { display: block; width: 100%; max-height: 290px; filter: drop-shadow(0 9px 14px #32000636); }
   .home-embaixo { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); }
 }
 /* Um recorte menor no celular, sem empurrar a busca para baixo. */

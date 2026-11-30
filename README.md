@@ -1,6 +1,6 @@
 # Meu Provão
 
-O [Meu Provão](https://provao.onrender.com/) é um projeto educacional para estudantes e famílias acompanharem o Provão Paulista. Kauan Yuri e Felipe Galvão mantêm o projeto com a comunidade.
+O [Meu Provão](https://provao.onrender.com/) é um projeto educacional para estudantes e famílias acompanharem o Provão Paulista. O projeto é mantido por uma equipe de voluntários.
 
 O site reúne dados públicos agregados: distribuição de acertos, escolhas por vaga, convocações históricas por oferta e calendário oficial. A nota oficial e a classificação são consultadas na Vunesp. Os agregados são gerados fora do servidor; a consulta não baixa nem processa microdados individuais.
 
