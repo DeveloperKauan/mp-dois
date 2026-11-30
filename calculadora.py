@@ -70,6 +70,26 @@ def faixa_da_nota(nota, faixas):
     return None
 
 
+def projecao_historica(serie, pontos):
+    modelo_serie = ler("previsao.json")[serie]
+    faixa = modelo_serie["pontos"].get(str(pontos))
+    if not faixa:
+        return None
+    treino, baixo, mediana, alto, testados, dentro = faixa
+    largura = modelo_serie["largura"]
+    if largura == "dezenas":
+        inicio = pontos // 10 * 10
+        fim = min(90, inicio + 9)
+    else:
+        inicio = max(0, pontos - largura)
+        fim = min(90, pontos + largura)
+    return dict(
+        faixa=dict(n_treino=treino, p10=baixo, mediana=mediana, p90=alto,
+                   n_teste=testados, cobertura=100 * dentro / testados),
+        inicio=inicio, fim=fim, acertos=pontos,
+    )
+
+
 @analises.route("/calculadora", methods=("GET", "POST"))
 def calculadora():
     modo = request.values.get("modo", "final" if request.values.get("calcular") else "oficial")
@@ -99,17 +119,8 @@ def calculadora():
             if serie not in ("1","2") or pontos is None:
                 erro = "Escolha a série e informe quantas questões você acertou, de 0 a 90."
             else:
-                modelo_serie = ler("previsao.json")[serie]
-                faixa = modelo_serie["pontos"].get(str(pontos))
-                if faixa:
-                    n,baixo,meio,alto,testados,dentro = faixa
-                    largura = modelo_serie["largura"]
-                    inicio = pontos//10*10 if largura=="dezenas" else max(0,pontos-largura)
-                    fim = min(90,inicio+9 if largura=="dezenas" else pontos+largura)
-                    resultado = dict(faixa=dict(n_treino=n,p10=baixo,mediana=meio,p90=alto,
-                                                n_teste=testados,cobertura=100*dentro/testados),
-                                     inicio=inicio,fim=fim, acertos=pontos)
-                else:
+                resultado = projecao_historica(serie, pontos)
+                if resultado is None:
                     erro = "Poucos estudantes tiveram esse total nas duas edições. Ainda não temos uma previsão confiável para essa faixa."
     return render_template("calculadora.html", modelo=modelo, modo=modo, serie=serie, resultado=resultado,
                            erro=erro, faixas=faixas, oficial=regras_2026() if modo == "oficial" else None, edital=EDITAL_2026, portal=AREA_ESTUDANTE)

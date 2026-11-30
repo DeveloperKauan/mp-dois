@@ -40,7 +40,7 @@ def rotas(chromium, url):
         is_mobile=True, has_touch=True, java_script_enabled=False
     )
     pagina.goto(url, wait_until="domcontentloaded")
-    assert pagina.get_by_role("heading", name="Seu curso no Provão Paulista").is_visible()
+    assert pagina.get_by_role("heading", name="Seus acertos no Provão Paulista").is_visible()
     pagina.get_by_label("Curso, cidade ou faculdade").fill("USP São Carlos")
     pagina.get_by_role("button", name="Buscar vagas").click()
     pagina.wait_for_url("**/cursos-e-vagas?**")

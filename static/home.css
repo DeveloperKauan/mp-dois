@@ -76,3 +76,17 @@ body.home { margin: 0; color: var(--mp-preto); background: var(--mp-branco); fon
 }
 .home-data span { font-size: 2.16rem; letter-spacing: -.075em; }
 .home-estudar svg { width: 100%; height: auto; }
+
+.intro-acertos {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  margin-top: .9rem;
+  padding: .5rem 1.15rem;
+  border-radius: 2rem;
+  color: var(--mp-preto);
+  background: var(--mp-dourado);
+  font-weight: 750;
+  text-decoration: none;
+}
+.intro-acertos:hover { text-decoration: underline; }

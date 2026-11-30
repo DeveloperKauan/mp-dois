@@ -20,8 +20,9 @@
         <section class="intro" aria-labelledby="titulo">
             <div class="largura intro-miolo">
             <div class="intro-texto">
-            <h1 id="titulo">Seu curso no <em>Provão Paulista</em></h1>
-            <p>Veja vagas, chamadas anteriores e o que seus acertos dizem, no mesmo lugar.</p>
+            <h1 id="titulo">Seus acertos no <em>Provão Paulista</em></h1>
+            <p>Veja sua posição na prova e uma referência para a próxima série.</p>
+            <a class="intro-acertos" href="#minha-prova">Analisar meus acertos ↓</a>
             <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
                 <label for="curso-vagas">Curso, cidade ou faculdade</label>
                 <div class="busca-campo">
@@ -49,15 +50,10 @@
         </section>
 
         <div class="largura home-embaixo">
-            <section class="home-comparar folha-caderno" aria-labelledby="titulo-ferramentas">
+            <section id="minha-prova" class="home-comparar folha-caderno" aria-labelledby="titulo-ferramentas">
                 {{ recorte_lapis() }}
-                <h2 id="titulo-ferramentas">Onde seus acertos ficaram?</h2>
-                <form method="post" action="{{ url_for('analises.painel') }}#resultado-acertos">
-                    <label>Ano<select name="ano">{% for a in anos|reverse %}<option>{{ a }}</option>{% endfor %}</select></label>
-                    <label>Série<select name="serie">{% for serie in series|reverse %}<option value="{{ serie }}">{{ serie|replace('EM-', '') }}</option>{% endfor %}</select></label>
-                    <label class="home-acertos">Total de acertos<input type="number" name="acertos" inputmode="numeric" min="0" max="90" required placeholder="Ex.: 30"></label>
-                    <button>Comparar acertos</button>
-                </form>
+                <h2 id="titulo-ferramentas">Qual prova você fez?</h2>
+                {% include "form_acertos.html" %}
                 <a class="home-artigo" href="{{ url_for('analises.materia_30') }}">Veja como foi com 30 acertos em 2025</a>
             </section>
             <section class="home-agenda" aria-labelledby="titulo-agenda">
