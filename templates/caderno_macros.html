@@ -7,3 +7,36 @@
     <path d="m29 32 29-18" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
 </svg>
 {%- endmacro %}
+
+{% macro colagem_tema(tema) -%}
+<svg class="mp-recorte" viewBox="0 0 142 112" width="142" height="112" aria-hidden="true" focusable="false">
+  <path d="M12 29 105 12l24 74-99 18z" fill="#ded3ce"/>
+  <path d="m17 24 93-17 24 74-99 18z" fill="#fff" stroke="#211b1a" stroke-width="2.4"/>
+  <path d="m23 20 31-6 2 12-31 6z" fill="#eea904"/>
+  {% if tema == 'conta' %}
+  <g transform="translate(47 11) rotate(9 27 42)" stroke="#fff" stroke-width="1.4">
+    <rect x="4" y="4" width="61" height="87" rx="9" fill="#262323" stroke="#171717" stroke-width="3"/>
+    <rect x="12" y="12" width="45" height="18" rx="3" fill="#e3ded9"/>
+    <path d="M39 21h12" stroke="#211b1a"/>
+    <path d="M13 38h10v9H13zm17 0h10v9H30zm17 0h10v9H47zM13 54h10v9H13zm17 0h10v9H30zm17 0h10v9H47zM13 70h10v9H13zm17 0h10v9H30z" fill="#a6a09d"/>
+    <path d="M47 70h10v9H47z" fill="#ed0707"/>
+  </g>
+  {% elif tema == 'curso' %}
+  <g transform="translate(30 31)" stroke="#171717" stroke-width="2.6" stroke-linejoin="round">
+    <path d="m4 50 10-32h66l8 32z" fill="#333"/>
+    <path d="m4 50 43-18 41 18v15l-41-13L4 65z" fill="#fff"/>
+    <path d="m14 18 32-9 34 9-1 28-32-9-33 9z" fill="#dedad7"/>
+    <path d="M46 9v28m5-13 14 4m-14 1 14 4" fill="none"/>
+    <path d="m18 22 12-3v18l-12 3z" fill="#ed0707" stroke="none"/>
+  </g>
+  {% else %}
+  <g transform="translate(33 24) rotate(-4 37 32)" stroke="#171717" stroke-width="3" stroke-linecap="round">
+    <path d="M14 10h60v63H14z" fill="#e1d9d6"/>
+    <path d="M6 8h60v63H6z" fill="#fff"/>
+    <path d="M5 20h9m-9 13h9M5 46h9M5 59h9m12-37h31m-31 8h31m-31 8h23m-23 8h17m-17 8h12" fill="none"/>
+    <path d="m42 57 8 8 14-19" fill="none" stroke="#ed0707" stroke-width="5"/>
+  </g>
+  {% endif %}
+  <path d="m22 64-8 4m104-30 10-6m-7 16 11 2" fill="none" stroke="#211b1a" stroke-width="3" stroke-linecap="round"/>
+</svg>
+{%- endmacro %}

@@ -1,5 +1,7 @@
 {% extends "base_pesquisa.html" %}
 {% from "faixas_notas.html" import faixas_notas %}
+{% from "caderno_macros.html" import colagem_tema %}
+{% from "info_macros.html" import info %}
 {% block titulo %}Calculadora do Provão{% endblock %}
 {% block descricao %}Entenda os pesos do Provão Paulista 2026 e por que acertos não são nota oficial. Consulte cenários históricos sem promessa de aprovação.{% endblock %}
 {% block painel %}
@@ -11,7 +13,7 @@
 </nav>
 <section>
 {% if modo == 'oficial' %}
-<h1>Entenda sua nota de 2026</h1>
+<header class="calculadora-capa folha-caderno">{{ colagem_tema("conta") }}<h1>Entenda sua nota de 2026</h1></header>
 <p class="abertura">Somar os acertos não dá a nota oficial. A Vunesp padroniza as pontuações e a terceira prova tem pesos diferentes conforme o curso.</p>
 <p><a class="botao" href="{{ portal }}">Acompanhar minha nota na Vunesp</a></p>
 <p>Só tem o total de acertos? <a href="{{ url_for('analises.painel', **contexto_prova()) }}">Veja as comparações de 2023 a 2025</a>. Ainda não temos essa distribuição para a prova de 2026.</p>
@@ -60,11 +62,11 @@
   <dl class="pesos-edital">{% for nome, peso in oficial.pesos_area %}<div><dt>{{ nome }}</dt><dd>{{ peso }}</dd></div>{% endfor %}</dl>
   <p class="nota">São os pesos do quadro por área, não percentuais para multiplicar de novo. O edital não publica aqui a transformação dos acertos em pontuação padronizada.</p>
   {% endif %}
-  <details><summary>O que o mínimo de 22 significa?</summary><p>USP, Unesp e Unicamp exigem pelo menos 22 acertos no Seriado III. Fatecs e Univesp não fixam esse mínimo no edital. É um requisito, não uma nota de corte.</p></details>
+  <div class="nota">Mínimo não é nota de corte. {{ info('O que o mínimo de 22 significa?', 'USP, Unesp e Unicamp exigem 22 acertos no Seriado III. Fatecs e Univesp não fixam esse piso no edital.') }}</div>
 </section>
 <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver datas da edição 2026</a><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a><a href="{{ edital }}#page=22">Ler a seção 13 e o Anexo V do edital</a></p>
 {% else %}
-<h1>{{ 'Simule sua nota de 2025' if modo=='final' else 'Como pode ser a próxima prova?' }}</h1>
+<header class="calculadora-capa folha-caderno">{{ colagem_tema("conta") }}<h1>{{ 'Simule sua nota de 2025' if modo=='final' else 'Como pode ser a próxima prova?' }}</h1></header>
 {% if modo=='final' %}
 <p class="abertura">Para quem fez a prova de 2025, para ingresso em 2026. O resultado é uma estimativa do Meu Provão, não a nota oficial. Ela não vale para a prova de 2026.</p>
 <p><a href="#relatos">Quero só ver as notas que foram relatadas</a></p>
@@ -88,12 +90,15 @@
 <section class="nota-sua" aria-labelledby="titulo-estimada">
   <p>Sua estimativa de 2025</p>
   <h2 id="titulo-estimada">{{ resultado.total|br(1) }} de 100</h2>
+  <div class="nota-regua" aria-hidden="true"><span style="--parte:{{ resultado.total }}%"></span></div>
+  <div class="nota-escala" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
   <p>Calculamos a mesma estimativa para {{ faixas.calculo_estimativas.n }} relatos completos de aprovados. Veja onde o seu cálculo caiu entre eles.</p>
   {{ faixas_notas(faixas.calculo_estimativas, resultado.indice) }}
   <p class="nota">São estimativas feitas com a mesma fórmula, não notas do boletim nem chance de aprovação.</p>
   {% if resultado.chave_faixa %}<p><a class="botao" href="{{ url_for('analises.cursos', faixa_simulada=resultado.chave_faixa) }}">Ver cursos e vagas</a></p><p class="nota">Sua faixa aparece na ficha como referência histórica. Ela não filtra cursos nem recomenda onde você passa.</p>{% endif %}
 </section>
-<details><summary>Como fizemos a conta?</summary><p>As três provas contribuíram com {{ resultado.parcelas[:3]|map('br',1)|join(' + ') }} pontos. A redação contribuiu com {{ resultado.parcelas[3]|br(1) }}.</p></details>
+{% set conta %}Provas: {{ resultado.parcelas[:3]|map('br',1)|join(' + ') }} pontos. Redação: {{ resultado.parcelas[3]|br(1) }} pontos.{% endset %}
+<div class="nota">Como fizemos a conta {{ info('Como fizemos a conta?', conta) }}</div>
 {% else %}{% set f=resultado.faixa %}
 <p class="result"><strong>{{ f.p10 }} a {{ f.p90 }} acertos</strong> foi a faixa do meio na prova de 2024 para quem tinha de {{ resultado.inicio }} a {{ resultado.fim }} no ano anterior. A mediana foi {{ f.mediana }}.</p>
 <p>Testamos essa faixa em 2025 com quem fez exatamente {{ resultado.acertos }} acertos na prova anterior. Cerca de <strong>{{ f.cobertura|round|int }} em cada 100</strong> ficaram dentro dela. Os demais ficaram acima ou abaixo.</p>

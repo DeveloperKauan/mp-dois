@@ -1,0 +1,66 @@
+"""Respostas verificáveis, distintas de aprovação ou probabilidade."""
+
+INSTITUICOES_COM_MINIMO = {"USP", "UNESP", "UNICAMP"}
+INSTITUICOES_SEM_MINIMO = {"FATEC", "FATECS", "UNIVESP"}
+
+
+def estado_minimo(instituicao, acertos):
+    instituicao = instituicao.upper()
+    if instituicao in INSTITUICOES_COM_MINIMO:
+        return "atinge" if acertos >= 22 else "abaixo"
+    if instituicao in INSTITUICOES_SEM_MINIMO:
+        return "sem_piso"
+    return "sem_regra"
+
+
+def texto_faixa(faixa):
+    if faixa["de"] == 0 and faixa["ate"] == 100:
+        return "0 a 100"
+    if faixa["de"] == 0:
+        return f'Abaixo de {faixa["ate"]}'
+    if faixa["ate"] == 100:
+        return f'{faixa["de"]} a 100'
+    return f'{faixa["de"]} a menos de {faixa["ate"]}'
+
+
+def referencias_boletim(serie):
+    faixas = serie["faixas"]
+    if not faixas:
+        return {"menores": None, "mediana": None}
+    alvos = ((serie["n"] + 1) // 2, serie["n"] // 2 + 1)
+    contagem = 0
+    centrais = []
+    for faixa in faixas:
+        for alvo in alvos:
+            if contagem < alvo <= contagem + faixa["n"]:
+                centrais.append(faixa)
+        contagem += faixa["n"]
+    mediana = texto_faixa({"de": centrais[0]["de"], "ate": centrais[-1]["ate"]}) if centrais else None
+    return {"menores": texto_faixa(faixas[0]), "mediana": mediana}
+
+
+def conferir_curso(oferta, formulario, faixas):
+    # Importação local para usar o mesmo leitor de números da calculadora.
+    from calculadora import faixa_da_nota, numero
+
+    tipo = formulario.get("tipo_resultado", "")
+    raw = formulario.get("valor_resultado", "")
+    dados = {"tipo": tipo, "valor": raw[:12]}
+    if tipo == "acertos":
+        valor = numero(raw, 90, inteiro=True)
+        if valor is None:
+            return {**dados, "erro": "Informe um total inteiro de 0 a 90 acertos no Seriado III."}
+        inst = oferta["local"].split(" · ", 1)[0].strip().upper()
+        estado = estado_minimo(inst, valor)
+        return {**dados, "estado": estado, "numero": valor}
+    if tipo == "boletim":
+        valor = numero(raw, 100)
+        if valor is None:
+            return {**dados, "erro": "Informe a nota final de 0 a 100 do seu boletim de 2025."}
+        serie = faixas["boletim_relatos"]
+        indice = faixa_da_nota(valor, serie["faixas"])
+        if indice is None:
+            return {**dados, "erro": "Não encontramos uma faixa válida para comparar."}
+        faixa = serie["faixas"][indice]
+        return {**dados, "estado": "faixa", "faixa": texto_faixa(faixa), "relatos": faixa["n"], "total": serie["n"]}
+    return {**dados, "erro": "Escolha se você tem acertos ou a nota final do boletim."}

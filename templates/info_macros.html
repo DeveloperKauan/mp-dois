@@ -1,0 +1,10 @@
+{% macro info(rotulo, conteudo) -%}
+<details class="mp-info">
+    <summary aria-label="{{ rotulo }}"><span aria-hidden="true">i</span></summary>
+    <div class="mp-info-texto">{{ conteudo }}</div>
+</details>
+{%- endmacro %}
+{% macro grupo_info() -%}
+    {% set texto %}<b>A:</b> rede estadual paulista. <b>B:</b> outras redes públicas elegíveis e EJA. <b>C:</b> Etecs do Centro Paula Souza. <a href="{{ url_for('analises.jornada', _anchor='panel-provao') }}">Ver as regras completas</a>.{% endset %}
+    {{ info('O que são os grupos A, B e C?', texto) }}
+{%- endmacro %}

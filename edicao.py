@@ -1,3 +1,7 @@
+from calendar import Calendar, MONDAY
+from dataclasses import dataclass
+from datetime import date
+
 from flask import render_template
 
 from analises import analises
@@ -9,22 +13,106 @@ AREA_ESTUDANTE = PORTAL + "aluno"
 RETIFICACAO_2026 = ("https://stcdndev.blob.core.windows.net/lib/SEED2602/"
                     "SEED2602---RETIFICAO-DO-EDITAL-N-10_2026-de-04-de-agosto-0f622681333c4cacaafe443228b87469.pdf")
 
+MESES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho",
+         "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
+SEMANA = (("Seg", "segunda-feira"), ("Ter", "terça-feira"), ("Qua", "quarta-feira"),
+          ("Qui", "quinta-feira"), ("Sex", "sexta-feira"), ("Sáb", "sábado"), ("Dom", "domingo"))
+
+
+def data_curta(data):
+    return f"{data.day} {MESES[data.month - 1][:3]} {data.year}"
+
+
+def data_falada(data):
+    return f"{data.day} de {MESES[data.month - 1]} de {data.year}"
+
+
+@dataclass(frozen=True)
+class Evento:
+    ancora: str
+    inicio: date
+    titulo: str
+    texto: str
+    fim: date | None = None
+
+    @property
+    def data_inicial(self):
+        return data_curta(self.inicio)
+
+    @property
+    def data_final(self):
+        return data_curta(self.fim) if self.fim else ""
+
+    @property
+    def separador(self):
+        return " e " if self.fim and (self.fim - self.inicio).days == 1 else " a "
+
+    def ocorre_em(self, dia):
+        return self.inicio <= dia <= (self.fim or self.inicio)
+
+
 DATAS = (
-    ("2026-12-07", "7 dez 2026", "Gabarito, a partir das 20h (horário de Brasília)."),
-    ("2026-12-07", "7 e 8 dez 2026", "Prazo para contestar o gabarito."),
-    ("2026-12-14", "14 dez 2026", "Resposta aos recursos do gabarito."),
-    ("2027-01-07", "7 jan 2027", "Divulgação do desempenho no Seriado III. Recursos: 7 e 8 de janeiro."),
-    ("2027-01-18", "18 jan 2027", "Previsão do resultado final do Seriado III e da 1ª chamada para o primeiro semestre."),
-    ("2027-01-26", "26 jan 2027", "Previsão da 2ª chamada para o primeiro semestre."),
-    ("2027-02-02", "2 fev 2027", "Previsão da 3ª chamada para o primeiro semestre."),
-    ("2027-02-10", "10 a 14 fev 2027", "Escolha de uma opção para a lista de chamada, conforme as regras do edital."),
-    ("2027-03", "março 2027", "Previsão de abertura do portal de escolhas para o segundo semestre."),
-    ("2027-04", "abril 2027", "Previsão da chamada unificada para o segundo semestre."),
-    ("2027-05", "maio 2027", "Previsão dos resultados do Seriado I e II; recursos previstos para junho."),
+    Evento("gabarito", date(2026, 12, 7), "Gabarito",
+           "Disponível a partir das 20h, no horário de Brasília."),
+    Evento("recurso-gabarito", date(2026, 12, 7), "Recurso contra o gabarito",
+           "Prazo para contestar o gabarito.", date(2026, 12, 8)),
+    Evento("resposta-gabarito", date(2026, 12, 14), "Resultado dos recursos do gabarito",
+           "Divulgação da resposta aos recursos contra o gabarito."),
+    Evento("resultado-vunesp", date(2027, 1, 7), "Desempenho no Seriado III",
+           "Divulgação do desempenho. Consulte seu boletim na área do estudante."),
+    Evento("recurso-desempenho", date(2027, 1, 7), "Recurso contra o desempenho do Seriado III",
+           "Prazo para contestar o desempenho divulgado.", date(2027, 1, 8)),
+    Evento("listas-vunesp", date(2027, 1, 18), "Resultado final e 1ª chamada prevista",
+           "Previsão do resultado final do Seriado III e da 1ª chamada para o primeiro semestre."),
+    Evento("segunda-chamada", date(2027, 1, 26), "2ª chamada prevista",
+           "Previsão da 2ª chamada para o primeiro semestre."),
+    Evento("terceira-chamada", date(2027, 2, 2), "3ª chamada prevista",
+           "Previsão da 3ª chamada para o primeiro semestre."),
+    Evento("lista-de-chamada", date(2027, 2, 10), "Escolha para a lista de chamada",
+           "Escolha de uma opção para a lista de chamada, conforme as regras do edital.",
+           date(2027, 2, 14)),
 )
+
+SEM_DIA = (
+    ("2027-03", "Março de 2027", "Previsão de abertura do portal de escolhas para o segundo semestre."),
+    ("2027-04", "Abril de 2027", "Previsão da chamada unificada para o segundo semestre."),
+    ("2027-05", "Maio de 2027", "Previsão dos resultados do Seriado I e II."),
+    ("2027-06", "Junho de 2027", "Recursos previstos contra o desempenho no Seriado I e II."),
+)
+
+
+def calendario_mensal():
+    """Mantém a grade cronológica e marca todos os dias de cada intervalo."""
+    grupos = sorted({(e.inicio.year, e.inicio.month) for e in DATAS})
+    meses = []
+    for ano, mes in grupos:
+        grade = []
+        for semana in Calendar(firstweekday=MONDAY).monthdayscalendar(ano, mes):
+            linha = []
+            for numero in semana:
+                if not numero:
+                    linha.append(None)
+                    continue
+                dia = date(ano, mes, numero)
+                eventos = tuple(e for e in DATAS if e.ocorre_em(dia))
+                linha.append({"dia": dia, "eventos": eventos, "falada": data_falada(dia),
+                              "intervalo": any(e.fim for e in eventos)})
+            grade.append(linha)
+        meses.append({
+            "id": f"mes-{ano}-{mes:02d}",
+            "nome": f"{MESES[mes - 1].capitalize()} de {ano}",
+            "curto": f"{MESES[mes - 1][:3].capitalize()}/{str(ano)[-2:]}",
+            "grade": grade,
+            "eventos": tuple(e for e in DATAS if (e.inicio.year, e.inicio.month) == (ano, mes)),
+        })
+    return meses
 
 
 @analises.get("/provao-2026")
 def edicao_atual():
-    return render_template("edicao_atual.html", datas=DATAS, edital=EDITAL_2026, portal=PORTAL,
-                           retificacao=RETIFICACAO_2026, area=AREA_ESTUDANTE)
+    return render_template(
+        "edicao_atual.html", meses=calendario_mensal(), semana=SEMANA, sem_dia=SEM_DIA,
+        destaques=((DATAS[0], "Gabarito"), (DATAS[3], "Desempenho III"),
+                   (DATAS[5], "1ª chamada prevista")), edital=EDITAL_2026,
+        portal=PORTAL, retificacao=RETIFICACAO_2026, area=AREA_ESTUDANTE,
+    )

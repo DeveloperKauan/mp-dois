@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from 'caderno_macros.html' import colagem_tema %}
+{% from 'info_macros.html' import grupo_info with context %}
 {% from 'pesquisa_macros.html' import persistir, grafico, posicoes %}
 {% block titulo %}{{ {'desempenho':'Compare seus acertos','ofertas':'Cursos e vagas','chamadas':'Chamadas anteriores'}[aba] }}{% endblock %}
 {% block descricao %}{{ {'desempenho':'Compare seus acertos no Provão Paulista de 2023 a 2025. Veja quantas provas ficaram abaixo, acima ou empataram.', 'ofertas':'Veja vagas e escolhas por curso, campus e turno no Provão Paulista 2026, para ingresso em 2027.', 'chamadas':'Consulte convocações anteriores por curso, instituição, semestre e grupo. Prova de 2025, ingresso em 2026.'}[aba] }}{% endblock %}
@@ -13,8 +15,8 @@
 {% if aba == 'desempenho' %}
 <section class="painel painel-principal" id="desempenho">
     <div class="pergunta">
-    <h1 id="comparar">Compare seus acertos</h1>
-    <p class="abertura">Veja quantas provas ficaram abaixo, empataram ou ficaram acima da sua.</p>
+    <header class="painel-capa folha-caderno">{{ colagem_tema("estudo") }}<h1 id="comparar">Compare seus acertos</h1>
+    <p class="abertura">Veja quantas provas ficaram abaixo, empataram ou ficaram acima da sua.</p></header>
     <form action="{{ url_for('analises.painel') }}#resultado-acertos">
         <input type="hidden" name="aba" value="desempenho">
         {{ persistir(estado, ('ano','serie','acertos','materia','pontos')) }}
@@ -76,8 +78,8 @@
 {% elif aba == 'ofertas' %}
 <section class="painel painel-principal" id="ofertas">
     <div class="pergunta">
-    <h1>Cursos e vagas</h1>
-    <p class="abertura">Encontre seu curso por cidade, campus ou faculdade. Ofertas para o 1º semestre de 2027.</p>
+    <header class="painel-capa folha-caderno">{{ colagem_tema("curso") }}<h1>Cursos e vagas</h1>
+    <p class="abertura">Encontre seu curso por cidade, campus ou faculdade. Ofertas para o 1º semestre de 2027.</p></header>
     <form action="{{ url_for('analises.cursos') }}#resultado-ofertas">
         <input type="hidden" name="aba" value="ofertas">
         {{ persistir(estado, ('q','ordem','pagina')) }}
@@ -132,8 +134,8 @@
 {% else %}
 <section class="painel painel-principal" id="chamadas">
     <div class="pergunta">
-    <h1>Chamadas anteriores</h1>
-    <p class="abertura">Prova de 2025, para ingresso em 2026.</p>
+    <header class="painel-capa folha-caderno">{{ colagem_tema("estudo") }}<h1>Chamadas anteriores</h1>
+    <p class="abertura">Prova de 2025, para ingresso em 2026.</p></header>
     <form action="{{ url_for('analises.cursos') }}#resultado-chamadas">
         <input type="hidden" name="aba" value="chamadas">
         {{ persistir(estado, ('oferta','grupo','semestre','instituicao','codigo')) }}
@@ -144,7 +146,7 @@
         <label class="query-principal">Curso, instituição ou código<input type="search" name="oferta" maxlength="160" value="{{ consulta }}" placeholder="Ex.: USP 55071/4"></label>
         {% endif %}
         <label>Semestre de ingresso<select name="semestre"><option value="">Todos</option>{% for s in ['1','2'] %}<option value="{{ s }}" {{ 'selected' if s==semestre }}>{{ s }}º semestre</option>{% endfor %}</select></label>
-        <label>Grupo<select name="grupo"><option value="">Todos</option>{% for g in ['A','B','C'] %}<option {{ 'selected' if g==grupo_chamada }}>{{ g }}</option>{% endfor %}</select></label>
+        <div class="filtro-grupo"><label>Grupo<select name="grupo"><option value="">Todos</option>{% for g in ['A','B','C'] %}<option {{ 'selected' if g==grupo_chamada }}>{{ g }}</option>{% endfor %}</select></label>{{ grupo_info() }}</div>
         <button>Buscar nas listas</button>
     </form>
     </div>

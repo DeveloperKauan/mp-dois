@@ -1,9 +1,10 @@
 from functools import lru_cache
 from hashlib import sha256
 
-from flask import abort, current_app, render_template
+from flask import abort, current_app, make_response, render_template, request, url_for
 
 from analises import analises, estado_view, indice_chamadas, ler, texto
+from retorno import conferir_curso, referencias_boletim, texto_faixa
 
 def identidade(o):
     return tuple(o[k] for k in ("local", "campus", "curso", "turno"))
@@ -28,7 +29,7 @@ analises.add_app_template_filter(identificador, "id_oferta")
 def codigo_do_relato():
     return {(o["local"],curso_completo(o)):codigo for codigo,o in catalogo().items()}
 
-@analises.get("/ofertas/2026/<codigo>")
+@analises.route("/ofertas/2026/<codigo>", methods=("GET", "POST"))
 def ficha(codigo):
     o = catalogo().get(codigo)
     if o is None:
@@ -37,10 +38,23 @@ def ficha(codigo):
     item = indice_chamadas().get((vinculo["semestre"], vinculo["instituicao"], vinculo["codigo"])) if vinculo else None
     current_app.logger.info("evento=ficha_aberta historico=%s", bool(item))
     estado = estado_view(codigo=texto("codigo_chamada", 24))
-    escolhas_faixa = ler("notas_relatadas_faixas.json")["calculo_estimativas"]["faixas"]
+    notas = ler("notas_relatadas_faixas.json")
+    escolhas_faixa = notas["calculo_estimativas"]["faixas"]
     faixa_id = texto("faixa_simulada", 12)
     faixa_simulada = next((f for f in escolhas_faixa if faixa_id == f'{f["de"]}-{f["ate"]}'), None)
-    return render_template("ficha.html", o=o, codigo=codigo, vinculo=vinculo, faixa_simulada=faixa_simulada,
-                           linhas=sorted(item[2].items()) if item else [],
-                           fonte=ler("ofertas.json")["fonte"], estado=estado,
-                           auditoria_notas=ler("relatos_auditoria.json"))
+    devolutiva = conferir_curso(o, request.form, notas) if request.method == "POST" else None
+    acao_estado = {k: v for k, v in estado.items() if k != "codigo"}
+    if estado.get("codigo"):
+        acao_estado["codigo_chamada"] = estado["codigo"]
+    acao_retorno = url_for("analises.ficha", codigo=codigo, _anchor="meu-resultado", **acao_estado)
+    pagina = render_template("ficha.html", o=o, codigo=codigo, vinculo=vinculo, faixa_simulada=faixa_simulada,
+                             linhas=sorted(item[2].items()) if item else [],
+                             rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,
+                             estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno,
+                             referencias=referencias_boletim(notas["boletim_relatos"]))
+    if request.method == "POST":
+        resposta = make_response(pagina)
+        resposta.headers["Cache-Control"] = "private, no-store"
+        resposta.headers["X-Robots-Tag"] = "noindex"
+        return resposta
+    return pagina
