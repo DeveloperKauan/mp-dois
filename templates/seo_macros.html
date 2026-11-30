@@ -1,0 +1,12 @@
+{% macro metadados(titulo, descricao, canonica, tipo='website') -%}
+<link rel="canonical" href="{{ canonica }}">
+<meta property="og:type" content="{{ tipo }}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Meu Provão">
+<meta property="og:title" content="{{ titulo }}">
+<meta property="og:description" content="{{ descricao }}">
+<meta property="og:url" content="{{ canonica }}">
+<meta property="og:image" content="{{ url_publica('static',filename='logo.png') }}">
+<meta property="og:image:alt" content="Meu Provão">
+<meta name="twitter:card" content="summary">
+{%- endmacro %}

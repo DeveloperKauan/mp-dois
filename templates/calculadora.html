@@ -1,19 +1,59 @@
-{% extends "base_pesquisa.html" %}{% block painel %}
-<main class="research-main"><header class="research-hero"><h1>Calculadora do Provão</h1><p>Já fez as três provas? Veja uma estimativa da sua nota. Ainda está no 1º ou 2º ano? Veja como alunos com acertos parecidos foram no ano seguinte.</p></header>
-<nav class="research-tabs" aria-label="O que calcular"><a href="/calculadora" {% if modo=='final' %}aria-current="page"{% endif %}>Minha nota final</a><a href="/calculadora?modo=proxima" {% if modo=='proxima' %}aria-current="page"{% endif %}>Minha próxima prova</a></nav>
-<section><h2>{{ 'Quantas questões você acertou?' if modo=='final' else 'Como pode ser o próximo ano?' }}</h2>
-<form method="get" action="/calculadora#resultado"><input type="hidden" name="modo" value="{{ modo }}"><input type="hidden" name="calcular" value="1">
+{% extends "base_pesquisa.html" %}
+{% block titulo %}Calculadora do Provão{% endblock %}
+{% block descricao %}Entenda os pesos do Provão Paulista 2026 e por que acertos não são nota oficial. Consulte cenários históricos sem promessa de aprovação.{% endblock %}
+{% block painel %}
+<main id="conteudo" class="research-main">
+<nav class="research-tabs" aria-label="O que calcular">
+{% for id, nome in [('oficial','Nota de 2026'),('proxima','Próxima prova'),('final','Estimativa de 2025')] %}
+    <a href="{{ url_for('analises.calculadora', modo=id) }}" {% if modo==id %}aria-current="page"{% endif %}>{{ nome }}</a>
+{% endfor %}
+</nav>
+<section>
+{% if modo == 'oficial' %}
+<h1>Entenda sua nota de 2026</h1>
+<p class="abertura">Somar os acertos não dá a nota oficial. A Vunesp padroniza as pontuações e a terceira prova tem pesos diferentes conforme o curso.</p>
+<p><a class="botao" href="{{ portal }}">Acessar a área do estudante</a></p>
+<h2>O que entra na nota?</h2>
+<p>Para quem terminou o Ensino Médio regular de três anos em 2026, o edital prevê:</p>
+<table><thead><tr><th scope="col">Prova</th><th scope="col">Peso</th></tr></thead><tbody>
+<tr><th scope="row">1ª série (2024)</th><td>25%</td></tr><tr><th scope="row">2ª série (2025)</th><td>25%</td></tr>
+<tr><th scope="row">3ª série (2026)</th><td>30%</td></tr><tr><th scope="row">Redação (2026)</th><td>20%</td></tr></tbody></table>
+<p class="nota">EJA e Ensino Médio de quatro anos podem ter regras diferentes. <a href="{{ edital }}">Consulte a seção 13 e o Anexo V do edital</a>.</p>
+<p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver datas da edição 2026</a><a href="{{ url_for('analises.painel',aba='desempenho') }}">Comparar com provas anteriores</a></p>
+{% else %}
+<h1>{{ 'Estimativa histórica de nota' if modo=='final' else 'Como pode ser a próxima prova?' }}</h1>
 {% if modo=='final' %}
-{% for k,n in [('p1','1º ano'),('p2','2º ano'),('p3','3º ano')] %}<label>Acertos no {{ n }}<input required type="number" min="0" max="90" name="{{ k }}" value="{{ request.args.get(k,'') }}"></label>{% endfor %}
-<label>Redação (0 a 20)<input required inputmode="decimal" name="red" placeholder="Ex.: 16,5" value="{{ request.args.get('red','') }}"></label>
-{% else %}<label>Prova que você já fez<select name="serie"><option value="1">1º ano</option><option value="2" {{ 'selected' if serie=='2' }}>2º ano</option></select></label><label>Meus acertos<input required type="number" min="0" max="90" name="acertos" value="{{ request.args.get('acertos','') }}"></label>{% endif %}
-<button>{{ 'Calcular minha nota' if modo=='final' else 'Ver previsão' }}</button></form>
-<div id="resultado" aria-live="polite">{% if erro %}<p role="alert">{{ erro }}</p>{% elif resultado %}
-{% if modo=='final' %}<p class="result">Sua nota estimada é <strong>{{ resultado.total|br(1) }} de 100</strong>. A nota oficial aparece no boletim. Ela pode mudar conforme a área das questões que você acertou.</p>
-<details><summary>Como chegamos a esse número?</summary><p>Somamos a parte de cada prova e da redação. Neste cálculo, cada uma contribuiu com {{ resultado.parcelas|map('br',1)|join(' + ') }} pontos. Você pode mudar um valor acima e calcular de novo.</p></details>
-{% else %}{% set f=resultado.faixa %}<p class="result">Entre os alunos que acertaram de {{ resultado.inicio }} a {{ resultado.fim }} questões no {{ serie }}º ano, a mediana na prova seguinte foi <strong>{{ f.mediana }} acertos</strong>. Isso quer dizer que pelo menos metade acertou essa quantidade ou mais, e pelo menos metade acertou essa quantidade ou menos.</p><p>Em 2024, a faixa central foi de <strong>{{ f.p10 }} a {{ f.p90 }} acertos</strong>. Conferimos essa previsão com quem acertou exatamente {{ resultado.acertos }} questões no ano anterior. Na prova de 2025, cerca de <strong>{{ f.cobertura|round|int }} em cada 100</strong> ficaram dentro dela. Os demais ficaram acima ou abaixo.</p>
-<details><summary>Quem entrou nessa comparação?</summary><p>Usamos {{ f.n_treino|br }} pares de provas de 2023 e 2024 para montar a faixa entre os percentis 10 e 90. Depois conferimos {{ f.n_teste|br }} pares de 2024 e 2025. Incluímos quem apareceu uma única vez em cada base após os filtros e avançou uma série. A dificuldade da prova muda de ano para ano. Por isso, mostramos quantas vezes a faixa funcionou na edição seguinte.</p></details>{% endif %}
-<p><a href="{{ url_for('analises.painel', aba='desempenho',serie='EM-'+(serie if modo=='proxima' else '3')+'ª série',acertos=resultado.acertos) }}">Comparar meus acertos com a prova de 2025</a></p>{% endif %}</div></section>
-{% if modo=='final' %}<section><h2>Quanto essa conta costuma errar?</h2><p>Testamos com as notas enviadas por aprovados. Nos {{ modelo.segundo_semestre.n }} relatos completos do segundo semestre, a estimativa ficou, em média, a <b>{{ modelo.segundo_semestre.mae|br(1) }} ponto</b> da nota informada. Contamos tanto os erros para cima quanto os erros para baixo. O grupo é pequeno. Seu erro pode ser maior.</p>
-<details><summary>Ver dados e método</summary><p>Dos 173 relatos com nota, 126 tinham todas as informações necessárias. No primeiro semestre, comparamos a fórmula com outro modelo em 118 relatos, deixando de fora da preparação um curso e universidade por vez. A melhora foi de 0,01 ponto. Mantivemos os pesos 15, 25, 35 e 25. Os oito relatos do segundo semestre ficaram separados até o teste final. A amostra reúne pessoas aprovadas que decidiram responder.</p><a href="/static/pesquisa/nota_comunidade.json">Baixar resultados do teste</a> · <a href="/visualizador_pdf">Consultar regras da edição</a></details></section>{% endif %}
-</main>{% endblock %}
+<p class="abertura">Para a prova de 2025, com ingresso em 2026. A estimativa vem de relatos de aprovados; ela não é a fórmula do edital e não vale para a prova de 2026.</p>
+{% else %}
+<p class="abertura">Veja como alunos com acertos parecidos foram no ano seguinte. Use a faixa como referência para estudar, sem tratar o número como meta ou garantia.</p>
+{% endif %}
+<form method="get" action="{{ url_for('analises.calculadora') }}#resultado">
+<input type="hidden" name="modo" value="{{ modo }}"><input type="hidden" name="calcular" value="1">
+{% if modo=='final' %}
+{% for k,n in [('p1','1ª série'),('p2','2ª série'),('p3','3ª série')] %}<label>Acertos na {{ n }}<input required type="number" inputmode="numeric" min="0" max="90" name="{{ k }}" value="{{ request.args.get(k,'')[:8] }}"></label>{% endfor %}
+<label>Redação (0 a 20)<input required inputmode="decimal" maxlength="8" name="red" placeholder="Ex.: 16,5" value="{{ request.args.get('red','')[:8] }}"></label>
+{% else %}
+<label>Prova que você já fez<select name="serie"><option value="1">1ª série</option><option value="2" {{ 'selected' if serie=='2' }}>2ª série</option></select></label>
+<label>Acertos de 0 a 90<input required type="number" inputmode="numeric" min="0" max="90" name="acertos" value="{{ request.args.get('acertos','')[:8] }}"></label>
+{% endif %}
+<button>{{ 'Calcular estimativa de 2025' if modo=='final' else 'Ver o que aconteceu' }}</button>
+</form>
+<div id="resultado">
+{% if erro %}<p class="aviso" role="alert">{{ erro }}</p>{% elif resultado %}
+{% if modo=='final' %}
+<p class="result">Estimativa histórica: <strong>{{ resultado.total|br(1) }} de 100</strong>. Para sua nota oficial, consulte o boletim.</p>
+<details><summary>Como fizemos a conta?</summary><p>As três provas contribuíram com {{ resultado.parcelas[:3]|map('br',1)|join(' + ') }} pontos. A redação contribuiu com {{ resultado.parcelas[3]|br(1) }}.</p></details>
+{% else %}{% set f=resultado.faixa %}
+<p class="result"><strong>{{ f.p10 }} a {{ f.p90 }} acertos</strong> foi a faixa do meio na prova de 2024 para quem tinha de {{ resultado.inicio }} a {{ resultado.fim }} no ano anterior. A mediana foi {{ f.mediana }}.</p>
+<p>Testamos essa faixa em 2025 com quem fez exatamente {{ resultado.acertos }} acertos na prova anterior. Cerca de <strong>{{ f.cobertura|round|int }} em cada 100</strong> ficaram dentro dela. Os demais ficaram acima ou abaixo.</p>
+<details><summary>Quem entrou nessa comparação?</summary><p>Usamos {{ f.n_treino|br }} pares de provas de 2023 e 2024 para montar a faixa entre os percentis 10 e 90. Depois conferimos {{ f.n_teste|br }} pares de 2024 e 2025. Incluímos quem apareceu uma única vez por edição após os filtros e avançou uma série. A dificuldade muda entre anos, por isso a faixa de 2024 pode não cobrir a mesma proporção em outra edição.</p></details>
+{% endif %}
+<p><a href="{{ url_for('analises.painel', aba='desempenho',serie='EM-'+(serie if modo=='proxima' else '3')+'ª série',acertos=resultado.acertos) }}">Comparar meus acertos com a prova de 2025</a></p>
+{% endif %}
+</div>
+{% endif %}
+</section>
+{% if modo=='final' %}<section><h2>Quanto a estimativa errou?</h2><p>Nos {{ modelo.segundo_semestre.n }} relatos completos separados para teste, a estimativa ficou, em média, a <strong>{{ modelo.segundo_semestre.mae|br(2) }} ponto</strong> da nota informada. A amostra é pequena e reúne só aprovados que decidiram responder. Na sua prova, a diferença pode ser maior.</p>
+<details><summary>Ver dados e método</summary><p>Dos 173 relatos com nota, 126 permitiram refazer a conta. Comparamos fórmulas em 118 relatos do primeiro semestre e reservamos os oito do segundo para o teste. A fórmula testada usa 15%, 25%, 35% e 25%; esses pesos não são os do edital.</p><a href="{{ url_for('static',filename='pesquisa/nota_comunidade.json') }}">Baixar resultados do teste</a></details></section>{% endif %}
+</main>
+{% endblock %}

@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Acesse o edital oficial do Provão Paulista Seriado 2025 com datas, regras e critérios de avaliação.">
-    <title>Edital do Provão - MEUPROVAO</title>
-    <link rel="icon" href="{{ url_for('static', filename='logo2.png') }}" type="image/png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <meta name="description" content="Acesse o edital e a retificação do Provão Paulista Seriado 2026. Veja também os documentos de 2025.">
+    <title>Edital do Provão Paulista | Meu Provão</title>
+    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        .edital-documentos h2 { line-height: 1.2; margin-bottom: .55rem; }
+        .edital-documentos a { display: inline-flex; align-items: center; min-height: 44px; color: #8a0b0b; }
+    </style>
 </head>
 <body class="app-shell edital-os">
 
@@ -27,7 +28,7 @@
                 <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
                 <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
                 <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
+                <a href="{{ url_for('analises.edicao_atual') }}"   class="nav-button primary-nav">Datas do Provão</a>
             </div>
 
                         <nav class="mobile-nav">
@@ -36,7 +37,7 @@
                 <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
                 <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
                 <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
+                <a href="{{ url_for('analises.edicao_atual') }}"   class="nav-button">Datas do Provão</a>
             </nav>
         </div>
     </header>
@@ -45,58 +46,36 @@
     <nav class="action-hub" aria-label="Ações principais">
         <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
         <a href="{{ url_for('vestibulares_page') }}"><span class="hub-icon">§</span><span>Guias</span></a>
-        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
+        <a href="{{ url_for('analises.edicao_atual') }}"><span>Datas</span></a>
         <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
     </nav>
 
-    <div class="main-container">
+    <main class="main-container">
         <section class="app-hero">
             <div class="hero-copy">
-                <p class="page-kicker">Documento oficial</p>
-                <h1>Edital do Provão Paulista.</h1>
-                <p>Consulte regras, datas, critérios e informações oficiais sem sair da plataforma.</p>
+                <h1>Edital do Provão Paulista</h1>
             </div>
         </section>
-        <div class="pdf-viewer-container card-style">
-            <h2>Regras por edição</h2><p><a href="https://www.vunesp.com.br/SEED2602">Edição de 2026 · documentos oficiais</a> · <a href="https://www.vunesp.com.br/SEED2503">Edição de 2025 · documentos oficiais</a></p><h3>Arquivo do edital de 2025</h3>
-            <p style="text-align: center; margin-bottom: 20px;">Visualize o documento oficial abaixo. Utilize os controles do navegador para navegar, dar zoom ou baixar o arquivo.</p>
-            
-            <iframe
-                src="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}"
-                title="Visualizador do Edital do Provão Paulista Seriado 2025"
-                style="width:100%; height:82vh; min-height:520px; border:none; border-radius:16px; display:block;">
-            </iframe>
-            <p style="text-align:center; margin-top:14px; font-size:0.88rem; color:#666;">
-                Não consegue visualizar? 
-                <a href="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}" 
-                   target="_blank" style="color:#8A0B0B; font-weight:700;">Abrir em nova aba →</a>
-            </p>
-        </div>
-    </div>
+        <section class="edital-documentos card-style" aria-labelledby="edicao-2026">
+            <h2 id="edicao-2026">Prova de 2026: ingresso em 2027</h2>
+            <p>Leia o edital junto com a retificação, que altera parte das regras.</p>
+            <p><a href="https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf" type="application/pdf">Edital de 2026 (PDF)</a></p>
+            <p><a href="https://stcdndev.blob.core.windows.net/lib/SEED2602/SEED2602---RETIFICAO-DO-EDITAL-N-10_2026-de-04-de-agosto-0f622681333c4cacaafe443228b87469.pdf" type="application/pdf">Retificação do edital de 2026 (PDF)</a></p>
+            <p><a href="https://www.vunesp.com.br/SEED2602">Todos os documentos de 2026 na Vunesp</a></p>
+        </section>
+        <section class="edital-documentos card-style" aria-labelledby="edicao-2025">
+            <h2 id="edicao-2025">Prova de 2025: ingresso em 2026</h2>
+            <p><a href="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}" type="application/pdf">Arquivo do edital de 2025 (PDF, 9,6 MB)</a></p>
+            <p><a href="https://www.vunesp.com.br/SEED2503">Todos os documentos de 2025 na Vunesp</a></p>
+        </section>
+    </main>
 
     <footer class="footer">
         <div class="footer-inner">
             <div class="footer-section">
-                <h3>Grupo de Apoio</h3>
-                <p>Entre no grupo do WhatsApp e tire suas dúvidas com outros candidatos!</p>
-                <a class="group-link nav-button" href="https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS" target="_blank">Entrar no Grupo</a>
+                <h3>Apoio ao estudante</h3>
+                <p><a href="{{ url_for('links_page') }}">Ver materiais e canais do Meu Provão</a></p>
             </div>
-            
-            <div class="footer-section">
-                <h3>Contato</h3>
-                <div class="contact-container">
-                    <div class="contact-box">
-                        <p><strong>Kauan Yuri</strong></p>
-                        <p><a href="https://wa.me/5516994297281" target="_blank">16 99429-7281</a></p>
-                        <p><a href="https://www.instagram.com/dev.kauan" target="_blank">@dev.kauan</a></p>
-                    </div>
-                    <div class="contact-box">
-                        <p><strong>Atualizar AA</strong></p>
-                        <p><a href="https://wa.me/5516992145809" target="_blank">Atualizar</a></p>
-                        <p><a href="https://www.instagram.com/felipe.prazeresz" target="_blank">@Lorem Ipsum</a></p>
-                    </div>
-                </div>      
-            </div>          
         </div>
         <div class="footer-bottom">
             <p>&copy; 2026 MEUPROVAO. Todos os direitos reservados.</p>

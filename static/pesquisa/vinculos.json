@@ -748,6 +748,18 @@
     "descricao": "engenharia florestal - integral - faculdade de ciencias agronomicas - botucatu"
   },
   {
+    "local": "USP · São Carlos",
+    "campus": "USP São Carlos",
+    "curso": "Ciência de Dados (Bacharelado)",
+    "turno": "Integral · ICMC",
+    "instituicao": "USP",
+    "codigo": "55090/0",
+    "semestre": "1",
+    "ingresso": 2026,
+    "descricao": "ciencia de dados (bacharelado) - integral - instituto de ciencias matematicas e de computacao",
+    "fonte_identidade": "https://midiasstoragesec.blob.core.windows.net/001/2025/08/edital-004-provo-paulista-seriado-sum.pdf"
+  },
+  {
     "local": "UNESP · Botucatu",
     "campus": "Instituto de Biociências do câmpus de Botucatu",
     "curso": "Ciências Biológicas - Licenciatura",
@@ -966,6 +978,18 @@
     "semestre": "1",
     "ingresso": 2026,
     "descricao": "pedagogia - licenciatura - vespertino - faculdade de ciencias e tecnologia - presidente prudente"
+  },
+  {
+    "local": "USP · São Carlos",
+    "campus": "USP São Carlos",
+    "curso": "Estatística e Ciência de Dados (Bacharelado)",
+    "turno": "Noturno · ICMC",
+    "instituicao": "USP",
+    "codigo": "55071/4",
+    "semestre": "1",
+    "ingresso": 2026,
+    "descricao": "estatistica e ciencia de dados (bacharelado) - noturno - instituto de ciencias matematicas e de computacao",
+    "fonte_identidade": "https://midiasstoragesec.blob.core.windows.net/001/2025/08/edital-004-provo-paulista-seriado-sum.pdf"
   },
   {
     "local": "UNESP · Marília",

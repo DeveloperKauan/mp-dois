@@ -370,7 +370,7 @@
                 <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
                 <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
                 <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button primary-nav">Enviar Nota</a>
+                <a href="{{ url_for('analises.edicao_atual') }}"   class="nav-button primary-nav">Datas do Provão</a>
             </div>
                                     <nav class="mobile-nav">
                 <a href="{{ url_for('index_page') }}"        class="nav-button">Buscar</a>
@@ -378,7 +378,7 @@
                 <a href="{{ url_for('blog_page') }}"         class="nav-button">Blog</a>
                 <a href="{{ url_for('sobre_page') }}"        class="nav-button">Sobre</a>
                 <a href="{{ url_for('links_page') }}"        class="nav-button">Links Úteis</a>
-                <a href="{{ url_for('formulario_page') }}"   class="nav-button">Enviar Nota</a>
+                <a href="{{ url_for('analises.edicao_atual') }}"   class="nav-button">Datas do Provão</a>
             </nav>
         </div>
     </header>
@@ -387,7 +387,7 @@
     <nav class="action-hub" aria-label="Ações principais">
         <a href="{{ url_for('index_page') }}"><span class="hub-icon">⌕</span><span>Buscar</span></a>
         <a href="{{ url_for('vestibulares_page') }}" class="hub-primary"><span class="hub-icon">§</span><span>Guias</span></a>
-        <a href="{{ url_for('formulario_page') }}"><span class="hub-icon">＋</span><span>Enviar</span></a>
+        <a href="{{ url_for('analises.edicao_atual') }}"><span>Datas</span></a>
         <a href="{{ url_for('links_page') }}"><span class="hub-icon">?</span><span>Apoio</span></a>
     </nav>
 
@@ -418,116 +418,35 @@
     ════════════════════════════════════════ -->
     <div class="vest-panel active" id="panel-provao">
         <div class="vest-main fade-in">
-            <div class="vest-badge badge-provao">🏆 Exclusivo SP</div>
             <h2>Provão Paulista Seriado</h2>
-            <p class="vest-subtitle">Aplicado pela VUNESP | Acesso a FATEC, UNESP, UNICAMP e USP</p>
-            <p class="vest-intro">
-                O <strong>Provão Paulista Seriado</strong> é um vestibular aplicado pela VUNESP que avalia
-                estudantes ao longo dos três anos do ensino médio. As provas acontecem no 1º, 2º e 3º anos,
-                e a pontuação final é uma média ponderada dos três anos — o que significa que você pode se
-                preparar e melhorar a nota a cada edição. O processo dá acesso às principais universidades
-                públicas do Estado de São Paulo.
-            </p>
+            <p class="vest-intro">O Provão permite disputar vagas nas Fatecs, na Unesp, na Unicamp, na Univesp e na USP. O calendário e as regras abaixo são da prova de 2026, para ingresso em 2027.</p>
 
-            <div class="info-grid">
-                <div class="info-card">
-                    <span class="info-card-icon">🏫</span>
-                    <h4>Instituições</h4>
-                    <p>FATEC, UNESP, UNICAMP e <strong>USP</strong> — as maiores universidades públicas de SP</p>
-                </div>
-                <div class="info-card">
-                    <span class="info-card-icon">📅</span>
-                    <h4>Frequência</h4>
-                    <p>Anual — prova aplicada <strong>uma vez por ano</strong> durante os três anos do EM</p>
-                </div>
-                <div class="info-card">
-                    <span class="info-card-icon">⚖️</span>
-                    <h4>Ponderação</h4>
-                    <p><strong>1º ano: 15% | 2º ano: 35% | 3º ano: 50%</strong> da nota final</p>
-                </div>
-                <div class="info-card">
-                    <span class="info-card-icon">🗓️</span>
-                    <h4>Chamadas</h4>
-                    <p>Resultados em <strong>chamadas regulares</strong> e listas de espera ao longo do ano</p>
-                </div>
+            <div class="vest-cta">
+                <h3>Provão 2026</h3>
+                <a href="{{ url_for('analises.edicao_atual') }}">Datas do gabarito e das chamadas</a> ·
+                <a href="{{ url_for('analises.calculadora') }}">Como a nota é calculada</a>
             </div>
 
             <div class="cotas-section">
-                <h3>Sistema de Cotas (L1–L4)</h3>
-                <table class="cotas-table">
-                    <thead>
-                        <tr>
-                            <th>Cota</th>
-                            <th>Quem pode usar</th>
-                            <th>Requisitos adicionais</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><span class="cota-pill">L1</span></td>
-                            <td>Escola pública + renda familiar ≤ 1,5 salário mínimo per capita + PPI</td>
-                            <td>Autodeclaração étnico-racial</td>
-                        </tr>
-                        <tr>
-                            <td><span class="cota-pill">L2</span></td>
-                            <td>Escola pública + renda familiar ≤ 1,5 salário mínimo per capita</td>
-                            <td>Comprovante de renda</td>
-                        </tr>
-                        <tr>
-                            <td><span class="cota-pill">L3</span></td>
-                            <td>Escola pública + PPI (Preto, Pardo ou Indígena)</td>
-                            <td>Autodeclaração + heteroidentificação</td>
-                        </tr>
-                        <tr>
-                            <td><span class="cota-pill">L4</span></td>
-                            <td>Escola pública (ampla concorrência dentro das cotas)</td>
-                            <td>Comprovante de escolaridade pública</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="cotas-section">
-                <h3>Grupos de Pontuação</h3>
-                <table class="cotas-table">
-                    <thead>
-                        <tr>
-                            <th>Grupo</th>
-                            <th>Perfil</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Grupo A</strong></td>
-                            <td>Estudante que faz as provas nos anos previstos (1º, 2º e 3º EM)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Grupo B</strong></td>
-                            <td>Estudante que perdeu uma prova ou ingressou no programa depois</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Grupo C</strong></td>
-                            <td>Formado — prestou todas as provas possíveis, aguarda chamada</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <h3>Quem está em cada grupo?</h3>
+                <dl>
+                    <dt><strong>Grupo A</strong></dt>
+                    <dd>Estudantes da rede estadual sob gestão da Secretaria da Educação de São Paulo.</dd>
+                    <dt><strong>Grupo B</strong></dt>
+                    <dd>Inclui redes municipais de SP, escolas públicas ligadas às universidades estaduais, redes federais ou de outros estados e concluintes de EJA.</dd>
+                    <dt><strong>Grupo C</strong></dt>
+                    <dd>Estudantes das Etecs do Centro Paula Souza.</dd>
+                </dl>
+                <p>A reserva para pessoas pretas, pardas e indígenas (PPI) segue as regras de cada instituição. Confirme as exigências e a distribuição de vagas no <a href="{{ edital_provao }}#page=8">edital, seções 4 e 5</a>, e na <a href="{{ retificacao_provao }}">retificação dos anexos de vagas</a>.</p>
             </div>
 
             <div class="tips-box">
-                <h3>💡 Dicas do Meu Provão</h3>
+                <h3>Use os dados para se orientar</h3>
                 <ul>
-                    <li>Use nossa plataforma para ver notas informadas por aprovados de quem foi aprovado — dados de 2025 e 2026 disponíveis</li>
-                    <li>O 3º ano vale 50% — priorize-o, mas não negligencie o 2º (35%)</li>
-                    <li>Cotas são cumulativas: use a mais específica para você — maior chance de aprovação</li>
-                    <li>Listas de espera são reais: muitos alunos entram na 2ª ou 3ª chamada</li>
-                    <li>Guarde todos os documentos de comprovação de renda e escolaridade pública desde o 1º ano</li>
+                    <li><a href="{{ url_for('analises.painel', aba='ofertas') }}">Cursos e vagas</a>: veja quantas escolhas cada oferta recebeu.</li>
+                    <li><a href="{{ url_for('analises.painel', aba='chamadas') }}">Chamadas anteriores</a>: veja as convocações da edição passada.</li>
+                    <li><a href="{{ url_for('analises.painel') }}">Meus acertos</a>: veja quantas provas ficaram abaixo, acima ou empataram.</li>
                 </ul>
-            </div>
-
-            <div class="vest-cta">
-                <h3>Veja as notas informadas por aprovados</h3>
-                <p>Dados coletados de aprovados reais em 2025 e 2026</p>
-                <a href="{{ url_for('index_page') }}">Buscar relatos de aprovados →</a> · <a href="/analises?aba=ofertas">Comparar ofertas de curso</a>
             </div>
         </div>
     </div>
@@ -730,8 +649,8 @@
 
             <div class="vest-cta">
                 <h3>Monitoria gratuita de redação</h3>
-                <p>Nossos monitores corrigem redações do ENEM — entre no grupo!</p>
-                <a href="https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS" target="_blank">Entrar no WhatsApp →</a>
+                <p>Consulte os canais do projeto para entender como funciona a monitoria.</p>
+                <a href="{{ url_for('links_page') }}">Ver canais e materiais</a>
             </div>
         </div>
     </div>
@@ -740,24 +659,8 @@
     <footer class="footer">
         <div class="footer-inner">
             <div class="footer-section">
-                <h3>Grupo de Apoio</h3>
-                <p>Entre no grupo do WhatsApp e tire suas dúvidas com outros candidatos!</p>
-                <a class="group-link nav-button" href="https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS" target="_blank">Entrar no Grupo</a>
-            </div>
-            <div class="footer-section">
-                <h3>Contato</h3>
-                <div class="contact-container">
-                    <div class="contact-box">
-                        <p><strong>Kauan Yuri</strong></p>
-                        <p><a href="https://wa.me/5516994297281" target="_blank">16 99429-7281</a></p>
-                        <p><a href="https://www.instagram.com/dev.kauan" target="_blank">@dev.kauan</a></p>
-                    </div>
-                    <div class="contact-box">
-                        <p><strong>Felipe Galvão</strong></p>
-                        <p><a href="https://wa.me/5516992145809" target="_blank">16 99214-5809</a></p>
-                        <p><a href="https://www.instagram.com/felipe.prazeresz" target="_blank">@felipe.prazeresz</a></p>
-                    </div>
-                </div>
+                <h3>Apoio ao estudante</h3>
+                <p><a href="{{ url_for('links_page') }}">Ver materiais e canais do Meu Provão</a></p>
             </div>
         </div>
         <div class="footer-bottom">
