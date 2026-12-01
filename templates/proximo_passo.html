@@ -15,7 +15,7 @@
 {% set recorte = {'ano': prova.ano, 'serie': prova.serie} if prova and destino in ('analises.painel','analises.cursos','analises.calculadora') else {} %}
 <nav class="mp-continuar" aria-label="Continuar no Meu Provão">
     <div class="mp-miolo">
-        <a href="{{ url_for('analises.cursos', aba='chamadas', **recorte) if destino == 'analises.listas' else url_for(destino, secao="edital") if ancora=="#edital" else url_for(destino, **recorte) }}{{ ancora }}">{{ rotulo }}</a>
+        <a href="{{ url_for('analises.cursos', aba='chamadas', **recorte) if destino == 'analises.listas' else url_for('analises.estudar_material', material='edital') if ancora=="#edital" else url_for(destino, **recorte) }}{{ ancora }}">{{ rotulo }}</a>
         {% if destino != 'analises.jornada' and atual != 'analises.jornada' %}<a class="mp-ver-trilha" href="{{ url_for('analises.jornada') }}">Ver todas as etapas</a>{% endif %}
     </div>
 </nav>

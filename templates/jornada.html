@@ -1,46 +1,79 @@
 {% extends "base_pesquisa.html" %}
-{% from "caderno_macros.html" import colagem_tema %}
-{% block titulo %}Guia do Provão Paulista: da prova à matrícula{% endblock %}
-{% block descricao %}Treine com cadernos e gabaritos, entenda a redação e o edital e acompanhe o ingresso na faculdade.{% endblock %}
+{% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
+{% block titulo %}Estudar para o Provão Paulista: provas e redação{% endblock %}
+{% block descricao %}Monte seu treino com provas oficiais por série, pratique redação e entenda as regras do Provão Paulista.{% endblock %}
 {% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
 {% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main estudo guia">
-    <header class="mp-cartaz">
+<main tabindex="-1" id="conteudo" class="research-main estudo mesa-estudo">
+    <header class="mesa-abertura">
         <div>
-            <h1>Da prova à matrícula</h1>
-            <p>{{ 'Escolha sua série e comece pela prova. Não precisa de cadastro.' if not secao or secao == 'estudos' else 'Provas, redação e regras do Provão Paulista.' }}</p>
+            <h1>Estudar para o Provão</h1>
+            <p>Abra o caderno da sua série, corrija com o gabarito e descubra o que vale revisar. No terceiro ano, treine a redação também.</p>
         </div>
         {{ colagem_tema("estudo") }}
     </header>
 
-    <nav id="menu-estudo" tabindex="-1" class="mp-indice" aria-label="Escolha o que estudar">
-        {% for sec, nome in [('estudos','Provas por série'),('redacao','Redação'),('vestibulares','Vestibulares'),('leituras','Leituras'),('edital','Editais'),('apoio','Apoio')] %}
-        <a href="{{ url_for('analises.jornada', secao=sec, _anchor=secoes[sec][0]) }}"{% if (secao or 'estudos') == sec %} aria-current="page"{% endif %}>{{ nome }}</a>
-        {% endfor %}
-    </nav>
-    {% set principal = secao or 'estudos' %}
-    {% set ancora, rotulo, arquivo = secoes[principal] %}
-    <section id="{{ ancora }}" class="guia-secao guia-principal" aria-labelledby="guia-titulo-{{ principal }}">
-        {% include arquivo %}
-        <a class="guia-voltar" href="#menu-estudo">Escolher outro material <span aria-hidden="true">↑</span></a>
-    </section>
+    <div class="mesa-trabalho">
+        <section id="guias-de-estudo" class="mesa-prova" aria-labelledby="titulo-simulado">
+            <span id="provas" class="mesa-ancora" aria-hidden="true"></span>
+            <p class="mesa-fita">Cadernos oficiais · 2025</p>
+            <h2 id="titulo-simulado">Faça um simulado da sua série</h2>
+            <p>São dois dias de prova. Resolva um de cada vez e deixe o gabarito para depois.</p>
+            <form method="get" action="{{ url_for('analises.estudar_material', material='provas') }}">
+                <fieldset>
+                    <legend>Qual é a sua série?</legend>
+                    <div class="mesa-series">
+                        {% for numero in (1, 2, 3) %}
+                        <input class="mp-sr" type="radio" id="mesa-serie-{{ numero }}" name="serie" value="{{ numero }}"{% if numero == 3 %} checked{% endif %}>
+                        <label for="mesa-serie-{{ numero }}">{{ numero }}ª série</label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <button type="submit">Abrir meu simulado <span aria-hidden="true">→</span></button>
+            </form>
+        </section>
+        <section id="redacao" class="mesa-redacao" aria-labelledby="titulo-oficina">
+            <span id="galeria" class="mesa-ancora" aria-hidden="true"></span>
+            <span id="treino-autoral" class="mesa-ancora" aria-hidden="true"></span>
+            <span id="pratica-redacao" class="mesa-ancora" aria-hidden="true"></span>
+            {{ recorte_lapis() }}
+            <h2 id="titulo-oficina">Oficina de redação</h2>
+            <p>Como a escola pode ajudar estudantes a reconhecer informações falsas nas redes?</p>
+            <p>Parta dessa proposta de treino, escreva sua tese e revise os argumentos sem enviar nada.</p>
+            <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='redacao') }}">Começar meu rascunho <span aria-hidden="true">→</span></a>
+        </section>
+    </div>
 
-    <section class="guia-recursos" aria-labelledby="guia-titulo-recursos">
-        <h2 id="guia-titulo-recursos">Na sua mochila</h2>
-        <div class="guia-mochila">
-        {% for chave in ordem if chave != principal %}
-        {% set ancora, rotulo, arquivo = secoes[chave] %}
-        <details class="guia-secao" id="{{ ancora }}" name="guia-recursos">
-            <summary>{{ rotulo }}</summary>
-            <div class="guia-recurso">{% include arquivo %}</div>
-        </details>
-        {% endfor %}
+    <section class="mesa-orientacao" aria-labelledby="titulo-orientacao">
+        <div class="mesa-orientacao-intro">
+            <h2 id="titulo-orientacao">Da prova à vaga</h2>
+            <p>Se sua dúvida é sobre a inscrição, os cursos ou as chamadas, comece aqui.</p>
+        </div>
+        <div class="mesa-cadernos">
+            <article id="edital">
+                <span id="edicao-2026" class="mesa-ancora" aria-hidden="true"></span>
+                <span id="edicao-2025" class="mesa-ancora" aria-hidden="true"></span>
+                <h3>Edital e regras</h3>
+                <p>A prova de 2026 é para ingresso em 2027. Grupo de inscrição e reserva de vagas são coisas diferentes.</p>
+                <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='edital') }}">Entender grupos e pesos <span aria-hidden="true">→</span></a>
+            </article>
+            <article id="vestibulares">
+                {% for slug in ('provao', 'fuvest', 'enem') %}<span id="panel-{{ slug }}" class="mesa-ancora" aria-hidden="true"></span>{% endfor %}
+                <h3>Provão, Fuvest ou Enem?</h3>
+                <p>Uma nota não inscreve você automaticamente em outra seleção. Veja o que cada caminho exige.</p>
+                <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='vestibulares') }}">Comparar as três provas <span aria-hidden="true">→</span></a>
+            </article>
+            <article id="leituras">
+                <h3>Escolhas e chamadas</h3>
+                <p>Escolheu os cursos? Acompanhe a lista oficial e guarde o prazo de matrícula. Uma lista antiga serve só como referência.</p>
+                <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='leituras') }}">Ver o que fazer depois <span aria-hidden="true">→</span></a>
+            </article>
+            <article id="apoio">
+                <h3>Onde tirar dúvidas</h3>
+                <p>Nota, inscrição e recurso são assuntos do portal oficial. A monitoria do Meu Provão ajuda no estudo.</p>
+                <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='apoio') }}">Encontrar ajuda <span aria-hidden="true">→</span></a>
+            </article>
         </div>
     </section>
-    <aside class="guia-resultado">
-
-        <p><a href="{{ url_for('index_page', _anchor='monitoria') }}" data-origem-monitoria="estudar">Estudar com a monitoria gratuita</a></p>
-
-    </aside>
 </main>
 {% endblock %}

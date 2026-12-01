@@ -1,62 +1,61 @@
-<header class="research-hero estudo-abertura">
-        <h2 id="guia-titulo-vestibulares">Provão Paulista, Fuvest e Enem</h2>
-        <p class="abertura">O Provão e a Fuvest são seleções. O Enem é uma prova cuja nota pode ser usada em outros processos de inscrição.</p>
-    </header>
-    <nav class="research-tabs estudo-vestibulares" aria-label="Vestibulares neste guia">
-        <a href="#panel-provao">Provão Paulista</a>
-        <a href="#panel-fuvest">Fuvest</a>
-        <a href="#panel-enem">Enem</a>
-    </nav>
-
-    <section class="estudo-exame" tabindex="-1" id="panel-provao" aria-labelledby="titulo-provao">
-        <h3 id="titulo-provao">Provão Paulista Seriado</h3>
-        <p>É uma seleção por etapas para estudantes da rede pública. A edição de 2026 dá acesso a cursos da USP, Unesp, Unicamp, Univesp e Fatecs para ingresso em 2027. Confira no edital qual etapa corresponde à sua trajetória escolar.</p>
-        <details><summary>Conferir meu grupo de inscrição</summary><h4>Quem está em cada grupo?</h4>
-        <dl class="agenda">
-            <div><dt>Grupo A</dt><dd>Estudantes do ensino médio da rede estadual sob gestão da Secretaria da Educação de São Paulo.</dd></div>
-            <div><dt>Grupo B</dt><dd>Inclui estudantes de redes municipais de São Paulo, escolas públicas ligadas à USP, Unesp e Unicamp, redes federais ou de outros estados e concluintes da EJA do ensino médio.</dd></div>
-            <div><dt>Grupo C</dt><dd>Estudantes do ensino médio das Etecs do Centro Paula Souza.</dd></div>
-        </dl></details>
-        <p>Os três grupos têm exigências de escolaridade e matrícula. A reserva para pessoas pretas, pardas e indígenas (PPI) depende da instituição. Veja as seções 4 e 5 do <a href="{{ edital_provao }}#page=8">edital de 2026 (PDF)</a> e a <a href="{{ retificacao_provao }}">retificação das vagas (PDF)</a>.</p>
-        <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver calendário do Provão</a><a href="{{ url_for('analises.jornada', _anchor='guias-de-estudo') }}">Treinar com provas anteriores</a><a href="{{ url_for('analises.calculadora') }}">Entender a nota</a></p>
-        <p class="fontes"><a href="{{ url_for('analises.cursos') }}">Pesquisar cursos e vagas</a><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Consultar chamadas anteriores</a></p>
-    </section>
-    <section class="estudo-exame" tabindex="-1" id="panel-fuvest" aria-labelledby="titulo-fuvest">
-        <h3 id="titulo-fuvest">Fuvest</h3>
-        <p>É o vestibular próprio para ingresso na USP. No Vestibular 2027, a primeira fase teve 80 questões de múltipla escolha. A segunda fase tem questões discursivas e redação; as matérias específicas dependem da carreira.</p>
-        <h4>Fuvest e ENEM-USP são a mesma inscrição?</h4>
-        <p>Não. O ENEM-USP é outro processo de seleção, baseado na nota do Enem. Confira separadamente o prazo de inscrição, as vagas e as regras de cada processo.</p>
-        <p class="fontes"><a href="https://www.fuvest.br/vestibular-da-usp/">Vestibular da USP: provas, guias e calendário</a><a href="https://www.fuvest.br/enem-usp/">Página oficial do ENEM-USP</a></p>
-    </section>
-    <section class="estudo-exame" tabindex="-1" id="panel-enem" aria-labelledby="titulo-enem">
-        <h3 id="titulo-enem">Enem</h3>
-        <p>O Inep aplica o exame em dois dias, com 180 questões de múltipla escolha e uma redação. Depois da prova, é preciso verificar quais seleções aceitam a sua edição e fazer a inscrição em cada uma.</p>
-        <dl class="agenda">
-            <div><dt>Sisu</dt><dd>Vagas de instituições públicas participantes.</dd></div>
-            <div><dt>Prouni</dt><dd>Bolsas em instituições privadas. Confira os requisitos da seleção.</dd></div>
-            <div><dt>Fies</dt><dd>Financiamento estudantil; não é uma bolsa.</dd></div>
-        </dl>
-        <p class="fontes"><a href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/">Regras, edital e inscrição do Enem</a><a href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos">Provas e gabaritos do Inep</a><a href="https://acessounico.mec.gov.br/">Portal Único de Acesso ao Ensino Superior</a></p>
-    </section>
-
+<div class="orienta orienta-exames">
+  <header class="or-abre">
+    <h2 id="guia-titulo-vestibulares">Três caminhos para a faculdade</h2>
+    <p>O Provão reúne etapas do ensino médio. A Fuvest tem seu próprio vestibular. Já o Enem dá uma nota que você pode usar em outras seleções.</p>
+  </header>
+  <nav class="or-guias estudo-vestibulares" aria-label="Vestibulares neste guia">
+    <a href="#panel-provao">Provão Paulista</a><a href="#panel-fuvest">Fuvest</a><a href="#panel-enem">Enem</a>
+  </nav>
+  <section class="or-folha" id="panel-provao" tabindex="-1" aria-labelledby="titulo-provao">
+    <h3 id="titulo-provao">Provão Paulista Seriado</h3>
+    <p>É o caminho em etapas para estudantes de escolas públicas. Na seleção de 2026, as vagas para ingresso em 2027 são da USP, Unesp, Unicamp, Univesp e Fatecs.</p>
+    <details><summary>Conferir meu grupo de inscrição</summary>
+      <dl class="or-glossario">
+        <div><dt>Grupo A</dt><dd>Rede estadual sob gestão da Secretaria da Educação de São Paulo.</dd></div>
+        <div><dt>Grupo B</dt><dd>Inclui as redes municipais paulistas, escolas públicas ligadas à USP, Unesp e Unicamp, redes federais ou de outros estados e concluintes da EJA do ensino médio.</dd></div>
+        <div><dt>Grupo C</dt><dd>Etecs do Centro Paula Souza.</dd></div>
+      </dl>
+      <p>Seu grupo depende da escolaridade e da matrícula. As reservas PPI variam por instituição. Veja as <a href="{{ edital_provao }}#page=8">seções 4 e 5 do edital (PDF)</a> e a <a href="{{ retificacao_provao }}">retificação das vagas (PDF)</a>.</p>
+    </details>
+    <a class="or-acao" href="{{ url_for('analises.estudar_material', material='provas') }}">Treinar com provas anteriores <span aria-hidden="true">→</span></a>
+    <details><summary>Já fiz a prova. E agora?</summary>
+      <p><a href="{{ url_for('analises.calculadora') }}">Confira como a nota é formada</a> e <a href="{{ url_for('analises.cursos') }}">pesquise os cursos e vagas</a>. Para acompanhar o ingresso, veja o <a href="{{ url_for('analises.edicao_atual') }}">calendário da edição</a>. As <a href="{{ url_for('analises.cursos', aba='chamadas') }}">chamadas anteriores</a> são históricas, não o resultado desta seleção.</p>
+    </details>
+  </section>
+  <section class="or-folha" id="panel-fuvest" tabindex="-1" aria-labelledby="titulo-fuvest">
+    <h3 id="titulo-fuvest">Fuvest</h3>
+    <p>É o vestibular próprio da USP. A primeira fase seleciona quem vai fazer a segunda, com redação e questões discursivas. As disciplinas específicas dependem da carreira escolhida.</p>
+    <details open><summary>Fiz o Enem. Essa inscrição já vale?</summary>
+      <p>Não. <strong>Vestibular da USP e ENEM-USP têm inscrições separadas.</strong> O primeiro usa as provas do vestibular; o segundo usa o resultado do Enem. Confira as vagas e as datas do processo que você quer disputar.</p>
+    </details>
+    <p class="or-acoes"><a class="or-acao" href="https://www.fuvest.br/vestibular-da-usp/">Consultar o Vestibular da USP</a> <a href="https://www.fuvest.br/enem-usp/">Ver o ENEM-USP</a></p>
+  </section>
+  <section class="or-folha" id="panel-enem" tabindex="-1" aria-labelledby="titulo-enem">
+    <h3 id="titulo-enem">Enem</h3>
+    <p>Você faz as provas do Inep e recebe notas por área e pela redação. Fazer o exame não inscreve você automaticamente em uma faculdade.</p>
+    <details open><summary>Onde posso usar minha nota?</summary>
+      <dl class="or-glossario"><div><dt>Sisu</dt><dd>Disputa por vagas em instituições públicas participantes.</dd></div><div><dt>Prouni</dt><dd>Bolsas em instituições privadas, conforme os critérios do programa.</dd></div><div><dt>Fies</dt><dd>Financiamento estudantil. Diferentemente de uma bolsa, envolve um contrato.</dd></div></dl>
+      <p>Verifique no <a href="https://acessounico.mec.gov.br/">Portal Único de Acesso</a> quais edições do exame são aceitas em cada seleção.</p>
+    </details>
+    <p class="or-acoes"><a class="or-acao" href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos">Treinar com provas do Enem</a> <a href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/">Consultar o Inep</a></p>
+  </section>
+</div>
 <script>
-    (() => {
-        const abas = [...document.querySelectorAll('.estudo-vestibulares a')];
-        const paineis = abas.map(aba => document.getElementById(aba.hash.slice(1)));
-        function mostrar(mover) {
-            const destino = paineis.find(painel => '#' + painel.id === location.hash);
-            const atual = destino || paineis[0];
-            paineis.forEach((painel, i) => {
-                painel.hidden = painel !== atual;
-                if (painel === atual) abas[i].setAttribute('aria-current', 'location');
-                else abas[i].removeAttribute('aria-current');
-            });
-            if (destino && mover) {
-                atual.focus({ preventScroll: true });
-                atual.scrollIntoView();
-            }
-        }
-        addEventListener('hashchange', () => mostrar(true));
-        mostrar(Boolean(location.hash));
-    })();
+(() => {
+  const nav = document.querySelector('.estudo-vestibulares');
+  const tabs = [...nav.querySelectorAll('a')];
+  const sections = tabs.map(link => document.getElementById(link.hash.slice(1)));
+  function show(focus) {
+    const selected = sections.find(s => '#' + s.id === location.hash);
+    const current = selected || sections[0];
+    sections.forEach((s, i) => {
+      s.hidden = s !== current;
+      if (s === current) tabs[i].setAttribute('aria-current', 'location');
+      else tabs[i].removeAttribute('aria-current');
+    });
+    if (selected && focus) current.focus();
+  }
+  window.addEventListener('hashchange', () => show(true));
+  show(Boolean(location.hash));
+})();
 </script>

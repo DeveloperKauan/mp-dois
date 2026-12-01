@@ -6,7 +6,7 @@
 <script src="{{ url_for('static', filename='planejamento.js') }}" defer></script>
 {% endblock %}
 {% block painel %}
-<main id="conteudo" tabindex="-1" class="planejamento">
+<main id="conteudo" tabindex="-1" class="planejamento plan-mesa">
     <header class="planejamento-capa">
         <p class="plan-contexto">Calculadora seriada</p>
         <h1>O que mirar na <em>próxima prova?</em></h1>
@@ -116,7 +116,7 @@
                 <button class="plan-secundario">Conferir regras e mínimos no edital de 2026</button>
             </form>
             {% else %}
-            <p><a href="{{ url_for('redacoes_page', _anchor='redacao') }}">Praticar redação com o guia de revisão</a></p>
+            <p><a href="{{ url_for('analises.estudar_material', material='redacao') }}">Praticar redação com o guia de revisão</a></p>
             {% endif %}
         {% endif %}
         <a class="plan-editar" href="#titulo-entradas">Ajustar meus acertos ↑</a>

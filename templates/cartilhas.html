@@ -1,16 +1,25 @@
-<section id="provas" aria-labelledby="guia-titulo-estudos">
-    <h2 id="guia-titulo-estudos">Treine com as provas de 2025</h2>
-    <p>Escolha sua série. Faça a prova primeiro e deixe o gabarito para a correção.</p>
+{% from "pesquisa_macros.html" import posicoes %}
+<section id="provas" class="mesa-simulado" aria-labelledby="guia-titulo-estudos">
+    <header class="simulado-intro">
+        <div><h2 id="guia-titulo-estudos">Treine com as provas de 2025</h2>
+        <p>Escolha sua série, resolva um caderno por vez e confira o gabarito do mesmo dia.</p></div>
+        <svg class="simulado-desenho" width="84" height="65" viewBox="0 0 84 65" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <g transform="rotate(-8 39 30)"><path fill="#fffaf4" d="M12 7h49v51H12z"/><path d="M20 16h23m-23 4h14"/><g stroke-width="1.6"><circle cx="23" cy="30" r="2.3"/><circle cx="33" cy="30" r="2.3" fill="currentColor"/><circle cx="43" cy="30" r="2.3"/><circle cx="23" cy="40" r="2.3" fill="currentColor"/><circle cx="33" cy="40" r="2.3"/><circle cx="43" cy="40" r="2.3"/></g></g>
+          <path fill="#fff" d="m48 51 4-11L72 12l6 4-20 28z"/><path d="m52 40 6 4m-4-3 21-27"/><path fill="currentColor" d="m48 51 4-3-2-2z"/>
+        </svg>
+    </header>
     {% set base = "https://stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/" %}
     {% set series = [
         (1, "101", "LT-CNT-1%C2%AASerieEM_024", "151", "MT-CHSA-1%C2%AASerieEM_020"),
         (2, "201", "LT-CNT-2%C2%AASerieEM_024", "251", "MT-CHSA-2%C2%AASerieEM_024"),
         (3, "301", "LT-CNT-RD-3%C2%AASerieEM_024", "351", "MT-CHSA-3%C2%AASerieEM_024")
     ] %}
+    {# Tamanhos arredondados (MB/kB decimais), verificados por HEAD nos PDFs oficiais de 2025. #}
+    {% set tamanhos = {1: [("2,6 MB", "245 kB"), ("2,3 MB", "244 kB")], 2: [("2,7 MB", "245 kB"), ("2,3 MB", "244 kB")], 3: [("3,1 MB", "245 kB"), ("2,6 MB", "244 kB")]} %}
     <fieldset class="provas-mesa">
         <legend>Qual é a sua série?</legend>
         {% for s in (1, 2, 3) %}
-        <input class="mp-sr" id="prova-serie-{{ s }}" name="serie" value="EM-{{ s }}ª série" type="radio" {{ 'checked' if s == 3 else '' }}>
+        <input class="mp-sr" id="prova-serie-{{ s }}" name="serie" value="EM-{{ s }}ª série" type="radio"{% if s == (serie_provas|default(3)) %} checked{% endif %}>
         <label for="prova-serie-{{ s }}">{{ s }}ª série</label>
         {% endfor %}
         <div class="provas-folhas">
@@ -18,35 +27,60 @@
             {% set prefixo = base ~ serie ~ "%C2%BA%20Ano%20EM%20-%20Prova%20Principal_" %}
             <div class="provas-par prova-{{ serie }}">
                 {% for dia, cod, cad, tema in [(1, cod1, cad1, 'Linguagens e Ciências da Natureza'), (2, cod2, cad2, 'Matemática e Ciências Humanas')] %}
-                <article aria-label="{{ serie }}ª série, {{ dia }}º dia">
-                    <span class="provas-dia">{{ dia }}º dia</span>
+                <article class="simulado-dia" aria-label="{{ serie }}ª série, {{ dia }}º dia">
+                    <span class="simulado-dia-titulo">{{ dia }}º dia</span>
                     <h3>{{ tema }}{% if dia == 1 and serie == 3 %} e Redação{% endif %}</h3>
+                    {% set caderno_tam, gabarito_tam = tamanhos[serie][dia-1] %}
                     <div class="provas-acoes">
-                        <a class="botao" href="{{ prefixo }}{{ cod }}_{{ cad }}_1.pdf" type="application/pdf" aria-label="Abrir caderno (PDF): {{ serie }}ª série, {{ dia }}º dia">Abrir caderno</a>
-                        <a class="mp-link-acao" href="{{ prefixo }}{{ cod }}_Gabarito_1.pdf" type="application/pdf" aria-label="Abrir gabarito (PDF): {{ serie }}ª série, {{ dia }}º dia">Gabarito</a>
+                        <a class="botao" aria-describedby="tamanho-cad-{{ serie }}-{{ dia }}" href="{{ prefixo }}{{ cod }}_{{ cad }}_1.pdf" type="application/pdf" aria-label="Abrir caderno (PDF): {{ serie }}ª série, {{ dia }}º dia">Abrir caderno <small id="tamanho-cad-{{ serie }}-{{ dia }}">PDF · {{ caderno_tam }}</small></a>
+                        <a class="simulado-gabarito" aria-describedby="tamanho-gab-{{ serie }}-{{ dia }}" href="{{ prefixo }}{{ cod }}_Gabarito_1.pdf" type="application/pdf" aria-label="Abrir gabarito (PDF): {{ serie }}ª série, {{ dia }}º dia">Gabarito <small id="tamanho-gab-{{ serie }}-{{ dia }}">PDF · {{ gabarito_tam }}</small></a>
                     </div>
                 </article>
                 {% endfor %}
                 {% set limite = limites_simulado[serie] %}
-                <form method="post" class="comparar-simulado" action="{{ url_for('analises.painel', _anchor='comparar') }}">
+                <form method="post" class="comparar-simulado" action="{{ url_for('analises.estudar_material', material='provas', _anchor='comparacao-simulado') }}" aria-labelledby="simulado-resultado-{{ serie }}">
                     <input type="hidden" name="serie" value="EM-{{ serie }}ª série">
                     <input type="hidden" name="ano" value="2025">
-                    <label>Acertos no simulado (opcional)<input name="acertos" type="number" inputmode="numeric" min="0" max="{{ limite }}" placeholder="0 a {{ limite }}"{% if limite < 90 %} aria-describedby="base-simulado-{{ serie }}"{% endif %}></label>
-                    {% if limite < 90 %}<p class="nota" id="base-simulado-{{ serie }}">O caderno tem 90 questões. A base de 2025 compara {{ limite }} nesta série. Se contou as 90, deixe em branco para ver a distribuição.</p>{% endif %}
-                    <button>Comparar meus acertos</button>
+                    <div class="simulado-chamada">
+                        <h3 id="simulado-resultado-{{ serie }}">Onde ficam meus acertos?</h3>
+                        <p>Compare seu total nos dois dias com o da {{ serie }}ª série de 2025. A redação não entra na conta.</p>
+                    </div>
+                    <label for="simulado-pontos-{{ serie }}">Acertos no simulado <span>(opcional)</span></label>
+                    <div class="simulado-entrada"><input id="simulado-pontos-{{ serie }}" name="acertos" type="number" inputmode="numeric" min="0" max="{{ limite }}" placeholder="0 a {{ limite }}" value="{{ simulado_acertos|default('') if serie == serie_provas else '' }}" {% if simulado_erro and serie == serie_provas %}aria-invalid="true" aria-describedby="simulado-erro base-simulado-{{ serie }}"{% else %}aria-describedby="base-simulado-{{ serie }}"{% endif %}>
+                    <button type="submit">Comparar meus acertos</button></div>
+                    <p class="nota simulado-base" id="base-simulado-{{ serie }}">{% if limite < 90 %}O caderno tem 90 questões. A base de 2025 compara {{ limite }} nesta série. Se somou as 90, deixe em branco para conhecer a mediana.{% else %}Ainda não somou? Deixe em branco para conhecer a mediana da sua série.{% endif %}</p>
                 </form>
+                {% if serie == serie_provas and (simulado_erro or simulado_total or simulado_posicao) %}
+                <section class="simulado-devolutiva" id="comparacao-simulado" tabindex="-1" aria-labelledby="simulado-devolutiva-titulo">
+                    {% if simulado_erro %}
+                    <h3 id="simulado-devolutiva-titulo">Confira o total informado</h3>
+                    <p role="alert" id="simulado-erro">{{ simulado_erro }}</p>
+                    <a href="#simulado-pontos-{{ serie }}">Editar os acertos</a>
+                    {% else %}
+                    <h3 id="simulado-devolutiva-titulo">{% if simulado_posicao %}Com {{ simulado_acertos }} {{ 'acerto' if simulado_acertos|int == 1 else 'acertos' }} na {{ serie }}ª série{% else %}Como foi a {{ serie }}ª série de 2025?{% endif %}</h3>
+                    {% if simulado_posicao %}{{ posicoes(simulado_posicao) }}{% endif %}
+                    <p>Entre as <strong>{{ simulado_total|br }}</strong> provas comparáveis de 2025, a mediana foi de <strong>{{ simulado_mediana }} acertos</strong>. Isso não é uma nota de corte.</p>
+                    <form method="post" class="simulado-aprofundar" action="{{ url_for('analises.painel', _anchor='resultado-acertos') }}">
+                        <input type="hidden" name="ano" value="2025">
+                        <input type="hidden" name="serie" value="EM-{{ serie }}ª série">
+                        {% if simulado_posicao %}<input type="hidden" name="acertos" value="{{ simulado_acertos }}">{% endif %}
+                        <button type="submit">Ver distribuição completa</button>
+                    </form>
+                    {% endif %}
+                </section>
+                {% endif %}
             </div>
             {% endfor %}
         </div>
     </fieldset>
-    <p class="nota">Cadernos e gabaritos oficiais da aplicação principal, versão 1. <a href="https://provaopaulistaseriado.vunesp.com.br/">Outras versões na Vunesp</a></p>
+    <details class="provas-revisao">
+        <summary>Como revisar o simulado</summary>
+        <div class="provas-check">
+            <label><input type="checkbox"> <span><strong>Marquei onde tive dúvida.</strong> Inclua as questões que acertou no chute.</span></label>
+            <label><input type="checkbox"> <span><strong>Entendi um erro.</strong> Refaça a questão sem o gabarito. O que faltou: conteúdo, interpretação ou cálculo?</span></label>
+            <label><input type="checkbox"> <span><strong>Escolhi o que estudar depois.</strong> Procure outra questão sobre o mesmo assunto.</span></label>
+        </div>
+        <p><a href="{{ edital_provao }}#page=35" type="application/pdf">Conteúdo programático de 2026 (PDF)</a></p>
+    </details>
+    <p class="nota simulado-fonte">Aplicação principal de 2025, versão 1. <a href="https://provaopaulistaseriado.vunesp.com.br/">Outras versões na Vunesp</a></p>
 </section>
-<details class="provas-revisao">
-    <summary>Como revisar o simulado</summary>
-    <div class="provas-check">
-        <label><input type="checkbox"> <span><strong>Resolvi sem olhar o gabarito</strong><br>Anote as questões em que chutou ou ficou em dúvida.</span></label>
-        <label><input type="checkbox"> <span><strong>Corrigi e marquei os motivos dos erros</strong><br>Foi conteúdo, interpretação ou conta?</span></label>
-        <label><input type="checkbox"> <span><strong>Escolhi um assunto para retomar</strong><br>Tente de novo sem olhar a resolução anterior.</span></label>
-    </div>
-    <p class="fontes"><a href="{{ edital_provao }}#page=35">Conteúdo programático de 2026 (PDF)</a></p>
-</details>

@@ -1,17 +1,18 @@
 """Passagens públicas entre as ferramentas, sem login nem envio de notas."""
-from flask import current_app, redirect, render_template, request, url_for
+from flask import abort, current_app, redirect, render_template, request, url_for
 
-from analises import ANOS, analises, itens_comparaveis
+from analises import ANOS, analises, comparacao, distribuicao, itens_comparaveis
 
 SERIES = tuple(f"EM-{n}ª série" for n in (1, 2, 3))
-SECOES_GUIA = {
-    "estudos": ("guias-de-estudo", "Guias de estudo", "cartilhas.html"),
-    "vestibulares": ("vestibulares", "Vestibulares", "vestibulares.html"),
-    "edital": ("edital", "Editais", "visualizador_pdf.html"),
-    "redacao": ("redacao", "Redação", "redacoes.html"),
-    "leituras": ("leituras", "Leituras", "blog.html"),
-    "apoio": ("apoio", "Links úteis", "links.html"),
+MATERIAIS_ESTUDO = {
+    "provas": ("guias-de-estudo", "Provas e gabaritos", "Pratique com os cadernos oficiais de 2025 e compare seu simulado.", "cartilhas.html", "estudo-provas.css"),
+    "redacao": ("redacao", "Oficina de redação", "Parta de uma proposta, escreva e revise seu rascunho.", "redacoes.html", "estudo-redacao.css"),
+    "vestibulares": ("vestibulares", "Qual prova fazer?", "Entenda as diferenças entre Provão, Fuvest e Enem antes da inscrição.", "vestibulares.html", "estudo-orientacao.css"),
+    "edital": ("edital", "Edital e regras", "Confira grupos, pesos e documentos da edição de 2026.", "visualizador_pdf.html", "estudo-orientacao.css"),
+    "leituras": ("leituras", "Escolhas e chamadas", "Entenda as vagas e o que fazer depois de escolher seus cursos.", "blog.html", "estudo-orientacao.css"),
+    "apoio": ("apoio", "Onde tirar dúvidas", "Saiba o que o projeto e os canais oficiais podem resolver.", "links.html", "estudo-orientacao.css"),
 }
+SECOES_LEGADAS = {"estudos": "provas", **{s: s for s in MATERIAIS_ESTUDO if s != "provas"}}
 
 
 @analises.app_template_global()
@@ -26,46 +27,101 @@ def contexto_prova():
     return {}
 
 
+def serie_do_simulado():
+    valor = request.args.get("serie")
+    return {str(n): n for n in (1, 2, 3)}.get(valor) or (
+        SERIES.index(valor) + 1 if valor in SERIES else None
+    )
+
+
 def redirecionar_guia(secao):
-    """Não define fragmento: o navegador conserva a âncora da URL legada."""
-    estado = {k: v for k, v in contexto_prova().items() if k != "acertos"}
-    if secao == "redacao":
-        vestibular = request.values.get("vestibular")
-        ano = request.values.get("ano", "")
+    """Sem definir fragmento: o navegador conserva a âncora legada."""
+    material = SECOES_LEGADAS[secao]
+    estado = {}
+    if material == "provas" and (serie := serie_do_simulado()):
+        estado["serie"] = serie
+    elif material == "redacao":
+        vestibular = request.args.get("vestibular")
+        ano = request.args.get("ano", "")
         if vestibular in {"provao", "fuvest", "enem"}:
             estado["vestibular"] = vestibular
         if len(ano) == 4 and ano.startswith("20") and ano.isascii() and ano.isdigit():
             estado["ano"] = ano
-    elif secao == "apoio":
-        codigo = request.values.get("correcao", "")
+    elif material == "apoio":
+        codigo = request.args.get("correcao", "")
         if len(codigo) == 16 and all(c in "0123456789abcdef" for c in codigo):
             estado["correcao"] = codigo
-    return redirect(url_for("analises.jornada", secao=secao, **estado), code=301)
+    return redirect(url_for("analises.estudar_material", material=material, **estado), code=301)
 
 
 @analises.before_request
 def alias_cartilhas():
-    # Conserva a rota/endpoint já registrado junto da calculadora.
     if request.endpoint == "analises.cartilhas":
         return redirecionar_guia("estudos")
 
 
 @analises.get("/guia-do-provao")
-def jornada():
-    from ofertas import catalogo
+def guia_legado():
+    secao = request.args.get("secao")
+    if secao in SECOES_LEGADAS:
+        return redirecionar_guia(secao)
+    if "correcao" in request.args:
+        return redirecionar_guia("apoio")
+    return redirect(url_for("analises.jornada"), code=301)
 
-    secao = request.values.get("secao")
-    if secao not in SECOES_GUIA:
-        secao = None
-    correcao = catalogo().get(request.values.get("correcao")) if request.values.get("correcao") else None
-    if correcao and not secao:
-        secao = "apoio"
-    ordem = ([secao] if secao else []) + [s for s in SECOES_GUIA if s != secao]
-    return render_template(
-        "jornada.html", secoes=SECOES_GUIA, ordem=ordem, secao=secao, correcao=correcao,
-        limites_simulado={i: sum(itens_comparaveis("2025", serie).values()) for i, serie in enumerate(SERIES, 1)},
-        relatos_disponiveis=current_app.config.get("PROVAO_RELATOS_DISPONIVEIS", False),
-    )
+
+@analises.get("/estudar")
+def jornada():
+    return render_template("jornada.html")
+
+
+@analises.route("/estudar/<material>", methods=["GET", "POST"])
+def estudar_material(material):
+    if material not in MATERIAIS_ESTUDO:
+        abort(404)
+    if request.method == "POST" and material != "provas":
+        abort(405)
+    dados = {}
+    status = 200
+    if material == "provas":
+        limites = {i: sum(itens_comparaveis("2025", serie).values()) for i, serie in enumerate(SERIES, 1)}
+        selecionada = serie_do_simulado() or 3
+        erro = posicao = mediana = total = None
+        entrada = ""
+        if request.method == "POST":
+            valor = request.form.get("serie")
+            serie_enviada = SERIES.index(valor) + 1 if valor in SERIES else None
+            selecionada = serie_enviada or selecionada
+            entrada = request.form.get("acertos", "").strip()
+            limite = limites[selecionada]
+            if not serie_enviada:
+                erro = "Escolha a série antes de comparar."
+            elif entrada and (len(entrada) > 3 or not entrada.isascii() or not entrada.isdigit() or not 0 <= int(entrada) <= limite):
+                erro = f"Informe um número inteiro de 0 a {limite} para esta série."
+            else:
+                _, hist, acumulada, total, quartis = distribuicao("2025", SERIES[selecionada - 1])
+                mediana = quartis[1] if quartis else None
+                if entrada:
+                    entrada = str(int(entrada))
+                    posicao = comparacao(int(entrada), hist, acumulada, total)
+                if not total:
+                    erro = "A comparação desta série não está disponível."
+            if erro:
+                status = 400
+        dados.update(serie_provas=selecionada, limites_simulado=limites, simulado_acertos=entrada[:12],
+                     simulado_erro=erro, simulado_posicao=posicao, simulado_mediana=mediana, simulado_total=total)
+    elif material == "apoio":
+        from ofertas import catalogo
+        codigo = request.args.get("correcao", "")
+        dados.update(
+            correcao=catalogo().get(codigo) if codigo else None,
+            relatos_disponiveis=current_app.config.get("PROVAO_RELATOS_DISPONIVEIS", False),
+        )
+    elif material == "edital":
+        from calculadora import PESOS_2026
+        dados["pesos_edital"] = PESOS_2026
+    return render_template("estudar_material.html", material=material,
+                           materiais=MATERIAIS_ESTUDO, item=MATERIAIS_ESTUDO[material], **dados), status
 
 
 ANOS_JORNADA = (*ANOS, "2026")

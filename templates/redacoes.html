@@ -1,44 +1,52 @@
-<header class="research-hero">
-    <h2 id="guia-titulo-redacao">Treine sua redação</h2>
-    <p class="abertura">Leia a proposta, escreva seu texto e revise antes de comparar com um exemplo corrigido.</p>
-  </header>
-  <section aria-labelledby="treino-autoral">
-    <h3 id="treino-autoral">Uma proposta para praticar</h3>
-    <p class="leitura-destaque folha-caderno"><strong>Tema de treino, não oficial:</strong> como a escola pode ajudar estudantes a reconhecer informações falsas que circulam nas redes?</p>
-    <details>
-      <summary>Ver um exemplo de planejamento</summary>
-      <p><strong>Ideia principal:</strong> a escola ajuda quando ensina os alunos a investigar uma informação, em vez de só mandar desconfiar dela.</p>
-      <p><strong>Primeiro argumento:</strong> buscar quem publicou e comparar com fontes independentes permite distinguir evidência de boato. <strong>Segundo argumento:</strong> praticar essa investigação em grupo ajuda o estudante a explicar sua conclusão.</p>
-      <p><strong>Possível solução:</strong> propor uma atividade semanal em que a turma verifica uma notícia, explica o que descobriu e registra as fontes consultadas.</p>
+<div class="oficina" data-oficina data-acervo="{{ url_for('redacao_listar') }}">
+  <section class="oficina-pauta" aria-labelledby="treino-autoral">
+    <svg class="oficina-lapis" viewBox="0 0 86 52" aria-hidden="true" focusable="false" fill="none">
+      <path d="M9 39c13-4 7 10 19 5s15-3 18-2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+      <g transform="rotate(-29 52 27)" stroke="#57211c" stroke-linejoin="round" stroke-width="2">
+        <path d="M24 25l12-5h39a3 3 0 013 3v4a3 3 0 01-3 3H36z" fill="#f7b500"/>
+        <path d="M24 25l12-5v10z" fill="#fff3dd"/><path d="M24 25l5-2v4z" fill="#57211c"/>
+        <path d="M36 25h31m0-5v10" /><path d="M71 20h4a3 3 0 013 3v4a3 3 0 01-3 3h-4z" fill="#de968e"/>
+      </g>
+    </svg>
+    <h2 id="guia-titulo-redacao" class="oficina-legenda">Proposta do Meu Provão</h2>
+    <h3 id="treino-autoral">Como a escola pode ajudar a reconhecer notícias falsas nas redes?</h3>
+    <p>Defenda um ponto de vista. Use uma situação do dia a dia para mostrar por que sua ideia faz sentido.</p>
+    <small>Tema de treino, não oficial.</small>
+    <details class="oficina-modelo">
+      <summary>Não sei por onde começar</summary>
+      <p>Pense em uma notícia que alguém compartilhou no grupo da turma. O que faria você desconfiar? O que poderia fazer antes de repassar?</p>
     </details>
   </section>
-  <section aria-labelledby="pratica-redacao">
-      <h3 id="pratica-redacao">Da proposta à revisão</h3>
-      <ol class="trilha-provao">
-          <li>Leia a proposta inteira. Marque o tema e o tipo de texto que ela pede.</li>
-          <li>Antes de começar, escreva em uma frase a ideia que você quer defender. Anote dois argumentos que a sustentam.</li>
-          <li>Releia seu rascunho: ele responde à proposta? Os argumentos estão explicados? A conclusão fecha o que você defendeu?</li>
-      </ol>
-      <label for="rascunho-redacao">Escreva sua tese e seus dois argumentos</label>
-      <textarea id="rascunho-redacao" rows="5" aria-describedby="rascunho-ajuda"></textarea>
+
+  <section class="oficina-folha" aria-labelledby="pratica-redacao">
+    <h3 id="pratica-redacao">Seu rascunho</h3>
+    <label for="rascunho-redacao">Escreva sua tese e seus dois argumentos</label>
+    <textarea id="rascunho-redacao" rows="8" spellcheck="true" aria-describedby="rascunho-ajuda" placeholder="Que ideia você quer defender?"></textarea>
+    <div class="oficina-ferramentas">
       <button type="button" id="baixar-rascunho" hidden>Baixar rascunho (.txt)</button>
-      <p id="rascunho-ajuda" class="nota">Use este espaço durante o treino. Copie o rascunho antes de sair da página.</p>
-      <details class="checklist-redacao">
-        <summary>Abrir checklist de revisão</summary>
-        <p>As marcações ficam nesta página. Não envie seu texto nem seus dados pessoais.</p>
-        <ul>
-          <li><label><input type="checkbox"> Respondi ao que o enunciado pediu.</label></li>
-          <li><label><input type="checkbox"> Expliquei por que cada argumento sustenta minha ideia.</label></li>
-          <li><label><input type="checkbox"> Revisei clareza, pontuação e repetições.</label></li>
-          <li><label><input type="checkbox"> Conferi o limite e as regras da prova.</label></li>
-        </ul>
-      </details>
-      <p><a href="{{ url_for('analises.jornada', secao='edital', _anchor='edital') }}">Conferir as regras de redação da minha edição</a></p>
+      <span id="oficina-contagem" hidden></span>
+    </div>
+    <p id="rascunho-ajuda">O texto não é enviado nem salvo pelo site. Copie antes de sair.</p>
+    <details class="checklist-redacao">
+      <summary>Abrir checklist de revisão</summary>
+      <label><input type="checkbox"> <span>Minha tese responde à pergunta, não só repete o tema.</span></label>
+      <label><input type="checkbox"> <span>Expliquei o que meu exemplo tem a ver com a tese.</span></label>
+      <label><input type="checkbox"> <span>Minha conclusão fecha o raciocínio sem abrir outro assunto.</span></label>
+      <label><input type="checkbox"> <span>Reli em voz baixa e ajustei as frases que ficaram confusas.</span></label>
+    </details>
   </section>
-  <section id="galeria" aria-labelledby="titulo-galeria">
-    <h3 id="titulo-galeria">Exemplos corrigidos</h3>
-    <p>Ao ler um exemplo, compare a estrutura e o feedback. As provas não usam necessariamente a mesma escala de nota.</p>
-    <div id="filtrosRedacoes" class="research-form" role="group" aria-label="Filtrar galeria" hidden>
+
+  <section id="galeria" class="oficina-galeria" aria-labelledby="titulo-galeria">
+    <h3 id="titulo-galeria">Leia com olhos de revisor</h3>
+    <details class="oficina-comentario">
+      <summary>Ver um trecho comentado</summary>
+      <p><strong>Exemplo criado pelo Meu Provão</strong>, sem nota e sem vínculo com uma prova oficial.</p>
+      <blockquote>Antes de compartilhar um vídeo sobre a própria escola, uma turma pode procurar a gravação completa e conferir quem a publicou. Comparar os dois registros ensina algo que o conselho “não acredite em tudo” deixa de fora: como verificar uma informação.</blockquote>
+      <p><strong>Repare no final:</strong> o exemplo não fica solto. A última frase explica por que a atividade ajuda a turma.</p>
+    </details>
+    <h4>Exemplos corrigidos do acervo</h4>
+    <p>Procure pela prova que você vai prestar. As escalas de nota podem ser diferentes.</p>
+    <div id="filtrosRedacoes" class="oficina-filtro" role="group" aria-label="Filtrar galeria" hidden>
       <label for="vestibularFilter">Vestibular
         <select id="vestibularFilter" name="vestibular">
           <option value="">Todos</option><option value="provao">Provão Paulista</option><option value="fuvest">Fuvest</option><option value="enem">Enem</option>
@@ -46,103 +54,10 @@
       </label>
       <button id="loadRedacoes" type="button">Buscar exemplos</button>
     </div>
-    <p id="avisoRedacoes">A prática acima funciona sem JavaScript. Ative-o para consultar o acervo de exemplos.</p>
-    <p id="redacoesStatus" class="mp-feedback" role="status"></p>
+    <p id="avisoRedacoes">A prática acima funciona sem JavaScript. O trecho comentado também. Para buscar no acervo, ative o JavaScript.</p>
+    <p id="redacoesStatus" role="status"></p>
     <div id="redacoesList" class="redacoes-lista"></div>
+    <a class="oficina-regra" href="{{ url_for('analises.estudar_material', material='edital') }}">Conferir as regras da minha edição</a>
   </section>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-
-            const rascunho = document.getElementById('rascunho-redacao');
-            const baixar = document.getElementById('baixar-rascunho');
-            baixar.hidden = false;
-            function atualizarBotao() { baixar.disabled = !rascunho.value.trim(); }
-            atualizarBotao();
-            rascunho.addEventListener('input', atualizarBotao);
-            baixar.addEventListener('click', () => {
-                const arquivo = URL.createObjectURL(new Blob([rascunho.value], {type: 'text/plain;charset=utf-8'}));
-                const link = document.createElement('a');
-                link.href = arquivo;
-                link.download = 'rascunho-redacao.txt';
-                link.click();
-                setTimeout(() => URL.revokeObjectURL(arquivo), 1000);
-            });
-
-            const list = document.getElementById('redacoesList');
-            const status = document.getElementById('redacoesStatus');
-            const filter = document.getElementById('vestibularFilter');
-            const button = document.getElementById('loadRedacoes');
-            document.getElementById('filtrosRedacoes').hidden = false;
-            document.getElementById('avisoRedacoes').hidden = true;
-            let pedido = null;
-
-            const origem = new URLSearchParams(location.search);
-            const ano = /^20\d{2}$/.test(origem.get('ano')) ? origem.get('ano') : '';
-            if ([...filter.options].some(o=>o.value===origem.get('vestibular'))) filter.value=origem.get('vestibular');
-            if (ano) {
-                const aviso = document.createElement('p');
-                aviso.textContent = 'Edição selecionada: '+ano+' · ';
-                const todas = document.createElement('a');
-                todas.href={{ url_for('analises.jornada', secao='redacao', _anchor='galeria')|tojson }}; todas.textContent='Ver todas as edições';
-                aviso.appendChild(todas); filter.before(aviso);
-            }
-            async function loadRedacoes() {
-                pedido?.abort();
-                const atual = new AbortController();
-                pedido = atual;
-                status.textContent = 'Carregando redações...';
-                list.setAttribute('aria-busy','true');
-                list.replaceChildren();
-                const params = new URLSearchParams();
-                if (filter.value) params.set('vestibular',filter.value);
-                if (ano) params.set('ano',ano);
-                try {
-                    const response = await fetch(`/redacao/listar?${params}`, {signal: atual.signal});
-                    if (!response.ok) throw new Error('Não foi possível carregar a galeria.');
-                    const data = await response.json();
-                    if (pedido !== atual) return;
-                    if (!Array.isArray(data) || data.length === 0) {
-                        status.textContent = 'Nenhuma redação pública encontrada para esse filtro.';
-                        return;
-                    }
-                    status.textContent = `${data.length} ${data.length === 1 ? 'redação encontrada' : 'redações encontradas'}.`;
-                    data.forEach(item => {
-                        const card = document.createElement('article');
-                        card.className = 'redacao-exemplo';
-                        function linha(tag, texto) {
-                            const elemento = document.createElement(tag);
-                            elemento.textContent = texto;
-                            card.appendChild(elemento);
-                        }
-                        linha('p', [item.vestibular || 'Redação', item.ano].filter(Boolean).join(' · '));
-                        linha('h3', item.tema || 'Tema não informado');
-                        if (item.nota_total != null) linha('p', `Nota: ${item.nota_total}`);
-                        if (item.feedback_geral) linha('p', item.feedback_geral);
-                        try {
-                            const url = new URL(item.arquivo_url || item.drive_url || '', location.origin);
-                            if ((item.arquivo_url || item.drive_url) && ['http:', 'https:'].includes(url.protocol)) {
-                                const link = document.createElement('a');
-                                link.className = 'botao';
-                                link.href = url.href;
-                                link.target = '_blank';
-                                link.rel = 'noopener noreferrer';
-                                link.textContent = 'Abrir redação';
-                                card.appendChild(link);
-                            }
-                        } catch (_) { /* Há exemplos sem arquivo válido. */ }
-                        list.appendChild(card);
-                    });
-                } catch (error) {
-                    if (pedido !== atual || error.name === 'AbortError') return;
-                    status.textContent = 'Não foi possível carregar as redações. Use “Buscar exemplos” para tentar de novo.';
-                } finally {
-                    if (pedido === atual) list.removeAttribute('aria-busy');
-                }
-            }
-
-            button.addEventListener('click', loadRedacoes);
-            filter.addEventListener('change', loadRedacoes);
-            if (origem.get("secao") === "redacao") loadRedacoes();
-        });
-    </script>
+</div>
+<script src="{{ url_for('static', filename='estudo-redacao.js') }}" defer></script>

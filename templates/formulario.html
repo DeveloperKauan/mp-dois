@@ -23,7 +23,7 @@
     {% elif not disponivel %}
     {% call estado_cartaz('Envio indisponível por enquanto', 'Você ainda pode consultar cursos e vagas sem enviar sua nota.', 'relato-indisponivel', 'relato') %}
         <a class="botao" href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a>
-        <a class="mp-link-acao" href="{{ url_for('analises.jornada', secao='apoio', _anchor='apoio') }}">Falar com o projeto</a>
+        <a class="mp-link-acao" href="{{ url_for('analises.estudar_material', material='apoio') }}">Falar com o projeto</a>
     {% endcall %}
     {% else %}
     <form id="dataForm" class="mp-relato-form" method="post" action="{{ url_for('formulario_page') }}">
@@ -61,7 +61,7 @@
                     <input type="number" inputmode="decimal" step="any" min="0" max="100" required name="nota" value="{{ request.form.get('nota','') }}">
                 </label>
             </div>
-            <p class="nota">Não envie CPF, RA, senha ou link do boletim. Para retirar um relato depois, <a href="{{ url_for('analises.jornada', secao='apoio', _anchor='apoio') }}">fale com o projeto</a>.</p>
+            <p class="nota">Não envie CPF, RA, senha ou link do boletim. Para retirar um relato depois, <a href="{{ url_for('analises.estudar_material', material='apoio') }}">fale com o projeto</a>.</p>
             <label class="mp-consentimento"><input type="checkbox" name="confirmado" required> <span>Conferi a nota no resultado oficial e concordo com o uso do relato na pesquisa do Meu Provão.</span></label>
         </fieldset>
         <button>Enviar relato</button>

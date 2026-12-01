@@ -9,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 
 def verificar(browser, base, largura, js):
     p = browser.new_page(viewport={"width": largura, "height": 850}, is_mobile=largura < 768,
-                         has_touch=largura < 768, java_script_enabled=js)
+                         has_touch=largura < 768, java_script_enabled=js, reduced_motion="reduce")
     pasta = os.environ.get("CARTAZ_ARTEFATOS")
     erros = []
     p.on("pageerror", lambda exc: erros.append(str(exc)))
@@ -45,7 +45,7 @@ def verificar(browser, base, largura, js):
     expect(painel.get_by_text("47,45%", exact=True)).to_be_visible()
     expect(painel.get_by_text("Sem dados para prever", exact=True)).to_be_visible()
     tela("Curso")
-    p.goto(base + "/guia-do-provao")
+    p.goto(base + "/estudar/provas")
     expect(p.get_by_role("link", name="Abrir caderno (PDF): 3ª série, 1º dia")).to_be_visible()
     p.locator("label[for=prova-serie-2]").click()
     expect(p.get_by_role("link", name="Abrir caderno (PDF): 2ª série, 1º dia")).to_be_visible()
@@ -78,23 +78,24 @@ def verificar(browser, base, largura, js):
         expect(menu).to_be_focused()
         assert not p.locator(".mp-menu").evaluate("m => m.open")
     p.locator("footer").get_by_role("link", name="Links úteis").click()
-    expect(p.locator(".guia-principal").get_by_role("link", name="Portal da Vunesp")).to_be_visible()
+    expect(p.locator("#apoio").get_by_role("link", name="Abrir o portal da Vunesp")).to_be_visible()
     p.goto(base + "/provao-2026")
     p.get_by_role("link", name="Conferir as regras no edital").click()
-    expect(p.locator(".guia-principal#edital")).to_be_visible()
+    expect(p.locator(".mesa-material-conteudo#edital")).to_be_visible()
     p.goto(base + "/calculadora")
     p.get_by_role("link", name="Fontes e método").click()
     expect(p.locator("#titulo-fontes")).to_be_in_viewport()
     p.goto(base + "/redacoes")
     if js:
+        p.get_by_role("button", name="Buscar exemplos").click()
         expect(p.locator("#redacoesStatus")).to_contain_text("Não foi possível")
-    expect(p.locator(".leitura-destaque").first).to_be_in_viewport()
+    expect(p.locator("#treino-autoral")).to_be_visible()
     p.get_by_text("Abrir checklist de revisão", exact=True).click()
     caixa = p.locator(".checklist-redacao input").first
     caixa.check()
     expect(caixa).to_be_checked()
-    p.get_by_role("link", name="Conferir as regras de redação da minha edição").click()
-    expect(p.locator(".guia-principal#edital")).to_be_visible()
+    p.get_by_role("link", name="Conferir as regras da minha edição").click()
+    expect(p.locator(".mesa-material-conteudo#edital")).to_be_visible()
     assert not erros, erros
     p.close()
 

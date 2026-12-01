@@ -30,17 +30,19 @@ def verificar(browser, base, largura, js):
         assert p.locator(".mp-menu").evaluate("(el) => !el.open"), rota
     p.locator(".mp-menu summary").focus()
     p.keyboard.press("Enter")
-    expect(p.locator(".mp-menu").get_by_role("link", name="Cursos e vagas")).to_be_visible()
-    p.locator(".mp-menu").get_by_role("link", name="Cursos e vagas").click()
+    expect(p.locator(".mp-menu").get_by_role("link", name="Sobre o projeto")).to_be_visible()
+    p.keyboard.press("Enter")
+    p.get_by_role("navigation", name="Ferramentas do estudante").get_by_role("link", name="Cursos", exact=True).click()
     p.get_by_role("link", name="Buscar chamadas por código ou grupo").click()
     expect(p.get_by_role("heading", name="Até que chamada chegou seu curso?")).to_be_visible()
     expect(p.locator("table").first).to_be_hidden()
     p.get_by_label("Curso, instituição ou código").fill("USP 55071/4")
     p.get_by_role("button", name="Buscar nas listas").click()
-    expect(p.get_by_text("3ª chamada", exact=True)).to_be_visible()
-    p.get_by_role("combobox", name="Grupo", exact=True).select_option("A")
+    expect(p.get_by_text("4ª chamada", exact=True)).to_be_visible()
+    p.get_by_role("combobox", name="Grupo", exact=True).select_option("B")
     p.get_by_role("button", name="Buscar nas listas").click()
     assert "55071" in p.url
+    expect(p.get_by_text("3ª chamada", exact=True)).to_be_visible()
     p.goto(base + "/chamadas-anteriores?oferta=engenharia")
     expect(p.get_by_role("heading", name="Escolha a oferta que você quer consultar")).to_be_visible()
     expect(p.locator(".lista-chamadas").get_by_role("link").first).to_be_visible()
@@ -51,6 +53,7 @@ def verificar(browser, base, largura, js):
     if js:
         expect(p.locator("#panel-enem")).to_be_hidden()
         p.goto(base + "/redacoes?vestibular=provao&ano=2025")
+        p.get_by_role("button", name="Buscar exemplos").click()
         expect(p.get_by_role("heading", name="Exemplo de teste")).to_be_visible()
         expect(p.get_by_text("<b>comentário de teste</b>", exact=True)).to_be_visible()
         assert p.get_by_role("link", name="Abrir redação").count() == 0

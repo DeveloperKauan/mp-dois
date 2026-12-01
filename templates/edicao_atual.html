@@ -30,12 +30,14 @@
     </header>
 
     <article class="research-main cal-corpo">
+        <div class="cal-resumo">
         {% if proximo %}<p class="mp-proxima-data">Próxima etapa prevista · {{ proximo.data_inicial }}<br><a href="#{{ proximo.ancora }}">{{ proximo.titulo }} ↓</a></p>{% endif %}
         <nav class="cal-destaques" aria-label="Nesta edição">
             {% for evento, rotulo in destaques %}
             <a href="#{{ evento.ancora }}"><span>{{ rotulo }}</span><time datetime="{{ evento.inicio.isoformat() }}">{{ evento.data_inicial }}</time></a>
             {% endfor %}
         </nav>
+        </div>
         <section aria-labelledby="titulo-calendario">
             <h2 id="titulo-calendario">Gabarito, resultados e chamadas</h2>
             <p>Selecione um dia marcado para ver o que acontece. A linha tracejada indica um dia de um prazo de vários dias.</p>
@@ -112,7 +114,7 @@
                 <p>Abra a <a href="{{ area }}">área do estudante na Vunesp</a> para consultar seu resultado quando sair. Veja as listas de convocação no <a href="{{ portal }}">portal oficial</a>. O Meu Provão não pede suas credenciais da Vunesp.</p>
             </details>
             <details><summary>Como sei qual é meu grupo?</summary>
-                <p>O grupo depende da sua rede de ensino e da sua trajetória escolar. Confira a seção 4 do edital e veja o <a href="{{ url_for('analises.jornada', _anchor='panel-provao') }}">resumo dos grupos A, B e C</a>.</p>
+                <p>O grupo depende da sua rede de ensino e da sua trajetória escolar. Confira a seção 4 do edital e veja o <a href="{{ url_for('analises.estudar_material', material='edital', _anchor='grupos') }}">resumo dos grupos A, B e C</a>.</p>
             </details>
             <details><summary>Não fui chamado na primeira lista. O que faço?</summary>
                 <p>Continue conferindo as listas oficiais nas datas acima e veja as regras de matrícula e de espera. As <a href="{{ url_for('analises.cursos', aba='chamadas') }}">chamadas anteriores</a> mostram o que aconteceu no passado, não se uma vaga vai abrir agora.</p>

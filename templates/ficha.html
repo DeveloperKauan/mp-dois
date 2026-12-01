@@ -142,6 +142,6 @@
         <div><h2 id="titulo-proximo">Acompanhe sua convocação</h2><p>Seu resultado e o prazo de matrícula ficam na Vunesp.</p></div>
         <a class="botao" href="{{ url_for('analises.edicao_atual') }}">Ver datas e portal da Vunesp</a>
     </section>{% endif %}
-    <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a><a href="{{ url_for('links_page',correcao=codigo) }}">Comunicar um erro</a></p>
+    <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a><a href="{{ url_for('analises.estudar_material', material='apoio', correcao=codigo) }}">Comunicar um erro</a></p>
 </main>
 {% endblock %}

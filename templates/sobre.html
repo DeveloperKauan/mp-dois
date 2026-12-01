@@ -162,7 +162,7 @@
             <a href="https://forms.gle/heoRkGXLRSGtpTAW8" target="_blank" class="cta-btn cta-btn-primary">
                 Quero ser monitor
             </a>
-            <a href="{{ url_for('links_page') }}" class="cta-btn cta-btn-secondary">
+            <a href="{{ url_for('analises.estudar_material', material='apoio') }}" class="cta-btn cta-btn-secondary">
                 Ver links de apoio
             </a>
         </div>
@@ -190,7 +190,7 @@
           <p>Em 126 relatos foi possível aplicar a mesma simulação usada no site, com pesos de 15%, 25%, 35% e 25%. A comparação do usuário usa somente as estimativas dessa fórmula. A fórmula não é a do edital nem vale para 2026. Nos oito relatos completos do segundo semestre reservados para testar, o erro médio absoluto foi de 1,46 ponto; essa amostra pequena não garante a precisão para outro estudante.</p>
           <p><a href="{{ url_for('static', filename='pesquisa/notas_relatadas_faixas.json') }}">Baixar as faixas agregadas (JSON)</a> · <a href="{{ url_for('static', filename='pesquisa/nota_comunidade.json') }}">Baixar resultados do teste</a></p>
         </details>
-        <p><a href="{{ url_for('links_page') }}">Pedir uma correção à equipe</a></p>
+        <p><a href="{{ url_for('analises.estudar_material', material='apoio') }}">Pedir uma correção à equipe</a></p>
       </div>
     </section>
 </main>

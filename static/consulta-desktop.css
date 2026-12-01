@@ -1,0 +1,60 @@
+/* On wide screens the question and its answer share the same work surface.
+   Reading order and the entire narrow-screen layout stay unchanged. */
+@media (min-width:64rem) {
+  .research-main.consulta-ampla,.research-main.calculadora-pagina {
+    width:min(calc(100% - 4.5rem),77rem);
+  }
+  .consulta-ampla .painel-principal {
+    display:grid; grid-template-columns:minmax(18rem,.8fr) minmax(0,1.65fr);
+    grid-template-areas:"pergunta resposta" "apoio resposta";
+    grid-template-rows:max-content 1fr; gap:1rem clamp(1.4rem,3vw,3rem); align-items:start;
+  }
+  .consulta-ampla .pergunta { grid-area:pergunta; }
+  .consulta-ampla .resultado-analise { grid-area:resposta; }
+  .consulta-ampla .apoio-analise { grid-area:apoio; }
+  .consulta-ampla .painel-principal > .resultado-analise {
+    margin-top:.35rem; padding:clamp(1rem,2vw,1.65rem); border:1px solid #e8d7d4;
+    border-radius:1.1rem .55rem 1.1rem .55rem; background:#fff;
+  }
+  .consulta-ampla .painel-principal > .apoio-analise { margin-top:0; padding-top:.55rem; }
+  .consulta-ampla .painel-principal .pergunta h1,.calculadora-pagina .calculo-entrada h1 {
+    font-size:clamp(2.05rem,3.4vw,3.05rem); line-height:1.04;
+  }
+  .consulta-ampla .pergunta .painel-capa,.calculadora-pagina .calculadora-capa {
+    padding:1.3rem 3.3rem 1.2rem 1.2rem; margin-top:.35rem;
+  }
+  .consulta-ampla .pergunta .mp-recorte,.calculadora-pagina .calculadora-capa .mp-recorte { width:4rem; height:auto; right:.15rem; top:.05rem; }
+  .consulta-ampla .pergunta > form:not(.passagem) { display:grid; grid-template-columns:1fr; align-items:stretch; }
+  .consulta-ampla .pergunta > form > button { justify-self:start; }
+  .consulta-ampla .resultado-analise .distribuicao { max-width:none; }
+  .consulta-ampla #desempenho {
+    grid-template-areas:"pergunta resposta" "apoio apoio"; grid-template-rows:auto auto;
+  }
+  .consulta-ampla #desempenho .pergunta > form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .consulta-ampla #desempenho .pergunta > form :is(label:last-of-type,button) { grid-column:1/-1; }
+  .consulta-ampla #desempenho .resultado-analise .distribuicao svg { height:clamp(10rem,17vw,15rem); }
+  .consulta-ampla #desempenho .apoio-analise {
+    display:grid; grid-template-columns:1fr 1fr; gap:.4rem 2rem; align-items:start;
+  }
+  .consulta-ampla #desempenho .apoio-analise .proximo { grid-column:1/-1; width:fit-content; }
+  .consulta-ampla #desempenho .apoio-analise .fontes { grid-column:1/-1; }
+  .consulta-ampla #resultado-ofertas { border:0; padding:0; background:transparent; }
+  .consulta-ampla #consulta-cursos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; align-items:start; }
+  .consulta-ampla #consulta-cursos > li { grid-template-columns:minmax(0,1fr); align-content:start; padding:1rem; border-radius:.45rem 1rem .6rem .45rem; }
+  .consulta-ampla #consulta-cursos .metricas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+  .consulta-ampla #consulta-cursos .metricas > :last-child { grid-column:1/-1; }
+  .consulta-ampla #consulta-cursos .nome-oferta { font-size:1.13rem; }
+  .consulta-ampla #consulta-cursos .curso-form { display:grid; grid-template-columns:minmax(0,1fr); }
+  .consulta-ampla #consulta-cursos .curso-form > button { justify-self:start; }
+  .calculadora-pagina .consulta-calculo { display:grid; grid-template-columns:minmax(18rem,.8fr) minmax(0,1.65fr); gap:clamp(1.4rem,3vw,3rem); align-items:start; }
+  .calculadora-pagina .calculo-trabalho { min-width:0; }
+  .calculadora-pagina .calculo-trabalho :is(.regras-nota,#simular-nota) { margin-top:.35rem; }
+  .calculadora-pagina .regras-nota { border:1px solid #e4cfcb; padding:clamp(1.2rem,2vw,1.8rem); }
+  .calculadora-pagina .regras-nota > form,.calculadora-pagina #simular-nota { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .calculadora-pagina .regras-nota form > :is(p,details),.calculadora-pagina .calculo-trabalho form > button { grid-column:1/-1; }
+  .calculadora-pagina .calculo-trabalho form > button { justify-self:start; }
+  .calculadora-pagina #simular-nota { border:1px solid #e4cfcb; padding:1.4rem; border-radius:1rem; background:#fff7f6; }
+  .calculadora-pagina #relatos { display:grid; grid-template-columns:minmax(18rem,.8fr) minmax(0,1.65fr); column-gap:clamp(1.4rem,3vw,3rem); align-content:start; }
+  .calculadora-pagina #relatos > * { grid-column:1; }
+  .calculadora-pagina #relatos .faixas-notas { grid-column:2; grid-row:1/span 4; width:100%; margin:0; max-width:none; }
+}

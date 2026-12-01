@@ -211,7 +211,7 @@ def redacao_listar():
 @app.post("/redacao/publicar_seed")
 def redacao_fluxo_pausado():
     return jsonify(error="Envio e monitoria de redações estão desativados neste site.",
-                   guia=url_for("analises.jornada", _anchor="redacao")), 503
+                   guia=url_for("analises.estudar_material", material="redacao")), 503
 
 
 # ── Novas páginas — Frente 3 ─────────────────────────────────────────────────

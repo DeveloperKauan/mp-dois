@@ -19,3 +19,13 @@ A pesquisa continua usando exclusivamente agregados. Resultado informado na ofer
 ## Reproduzir
 
 `python -m unittest discover -s tests` e, com Flask executando, `python tests/browser_cartaz.py http://127.0.0.1:8000`. O roteiro novo passa por home, curso, devolutiva, cadernos, busca vazia e 404 (320, 390 e 1.280 px, com e sem JavaScript conforme a etapa).
+
+## Mesa de estudo
+
+A entrada /estudar oferece a escolha de série e a próxima ação. Cada material tem endereço próprio, seção atual marcada e conteúdo completo: /estudar/provas, /estudar/redacao, /estudar/vestibulares, /estudar/edital, /estudar/leituras e /estudar/apoio. Os endereços antigos passam para a página equivalente sem descartar filtros válidos. Links com só uma âncora na entrada antiga chegam ao trecho que orienta o material certo.
+
+- Provas: caderno e gabarito oficiais da aplicação principal de 2025, com tamanho antes de abrir. O formulário responde na própria página, distingue mediana de nota de corte e envia os acertos apenas por POST privado.
+- Redação: atividade editorial explicitamente não oficial, rascunho que não sai do navegador, checklist e exemplo comentado. A galeria pública só é consultada a pedido.
+- Edital e orientação: as páginas respondem à dúvida antes de apontar para os documentos; a edição e o ingresso acompanham as informações. Apoio distingue atendimento oficial de orientação da comunidade.
+
+Confirme com `python -m unittest discover -s tests` e `python tests/browser_estudar.py http://127.0.0.1:8000`: de 320 a 1440 px, com e sem JavaScript, sem PDFs baixados na abertura.

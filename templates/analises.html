@@ -5,8 +5,9 @@
 {% block titulo %}{{ {'desempenho':'Compare seus acertos','ofertas':'Cursos e vagas','chamadas':'Chamadas anteriores'}[aba] }}{% endblock %}
 {% block descricao %}{{ {'desempenho':'Compare seus acertos no Provão Paulista de 2023 a 2025. Veja quantas provas ficaram abaixo, acima ou empataram.', 'ofertas':'Veja vagas e escolhas por curso, campus e turno no Provão Paulista 2026, para ingresso em 2027.', 'chamadas':'Consulte convocações anteriores por curso, instituição, semestre e grupo. Prova de 2025, ingresso em 2026.'}[aba] }}{% endblock %}
 {% block canonica %}{{ url_publica(pagina_canonica) }}{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='consulta-desktop.css') }}" media="(min-width: 64rem)">{% endblock %}
 {% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
+<main tabindex="-1" id="conteudo" class="research-main consulta-ampla">
 {% if aba == 'chamadas' %}
 <nav class="ficha-voltar" aria-label="Voltar à consulta de curso"><a href="{{ painel_url('ofertas') }}">‹ Voltar aos cursos</a></nav>
 {% endif %}
@@ -62,7 +63,7 @@
             {% endfor %}</tbody>
         </table>
         <p class="nota">A média usa os percentuais da Seduc preenchidos entre as provas comparadas.{% if itens_reduzidos %} Em {{ itens_reduzidos|join(' e ') }}, essa base usa menos itens que o caderno oficial.{% endif %} Em 2024 e 2025, a 1ª série não teve Sociologia e a 2ª não teve Filosofia. <a href="{{ edital }}">Veja a composição oficial de {{ ano }}</a>.</p>
-        {% if n_redacao and mediana_redacao is not none %}<p>Em {{ n_redacao|br }} registros havia nota de redação. A mediana na escala publicada foi {{ mediana_redacao|br(1) }}. <a href="/redacoes?vestibular=provao&amp;ano={{ ano }}">Ver redações</a>.</p>{% endif %}
+        {% if n_redacao and mediana_redacao is not none %}<p>Em {{ n_redacao|br }} registros havia nota de redação. A mediana na escala publicada foi {{ mediana_redacao|br(1) }}. <a href="{{ url_for('analises.estudar_material', material='redacao', vestibular='provao', ano=ano, _anchor='galeria') }}">Ver redações</a>.</p>{% endif %}
     </details>
     <details>
         <summary>Quem entrou na comparação?</summary>
@@ -103,8 +104,9 @@
     {% if privado.coorte %}
     {{ navegar(url_for('analises.planejar', _anchor='resultado'), 'Voltar ao meu cenário', dict(privado, q=busca, ordem=ordem), 'botao') }}
     {% endif %}
+    <p><a href="{{ painel_url('chamadas') }}">Buscar chamadas por código ou grupo</a></p>
     </div>
-    <p><a href="{{ painel_url('chamadas') }}">Buscar chamadas por código ou grupo</a></p><div class="resultado-analise" id="resultado-ofertas" aria-labelledby="titulo-ofertas">
+    <div class="resultado-analise" id="resultado-ofertas" aria-labelledby="titulo-ofertas">
     {% if ofertas %}<h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}</h2>
     <ul class="ofertas" id="consulta-cursos">
     {% set tem_iii = privado.get('coorte') in ('regular_2026','eja_2026') and privado.get('p3') %}
