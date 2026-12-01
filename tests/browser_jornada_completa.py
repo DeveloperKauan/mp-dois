@@ -59,7 +59,7 @@ def verificar(browser, base, largura):
         pagina.screenshot(path=str(Path(pasta) / f"Ficha-{largura}.png"), full_page=True)
     pagina.get_by_role("link", name="Ver datas e portal da Vunesp").click()
     conferir("/provao-2026")
-    expect(pagina.get_by_role("link", name="Abrir a área do estudante na Vunesp")).to_have_attribute(
+    expect(pagina.locator("#resultado-vunesp").get_by_role("link", name="Consultar meu boletim")).to_have_attribute(
         "href", "https://provaopaulistaseriado.vunesp.com.br/aluno"
     )
     aliases = (

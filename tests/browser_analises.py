@@ -15,14 +15,19 @@ def testar(browser, url, largura):
         largura_atual = p.evaluate("document.documentElement.scrollWidth")
         assert largura_atual <= largura, (p.url, largura_atual, largura)
 
+    def comparar():
+        p.get_by_label("Ano da prova").select_option("2025")
+        p.get_by_role("combobox", name="Série", exact=True).select_option("EM-3ª série")
+        p.get_by_label("Seus acertos").fill("30")
+        p.get_by_role("button", name="Comparar acertos").click()
+        expect(p.get_by_text("47,45%")).to_be_visible()
+        assert urlsplit(p.url).fragment == "resultado-acertos"
+        tela()
+
     p.goto(url)
-    p.locator(".home-comparar select[name=ano]").select_option("2025")
-    p.locator(".home-comparar select[name=serie]").select_option("EM-3ª série")
-    p.get_by_label("Total de acertos").fill("30")
-    p.get_by_role("button", name="Comparar acertos").click()
-    expect(p.get_by_text("47,45%")).to_be_visible()
-    assert urlsplit(p.url).fragment == "resultado-acertos"
-    tela()
+    p.get_by_role("link", name="Comparar meus acertos", exact=True).click()
+    assert urlsplit(p.url).path == "/analises"
+    comparar()
 
     if largura == 360:
         p.get_by_role("link", name="Fiz 30 acertos", exact=False).click()
@@ -36,9 +41,8 @@ def testar(browser, url, largura):
         with dado.value.path().open(encoding="utf-8-sig") as f:
             n = sum(int(r["registros"]) for r in csv.DictReader(f, delimiter=";"))
         assert n == 310314
-        p.goto(url + "/")
-        p.get_by_label("Total de acertos").fill("30")
-        p.get_by_role("button", name="Comparar acertos").click()
+        p.goto(url + "/analises")
+        comparar()
 
     p.get_by_role("button", name="Ver cursos e vagas", exact=True).click()
     p.get_by_label("Curso, cidade ou instituição").fill("Estatística São Carlos")
@@ -51,7 +55,7 @@ def testar(browser, url, largura):
     expect(p.locator("#historico")).to_contain_text("55071/4")
     tela()
     p.get_by_role("link", name="Abrir listas desta oferta").click()
-    expect(p.locator("#chamadas")).to_contain_text("55071/4")
+    expect(p.locator("#resultado-chamadas")).to_contain_text("55071/4")
     tela()
     p.get_by_role("link", name="Limpar seleção").click()
     p.get_by_label("Curso, instituição ou código").fill("oferta-que-nao-existe-999")
