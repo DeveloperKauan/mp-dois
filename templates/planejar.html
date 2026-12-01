@@ -58,16 +58,16 @@
             </div>
             {% if estado.coorte == "historico_2025" %}
                 <div class="plan-form-duas">
-                    <label>Redação (0 a 20)<input name="red" inputmode="decimal" maxlength="16" value="{{ estado.get('red', '') }}"
-                      {% if 'red' in erros %}aria-invalid="true"{% endif %}>
-                      {% if 'red' in erros %}<span class="plan-erro">{{ erros.red }}</span>{% endif %}
+                    <label>Redação (0 a 20)<input id="red" name="red" inputmode="decimal" maxlength="16" value="{{ estado.get('red', '') }}"
+                      {% if 'red' in erros %}aria-invalid="true" aria-describedby="erro-red"{% endif %}>
+                      {% if 'red' in erros %}<span class="plan-erro" id="erro-red">{{ erros.red }}</span>{% endif %}
                     </label>
                     <label>Origem da redação
                       <select name="origem_red"><option value="observado">Resultado da prova</option><option value="expectativa" {% if estado.get('origem_red') == 'expectativa' %}selected{% endif %}>Minha expectativa</option></select>
                     </label>
-                    <label>Meta de estudo (0 a 100)<input name="meta" inputmode="decimal" maxlength="16" value="{{ estado.get('meta', '') }}"
-                      {% if 'meta' in erros %}aria-invalid="true"{% endif %}>
-                      {% if 'meta' in erros %}<span class="plan-erro">{{ erros.meta }}</span>{% endif %}
+                    <label>Meta de estudo (0 a 100)<input id="meta" name="meta" inputmode="decimal" maxlength="16" value="{{ estado.get('meta', '') }}"
+                      {% if 'meta' in erros %}aria-invalid="true" aria-describedby="erro-meta"{% endif %}>
+                      {% if 'meta' in erros %}<span class="plan-erro" id="erro-meta">{{ erros.meta }}</span>{% endif %}
                     </label>
                 </div>
             {% endif %}
@@ -83,7 +83,8 @@
     {% if submetido %}
     <section id="resultado" tabindex="-1" class="plan-painel" aria-labelledby="titulo-resultado">
         <h2 id="titulo-resultado">Seu cenário de estudo</h2>
-        {% if erros %}<p role="alert" class="plan-erro">Confira os campos marcados. Os demais resultados continuam disponíveis.</p>{% endif %}
+        {% if erros %}<p role="alert" class="plan-erro">Confira os campos marcados:
+            {% for campo in erros %}<a href="#{{ campo }}">{{ {'p1':'Seriado I','p2':'Seriado II','p3':'Seriado III','red':'Redação','meta':'Meta de estudo'}[campo] }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
         {% if mensagem %}<p role="status">{{ mensagem }}</p>{% endif %}
         {% if referencia %}<p>Meta de <strong>{{ referencia.menor_nota|replace('.', ',') }}</strong> · referência de oferta, ingresso {{ referencia.ingresso }} · {{ referencia.fonte }}.</p>{% endif %}
         {% if estado.coorte == "historico_2025" %}

@@ -14,6 +14,6 @@ filtro.addEventListener('input', () => {
     if (selecionada && !opcoesDaBusca.includes(selecionada)) opcoesDaBusca.unshift(selecionada);
     lista.replaceChildren(inicio, ...opcoesDaBusca);
     lista.value = atual;
-    statusLista.hidden = Boolean(encontradas.length);
-    statusLista.textContent = encontradas.length ? '' : 'Nenhuma oferta bate com a busca. Apague o texto ou tente só o nome do curso.';
+    statusLista.hidden = !filtro.value.trim();
+    statusLista.textContent = encontradas.length ? `Ofertas encontradas: ${encontradas.length}. Escolha uma na lista.` : 'Nenhuma oferta bate com a busca. Apague o texto ou tente só o nome do curso.';
 });

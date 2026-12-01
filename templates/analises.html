@@ -148,7 +148,12 @@
     {% endif %}
     {% else %}
     {% call estado_cartaz('Nenhuma oferta encontrada', 'Tente buscar só pelo curso ou só pela cidade.', 'titulo-ofertas') %}
-        {{ navegar(painel_url('ofertas', q='', pagina='') ~ '#ofertas', 'Limpar busca', privado, 'botao') }}
+        {% if privado %}
+        <form method="post" action="{{ url_for('analises.cursos', _anchor='ofertas') }}">
+            {{ persistir(privado, ('q','pagina','ordem','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro','ingresso_filtro','semestre_filtro')) }}
+            <button>Limpar busca</button>
+        </form>
+        {% else %}<a class="botao" href="{{ url_for('analises.cursos', _anchor='ofertas') }}">Limpar busca</a>{% endif %}
     {% endcall %}
     {% endif %}
     </div>

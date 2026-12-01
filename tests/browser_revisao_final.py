@@ -37,6 +37,14 @@ def verificar_galeria(browser, base):
 
     p.route("**/redacao/listar?**", simulacao)
     p.goto(base + "/guia-do-provao#galeria", wait_until="domcontentloaded")
+    campo = p.get_by_label("Escreva sua tese e seus dois argumentos")
+    baixar = p.get_by_role("button", name="Baixar rascunho")
+    expect(baixar).to_be_disabled()
+    campo.fill("Tese de teste com acentuação.")
+    with p.expect_download() as arquivo:
+        baixar.click()
+    assert arquivo.value.suggested_filename == "rascunho-redacao.txt"
+    assert arquivo.value.path().read_text() == campo.input_value()
     filtro = p.get_by_role("combobox", name="Vestibular")
     filtro.select_option("provao")
     p.wait_for_timeout(150)

@@ -41,7 +41,7 @@
                         {% for id,(ies,curso) in pares.items() %}<option value="{{ id }}" {{ 'selected' if id==escolha }}>{{ ies }} · {{ curso }}{{ ' (histórico)' if id.startswith('legado-') }}</option>{% endfor %}
                     </select>
                 </label>
-                {% for campo,titulo,opcoes in [('grupo','Grupo',['A','B','C']),('cota','Modalidade',cotas),('ano','Ano de ingresso',['2024','2025','2026','2027']),('semestre','Semestre',semestres),('chamada','Chamada',chamadas)] %}
+                {% for campo,titulo,opcoes in [('grupo','Grupo',['A','B','C']),('cota','Modalidade',cotas),('ano','Ano de ingresso',['2027','2026','2025','2024']),('semestre','Semestre',semestres),('chamada','Chamada',chamadas)] %}
                 <label>{{ titulo }}
                     <select name="{{ campo }}" {{ 'required' if campo in ['grupo','cota'] }}>
                         <option value="">{{ 'Selecione' if campo in ['grupo','cota'] else 'Não sei informar' }}</option>

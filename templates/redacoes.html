@@ -19,6 +19,10 @@
           <li>Antes de começar, escreva em uma frase a ideia que você quer defender. Anote dois argumentos que a sustentam.</li>
           <li>Releia seu rascunho: ele responde à proposta? Os argumentos estão explicados? A conclusão fecha o que você defendeu?</li>
       </ol>
+      <label for="rascunho-redacao">Escreva sua tese e seus dois argumentos</label>
+      <textarea id="rascunho-redacao" rows="5" aria-describedby="rascunho-ajuda"></textarea>
+      <button type="button" id="baixar-rascunho" hidden>Baixar rascunho (.txt)</button>
+      <p id="rascunho-ajuda" class="nota">Use este espaço durante o treino. Copie o rascunho antes de sair da página.</p>
       <details class="checklist-redacao">
         <summary>Abrir checklist de revisão</summary>
         <p>As marcações ficam nesta página. Não envie seu texto nem seus dados pessoais.</p>
@@ -50,6 +54,21 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
 
+            const rascunho = document.getElementById('rascunho-redacao');
+            const baixar = document.getElementById('baixar-rascunho');
+            baixar.hidden = false;
+            function atualizarBotao() { baixar.disabled = !rascunho.value.trim(); }
+            atualizarBotao();
+            rascunho.addEventListener('input', atualizarBotao);
+            baixar.addEventListener('click', () => {
+                const arquivo = URL.createObjectURL(new Blob([rascunho.value], {type: 'text/plain;charset=utf-8'}));
+                const link = document.createElement('a');
+                link.href = arquivo;
+                link.download = 'rascunho-redacao.txt';
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(arquivo), 1000);
+            });
+
             const list = document.getElementById('redacoesList');
             const status = document.getElementById('redacoesStatus');
             const filter = document.getElementById('vestibularFilter');
@@ -73,6 +92,7 @@
                 const atual = new AbortController();
                 pedido = atual;
                 status.textContent = 'Carregando redações...';
+                list.setAttribute('aria-busy','true');
                 list.replaceChildren();
                 const params = new URLSearchParams();
                 if (filter.value) params.set('vestibular',filter.value);
@@ -116,6 +136,8 @@
                 } catch (error) {
                     if (pedido !== atual || error.name === 'AbortError') return;
                     status.textContent = 'Não foi possível carregar as redações. Use “Buscar exemplos” para tentar de novo.';
+                } finally {
+                    if (pedido === atual) list.removeAttribute('aria-busy');
                 }
             }
 

@@ -157,3 +157,6 @@ body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(
   .mp-cabecalho .mp-secoes .mp-miolo { width:100%; justify-content:space-evenly; gap:0; }
   .mp-secoes a { font-size:.92rem; }
 }
+
+.sobre-hero .mp-indice { justify-content:center; border:0; }
+.sobre-hero .mp-indice a { background:#fffaf4; border:1px solid #d4baab; border-radius:.4rem; color:#781a20; }

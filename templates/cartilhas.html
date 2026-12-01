@@ -31,6 +31,10 @@
             {% endfor %}
         </div>
     </fieldset>
+            <form method="post" id="comparar-simulado" action="{{ url_for('analises.painel', _anchor='comparar') }}">
+            <label>Acertos no simulado (opcional)<input name="acertos" type="number" inputmode="numeric" min="0" max="90" placeholder="0 a 90"></label>
+            <input type="hidden" name="ano" value="2025"><button>Comparar meus acertos</button>
+        </form>
     <p class="nota">Cadernos e gabaritos oficiais da aplicação principal, versão 1. <a href="https://provaopaulistaseriado.vunesp.com.br/">Outras versões na Vunesp</a></p>
 </section>
 <details class="provas-revisao">

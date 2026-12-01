@@ -45,6 +45,7 @@
         </form>
     </section>
     <section {% if not consulta or not catalogo_compativel or request.form.get("acao") == "acompanhar" %}id="acompanhamento"{% endif %} class="plan-painel" aria-labelledby="titulo-datas">
+        {% if excedeu_limite %}<p role="alert">Você selecionou mais de quatro ofertas. As quatro primeiras aparecem abaixo. Desmarque uma para trocar de opção.</p>{% endif %}
         <h2 id="titulo-datas">Chamadas e datas · ingresso {{ ingresso }}</h2>
         {% if nota is not none %}<p>Nota informada: <strong>{{ nota|string|replace('.', ',') }}</strong>.</p>{% endif %}
         {% for item in opcoes %}

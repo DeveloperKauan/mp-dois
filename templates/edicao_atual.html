@@ -80,6 +80,7 @@
                             </p>
                             <h4>{{ evento.titulo }}</h4>
                             <p>{{ evento.texto }}</p>
+                            {% if evento.ancora == "gabarito" and evento.horas_recurso %}<p><a href="#recurso-gabarito">Ver como recorrer após a divulgação</a></p>{% endif %}
                             {% if evento.ancora == "recurso-gabarito" and evento.horas_recurso %}
                                 {% include "orientacao_recurso.html" %}
                             {% endif %}

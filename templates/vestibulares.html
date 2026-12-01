@@ -11,12 +11,12 @@
     <section class="estudo-exame" tabindex="-1" id="panel-provao" aria-labelledby="titulo-provao">
         <h3 id="titulo-provao">Provão Paulista Seriado</h3>
         <p>É uma seleção por etapas para estudantes da rede pública. A edição de 2026 dá acesso a cursos da USP, Unesp, Unicamp, Univesp e Fatecs para ingresso em 2027. Confira no edital qual etapa corresponde à sua trajetória escolar.</p>
-        <h4>Quem está em cada grupo?</h4>
+        <details><summary>Conferir meu grupo de inscrição</summary><h4>Quem está em cada grupo?</h4>
         <dl class="agenda">
             <div><dt>Grupo A</dt><dd>Estudantes do ensino médio da rede estadual sob gestão da Secretaria da Educação de São Paulo.</dd></div>
             <div><dt>Grupo B</dt><dd>Inclui estudantes de redes municipais de São Paulo, escolas públicas ligadas à USP, Unesp e Unicamp, redes federais ou de outros estados e concluintes da EJA do ensino médio.</dd></div>
             <div><dt>Grupo C</dt><dd>Estudantes do ensino médio das Etecs do Centro Paula Souza.</dd></div>
-        </dl>
+        </dl></details>
         <p>Os três grupos têm exigências de escolaridade e matrícula. A reserva para pessoas pretas, pardas e indígenas (PPI) depende da instituição. Veja as seções 4 e 5 do <a href="{{ edital_provao }}#page=8">edital de 2026 (PDF)</a> e a <a href="{{ retificacao_provao }}">retificação das vagas (PDF)</a>.</p>
         <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver calendário do Provão</a><a href="{{ url_for('analises.jornada', _anchor='guias-de-estudo') }}">Treinar com provas anteriores</a><a href="{{ url_for('analises.calculadora') }}">Entender a nota</a></p>
         <p class="fontes"><a href="{{ url_for('analises.cursos') }}">Pesquisar cursos e vagas</a><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Consultar chamadas anteriores</a></p>
