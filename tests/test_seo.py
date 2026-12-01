@@ -27,7 +27,7 @@ class DescobertaTest(unittest.TestCase):
         principais = {urlsplit(url).path for url in urls if "/ofertas/2026/" not in url}
         self.assertEqual(principais, {
             "/", "/guia-do-provao", "/provao-2026", "/analises", "/cursos-e-vagas",
-            "/analises/30-acertos-em-2025", "/calculadora", "/sobre",
+            "/analises/30-acertos-em-2025", "/calculadora", "/planejar", "/nota-final", "/sobre",
         })
         for url in [url for url in urls if "/ofertas/2026/" not in url] + [urls[-1]]:
             self.assertEqual(self.c.get(urlsplit(url).path).status_code, 200, url)
@@ -52,7 +52,8 @@ class DescobertaTest(unittest.TestCase):
         painel = self.c.get(r.location)
         self.assertIn('rel="canonical" href="https://provao.onrender.com/cursos-e-vagas"', painel.text)
         self.assertEqual(painel.headers["X-Robots-Tag"], "noindex")
-        self.assertIn("3ª chamada", painel.text)
+        self.assertIn("4ª chamada", painel.text)
+        self.assertIn("grupo indisponível", painel.text)
 
     def test_aliases_canonicos_mantem_secoes_e_filtros(self):
         casos = {

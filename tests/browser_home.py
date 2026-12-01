@@ -23,14 +23,14 @@ def rotas(chromium, url):
         pagina.goto(url, wait_until="networkidle")
         assert pagina.locator("h1").is_visible()
         assert pagina.evaluate("document.documentElement.scrollWidth") == largura
-        assert pagina.locator(".intro").evaluate("(el) => el.getBoundingClientRect().width") == largura
+        assert pagina.locator(".lp-hero").evaluate("(el) => el.getBoundingClientRect().width") == largura
         assert pagina.get_by_role("button", name="Buscar vagas").evaluate(
             "(el) => el.getBoundingClientRect().height >= 44 && el.getBoundingClientRect().bottom < innerHeight"
         )
         assert all(urlsplit(r).netloc == urlsplit(url).netloc for r in rede), rede
         assert not any("/get_" in r or "/search_supabase" in r for r in rede), rede
         assert pagina.get_by_role("link", name="Abrir provas da minha série").is_visible()
-        assert pagina.get_by_role("button", name="Comparar acertos").is_visible()
+        assert pagina.locator(".lp-hero").get_by_role("link", name="Calcular minha nota").is_visible()
         assert pagina.locator(".home-agenda h2").is_visible()
         assert pagina.locator(".ferramentas").count() == 0
         pagina.close()
@@ -40,7 +40,7 @@ def rotas(chromium, url):
         is_mobile=True, has_touch=True, java_script_enabled=False
     )
     pagina.goto(url, wait_until="domcontentloaded")
-    assert pagina.get_by_role("heading", name="Seus acertos no Provão Paulista").is_visible()
+    assert pagina.get_by_role("heading", name="Sua próxima prova pode abrir a porta da universidade.").is_visible()
     pagina.get_by_label("Curso, cidade ou faculdade").fill("USP São Carlos")
     pagina.get_by_role("button", name="Buscar vagas").click()
     pagina.wait_for_url("**/cursos-e-vagas?**")

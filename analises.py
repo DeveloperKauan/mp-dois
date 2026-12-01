@@ -20,7 +20,8 @@ ANOS = ("2023", "2024", "2025")
 ABAS = ("desempenho", "ofertas", "chamadas")
 ENDPOINT_ABAS = {"desempenho": "analises.painel", "ofertas": "analises.cursos", "chamadas": "analises.cursos"}
 CAMPOS = ("ano", "serie", "acertos", "materia", "pontos", "q", "ordem", "pagina", "oferta", "grupo",
-          "semestre", "instituicao", "codigo", "faixa_simulada")
+          "semestre", "instituicao", "codigo", "faixa_simulada", "instituicao_filtro",
+          "campus_filtro", "turno_filtro", "grupo_filtro", "reserva_filtro", "ingresso_filtro", "semestre_filtro")
 EDITAIS = {
     "2023": "https://saresp.vunesp.com.br/sumarioexecutivo.pdf",
     "2024": "https://midiasstoragesec.blob.core.windows.net/001/2024/08/edital-provo-paulista-1_compressed.pdf",
@@ -110,6 +111,14 @@ def indice_chamadas():
             descricao = r.get("descricao") or r["curso_primeira_linha"]
             por_oferta[k] = (descricao, chave(" ".join((*k, descricao))), Counter())
         por_oferta[k][2][r["chamada"], r["grupo"]] += int(r["convocacoes"])
+    suplemento = ler("chamadas_usp_2026.json")
+    for chamada, totais in suplemento["listas"].items():
+        for codigo, n in totais.items():
+            k = (suplemento["semestre"], suplemento["instituicao"], codigo)
+            if k not in por_oferta:
+                descricao = f"Oferta USP {codigo}"
+                por_oferta[k] = (descricao, chave(" ".join((*k, descricao))), Counter())
+            por_oferta[k][2][chamada, ""] += n
     return por_oferta
 
 
@@ -229,12 +238,14 @@ def dados_desempenho():
 
 
 def dados_ofertas():
-    from ofertas import contexto_da_consulta, historico_da_oferta, identificador
+    from ofertas import buscar_ofertas, contexto_da_consulta, historico_da_oferta, identificador
 
     busca = texto("q")
-    termos = chave(busca).split()
     ordem = op("ordem", ("todas", "primeira"), "todas")
-    ofertas = [o for nome, o in indice_ofertas(ordem) if all(t in nome for t in termos)]
+    filtros = {campo: texto(parametro, 100) for parametro, campo in (
+        ("instituicao_filtro", "local"), ("campus_filtro", "campus"), ("turno_filtro", "turno"))
+        if texto(parametro, 100)}
+    ofertas = buscar_ofertas(busca, ordem, filtros)
     if busca:
         current_app.logger.info("evento=busca_ofertas vazio=%s", not ofertas)
     ultima = max(1, (len(ofertas)+19)//20)
@@ -246,7 +257,13 @@ def dados_ofertas():
         if linhas:
             historicos[identificador(oferta)] = (vinculo["semestre"], linhas[-1][0][0])
     privado, _ = contexto_da_consulta()
-    return dict(privado=privado, base=ler("ofertas.json"), busca=busca, ordem=ordem, ofertas=recorte, historicos=historicos,
+    from planejamento import estado_cenario
+    if request.form.get("coorte"):
+        cenario = estado_cenario(request.form)
+        privado.update({k: v for k, v in cenario.items() if k not in ("q", "ordem")})
+        privado["voltou_catalogo"] = "1"
+    from dados_planejamento import lote_ativo
+    return dict(filtros=filtros, privado=privado, modalidades=lote_ativo()["modalidades"], base=ler("ofertas.json"), busca=busca, ordem=ordem, ofertas=recorte, historicos=historicos,
                 quantidade=len(ofertas), pagina=pagina, ultima=ultima, mudancas=mudancas_preferencia())
 
 

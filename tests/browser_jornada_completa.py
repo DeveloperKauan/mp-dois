@@ -48,7 +48,7 @@ def verificar(browser, base, largura):
     expect(pagina.locator("#notas")).to_contain_text("30 acertos")
     expect(pagina.locator("#notas")).to_contain_text("3ª série de 2025")
     expect(pagina.locator("#notas")).to_contain_text("Não temos nota de corte oficial verificada")
-    expect(pagina.locator("#historico")).to_contain_text("3ª chamada")
+    expect(pagina.locator("#historico")).to_contain_text("4ª chamada")
     expect(pagina.locator("#vagas")).to_contain_text("1º semestre de 2027")
     expect(pagina.locator("#historico")).to_contain_text("1º semestre de 2026")
     if pasta:

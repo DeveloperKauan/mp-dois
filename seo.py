@@ -10,13 +10,15 @@ from ofertas import catalogo
 DOMINIO_PADRAO = "https://provao.onrender.com"
 PUBLICAS = (
     "index_page", "analises.jornada", "analises.edicao_atual", "analises.painel", "analises.cursos",
-    "analises.materia_30", "analises.calculadora", "sobre_page",
+    "analises.materia_30", "analises.calculadora", "analises.planejar", "analises.nota_final", "sobre_page",
 )
 PARAMETROS_DE_USO = {"acertos", "pontos", "ano", "serie", "q", "oferta", "pagina", "materia",
                     "grupo", "semestre", "instituicao", "codigo", "codigo_chamada", "calcular",
                     "p1", "p2", "p3", "red", "ordem", "correcao", "vestibular", "leitura", "secao",
                     "regime", "area", "instituicao_minimo", "acertos_iii",
-                    "ling_iii", "mat_iii", "hum_iii", "nat_iii", "faixa_simulada"}
+                    "ling_iii", "mat_iii", "hum_iii", "nat_iii", "faixa_simulada", "coorte", "limpar",
+                    "instituicao_filtro", "campus_filtro", "turno_filtro", "grupo_filtro", "reserva_filtro",
+                    "ingresso_filtro", "semestre_filtro"}
 
 
 def origem_publica(url):

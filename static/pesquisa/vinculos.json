@@ -1210,5 +1210,18 @@
     "semestre": "1",
     "ingresso": 2026,
     "descricao": "matematica - licenciatura - matutino - faculdade de ciencias e tecnologia - presidente prudente"
+  },
+  {
+    "local": "USP · Bauru",
+    "campus": "USP Bauru",
+    "curso": "Medicina (Bacharelado)",
+    "turno": "Integral · FMBRU",
+    "instituicao": "USP",
+    "codigo": "24010/0",
+    "semestre": "1",
+    "ingresso": 2026,
+    "descricao": "medicina (bacharelado) - integral - faculdade de medicina de bauru",
+    "fonte_identidade": "https://midiasstoragesec.blob.core.windows.net/001/2025/08/edital-004-provo-paulista-seriado-sum.pdf#page=28",
+    "fonte_edicao_atual": "https://stcdndev.blob.core.windows.net/lib/SEED2602/SEED2602---RETIFICAO-DO-EDITAL-N-10_2026-de-04-de-agosto-0f622681333c4cacaafe443228b87469.pdf#page=6"
   }
 ]

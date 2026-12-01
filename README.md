@@ -28,3 +28,26 @@ Não registre segredos no Git. Depois de publicar, confirme na URL pública `/`,
 Para as funções de comunidade que usam o banco, configure `SUPABASE_URL` e
 `SUPABASE_ANON_KEY` no ambiente da hospedagem. As rotas de envio e monitoria de redação permanecem pausadas até haver armazenamento privado, controle de acesso e autorização separada para publicação. A consulta
 de cursos, acertos, calendário e chamadas não depende dessas variáveis.
+
+## Planejamento seriado e nota final
+
+A entrada pela home leva a `/planejar`. O modo de exercício histórico aceita
+acertos de etapas anteriores e uma meta na escala comunitária; a nota oficial
+continua no portal da banca. `/nota-final` acompanha boletim, opções escolhidas
+e calendário aplicável. Rode `tests/browser_planejamento.py` contra o servidor
+local para conferir o percurso com e sem JavaScript.
+
+O catálogo, os comparativos Seduc e as regras informativas continuam disponíveis
+sem dados privados. Para disponibilizar referências adicionais, aponte
+`PROVAO_LOTE_PUBLICO` para uma pasta imutável de agregados liberados,
+fora da raiz estática. Troque a pasta e reinicie o processo para ativar outra versão.
+A pasta atual aceita `manifesto.json` com `schema_version: 1`, `dataset_version`,
+`arquivos` (nome → SHA-256) e `fontes` (ID, rótulo, publicabilidade e URL pública
+opcional). Os dois arquivos lidos são `trajetorias.json` e
+`referencias_oferta.json`, ambos listas de objetos. O teste `tests/test_planejamento.py` contém um lote sintético completo
+como exemplo de consumo.
+
+A home usa o convite atual de WhatsApp. Ele pode ser configurado com
+`MONITORIA_WHATSAPP_URL`. Preencha `MONITORIA_CONTATO_URL` quando a equipe
+confirmar um canal individual. Os eventos de monitoria registram a exibição do
+convite e o clique de saída, por origem, sem campos do cenário.

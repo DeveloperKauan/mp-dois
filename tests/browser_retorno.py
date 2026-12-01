@@ -66,8 +66,8 @@ def verificar_ida_e_volta(browser, base, js):
     oferta.click()
     expect(faixa).to_be_visible()
 
-    p.goto(base)
-    p.get_by_label("Total de acertos").fill("30")
+    p.goto(base + "/analises")
+    p.get_by_label("Seus acertos").fill("30")
     p.get_by_role("button", name="Comparar acertos").click()
     p.get_by_role("button", name="Ver cursos e vagas").click()
     p.get_by_label("Curso, cidade ou instituição").fill("Estatística São Carlos")

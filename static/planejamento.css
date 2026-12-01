@@ -1,0 +1,31 @@
+.planejamento{max-width:58rem;margin:auto;padding:clamp(1rem,4vw,3rem);color:#1a1210}
+.planejamento-capa{background:#8a0b0b;color:#fff;border-radius:1rem;padding:clamp(1.2rem,5vw,3rem)}
+.planejamento-capa h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1;letter-spacing:-.04em;margin:0}
+.planejamento-capa p{max-width:54ch;margin-bottom:0}
+.plan-painel,.plan-coorte{border:1px solid #eeddd6;border-radius:.9rem;padding:clamp(1rem,4vw,1.7rem);margin-block:1rem;background:#fffdfa}
+.plan-painel h2{margin-top:0}
+.plan-painel input:not([type=checkbox]),.plan-painel select,.plan-coorte select{font:inherit;display:block;width:100%;min-height:44px;padding:.45rem .65rem;border:1px solid #8a7069;border-radius:.4rem;background:#fff;color:#1a1210}
+.plan-painel label,.plan-coorte label{display:block;font-weight:650}
+.plan-painel fieldset{min-width:0;margin:0;border:1px solid #e5d8d0;padding:.8rem;border-radius:.5rem}
+.plan-painel legend{padding:0 .25rem;font-weight:750}
+.plan-painel input+label,.plan-painel select+label{margin-top:.65rem}
+.plan-painel input:not([type=checkbox])+label{margin-top:.6rem}
+.plan-painel button,.plan-coorte button{width:auto;background:#b60808;color:white;border:1px solid #b60808;border-radius:.4rem;padding:.58rem .9rem;font:inherit;font-weight:750;min-height:44px;cursor:pointer}
+.plan-painel .plan-secundario,.plan-coorte .plan-secundario{background:white;color:#8a0b0b;border-color:#8a0b0b}
+.plan-etapas,.plan-form-duas,.plan-pares{display:grid;gap:.8rem}
+.plan-form-duas,.plan-pares{margin-block:1rem}
+.plan-acoes,.plan-coorte,.plan-busca{display:flex;flex-wrap:wrap;align-items:end;gap:.65rem 1rem;margin-block-start:1rem}
+.plan-coorte label,.plan-busca label{flex:1 1 15rem}
+.plan-acoes a,.plan-link{display:inline-flex;align-items:center;min-height:44px}
+.plan-pares,.plan-leituras{list-style:none;padding:0}
+.plan-pares li,.plan-leituras li,.plan-opcao{background:#fff4ed;border-left:.25rem solid #d90a0a;padding:.85rem;margin-block:.5rem}
+.plan-pares span{display:block}
+.plan-leituras p{margin:.3rem 0 0}
+.plan-nota{font-size:.88rem;line-height:1.4;color:#51413b}
+.plan-erro{color:#8a0b0b;font-weight:650}
+.plan-opcoes label{display:flex;gap:.55rem;align-items:start;margin-block:.4rem;min-height:34px}
+.plan-opcoes input[type=checkbox]{flex:none;margin-top:.25rem}
+.plan-eventos li{margin-block:.45rem}
+.plan-painel [data-retomar]:not([hidden]){margin-block-start:.9rem}
+.plan-painel :focus-visible,.plan-coorte :focus-visible{outline:3px solid #8a0b0b;outline-offset:3px}
+@media(min-width:44rem){.plan-etapas{grid-template-columns:repeat(3,minmax(0,1fr))}.plan-form-duas,.plan-pares{grid-template-columns:repeat(2,minmax(0,1fr))}}

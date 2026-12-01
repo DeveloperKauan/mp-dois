@@ -1,0 +1,10 @@
+{% if referencia.menor_nota is not none %}
+<p><strong>{{ referencia.menor_nota|replace('.', ',') }}</strong> · ingresso {{ referencia.ingresso }}
+    · {{ '1 nota relatada' if referencia.n_publicavel == 1 else 'menor nota relatada' }}.</p>
+{% endif %}
+{% if referencia.faixa %}
+<p>Faixa entre relatos: <strong>{{ referencia.faixa.de|replace('.', ',') }} a {{ referencia.faixa.ate|replace('.', ',') }}</strong> · {{ referencia.n_publicavel }} relatos · ingresso {{ referencia.ingresso }}.</p>
+{% endif %}
+<p class="nota">Grupo {{ referencia.grupo }} · {{ referencia.modalidade_rotulo }} ·
+    {% if referencia.fonte_url %}<a href="{{ referencia.fonte_url }}">{{ referencia.fonte }}</a>
+    {% else %}{{ referencia.fonte }}{% endif %}. Referência histórica, sem estimativa de aprovação.</p>

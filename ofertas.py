@@ -3,8 +3,9 @@ from hashlib import sha256
 
 from flask import abort, current_app, make_response, render_template, request, url_for
 
-from analises import analises, estado_view, indice_chamadas, ler, texto
+from analises import analises, chave, estado_view, indice_chamadas, indice_ofertas, ler, texto
 from retorno import conferir_curso, referencias_boletim, texto_faixa
+from dados_planejamento import lote_ativo, referencia_oferta
 
 def identidade(o):
     return tuple(o[k] for k in ("local", "campus", "curso", "turno"))
@@ -38,6 +39,14 @@ def historico_da_oferta(oferta):
     return vinculo, sorted(item[2].items()) if item else []
 
 
+def buscar_ofertas(busca, ordem="todas", filtros=None):
+    termos = chave(busca).split()
+    filtros = filtros or {}
+    return [o for nome, o in indice_ofertas(ordem)
+            if all(t in nome for t in termos)
+            and all(chave(valor) in chave(o[campo]) for campo, valor in filtros.items())]
+
+
 def contexto_da_consulta():
     from jornada import contexto_prova
 
@@ -60,9 +69,41 @@ def ficha(codigo):
     vinculo, linhas = historico_da_oferta(o)
     current_app.logger.info("evento=ficha_aberta historico=%s", bool(linhas))
     estado = estado_view(codigo=texto("codigo_chamada", 24))
+    from planejamento import ESCALA_HISTORICA, estado_cenario
+    lote = lote_ativo()
+    cenario = estado_cenario(request.form) if request.form.get("coorte") else {}
+    if cenario:
+        cenario.update({k: v for k, v in estado.items() if k in ("q", "ordem")})
+        cenario["oferta_preferida"] = codigo
+        cenario["voltou_catalogo"] = "1"
+    recorte = dict(
+        ingresso=request.values.get("ingresso_filtro", 2026, type=int),
+        semestre=request.values.get("semestre_filtro", 1, type=int),
+        grupo=texto("grupo_filtro", 1), reserva=texto("reserva_filtro", 64),
+    )
+    ref = referencia_oferta(lote, codigo, *recorte.values())
+    alternativas = []
+    if ref is None and recorte["grupo"] and recorte["reserva"]:
+        for outro_id, outro in catalogo().items():
+            if outro_id == codigo or chave(outro["curso"].split(" (")[0]) != chave(o["curso"].split(" (")[0]):
+                continue
+            if referencia_oferta(lote, outro_id, *recorte.values()):
+                alternativas.append((outro_id, outro))
+    usar_meta = (ref and recorte["ingresso"] == 2026 and ref["escala_id"] == ESCALA_HISTORICA
+                 and ref.get("menor_nota") is not None and "meta_mesma_escala" in ref.get("uso", ())
+                 and (not cenario or cenario.get("coorte") == "historico_2025"))
     notas = ler("notas_relatadas_faixas.json")
     privado, faixa_simulada = contexto_da_consulta()
     devolutiva = conferir_curso(o, request.form, notas) if "tipo_resultado" in request.form else None
+    comparacao_ref = None
+    if (ref and ref["escala_id"] == "boletim_2025_0_100" and "comparar_mesma_escala" in ref.get("uso", ())
+            and devolutiva and devolutiva.get("estado") == "faixa"):
+        from planejamento import decimal_valido
+        valor = decimal_valido(request.form.get("valor_resultado", ""))
+        if valor is not None and ref.get("menor_nota") is not None:
+            minimo = decimal_valido(ref["menor_nota"])
+            comparacao_ref = "↑ Acima" if valor > minimo else "↓ Abaixo" if valor < minimo else "= Igual"
+    privado.update(cenario)
     acao_estado = {k: v for k, v in estado.items() if k not in ("codigo", "acertos", "pontos", "faixa_simulada")}
     if estado.get("codigo"):
         acao_estado["codigo_chamada"] = estado["codigo"]
@@ -77,7 +118,9 @@ def ficha(codigo):
                              linhas=linhas, por_chamada=por_chamada,
                              rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,
                              estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno, parcial=parcial,
-                             referencias=referencias_boletim(notas["boletim_relatos"]))
+                             referencias=referencias_boletim(notas["boletim_relatos"]), cenario=cenario,
+                             recorte=recorte, referencia=ref, usar_meta=usar_meta, comparacao_ref=comparacao_ref,
+                             modalidades=lote["modalidades"], alternativas=alternativas[:5])
     if request.method == "POST":
         resposta = make_response(pagina)
         resposta.headers["Cache-Control"] = "private, no-store"

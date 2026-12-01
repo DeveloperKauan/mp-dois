@@ -43,6 +43,7 @@
             <p class="nota">Uma pessoa pode aparecer mais de uma vez; esta não é uma contagem de matrículas.</p>
         </details>
         {% endif %}
-        <div class="nota retorno-origem">Notas: amostra geral da prova de 2025. Escolhas: ingresso em 2027. Chamadas: ingresso em 2026. {{ info('Por que não mostramos a nota mais baixa exata?', 'Publicamos faixas com pelo menos dez relatos e não notas individuais. Os relatos não são cortes por curso.') }}</div>
+        <div class="nota retorno-origem">Notas: amostra geral da prova de 2025. Escolhas: ingresso em 2027. Chamadas: ingresso em 2026. {{ info('Por que não mostramos a nota mais baixa exata?', 'Este painel usa faixas da amostra geral. Notas individuais autorizadas, quando disponíveis, aparecem na seção da oferta.') }}</div>
         {% endif %}
+        {% if comparacao_ref %}<p>Comparação na mesma escala: <strong>{{ comparacao_ref }} da nota relatada</strong>.</p>{% endif %}
 </div>

@@ -45,6 +45,7 @@
     <h2>Monitoria gratuita</h2>
     <p>Converse com a equipe de monitoria sobre seus estudos.</p>
     <a class="convite-monitoria" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer">Entrar na monitoria pelo WhatsApp</a>
+    <p><a href="{{ url_for('index_page', _anchor='monitoria') }}" data-origem-monitoria="resultado">Como funciona a monitoria</a></p>
   </section>
   <div class="apoio-analise">
     <form method="post" action="{{ url_for('analises.cursos') }}">

@@ -6,6 +6,7 @@
 {% block descricao %}Entenda os pesos do Provão Paulista 2026 e por que acertos não são nota oficial. Consulte cenários históricos sem promessa de aprovação.{% endblock %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main calculadora-pagina">
+<p class="fontes"><a href="{{ url_for('analises.planejar') }}">Novo: planeje com as etapas que você já fez</a></p>
 <nav class="research-tabs" aria-label="O que calcular">
 {% for id, nome in [('oficial','Boletim de 2026'),('proxima','Próxima prova'),('final','Simulação de 2025')] %}
     <a href="{{ url_for('analises.calculadora', modo=id) }}" {% if modo==id %}aria-current="page"{% endif %}>{{ nome }}</a>
