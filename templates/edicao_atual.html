@@ -82,6 +82,9 @@
                             </p>
                             <h4>{{ evento.titulo }}</h4>
                             <p>{{ evento.texto }}</p>
+                            {% for outro in mes.simultaneos.get(evento.ancora, {}).values() %}
+                                <p>Também neste período · <a href="#{{ outro.ancora }}">{{ outro.titulo }}</a></p>
+                            {% endfor %}
                             {% if evento.ancora == "aplicacao-extra" %}
                                 <p><a href="{{ edital }}#page=30">Datas da aplicação extra no Anexo III (PDF)</a> · <a href="{{ evento.url }}">Horários na declaração de presença da Seduc (PDF)</a></p>
                             {% endif %}

@@ -42,6 +42,16 @@ class CalendarioTest(unittest.TestCase):
         self.assertNotIn("aplicacao-extra", client.get("/nota-final").text)
         self.assertNotIn("aplicacao-extra", client.get("/").text)
 
+    def test_recurso_e_prova_extra_no_mesmo_dia(self):
+        pacote = deepcopy(pacote_p2())
+        gabarito = next(r for r in pacote["eventos.json"]["eventos"] if r["evento_id"] == "gabarito")
+        gabarito["publicacao_efetiva"] = "2026-12-08T20:00:00-03:00"
+        with patch("edicao.pacote_p2", return_value=pacote):
+            html = app.test_client().get("/provao-2026").text
+        recurso = html.split('<li id="recurso-gabarito"', 1)[1].split("</li>", 1)[0]
+        self.assertIn('href="#aplicacao-extra"', recurso)
+        self.assertIn('Prazo até 09/12 às 20h00', recurso)
+
     def test_alteracao_no_lote_atualiza_grade_e_orientacao(self):
         pacote = deepcopy(pacote_p2())
         registros = pacote["eventos.json"]["eventos"]

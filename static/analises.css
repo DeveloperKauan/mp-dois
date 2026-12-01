@@ -406,6 +406,4 @@ a{color:var(--vinho);text-underline-offset:.19em}
 @media(prefers-reduced-motion:no-preference) {
   #consulta-cursos > li { transition:border-color .18s ease,box-shadow .18s ease; }
   #consulta-cursos > li:focus-within { border-color:#a45749; box-shadow:0 2px 8px #682a1712; }
-  .curso-conferir[open] .curso-form { animation:abrir-curso .22s ease-out both; }
 }
-@keyframes abrir-curso { from { transform:translateY(-4px); opacity:.45; } }

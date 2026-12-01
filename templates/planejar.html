@@ -8,9 +8,9 @@
 {% block painel %}
 <main id="conteudo" tabindex="-1" class="planejamento plan-mesa">
     <header class="planejamento-capa">
-        <p class="plan-contexto">Calculadora seriada</p>
+        <p class="plan-contexto">{{ cenarios[estado.coorte][0] }} · ingresso {{ cenarios[estado.coorte][2] }}</p>
         <h1>O que mirar na <em>próxima prova?</em></h1>
-        <p>Já fez duas provas? Comece pelos acertos do I e do II. Se ainda falta uma etapa, deixe o campo em branco.</p>
+        <p>{% if estado.coorte == "eja_2026" %}Informe os acertos do Seriado III e a redação quando souber.{% else %}Comece pelos acertos das etapas que já fez. Deixe em branco as que faltam.{% endif %}</p>
     </header>
 
     <form class="plan-coorte" method="get" action="{{ url_for('analises.planejar') }}">

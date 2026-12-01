@@ -176,7 +176,14 @@ def calendario_mensal(datas=None):
                 linha.append({"dia": dia, "eventos": eventos, "falada": data_falada(dia),
                               "intervalo": any(e.ultimo_dia_na_grade > e.inicio for e in eventos)})
             grade.append(linha)
+        simultaneos = {}
+        for semana in grade:
+            for celula in semana:
+                if celula and len(celula["eventos"]) > 1 and APLICACAO_EXTRA in celula["eventos"]:
+                    primeiro, *outros = celula["eventos"]
+                    simultaneos.setdefault(primeiro.ancora, {}).update((e.ancora, e) for e in outros)
         meses.append({
+            "simultaneos": simultaneos,
             "id": f"mes-{ano}-{mes:02d}",
             "nome": f"{MESES[mes - 1].capitalize()} de {ano}",
             "curto": f"{MESES[mes - 1][:3].capitalize()}/{str(ano)[-2:]}",

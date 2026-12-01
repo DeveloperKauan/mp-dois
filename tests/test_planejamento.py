@@ -58,6 +58,15 @@ class PlanejamentoTest(unittest.TestCase):
         r = self.c.get(self.rota)
         self.assertIn("Vagas por grupo e reserva · 2027", r.text)
 
+    def test_erro_do_boletim_retorna_ao_campo_sem_perder_opcoes(self):
+        r = self.c.post("/nota-final", data=dict(ingresso=2027, semestre=1, nota="101",
+                        grupo="B", q="Medicina Bauru", oferta=self.codigo, acao="acompanhar"))
+        self.assertEqual(r.headers["Cache-Control"], "private, no-store")
+        self.assertEqual(r.text.count('id="acompanhamento"'), 1)
+        self.assertIn('value="101" id="acompanhamento" autofocus aria-invalid="true" aria-describedby="erro-boletim"', r.text)
+        self.assertIn('id="erro-boletim" role="alert"', r.text)
+        self.assertIn(f'name="oferta" value="{self.codigo}" checked', r.text)
+
     def test_contexto_e_nota_final(self):
         r = self.c.post("/cursos-e-vagas", data=dict(self.campos, q="Medicina Bauru"))
         self.assertIn("Voltar ao meu cenário", r.text)

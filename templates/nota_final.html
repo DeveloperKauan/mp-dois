@@ -37,11 +37,10 @@
             <div class="plan-form-duas">
                 <label>Ano de ingresso<select name="ingresso">{% for ano, prova in edicoes.items() %}<option value="{{ ano }}" {% if ano == ingresso %}selected{% endif %}>{{ ano }} · prova {{ prova }}</option>{% endfor %}</select></label>
                 <label>Semestre de ingresso<select name="semestre"><option value="1">1º</option><option value="2"{% if semestre == 2 %} selected{% endif %}>2º</option></select></label>
-                <label>Nota do boletim (0 a 100)<input name="nota" inputmode="decimal" maxlength="16" value="{{ nota_raw }}" {% if erro %}aria-invalid="true" aria-describedby="erro-boletim"{% endif %}></label>
+                <div><label>Nota do boletim (0 a 100)<input name="nota" inputmode="decimal" maxlength="16" value="{{ nota_raw }}" {% if erro %}id="acompanhamento" autofocus aria-invalid="true" aria-describedby="erro-boletim"{% endif %}></label>{% if erro %}<p id="erro-boletim" role="alert" class="plan-erro">{{ erro }}</p>{% endif %}</div>
                 <label>Grupo, se souber<select name="grupo"><option value="">Não informado</option>{% for id in ('A','B','C') %}<option {% if id == grupo %}selected{% endif %}>{{ id }}</option>{% endfor %}</select></label>
                 {% if modalidades %}<label>Modalidade de reserva<select name="reserva"><option value="">Não informada</option>{% for id, rotulo in modalidades.items() %}<option value="{{ id }}" {% if id == reserva %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>{% endif %}
             </div>
-            {% if erro %}<p id="erro-boletim" role="alert" class="plan-erro">{{ erro }}</p>{% endif %}
             {% if opcoes %}
             <fieldset class="plan-opcoes"><legend>Opções selecionadas</legend>
                 {% for item in opcoes %}
@@ -55,7 +54,7 @@
                 <button class="plan-secundario" name="acao" value="buscar">Buscar opções</button>
             </div>
             {% if consulta %}
-            <p {% if request.form.get("acao") != "acompanhar" %}id="acompanhamento"{% endif %}>Você pode salvar até quatro opções nesta consulta.</p>
+            <p {% if not erro and request.form.get("acao") != "acompanhar" %}id="acompanhamento"{% endif %}>Você pode salvar até quatro opções nesta consulta.</p>
             <fieldset class="plan-opcoes"><legend>Resultados da busca</legend>
             {% set escolhidas = opcoes|map(attribute='codigo')|list %}
             {% for codigo, o in encontradas if codigo not in escolhidas %}
@@ -67,7 +66,7 @@
             <button name="acao" value="acompanhar">Atualizar acompanhamento</button>
         </form>
     </section>
-    <section {% if not consulta or not catalogo_compativel or request.form.get("acao") == "acompanhar" %}id="acompanhamento"{% endif %} class="plan-painel" aria-labelledby="titulo-datas">
+    <section {% if not erro and (not consulta or not catalogo_compativel or request.form.get("acao") == "acompanhar") %}id="acompanhamento"{% endif %} class="plan-painel" aria-labelledby="titulo-datas">
         {% if excedeu_limite %}<p role="alert">Você selecionou mais de quatro ofertas. As quatro primeiras aparecem abaixo. Desmarque uma para trocar de opção.</p>{% endif %}
         <h2 id="titulo-datas" tabindex="-1">Chamadas e datas · ingresso {{ ingresso }}</h2>
         {% if nota is not none %}<p>Nota informada: <strong>{{ nota|string|replace('.', ',') }}</strong>.</p>{% endif %}
