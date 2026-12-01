@@ -59,6 +59,24 @@ def conferir(browser, base, largura, js):
     pagina.get_by_role("link", name="Montar minha revisão").click()
     expect(pagina.locator("#revisar-simulado")).to_be_in_viewport()
 
+    revisao = pagina.locator("#revisar-simulado")
+    questoes = revisao.locator(".provas-questao:visible")
+    expect(questoes).to_have_count(2)
+    expect(questoes.first).to_contain_text("2º dia · questão 25")
+    expect(questoes.first.get_by_role("link", name="Abrir questão 25 no PDF")).to_have_attribute(
+        "href", re.compile(r"_351_.*_1\.pdf#page=14$"))
+    expect(questoes.first.get_by_text("Alternativa B.")).to_be_hidden()
+    questoes.first.get_by_text("Ver uma dica", exact=True).click()
+    expect(questoes.first.get_by_text("O que eles já tinham conquistado?", exact=False)).to_be_visible()
+    questoes.first.get_by_text("Conferir a resposta explicada", exact=True).click()
+    expect(questoes.first.get_by_text("Alternativa B.")).to_be_visible()
+    pagina.locator("label[for=prova-serie-1]").click()
+    expect(questoes.first).to_contain_text("Física · velocidade e deslocamento")
+    expect(questoes.last).to_contain_text("Filosofia · contrato social")
+    pagina.locator("label[for=prova-serie-2]").click()
+    expect(questoes.first).to_contain_text("Física · Kelvin e Celsius")
+    expect(questoes.last).to_contain_text("História · Constituição de 1934")
+
     abrir("/cursos-e-vagas?q=Medicina+Bauru")
     pagina.locator(".ofertas .nome-oferta").first.click()
     ficha = urlsplit(pagina.url).path
@@ -71,6 +89,10 @@ def conferir(browser, base, largura, js):
     pagina.locator("#p1").fill("55")
     pagina.get_by_role("button", name="Atualizar meu cenário").click()
     expect(pagina.locator("#resultado")).to_contain_text("55")
+    pagina.locator("#p1").fill("57")
+    pagina.locator("#p1").press("Enter")
+    assert urlsplit(pagina.url).path == "/planejar"
+    expect(pagina.locator("#resultado")).to_contain_text("57 acertos")
     pagina.get_by_role("button", name="Voltar à oferta selecionada").click()
     assert urlsplit(pagina.url).path == ficha
     assert "p1" not in parse_qs(urlsplit(pagina.url).query)
@@ -83,8 +105,11 @@ def conferir(browser, base, largura, js):
     pagina.get_by_role("button", name="Acompanhar esta oferta").click()
     expect(pagina.locator(".plan-opcao")).to_contain_text("Medicina")
     assert urlsplit(pagina.url).path == "/nota-final"
-    pagina.get_by_label("Nota do boletim").fill("64,75")
-    pagina.get_by_role("button", name="Atualizar acompanhamento").click()
+    nota = pagina.get_by_label("Nota do boletim")
+    nota.fill("64,75")
+    nota.press("Enter")
+    expect(pagina.locator("section#acompanhamento")).to_be_in_viewport()
+    expect(pagina.locator("section#acompanhamento")).to_contain_text("64,75")
     pagina.get_by_role("button", name="Ver histórico do ingresso 2026").click()
     assert urlsplit(pagina.url).path == ficha and urlsplit(pagina.url).fragment == "historico"
     assert "64" not in urlsplit(pagina.url).query
@@ -97,6 +122,15 @@ def conferir(browser, base, largura, js):
     )
     expect(pagina.get_by_role("link", name="Entrar no WhatsApp")).to_have_attribute("href", re.compile(r"^https://chat\.whatsapp\.com/"))
     expect(pagina.get_by_role("link", name="Abrir Área do Estudante")).to_have_attribute("href", "https://provaopaulistaseriado.vunesp.com.br/aluno")
+
+    abrir("/nota-final")
+    buscar = pagina.get_by_role("searchbox", name="Buscar uma opção que você já escolheu")
+    buscar.fill("Medicina Bauru")
+    if js:
+        buscar.press("Enter")
+    else:
+        pagina.get_by_role("button", name="Buscar opções").click()
+    expect(pagina.get_by_role("checkbox", name=re.compile("Medicina"))).to_be_visible()
 
     assert not falhas, falhas
     pagina.close()

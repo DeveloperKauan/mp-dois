@@ -7,6 +7,9 @@
 {% endblock %}
 {% block painel %}
 <main id="conteudo" tabindex="-1" class="planejamento plan-mesa">
+    {# O primeiro submit associado é o padrão do Enter. O botão no passo 2
+       precisa manter o envio explícito ao catálogo sem virar o padrão. #}
+    <button type="submit" form="cenario" hidden>Atualizar meu cenário</button>
     {% with etapa='prova', caminho_futuro=ingresso_futuro_do_cenario(estado) %}{% include 'caminho_etapas.html' %}{% endwith %}
     <header class="planejamento-capa">
         <p class="plan-contexto">{{ cenarios[estado.coorte][0] }} · ingresso {{ cenarios[estado.coorte][2] }}</p>
@@ -171,8 +174,8 @@
         {% if oferta_preferida %}<p>Oferta selecionada: <strong>{{ oferta_preferida.curso }}</strong> · {{ oferta_preferida.campus }} · {{ oferta_preferida.turno }}.</p>
         <button form="cenario" formaction="{{ url_for('analises.ficha', codigo=estado.oferta_preferida, _anchor="titulo-recorte-cenario" if ingresso_futuro_do_cenario(estado) else "referencia-oferta") }}">Voltar à oferta selecionada</button>{% endif %}
         <div class="plan-busca">
-            <label>Curso, cidade ou instituição<input type="search" form="cenario" name="q"{% if ingresso_futuro_do_cenario(estado) %} aria-describedby="catalogo-contexto"{% endif %} value="{{ estado.get('q','') }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
-            <button class="plan-secundario" form="cenario" formaction="{{ url_for('analises.cursos') }}#resultado-ofertas">Buscar cursos com este cenário</button>
+            <label>Curso, cidade ou instituição<input type="search" form="cenario" name="q" data-busca-enter enterkeyhint="search"{% if ingresso_futuro_do_cenario(estado) %} aria-describedby="catalogo-contexto"{% endif %} value="{{ estado.get('q','') }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
+            <button class="plan-secundario" form="cenario" formaction="{{ url_for('analises.cursos') }}#resultado-ofertas" data-busca-acao>Buscar cursos com este cenário</button>
         </div>
         <p><a class="plan-link" href="{{ url_for('index_page', _anchor='monitoria') }}" data-origem-monitoria="resultado">Estudar com a monitoria gratuita</a></p>
     </section>

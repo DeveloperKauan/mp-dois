@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from flask import render_template
+from flask import Response, render_template, request
 
 from analises import analises
 from dados_planejamento import pacote_p2
@@ -40,6 +40,14 @@ class Evento:
     semestre: int | None
     horas_recurso: int | None
     url: str
+    divulgacao: datetime | None = None
+    publicado: bool = False
+
+    @property
+    def horario_divulgacao(self):
+        if self.divulgacao is None:
+            return ""
+        return self.divulgacao.strftime("%Hh%M") if self.divulgacao.minute else self.divulgacao.strftime("%Hh")
 
     @property
     def data_inicial(self):
@@ -103,11 +111,17 @@ def agenda_edicao():
             mensais.append(EventoMensal(r["inicio"], texto, r["ano_ingresso"], r["semestre"]))
             continue
         inicio = date.fromisoformat(r["inicio"][:10])
+        divulgacao = None
+        publicado = bool(r.get("publicacao_efetiva"))
         if r["precisao_inicio"] == "hora":
-            horario = datetime.fromisoformat(r["inicio"]).astimezone(ZoneInfo(r["fuso"]))
+            momento = datetime.fromisoformat(r.get("publicacao_efetiva") or r["inicio"])
+            if momento.utcoffset() is None:
+                raise ValueError("O horário de divulgação precisa indicar o fuso.")
+            horario = divulgacao = momento.astimezone(ZoneInfo(r["fuso"]))
             inicio = horario.date()
             hora = horario.strftime("%Hh%M") if horario.minute else horario.strftime("%Hh")
-            texto = f"{titulo} previsto para {inicio.day}/{inicio.month} às {hora}, horário de Brasília."
+            situacao = "publicado em" if publicado else "previsto para"
+            texto = f"{titulo} {situacao} {inicio.day}/{inicio.month} às {hora}, horário de Brasília."
         fim = date.fromisoformat(r["fim"]) if r["fim"] else None
         prazo = r.get("prazo_relativo")
         if prazo:
@@ -127,7 +141,7 @@ def agenda_edicao():
         orientacao = prazo or prazos.get(chave)
         datas.append(Evento(chave, inicio, titulo, texto, fim,
                             r["ano_ingresso"], r["semestre"],
-                            orientacao["horas"] if orientacao else None, r["url"]))
+                            orientacao["horas"] if orientacao else None, r["url"], divulgacao, publicado))
     return sorted(datas, key=lambda e: (e.inicio, e.ancora.startswith("recurso-"), e.ancora)), sorted(mensais, key=lambda e: e.mes)
 
 
@@ -152,14 +166,17 @@ def proxima_data(hoje=None):
 
 
 # Aviso editorial restrito à grade. A agenda P2 alimenta também o ingresso e a home.
+EXTRA_PORTOES = "7h45"
+EXTRA_INICIO = "8h"
+EXTRA_QUEM = ("Atende a convocados por feriado municipal, a estudantes convocados da Fundação CASA "
+              "e a casos de problema logístico reconhecidos pela organização.")
+EXTRA_AVISO = "Faltar à aplicação principal, por si só, não dá direito à reposição."
+
+
 APLICACAO_EXTRA = Evento(
     ancora="aplicacao-extra", inicio=date(2026, 12, 9), fim=date(2026, 12, 10),
     titulo="Aplicação extra · convocados da 1ª e 2ª séries",
-    texto=("Nos dois dias, os portões fecham às 7h45 e a prova começa às 8h, "
-           "no horário de Brasília. A aplicação atende aos convocados por feriado municipal, "
-           "a estudantes convocados da Fundação CASA e aos casos de problema logístico "
-           "reconhecidos pela organização. A falta na aplicação principal, por si só, "
-           "não dá direito à reposição. Confira o local na convocação ou com sua escola."),
+    texto=f"Portões: {EXTRA_PORTOES}. Prova: {EXTRA_INICIO} (Brasília). {EXTRA_QUEM} {EXTRA_AVISO}",
     ingresso=None, semestre=None, horas_recurso=None,
     url="https://saladofuturo.educacao.sp.gov.br/s/provao-paulista-declaracao-de-presenca.pdf#page=1",
 )
@@ -209,10 +226,28 @@ def calendario_mensal(datas=None):
 
 @analises.get("/provao-2026")
 def edicao_atual():
+    if request.args.get("baixar") == "aplicacao-extra.ics":
+        # Evento de dia inteiro: o edital informa a hora inicial, não a hora de término.
+        extra = APLICACAO_EXTRA
+        linhas = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Meu Provao//Calendario//PT-BR",
+            "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+            "UID:provao-2026-aplicacao-extra@mp-dois.onrender.com",
+            "DTSTAMP:20261130T000000Z",  # revisão editorial das datas no site
+            f"DTSTART;VALUE=DATE:{extra.inicio:%Y%m%d}",
+            f"DTEND;VALUE=DATE:{extra.ultimo_dia_na_grade + timedelta(days=1):%Y%m%d}",
+            "SUMMARY:Provão Paulista: aplicação extra (somente convocados)",
+            f"DESCRIPTION:Nos dois dias: portões {EXTRA_PORTOES} e prova {EXTRA_INICIO} (Brasília).",
+            "END:VEVENT", "END:VCALENDAR",
+        ]
+        return Response("\r\n".join(linhas) + "\r\n", content_type="text/calendar; charset=utf-8",
+                        headers={"Content-Disposition": 'attachment; filename="provao-aplicacao-extra.ics"',
+                                 "X-Robots-Tag": "noindex"})
     datas, mensais = agenda_edicao()
     rotulos = {"gabarito": "Gabarito", "resultado-vunesp": "Desempenho III", "listas-vunesp": "1ª chamada prevista"}
     return render_template(
         "edicao_atual.html", meses=calendario_mensal(datas), semana=SEMANA, sem_dia=mensais,
         proximo=proxima_data(), destaques=[(e, rotulos[e.ancora]) for e in datas if e.ancora in rotulos], edital=EDITAL_2026,
         portal=PORTAL, retificacao=RETIFICACAO_2026, area=AREA_ESTUDANTE,
+        extra_portoes=EXTRA_PORTOES, extra_inicio=EXTRA_INICIO, extra_quem=EXTRA_QUEM, extra_aviso=EXTRA_AVISO,
     )

@@ -1,0 +1,65 @@
+/* O fichário é HTML nativo: nenhuma fonte ou script externo para abrir as fichas. */
+.sb-pagina { margin:0; background:#fffdfa; color:#251815; font:1rem/1.52 system-ui,sans-serif; }
+.sb-pagina *, .sb-pagina *::before,.sb-pagina *::after {box-sizing:border-box}
+.sb-miolo { --sb-vinho:#76111b; --sb-vermelho:#ab1220; --sb-linha:#e0cbc5; width:min(calc(100% - 2rem),70rem); margin-inline:auto; padding-block:clamp(1.15rem,4vw,3.4rem) 2.5rem; }
+.sb-miolo :is(h1,h2,h3) { font-family:var(--mp-display,system-ui),sans-serif; line-height:1.08; letter-spacing:-.04em; text-wrap:balance; }
+.sb-miolo h1,.sb-miolo h2,.sb-miolo h3,.sb-miolo p {margin:0}
+.sb-miolo :is(a,summary):focus-visible { outline:3px solid #50201c; outline-offset:3px; }
+.sb-miolo a { text-underline-offset:.18em; text-decoration-thickness:.08em; color:var(--sb-vinho); }
+.sb-capa { display:grid; gap:1.1rem; align-items:center; padding:clamp(1.2rem,4vw,3.25rem); border-radius:1.5rem .65rem 1.5rem 1.5rem; background:linear-gradient(112deg,#991623,#740d19 75%); color:white; }
+.sb-capa h1 { font-size:clamp(2.5rem,6vw,4.9rem); }
+.sb-capa h1 em {color:#ffe8dd;font-style:normal}
+.sb-capa-texto > p {color:#fff9f5; max-width:45ch; margin:.9rem 0; line-height:1.5}
+.sb-atalhos { display:flex; gap:.25rem 1rem; flex-wrap:wrap; align-items:center; }
+.sb-capa .sb-atalhos a { min-height:44px; display:inline-flex; align-items:center; color:#fff; font-weight:730; }
+.sb-capa .sb-atalhos a:first-child {padding:.45rem .85rem; color:var(--sb-vinho); background:#fffaf4; border-radius:.55rem;text-decoration:none; }
+.sb-capa :is(a,summary):focus-visible { outline-color:#efba6a; }
+.sb-bilhete { position:relative; background:repeating-linear-gradient(#fffaf2 0 1.45rem,#f1dfd2 1.45rem 1.49rem); color:#321b19; border-radius:.16rem .7rem .5rem .2rem; padding:1.05rem; box-shadow:3px 4px 0 #5e0e19; }
+.sb-bilhete::before { content:""; position:absolute; width:3.2rem; height:.72rem; top:-.3rem; left:1.05rem; background:#edbd60; transform:rotate(-6deg); }
+.sb-bilhete svg { color:#5c2220; width:2.3rem; height:auto; float:right; margin-left:.6rem; }
+.sb-bilhete h2 {font-size:clamp(1.15rem,2vw,1.6rem);line-height:1.14}
+.sb-bilhete p {margin-top:.55rem;max-width:44ch;font-size:.94rem;}
+.sb-fontes {margin-top:clamp(2rem,5vw,4rem); padding-bottom:1.5rem;}
+.sb-miolo :is(.sb-fontes,.sb-equipe):focus-visible {outline:0;}
+.sb-miolo :is(.sb-fontes,.sb-equipe):focus-visible h2 {text-decoration:underline; text-decoration-color:#b84445; text-decoration-thickness:2px; text-underline-offset:.16em;}
+.sb-fonte-cab { display:flex; flex-wrap:wrap; gap:.75rem 2rem; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+.sb-fontes h2,.sb-equipe h2 { font-size:clamp(1.9rem,4vw,3.15rem); color:#421b1a; }
+.sb-fonte-cab p { max-width:52ch; margin:.45rem 0 0; }
+.sb-miolo .sb-portal { min-height:44px; display:inline-flex; gap:.4rem; align-items:center; padding:.4rem .75rem; border-radius:.55rem; border:1px solid #c99a94; background:#fff; font-weight:720; text-decoration:none; font-size:.91rem; }
+.sb-fichario { display:grid; gap:.9rem; align-items:start; }
+.sb-pasta { min-width:0; padding:clamp(.7rem,2vw,1.35rem); border:1px solid var(--sb-linha); border-top:4px solid var(--sb-vermelho); border-radius:.5rem 1.25rem 1.25rem .6rem; background:#fff8f3; box-shadow:2px 3px 0 #eddfda; }
+.sb-pasta h3 { margin:0 0 .65rem; font-size:clamp(1.25rem,2.4vw,1.65rem); }
+#fontes .sb-ficha { margin:.45rem 0 0; min-inline-size:0; border:1px solid #e6d6d1; border-radius:.55rem; background:white; }
+#fontes .sb-ficha summary { list-style:none; display:flex; justify-content:space-between; gap:.7rem; align-items:center; min-height:60px; line-height:1.28; padding:.65rem .75rem; color:#33201f; }
+.sb-ficha summary::-webkit-details-marker { display:none; }
+.sb-ficha summary small { display:block; color:#70544e; font:620 .78rem/1.35 system-ui,sans-serif; }
+.sb-ficha summary strong { display:block; font:780 1.04rem/1.3 var(--mp-display,system-ui),sans-serif; margin-top:.12rem; }
+.sb-ficha summary i { display:grid; flex:none; align-content:center; justify-items:center; width:1.6rem; height:1.6rem; border:1px solid #dbc1ba; border-radius:50%; }
+.sb-ficha summary i::before { content:""; width:.43rem; height:.43rem; border:solid var(--sb-vinho); border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg); }
+.sb-ficha[open] summary i::before {transform:translateY(1px) rotate(225deg)}
+#fontes .sb-ficha[open] { border-color:#b8847d; }
+.sb-ficha-corpo {padding:0 .75rem .75rem;}
+#fontes .sb-ficha-corpo p { font-size:.94rem; margin:.3rem 0 .55rem; max-width:62ch; }
+.sb-origens {display:flex; flex-wrap:wrap; align-items:center; gap:0 1rem; margin:.2rem 0;}
+.sb-origens a,.sb-ficha-corpo .sb-aplicar {display:inline-flex; align-items:center; min-height:44px;font-size:.9rem; font-weight:730;}
+#fontes .sb-aplicar { background:var(--sb-vinho); color:white; border-radius:.45rem; text-decoration:none; padding:.4rem .72rem; }
+.sb-fontes .sb-metodo { margin:.7rem 0 0; color:#644b45; font-size:.92rem; }
+.sb-metodo a { display:inline-flex; align-items:center; min-height:44px; font-weight:680; }
+.sb-equipe { display:grid; gap:1rem 3rem; padding:clamp(1rem,3vw,2rem); background:#fff; border:1px solid var(--sb-linha); border-radius:1rem; }
+.sb-equipe h2 {font-size:clamp(1.45rem,2.8vw,2.05rem)}
+.sb-equipe p {margin:.6rem 0 0;max-width:48ch;}
+.sb-atender { display:grid; align-content:start; gap:.35rem; }
+.sb-atender a { padding:.6rem .75rem; display:grid; align-content:center; min-height:48px; border-inline-start:3px solid #bf5255; text-decoration:none; background:#fff5f2; border-radius:0 .45rem .45rem 0; }
+.sb-atender a span { font-size:.87rem; color:#664843; }
+.sb-miolo a:hover { text-decoration:underline; }
+.sb-ficha summary:hover { background:#fff8f5; border-radius:.55rem; }
+@media(min-width:46rem) {
+  .sb-capa { grid-template-columns:minmax(0,1.3fr) minmax(15rem,.8fr); gap:3rem; }
+  .sb-bilhete { justify-self:center; max-width:23rem; padding:1.45rem; transform:rotate(1deg); }
+  .sb-bilhete svg { width:3.5rem; }
+  .sb-fichario {grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.2rem;}
+  .sb-equipe {grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .sb-ficha summary i::before { transition:transform .15s ease; }
+}
