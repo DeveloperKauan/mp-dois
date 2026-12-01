@@ -64,7 +64,8 @@ class JornadaTest(unittest.TestCase):
             self.assertIn(f'="{rota}"', guia.text)
         self.assertIn('id="guias-de-estudo"', guia.text)
         provas = self.client.get("/estudar/provas?serie=1")
-        self.assertEqual(provas.text.count('stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/'), 12)
+        self.assertEqual(provas.text.split('id="revisar-simulado"')[0].count(
+                             'stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/'), 12)
         self.assertEqual(self.client.get("/guia-do-provao?secao=estudos&serie=2").location,
                          "/estudar/provas?serie=2")
         self.assertEqual(self.client.get("/estudar/material-inexistente").status_code, 404)

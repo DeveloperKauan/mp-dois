@@ -1,4 +1,5 @@
 {% import 'provas_recursos.html' as cadernos %}
+{% import 'revisao_questoes.html' as revisao %}
 {% from "pesquisa_macros.html" import posicoes %}
 <section id="provas" class="mesa-simulado" aria-labelledby="guia-titulo-estudos">
     <header class="simulado-intro">
@@ -83,15 +84,29 @@
             </div>
             {% endfor %}
         </div>
+        <section class="provas-revisao" id="revisar-simulado" aria-labelledby="revisao-titulo">
+            <div class="provas-revisao-intro">
+                <h3 id="revisao-titulo" tabindex="-1">Refaça uma questão</h3>
+                <p>Abra o caderno já na página certa. Tente sozinho e só depois veja a dica ou a resposta.</p>
+                <p class="nota">São exemplos de treino. Seu total de acertos não diz qual matéria você precisa revisar.</p>
+            </div>
+            {% for serie, cod1, cad1, cod2, cad2 in cadernos.series %}
+            {% set dia_sugerido = simulado_placar.revisar if serie == serie_provas and simulado_placar else none %}
+            {% set atividades = [(1,cod1,cad1),(2,cod2,cad2)] %}
+            <div class="provas-questoes revisao-{{ serie }}">
+                {% for dia, codigo, caderno in (atividades|reverse if dia_sugerido == 2 else atividades) %}
+                {{ revisao.questao(serie, dia, cadernos.arquivo(serie,codigo,caderno), cadernos.arquivo(serie,codigo,"Gabarito")) }}
+                {% endfor %}
+            </div>
+            {% endfor %}
+            <details class="provas-check">
+                <summary>Montar minha lista de erros</summary>
+                <label><input type="checkbox"> <span><strong>Marquei as dúvidas.</strong> Incluí as questões que acertei no chute.</span></label>
+                <label><input type="checkbox"> <span><strong>Entendi um erro.</strong> Foi conteúdo, interpretação ou cálculo?</span></label>
+                <label><input type="checkbox"> <span><strong>Escolhi o que estudar.</strong> Vou buscar outra questão sobre esse assunto.</span></label>
+                <p><a href="{{ edital_provao }}#page=35" type="application/pdf">Conteúdo programático de 2026 (PDF)</a></p>
+            </details>
+        </section>
     </fieldset>
-    <section class="provas-revisao" id="revisar-simulado" aria-labelledby="revisao-titulo">
-        <h3 id="revisao-titulo" tabindex="-1">Minha revisão do simulado</h3>
-        <div class="provas-check">
-            <label><input type="checkbox"> <span><strong>Marquei onde tive dúvida.</strong> Inclua as questões que acertou no chute.</span></label>
-            <label><input type="checkbox"> <span><strong>Entendi um erro.</strong> Refaça a questão sem o gabarito. O que faltou: conteúdo, interpretação ou cálculo?</span></label>
-            <label><input type="checkbox"> <span><strong>Escolhi o que estudar depois.</strong> Procure outra questão sobre o mesmo assunto.</span></label>
-        </div>
-        <p><a href="{{ edital_provao }}#page=35" type="application/pdf">Conteúdo programático de 2026 (PDF)</a></p>
-    </section>
     <p class="nota simulado-fonte">Aplicação principal de 2025, versão 1. <a href="https://provaopaulistaseriado.vunesp.com.br/">Outras versões na Vunesp</a></p>
 </section>

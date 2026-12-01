@@ -1,6 +1,9 @@
 {% extends "base_pesquisa.html" %}
 {% block titulo %}Acompanhe seu ingresso{% endblock %}
-{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='planejamento.css') }}">{% endblock %}
+{% block dados_estruturados %}
+<link rel="stylesheet" href="{{ url_for('static', filename='planejamento.css') }}">
+<script src="{{ url_for('static', filename='planejamento.js') }}" defer></script>
+{% endblock %}
 {% block painel %}
 <main id="conteudo" tabindex="-1" class="planejamento plan-ingresso">
     {% with etapa='ingresso' %}{% include 'caminho_etapas.html' %}{% endwith %}
@@ -35,6 +38,8 @@
     <section class="plan-painel" aria-labelledby="titulo-boletim">
         <h2 id="titulo-boletim">Seu boletim e suas opções</h2>
         <form method="post" action="{{ url_for('analises.nota_final') }}#acompanhamento">
+            {# Enter na nota atualiza o acompanhamento; a busca é uma ação separada. #}
+            <button hidden type="submit" name="acao" value="acompanhar">Atualizar acompanhamento</button>
             <div class="plan-form-duas">
                 <label>Ano de ingresso<select name="ingresso">{% for ano, prova in edicoes.items() %}<option value="{{ ano }}" {% if ano == ingresso %}selected{% endif %}>{{ ano }} · prova {{ prova }}</option>{% endfor %}</select></label>
                 <label>Semestre de ingresso<select name="semestre"><option value="1">1º</option><option value="2"{% if semestre == 2 %} selected{% endif %}>2º</option></select></label>
@@ -51,8 +56,8 @@
             {% endif %}
             {% if catalogo_compativel %}
             <div class="plan-busca">
-                <label>Buscar uma opção que você já escolheu<input name="q" type="search" value="{{ consulta }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
-                <button class="plan-secundario" name="acao" value="buscar">Buscar opções</button>
+                <label>Buscar uma opção que você já escolheu<input name="q" type="search" data-busca-enter enterkeyhint="search" value="{{ consulta }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
+                <button class="plan-secundario" name="acao" value="buscar" data-busca-acao>Buscar opções</button>
             </div>
             {% if consulta %}
             <p {% if not erro and request.form.get("acao") != "acompanhar" %}id="acompanhamento"{% endif %}>Você pode salvar até quatro opções nesta consulta.</p>

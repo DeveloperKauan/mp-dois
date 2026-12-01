@@ -1,216 +1,97 @@
 {% from "seo_macros.html" import metadados %}
-<!DOCTYPE html>
-<html lang="pt-br">
+{% set titulo = "Sobre o Meu Provão: equipe, fontes e método" %}
+{% set descricao = "Conheça o projeto estudantil independente e confira de onde vêm as datas, os acertos, a procura pelos cursos e as chamadas do Provão Paulista." %}
+{% macro ficha(origem, nome) -%}
+<details class="sb-ficha">
+  <summary><span><small>{{ origem }}</small><strong>{{ nome }}</strong></span><i aria-hidden="true"></i></summary>
+  <div class="sb-ficha-corpo">{{ caller() }}</div>
+</details>
+{%- endmacro %}
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Conheça o Meu Provão: projeto estudantil da USP que democratiza o acesso ao ensino superior público paulista.">
-    <title>Sobre Nós - MEUPROVAO</title>
-    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <style>
-        /* Apenas animações locais — todo o design vem do styles.css */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(18px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .fade-in { opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .5s ease; }
-        .fade-in.visible { opacity: 1; transform: translateY(0); }
-    </style>
-    <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
-    {{ metadados('Sobre o Meu Provão: apoio para estudantes', 'Conheça a história do Meu Provão e o trabalho da equipe de voluntários.', url_publica('sobre_page')) }}
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ titulo }}</title><meta name="description" content="{{ descricao }}">
+  <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='sobre.css') }}">
+  {{ metadados(titulo, descricao, url_publica('sobre_page')) }}
 </head>
-<body class="app-shell sobre-body">
-
-    <!-- ── HEADER ── -->
-    {% include 'marca_cabecalho.html' %}
-
-
-    <!-- ── HERO ── -->
-    <main id="conteudo" tabindex="-1">
-    <section class="sobre-hero">
-        <p class="sobre-hero-eyebrow">Quem somos</p>
-        <h1>Democratizando o acesso ao<br><em>ensino superior público</em></h1>
-        <p class="sobre-hero-sub">
-            Nascemos na USP para garantir que nenhum estudante da rede pública
-            enfrente o Provão Paulista sem informação, sem apoio e sem comunidade.
-        </p>
-        <nav class="mp-indice" aria-label="Nesta página"><a href="#fontes">Conferir as fontes</a><a href="#colaborar">Participar do projeto</a></nav>
-    </section>
-
-    <!-- ── ORIGEM ── -->
-    <div class="sobre-page-content">
-    <section class="sobre-section fade-in">
-        <p class="sobre-section-eyebrow">Nossa história</p>
-        <h2>Estudantes que passaram pelo sistema e decidiram mudá-lo</h2>
-        <p>
-            O <strong>Meu Provão</strong> nasceu de uma percepção simples e urgente: milhares de estudantes
-            da rede pública paulista prestam o Provão Paulista sem acesso a informações claras sobre
-            notas de corte, cotas, datas e processos — enquanto quem vem de escola particular
-            conta com cursinhos e consultores.
-        </p>
-        <p>
-            Fundado por estudantes da <strong>USP</strong>, o projeto reúne universitários voluntários
-            — incluindo mestrandos, doutorandos e pesquisadores — dispostos a compartilhar
-            conhecimento, dados e experiência. Não por obrigação, mas porque acreditam que
-            <strong>educação de qualidade não pode ser privilégio de poucos</strong>.
-        </p>
-        <p>
-            Hoje somos uma plataforma colaborativa de dados, uma rede de monitorias gratuitas,
-            um espaço de acolhimento emocional e um movimento de pressão por mais transparência
-            institucional — tudo ao mesmo tempo.
-        </p>
-    </section>
-    </div><!-- /sobre-page-content -->
-
-    <div class="sobre-divider"></div>
-
-    <!-- ── MVV ── -->
-    <div class="mvv-wrapper" style="padding: clamp(32px,5vw,52px) clamp(16px,4vw,40px);">
-        <div style="text-align:center; margin-bottom:28px;">
-            <p class="sobre-section-eyebrow">O que nos move</p>
-            <h2 style="font-family:var(--font-display);font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:900;color:#0A0A0A;margin:0;letter-spacing:-0.015em;">
-                Missão, Visão e Valores
-            </h2>
-        </div>
-    <div class="mvv-grid fade-in">
-        <!-- MISSÃO -->
-        <div class="mvv-card missao">
-            <span class="mvv-card-icon">🎯</span>
-            <h3>Missão</h3>
-            <ul>
-                <li>Democratizar o acesso ao ensino superior público</li>
-                <li>Tornar o vestibular mais acessível, justo e humano</li>
-                <li>Reduzir desigualdades educacionais estruturais</li>
-                <li>Oferecer suporte pedagógico, emocional e informacional</li>
-            </ul>
-        </div>
-        <!-- VISÃO -->
-        <div class="mvv-card visao">
-            <span class="mvv-card-icon">🔭</span>
-            <h3>Visão</h3>
-            <ul>
-                <li>Transformar o vestibular em processo transparente e humano</li>
-                <li>Criar comunidade forte entre vestibulandos e universitários</li>
-                <li>Influenciar mudanças estruturais no sistema (VUNESP)</li>
-                <li>Tornar-se grupo de extensão universitária da USP</li>
-            </ul>
-        </div>
-        <!-- VALORES -->
-        <div class="mvv-card valores">
-            <span class="mvv-card-icon">💡</span>
-            <h3>Valores</h3>
-            <ul>
-                <li>Educação acessível para todos</li>
-                <li>Justiça educacional</li>
-                <li>Coletividade e colaboração</li>
-                <li>Acolhimento e escuta ativa</li>
-                <li>Transparência nos dados</li>
-                <li>Impacto social real</li>
-            </ul>
-        </div>
-    </div><!-- /mvv-grid -->
-    </div><!-- /mvv-wrapper -->
-
-    <div class="sobre-divider"></div>
-
-    <!-- ── EQUIPE ── -->
-    <section class="equipe-section fade-in">
-        <div class="equipe-inner">
-            <div class="equipe-header">
-                <p class="sobre-section-eyebrow">As pessoas por trás</p>
-                <h2>Um time movido a propósito</h2>
-                <p>Voluntários de diferentes áreas, unidos pela mesma causa: educação pública de qualidade.</p>
-            </div>
-            <div class="stats-row">
-                <div class="stat-box">
-                    <span class="stat-num">30+</span>
-                    <span class="stat-label">Monitores ativos</span>
-                </div>
-                <div class="stat-box">
-                    <span class="stat-num">50+</span>
-                    <span class="stat-label">Voluntários totais</span>
-                </div>
-                <div class="stat-box">
-                    <span class="stat-num">4</span>
-                    <span class="stat-label">Áreas de monitoria</span>
-                </div>
-            </div>
-            <p class="sobre-section-eyebrow" style="margin-bottom:14px;">Nossas frentes de atuação</p>
-            <div class="dept-grid">
-                <span class="dept-pill">📚 Pedagógico</span>
-                <span class="dept-pill">🤝 Recursos Humanos</span>
-                <span class="dept-pill">🏛️ Relações Institucionais</span>
-                <span class="dept-pill">📣 Marketing</span>
-                <span class="dept-pill">💻 Tech & Plataforma</span>
-                <span class="dept-pill">⚙️ Operações & Gestão</span>
-                <span class="dept-pill">🏫 Divulgação em Escolas</span>
-                <span class="dept-pill">🤲 Afeto & Escuta</span>
-                <span class="dept-pill">🔗 Parcerias</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── CTA ── -->
-    <section id="colaborar" class="cta-banner fade-in">
-        <h2>Faça parte desta história</h2>
-        <p>
-            Seja como monitor, como aluno, como parceiro ou apenas compartilhando —
-            cada ação fortalece a comunidade.
-        </p>
-        <div class="cta-buttons"><a class="cta-btn cta-btn-secondary" href="{{ url_for('index_page', _anchor='monitoria') }}">Entrar na monitoria como aluno</a>
-            <a href="https://forms.gle/heoRkGXLRSGtpTAW8" target="_blank" class="cta-btn cta-btn-primary">
-                Quero ser monitor
-            </a>
-            <a href="{{ url_for('analises.estudar_material', material='apoio') }}" class="cta-btn cta-btn-secondary">
-                Ver links de apoio
-            </a>
-        </div>
-    </section>
-
-    <section class="card-style"><h2>Créditos do site</h2><p>Kauan Yuri e a equipe de voluntários do Meu Provão.</p></section>
-    <section id="fontes" tabindex="-1" class="sobre-page-content" aria-labelledby="titulo-fontes">
-      <div class="sobre-section">
-        <h2 id="titulo-fontes">Fontes e método</h2>
-        <details><summary>Acertos nas provas de 2023 a 2025</summary>
-          <p>Usamos os microdados da Seduc-SP. A comparação considera a mesma série e edição, com presença nos dois dias e campos de acertos preenchidos. O número de acertos não é a nota oficial de ingresso.</p>
-          <p><a href="https://dados.educacao.sp.gov.br/dataset/microdados-de-alunos-do-sistema-de-avalia%C3%A7%C3%A3o-de-rendimento-escolar-do-estado-de-s%C3%A3o-paulo">Microdados da Seduc-SP</a></p>
-        </details>
-        <details><summary>Vagas, escolhas e chamadas</summary>
-          <p>Usamos o retrato do <a href="https://alunoon.com.br/provao/">Alunoon</a> de 28/11/2026, às 14h40, atribuído à Vunesp. Ele soma escolhas, não candidatos únicos: a mesma pessoa podia escolher até quatro ofertas. Os números são do ingresso em 2027.</p>
-          <p>O histórico de ingresso em 2026 vem das <a href="https://provaopaulistaseriado.vunesp.com.br/">listas de convocação da Vunesp</a> da prova de 2025. Convocação não comprova matrícula nem revela a nota de corte.</p>
-        </details>
-        <details>
-          <summary>Regras da nota oficial de 2026</summary>
-          <p>O resumo segue a seção 13 e o Anexo V do <a href="{{ edital_provao }}">Edital nº 10/2026</a>. A <a href="{{ retificacao_provao }}">retificação</a> muda anexos de vagas, não essas regras. O edital exige pontuações padronizadas, mas não dá uma fórmula pública para transformar só o total de acertos na nota oficial.</p>
-        </details>
-        <details open>
-          <summary>Relatos e simulação de notas de 2025</summary>
-          <p>A planilha voluntária de aprovados tem 173 notas finais declaradas, sem conferência dos boletins. Não são necessariamente 173 pessoas distintas. A maior amostra por instituição, curso, campus, turno e semestre tem seis relatos. Publicamos só faixas gerais com pelo menos dez registros, sem mostrar notas individuais.</p>
-          <p>Em 126 relatos foi possível aplicar a mesma simulação usada no site, com pesos de 15%, 25%, 35% e 25%. A comparação do usuário usa somente as estimativas dessa fórmula. A fórmula não é a do edital nem vale para 2026. Nos oito relatos completos do segundo semestre reservados para testar, o erro médio absoluto foi de 1,46 ponto; essa amostra pequena não garante a precisão para outro estudante.</p>
-          <p><a href="{{ url_for('static', filename='pesquisa/notas_relatadas_faixas.json') }}">Baixar as faixas agregadas (JSON)</a> · <a href="{{ url_for('static', filename='pesquisa/nota_comunidade.json') }}">Baixar resultados do teste</a></p>
-        </details>
-        <p><a href="{{ url_for('analises.estudar_material', material='apoio') }}">Pedir uma correção à equipe</a></p>
-      </div>
-    </section>
+<body class="sb-pagina">
+{% include 'marca_cabecalho.html' %}
+<main id="conteudo" tabindex="-1" class="sb-miolo">
+  <header class="sb-capa">
+    <div class="sb-capa-texto">
+      <h1>Quem faz o<br><em>Meu Provão?</em></h1>
+      <p>O projeto nasceu com estudantes da USP para ajudar quem vem da rede pública a estudar para a prova e entender o ingresso na faculdade.</p>
+      <nav class="sb-atalhos" aria-label="Nesta página"><a href="#fontes">Conferir as fontes</a><a href="#colaborar">Falar com a equipe</a></nav>
+    </div>
+    <div class="sb-bilhete">
+      <svg aria-hidden="true" width="68" height="53" viewBox="0 0 68 53" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
+        <path fill="#fff" d="M3 13q14-5 28 4 14-12 30-11l3 32q-17 1-30 10Q18 39 5 43Z"/>
+        <path d="m31 18 3 29M9 21q9-2 16 2m-15 6q7-1 14 2m15-13q6-5 13-6m-12 13q7-4 14-6"/>
+        <path stroke="#a20b18" stroke-width="4" d="M12 35q6-1 12 2"/>
+      </svg>
+      <h2>De estudante para estudante.</h2>
+      <p>Somos uma equipe voluntária e independente. A nota oficial, a classificação e a convocação vêm da banca ou da universidade.</p>
+    </div>
+  </header>
+  <section class="sb-fontes" id="fontes" tabindex="-1" aria-labelledby="titulo-fontes">
+    <header class="sb-fonte-cab"><div><h2 id="titulo-fontes">Fontes e método</h2><p>O que você quer conferir? Abra uma ficha para ver a origem do dado e o que ele permite concluir.</p></div>
+      <a href="https://provaopaulistaseriado.vunesp.com.br/aluno" class="sb-portal">Consultar meu resultado na Vunesp <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+    </header>
+    <div class="sb-fichario">
+      <section aria-labelledby="sb-ingresso" class="sb-pasta"><h3 id="sb-ingresso">Cursos e ingresso</h3>
+        {% call ficha('Oficial · Seduc-SP e Vunesp', 'Regras, vagas e datas') %}
+          <p>Para a <strong>prova de 2026, ingresso em 2027</strong>, o edital define os grupos, os pesos e o cronograma. A retificação altera os anexos de vagas.</p>
+          <p>Data prevista não confirma que o resultado já saiu. Acertos brutos não substituem as pontuações padronizadas do boletim.</p>
+          <div class="sb-origens"><a href="{{ edital_provao }}">Ler o edital de 2026 (PDF)</a><a href="{{ retificacao_provao }}">Ver retificação das vagas (PDF)</a></div>
+          <a class="sb-aplicar" href="{{ url_for('analises.edicao_atual') }}">Abrir calendário da edição</a>
+        {% endcall %}
+        {% call ficha('Fonte secundária · Alunoon', 'Escolhas por vaga') %}
+          <p>O retrato de <strong>28/11/2026 às 14h40</strong>, para ingresso em 2027, vem da tabela do Alunoon, que atribui os dados à Vunesp.</p>
+          <p>O total soma as opções marcadas: cada candidato podia escolher até quatro ofertas. Primeiras opções por vaga contam apenas quem marcou aquela oferta primeiro. Nenhuma das medidas dá sua chance de passar.</p>
+          <div class="sb-origens"><a href="https://alunoon.com.br/provao/">Consultar tabela do Alunoon</a></div>
+          <a class="sb-aplicar" href="{{ url_for('analises.cursos') }}">Buscar minha oferta</a>
+        {% endcall %}
+        {% call ficha('Oficial · Vunesp e Fuvest', 'Convocações anteriores') %}
+          <p>Para a <strong>prova de 2025, ingresso em 2026</strong>, reunimos seis chamadas do primeiro semestre e três do segundo. Para a USP, as listas 4 a 6 do primeiro semestre também usam o acervo da Fuvest, sem informação de grupo nessas listas.</p>
+          <p>Contamos aparições da oferta por instituição e código, não matrículas, pessoas únicas ou nota de corte.</p>
+          <div class="sb-origens"><a href="https://www.vunesp.com.br/SEED2503">Abrir a edição de 2025 na Vunesp</a><a href="https://www.fuvest.br/acervo-provao-paulista/">Consultar as listas da USP na Fuvest</a></div>
+          <a class="sb-aplicar" href="{{ url_for('analises.cursos', aba='chamadas') }}">Procurar uma convocação histórica</a>
+        {% endcall %}
+      </section>
+      <section aria-labelledby="sb-prova" class="sb-pasta"><h3 id="sb-prova">Prova e desempenho</h3>
+        {% call ficha('Oficial · Seduc-SP', 'Distribuição de acertos') %}
+          <p>Comparamos estudantes da <strong>mesma série e edição</strong> nas provas de 2023, 2024 e 2025. O recorte exige presença nos dois dias, nota válida e dez campos de acertos preenchidos.</p>
+          <p>A distribuição usa as questões objetivas comparáveis, sem redação. O número de registros aparece no resultado; estudantes fora do recorte não entram no percentual.</p>
+          <div class="sb-origens"><a href="https://dados.educacao.sp.gov.br/dataset/microdados-de-alunos-do-sistema-de-avalia%C3%A7%C3%A3o-de-rendimento-escolar-do-estado-de-s%C3%A3o-paulo">Ver catálogo e dicionário da Seduc-SP</a></div>
+          <a class="sb-aplicar" href="{{ url_for('analises.painel') }}">Comparar meus acertos</a>
+        {% endcall %}
+        {% call ficha('Coleta voluntária · Meu Provão', 'Notas informadas por aprovados') %}
+          <p>Na coleta de <strong>ingresso em 2026</strong>, há 173 notas finais informadas e 126 registros com as três etapas, redação e nota final preenchidas. São registros voluntários, não boletins verificados nem pessoas necessariamente distintas.</p>
+          <p>As faixas gerais de notas só aparecem com pelo menos dez registros por faixa. Elas não são notas de corte; não atribuímos a nota de outro campus a uma oferta sem referência.</p>
+          <div class="sb-origens"><a href="{{ url_for('static', filename='pesquisa/notas_relatadas_faixas.json') }}">Baixar faixas agregadas (JSON)</a><a href="{{ url_for('static', filename='pesquisa/p2/trajetorias.json') }}">Baixar trajetórias agrupadas (JSON)</a></div>
+          <a class="sb-aplicar" href="{{ url_for('analises.planejar') }}">Explorar minha trajetória</a>
+        {% endcall %}
+        {% call ficha('Estimativa · Meu Provão', 'Cenários de nota') %}
+          <p>Na simulação comunitária da <strong>edição de 2025</strong>, as etapas têm pesos de 15%, 25%, 35% e a redação, 25%. É uma fórmula de referência, não a regra oficial de 2025 nem uma calculadora de boletim de 2026.</p>
+          <p>No teste separado com oito relatos do segundo semestre, o erro absoluto médio foi de 1,46 ponto. Não é uma margem garantida para outra pessoa.</p>
+          <div class="sb-origens"><a href="{{ url_for('static', filename='pesquisa/nota_comunidade.json') }}">Conferir o teste da estimativa (JSON)</a></div>
+          <a class="sb-aplicar" href="{{ url_for('analises.calculadora') }}">Escolher a edição da minha prova</a>
+        {% endcall %}
+      </section>
+    </div>
+    <p class="sb-metodo">Quer reproduzir as contas? <a href="https://github.com/DeveloperKauan/mp-dois/blob/main/pesquisa/README.md">Ver como preparamos os dados</a>.</p>
+  </section>
+  <section class="sb-equipe" id="colaborar" tabindex="-1" aria-labelledby="sb-titulo-equipe">
+    <div><h2 id="sb-titulo-equipe">Fale com quem faz o projeto</h2><p>Kauan Yuri e a equipe de voluntários do Meu Provão cuidam dos materiais e das ferramentas. O atendimento na monitoria depende da disponibilidade dos monitores.</p></div>
+    <div class="sb-atender">
+      <a href="{{ url_for('index_page', _anchor='monitoria') }}"><strong>Tenho uma dúvida de estudo</strong><span>Conhecer a monitoria gratuita</span></a>
+      <a href="{{ config.MONITORIA_CONTATO_URL or 'https://www.instagram.com/meuprovao/' }}" rel="noreferrer"><strong>Quero ser monitor ou colaborar</strong><span>Conversar com a equipe</span></a>
+      <a href="{{ url_for('analises.estudar_material', material='apoio', _anchor='or-projeto') }}"><strong>Encontrei um erro no site</strong><span>Ver como pedir uma correção</span></a>
+    </div>
+  </section>
 </main>
 {% include 'marca_rodape.html' %}
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-
-            // Scroll animations
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(e => {
-                    if (e.isIntersecting) {
-                        e.target.classList.add('visible');
-                        observer.unobserve(e.target);
-                    }
-                });
-            }, { threshold: 0.12 });
-
-            document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-        });
-    </script>
-</body>
-</html>
+</body></html>

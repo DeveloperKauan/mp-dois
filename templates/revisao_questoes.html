@@ -1,0 +1,27 @@
+{# Aplicação principal 2025, versão 1. Página física do PDF, não o rodapé impresso.
+   Referências e respostas conferidas nos seis cadernos e gabaritos oficiais. #}
+{% set atividades = {
+    (1,1): (25, 10, 'Física · velocidade e deslocamento', 'Num gráfico de velocidade pelo tempo, represente o que fica abaixo do eixo com sinal negativo.', 'C', 'A área acima do eixo cancela a área abaixo. O deslocamento vertical é zero: o helicóptero voltou à altura inicial. Isso não significa que ficou parado.'),
+    (1,2): (38, 16, 'Filosofia · contrato social', 'Procure a alternativa que explica de onde vem a autoridade capaz de impedir a guerra de todos contra todos.', 'E', 'Em Hobbes, a saída do estado de natureza depende de conferir poder ao soberano para garantir a paz. A vontade geral como soberania popular remete a Rousseau.'),
+    (2,1): (25, 11, 'Física · Kelvin e Celsius', 'As duas escalas têm intervalos do mesmo tamanho. Compare o zero Celsius com o ponto de congelamento dado no enunciado.', 'D', 'Pela aproximação da questão, subtraia 273,0 de 9,3. A temperatura é −263,7 °C. Somar 273 faria a conversão no sentido errado.'),
+    (2,2): (25, 13, 'História · Constituição de 1934', 'Pergunte o que as regras de salário e de jornada têm em comum. Elas tratam do voto ou das condições de trabalho?', 'E', 'Salário mínimo e limite diário de jornada são garantias nas relações de trabalho. O trecho trata da proteção ao trabalhador, não de direitos políticos.'),
+    (3,1): (25, 11, 'Física · velocidade relativa', 'Durante uma hora, quanto o ciclista de trás diminui a distância que o separa do outro?', 'E', 'A distância diminui 3 km por hora (8 − 5). Para fechar os 6 km, são necessárias 2 horas. As velocidades seriam somadas se os dois se movessem um em direção ao outro.'),
+    (3,2): (25, 14, 'História · fim do Estado Novo', 'Identifique por que a mudança de governo preocupava os trabalhadores. O que eles já tinham conquistado?', 'B', 'Uma motivação do Queremismo era preservar direitos ligados à legislação trabalhista. O enunciado pede o que os trabalhadores temiam perder, não uma explicação de todo o movimento.'),
+} %}
+{% macro questao(serie, dia, arquivo, gabarito) -%}
+{% set numero, pagina, tema, dica, letra, explicacao = atividades[(serie,dia)] %}
+<article class="provas-questao">
+    <p class="provas-questao-marca">{{ dia }}º dia · questão {{ numero }}</p>
+    <h4>{{ tema }}</h4>
+    <a class="provas-refazer" href="{{ arquivo }}#page={{ pagina }}" type="application/pdf">Abrir questão {{ numero }} no PDF</a>
+    <details>
+        <summary>Ver uma dica</summary>
+        <p>{{ dica }}</p>
+    </details>
+    <details>
+        <summary>Conferir a resposta explicada</summary>
+        <p><strong>Alternativa {{ letra }}.</strong> {{ explicacao }}</p>
+        <p><a href="{{ gabarito }}" type="application/pdf">Gabarito oficial do {{ dia }}º dia (PDF)</a></p>
+    </details>
+</article>
+{%- endmacro %}

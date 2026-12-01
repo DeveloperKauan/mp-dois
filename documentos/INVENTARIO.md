@@ -1,6 +1,6 @@
 # Inventário do Meu Provão
 
-Retrato do site em 1/12/2026, após o [lote de navegação](https://github.com/DeveloperKauan/mp-dois/pull/23). São 40 regras Flask, excluindo os métodos implícitos HEAD/OPTIONS. A regra `/estudar/<material>` tem seis páginas; a regra de oferta é reutilizada em 925 fichas. O sitemap soma 941 URLs: 16 páginas gerais e as fichas.
+Retrato do site em 1/12/2026, após a unificação de Meu caminho, o tira-dúvidas e a revisão de Calendário e Sobre. São 40 regras Flask, excluindo os métodos implícitos HEAD/OPTIONS. A regra `/estudar/<material>` tem seis páginas; a regra de oferta é reutilizada em 925 fichas. O sitemap soma 941 URLs: 16 páginas gerais e as fichas.
 
 ## O que o estudante pode fazer
 
@@ -14,9 +14,9 @@ Na navegação, **Meu caminho** reúne Minha prova, Escolher curso e Acompanhar.
 | GET/POST `/cursos-e-vagas?aba=chamadas` | Buscar listas históricas por oferta, instituição, código, semestre e grupo. | Uma ocorrência é uma aparição em lista; não é matrícula nem nota de corte. Leva às datas do ingresso de 2027, distinguindo o processo anterior. |
 | GET/POST `/ofertas/2026/<codigo>` | Ver instituição, campus, turno, vagas, concorrência e histórico da mesma oferta. Onde não há referência verificável para o recorte, aparece N/A. | Conferir resultado, consultar chamadas e voltar à origem. Reportar erro leva somente o código público da oferta ao Apoio. |
 | GET/POST `/nota-final` | Acompanhar o ingresso e até quatro ofertas; a nota do boletim é opcional. O catálogo disponível cobre 2027/1; outros recortes mantêm as datas e o portal oficial. | Abrir a ficha ou seu histórico e voltar por POST. O erro de nota devolve o foco ao campo, sem descartar o que foi selecionado. |
-| GET `/provao-2026` | Ver a grade mensal, as datas do exame e do ingresso, os eventos sem dia definido e os links oficiais. | Aplicação extra em 9–10/12 apenas para convocados da 1ª/2ª séries. O prazo de recurso depende da publicação efetiva. A aplicação extra não substitui a próxima etapa geral. |
+| GET `/provao-2026` | Ver a grade mensal, as datas do exame e do ingresso, os eventos sem dia definido e os links oficiais. | Aplicação extra em 9–10/12 apenas para convocados da 1ª/2ª séries, com horários separados do texto de elegibilidade. A janela de recurso só começa na publicação efetiva. A aplicação extra não substitui a próxima etapa geral. |
 | GET `/estudar` | Escolher série, abrir direto o primeiro caderno ou iniciar a correção dos dois dias na série escolhida. | As seis guias abaixo entregam conteúdo antes de enviar o leitor a outra fonte. |
-| GET/POST `/estudar/provas` | Abrir os cadernos e gabaritos oficiais de 2025 sob demanda; somar os acertos dos dois dias, ver quantas questões faltaram e por onde revisar. A 1ª série também compara o total de 0 a 90. | Na 2ª/3ª, mediana, quartis e distribuição continuam disponíveis. O caderno tem 90 questões e a base tem 88 itens comparáveis inferidos, sem mapa por questão; não há percentil do simulado. |
+| GET/POST `/estudar/provas` | Abrir os cadernos e gabaritos oficiais de 2025 sob demanda; somar os acertos dos dois dias, ver quantas questões faltaram e por onde revisar. Por série, dois exemplos levam direto à questão no caderno e oferecem dica e resposta explicada, sem inferir a disciplina em que houve dificuldade. A 1ª série também compara o total de 0 a 90. | Na 2ª/3ª, mediana, quartis e distribuição continuam disponíveis. O caderno tem 90 questões e a base tem 88 itens comparáveis inferidos, sem mapa por questão; não há percentil do simulado. |
 | GET `/estudar/redacao` | Escrever rascunho privado, revisar pelo checklist, reescrever um trecho com opção de desfazer, baixar e ler trecho comentado. | A galeria pública é opcional e separada. Não recebe rascunho nem solicita correção. |
 | GET `/estudar/vestibulares` | Entender Provão, Fuvest e Enem e localizar os portais oficiais. | Próximo passo conforme a prova a fazer. |
 | GET `/estudar/edital` | Localizar os documentos da edição, ver grupos A/B/C, pesos e o mínimo de acertos. | `#grupos` recebe links do calendário e das fichas; o edital completo fica na fonte oficial. |
@@ -26,8 +26,13 @@ Na navegação, **Meu caminho** reúne Minha prova, Escolher curso e Acompanhar.
 | GET `/analises/30-acertos-em-2025` | Ler a matéria de 30 acertos na 3ª série de 2025, com gráfico e recorte. | Pode abrir o comparador ou baixar as contagens em `/analises/30-acertos-em-2025/distribuicao.csv`. |
 | GET/POST `/calculadora` | Consultar o cálculo oficial e o mínimo aplicável, ou os modos históricos realmente cobertos. | Explica a escala e distingue simulação histórica da nota do boletim. |
 | POST `/meu-resultado` | Continuar uma consulta privada ou informar uma expectativa na mesma devolutiva. | Não publica resultado em URL; não é uma página de entrada por GET. |
-| GET `/sobre` | Entender a equipe, a independência do projeto e as fontes em `#fontes`. | O rodapé separa fontes, suporte e Área do Estudante da Vunesp. |
+| GET `/sobre` | Entender a equipe, a independência do projeto e as fontes em `#fontes`. | O fichário separa fonte oficial, fonte secundária, relatos voluntários e estimativa, com um próximo passo para cada dado. |
 | GET/POST `/formulario` | Contribuir voluntariamente com um relato, quando houver banco configurado. | A coleta, quando disponível, não torna a nota automaticamente pública. Não é um formulário de redação ou correção. |
+
+## Verificação de navegação
+
+- `tests/test_links_publicos.py` verifica links e âncoras locais renderizados nas páginas principais e nos estados de busca e erro, sem consultar serviços externos.
+- `tests/browser_percursos_produto.py` percorre as rotas e aliases mais usados com e sem JavaScript em larguras de celular e PC. Exercita o Enter dos formulários, a revisão por série e a ida e volta da ficha sem publicar os valores informados.
 
 ## Endereços antigos preservados
 

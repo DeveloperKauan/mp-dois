@@ -49,6 +49,10 @@ class CalendarioTest(unittest.TestCase):
         with patch("edicao.pacote_p2", return_value=pacote):
             html = app.test_client().get("/provao-2026").text
         recurso = html.split('<li id="recurso-gabarito"', 1)[1].split("</li>", 1)[0]
+        card = html.split('<li id="gabarito"', 1)[1].split("</li>", 1)[0]
+        self.assertIn("Já publicado", card)
+        self.assertIn("8/12 às 20h", card)
+        self.assertNotIn("Previsão do edital", card)
         self.assertIn('href="#aplicacao-extra"', recurso)
         self.assertIn('Prazo até 09/12 às 20h00', recurso)
 
@@ -70,6 +74,26 @@ class CalendarioTest(unittest.TestCase):
             self.assertEqual(recurso.ancora, "recurso-gabarito")
             self.assertEqual(recurso.inicio, date(2027, 1, 1))
             self.assertIn("03/01 às 12h45", recurso.texto)
+
+    def test_exportacao_extra_interoperavel_sem_inventar_hora_de_fim(self):
+        resp = app.test_client().get("/provao-2026?baixar=aplicacao-extra.ics")
+        self.assertEqual(resp.mimetype, "text/calendar")
+        self.assertEqual(resp.headers["X-Robots-Tag"], "noindex")
+        self.assertIn("attachment", resp.headers["Content-Disposition"])
+        linhas = resp.data.split(b"\r\n")
+        self.assertTrue(all(len(linha) <= 75 for linha in linhas))
+        self.assertIn(b"DTSTART;VALUE=DATE:20261209", linhas)
+        self.assertIn(b"DTEND;VALUE=DATE:20261211", linhas)
+        self.assertIn("somente convocados", resp.text)
+        self.assertIn("7h45", resp.text)
+        self.assertIn("8h (Brasília)", resp.text)
+
+    def test_recurso_sem_publicacao_nao_exibe_prazo_fixo(self):
+        html = app.test_client().get("/provao-2026").text
+        recurso = html.split('<li id="recurso-gabarito"', 1)[1].split("</li>", 1)[0]
+        self.assertIn("Após a publicação", recurso)
+        self.assertNotIn("<time ", recurso)
+        self.assertIn("até 24 horas", recurso)
 
     def test_ancoras_e_meses_sem_dia(self):
         r = app.test_client().get("/provao-2026")
