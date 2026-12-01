@@ -137,10 +137,25 @@ def proxima_data(hoje=None):
     return next((evento for evento in datas if evento.ultimo_dia_na_grade >= hoje), None)
 
 
+# Aviso editorial restrito à grade. A agenda P2 alimenta também o ingresso e a home.
+APLICACAO_EXTRA = Evento(
+    ancora="aplicacao-extra", inicio=date(2026, 12, 9), fim=date(2026, 12, 10),
+    titulo="Aplicação extra · convocados da 1ª e 2ª séries",
+    texto=("Nos dois dias, os portões fecham às 7h45 e a prova começa às 8h, "
+           "no horário de Brasília. A aplicação atende aos convocados por feriado municipal, "
+           "a estudantes convocados da Fundação CASA e aos casos de problema logístico "
+           "reconhecidos pela organização. A falta na aplicação principal, por si só, "
+           "não dá direito à reposição. Confira o local na convocação ou com sua escola."),
+    ingresso=None, semestre=None, horas_recurso=None,
+    url="https://saladofuturo.educacao.sp.gov.br/s/provao-paulista-declaracao-de-presenca.pdf#page=1",
+)
+
+
 def calendario_mensal(datas=None):
     """Mantém a grade cronológica e marca todos os dias de cada intervalo."""
     if datas is None:
         datas, _ = agenda_edicao()
+    datas = sorted([*datas, APLICACAO_EXTRA], key=lambda evento: evento.inicio)
     grupos = set()
     for evento in datas:
         mes = evento.inicio.replace(day=1)

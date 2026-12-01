@@ -21,11 +21,26 @@ class CalendarioTest(unittest.TestCase):
         }
         self.assertEqual(dias[date(2026, 12, 7)], ["gabarito", "recurso-gabarito"])
         self.assertFalse(dias[date(2026, 12, 8)])
+        for dia in (9, 10):
+            self.assertEqual(dias[date(2026, 12, dia)], ["aplicacao-extra"])
+        self.assertNotIn("aplicacao-extra", dias[date(2026, 12, 11)])
         self.assertEqual(dias[date(2027, 1, 8)], ["recurso-desempenho"])
         for dia in range(10, 15):
             self.assertEqual(dias[date(2027, 2, dia)], ["lista-de-chamada"])
         self.assertFalse(dias[date(2027, 2, 9)])
         self.assertFalse(dias[date(2027, 2, 15)])
+
+    def test_extra_somente_no_calendario(self):
+        client = app.test_client()
+        html = client.get("/provao-2026").text
+        evento = html.split('<li id="aplicacao-extra"', 1)[1].split("</li>", 1)[0]
+        for detalhe in ("convocados da 1ª e 2ª séries", "7h45", "8h", "Brasília",
+                        "convocação ou com sua escola", "#page=30", "presenca.pdf#page=1"):
+            self.assertIn(detalhe, evento)
+        for dia in (8, 9, 10, 11):
+            self.assertNotEqual(proxima_data(date(2026, 12, dia)).ancora, "aplicacao-extra")
+        self.assertNotIn("aplicacao-extra", client.get("/nota-final").text)
+        self.assertNotIn("aplicacao-extra", client.get("/").text)
 
     def test_alteracao_no_lote_atualiza_grade_e_orientacao(self):
         pacote = deepcopy(pacote_p2())
