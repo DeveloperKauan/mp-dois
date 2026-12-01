@@ -1,0 +1,18 @@
+{
+  "default": {
+    "faixa": null,
+    "menor_nota": null,
+    "motivo_publico": "sem_referencia_no_recorte",
+    "n_publicavel": null,
+    "referencia": null
+  },
+  "faixas_gerais": {
+    "ano_ingresso": 2026,
+    "aplica_a_oferta": false,
+    "artefato": "../notas_relatadas_faixas.json",
+    "edicao_prova": 2025,
+    "fonte_id": "relatos_2026_curados"
+  },
+  "notas_por_oferta": [],
+  "schema_version": 1
+}

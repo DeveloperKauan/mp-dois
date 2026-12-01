@@ -25,6 +25,17 @@
             <p>{{ o.campus }}</p>
             <p class="ficha-edicao">{{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} · 1º semestre de 2027</p>
         </header>
+        {% if vagas_grupo %}
+        <details>
+            <summary>Vagas por grupo e reserva · {{ vagas_grupo.ano_ingresso }}</summary>
+            <ul>
+            {% for reserva, grupos in vagas_grupo.por_reserva.items() %}
+                <li>{{ reserva }}: {% for grupo, n in grupos.items() %}grupo {{ grupo }}, {{ n }}{% if not loop.last %}; {% endif %}{% endfor %}</li>
+            {% endfor %}
+            </ul>
+            <p class="nota">Fonte: retificação do edital, {{ vagas_grupo.referencia_documental }}.</p>
+        </details>
+        {% endif %}
         {% if not devolutiva %}
         <dl class="retorno-resumo">
             <div><dt>Escolhas por vaga {{ info('Como contar escolhas por vaga?', 'Cada pessoa podia fazer até quatro escolhas. A razão não indica chance de passar.') }}</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>

@@ -111,10 +111,13 @@ def indice_chamadas():
             descricao = r.get("descricao") or r["curso_primeira_linha"]
             por_oferta[k] = (descricao, chave(" ".join((*k, descricao))), Counter())
         por_oferta[k][2][r["chamada"], r["grupo"]] += int(r["convocacoes"])
-    suplemento = ler("chamadas_usp_2026.json")
-    for chamada, totais in suplemento["listas"].items():
-        for codigo, n in totais.items():
-            k = (suplemento["semestre"], suplemento["instituicao"], codigo)
+    from dados_planejamento import pacote_p2
+
+    suplemento = pacote_p2()["../chamadas_fuvest.json"]
+    for lista in suplemento["chamadas"]:
+        chamada = str(lista["chamada"])
+        for codigo, n in lista["por_codigo"].items():
+            k = (str(suplemento["semestre"]), suplemento["instituicao"], codigo)
             if k not in por_oferta:
                 descricao = f"Oferta USP {codigo}"
                 por_oferta[k] = (descricao, chave(" ".join((*k, descricao))), Counter())

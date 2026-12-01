@@ -103,10 +103,10 @@
         {% if resultado.etapas[0].valor is not none and resultado.etapas[1].valor is not none and resultado.etapas[2].valor is none and not resultado.etapas[2].projecao %}
         <p>A projeção conjunta da terceira etapa ainda está indisponível. Você pode preencher sua própria expectativa.</p>
         {% endif %}
-        {% if estado.coorte == 'historico_2025' and resultado.etapas[0].valor == 55 and resultado.etapas[0].origem == 'observado' %}
+        {% if banda %}
         <details>
             <summary>Leitura exploratória de aprovados · ingresso 2026</summary>
-            <p>Entre 52 relatos completos com 50 a 60 acertos na primeira etapa, a mediana foi de 54 na etapa II e 68 na III. A coleta é voluntária e não confirma o ano de cada prova. Essa leitura usa apenas a primeira etapa.</p>
+            <p>Entre {{ banda.n_publicavel }} relatos completos com {{ banda.I_min }} a {{ banda.I_max }} acertos na primeira etapa, a mediana foi de {{ banda.mediana_II|br }} na etapa II e {{ banda.mediana_III|br }} na III. A coleta é voluntária e não confirma o ano de cada prova. Essa leitura usa apenas a primeira etapa.</p>
         </details>
         {% endif %}
         {% if resultado.secundaria %}

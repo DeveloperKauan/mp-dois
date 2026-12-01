@@ -22,7 +22,16 @@ def catalogo():
 
 @lru_cache(maxsize=1)
 def historicos():
-    return {identidade(v): v for v in ler("vinculos.json")}
+    from dados_planejamento import pacote_p2
+
+    suplemento = pacote_p2()["../chamadas_fuvest.json"]
+    vinculos = {identidade(v): v for v in ler("vinculos.json")}
+    for v in suplemento["vinculos_verificados"]:
+        vinculos.setdefault(identidade(v), dict(
+            v, instituicao=suplemento["instituicao"], codigo=v["codigo_historico"],
+            semestre=str(suplemento["semestre"]), ingresso=suplemento["ingresso"],
+        ))
+    return vinculos
 
 analises.add_app_template_filter(identificador, "id_oferta")
 
@@ -63,6 +72,8 @@ def contexto_da_consulta():
 
 @analises.route("/ofertas/2026/<codigo>", methods=("GET", "POST"))
 def ficha(codigo):
+    from dados_planejamento import pacote_p2
+
     o = catalogo().get(codigo)
     if o is None:
         abort(404)
@@ -113,9 +124,11 @@ def ficha(codigo):
     if parcial:
         for (chamada, _grupo), quantidade in linhas:
             por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
+    vagas_grupo = next((v for v in pacote_p2()["catalogo.json"]["vagas_por_grupo_verificadas"]
+                        if v["oferta_id"] == codigo), None)
     pagina = render_template("retorno_curso.html" if parcial else "ficha.html",
                              o=o, codigo=codigo, privado=privado, vinculo=vinculo, faixa_simulada=faixa_simulada,
-                             linhas=linhas, por_chamada=por_chamada,
+                             linhas=linhas, por_chamada=por_chamada, vagas_grupo=vagas_grupo,
                              rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,
                              estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno, parcial=parcial,
                              referencias=referencias_boletim(notas["boletim_relatos"]), cenario=cenario,

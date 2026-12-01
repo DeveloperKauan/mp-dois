@@ -1,0 +1,89 @@
+{
+  "chamadas": {
+    "ano_ingresso": 2026,
+    "edicao_prova": 2025,
+    "fonte_id_fuvest": "fuvest_chamadas_2025",
+    "fonte_id_vunesp": "vunesp_chamadas_2025",
+    "fuvest": "../chamadas_fuvest.json",
+    "unidade": "ocorrencias_de_convocacao",
+    "usp_vunesp_semestre_1": [
+      1,
+      2,
+      3
+    ],
+    "vunesp": "../chamadas.csv"
+  },
+  "identidade": {
+    "alias_publico": "hash_dos_campos_local_campus_curso_turno",
+    "chave_historica": [
+      "instituicao_id",
+      "codigo_oficial",
+      "ano_ingresso",
+      "semestre"
+    ],
+    "dimensoes": [
+      "curso",
+      "instituicao",
+      "campus",
+      "turno",
+      "grupo",
+      "modalidade_reserva",
+      "modalidade_ensino",
+      "trajetoria"
+    ],
+    "grupo_2026": {
+      "A": "Rede estadual SP sob gestão Seduc",
+      "B": "Demais redes elegíveis conforme edital, inclusive EJA",
+      "C": "Etecs do Centro Paula Souza"
+    },
+    "motivo_reservas": "Não aplicar um mapa universal de L/EP/PPI sem documentação do ciclo e da instituição.",
+    "reservas_por_instituicao": {
+      "USP:2027:1": [
+        "EP",
+        "PPI"
+      ]
+    }
+  },
+  "ofertas": {
+    "ano_ingresso": 2027,
+    "artefato": "../ofertas.json",
+    "atualizado_em": "2026-11-28T14:40:00-03:00",
+    "candidatos_unicos": null,
+    "edicao_prova": 2026,
+    "fonte_id": "alunoon_2026",
+    "metricas": [
+      "vagas_totais",
+      "primeiras_opcoes",
+      "escolhas_totais"
+    ],
+    "semestre": 1
+  },
+  "schema_version": 1,
+  "vagas_por_grupo_verificadas": [
+    {
+      "ano_ingresso": 2027,
+      "cobertura": "Apenas esta oferta foi transcrita; para as demais o campo é nulo.",
+      "codigo_oficial": "24010/0",
+      "edicao_prova": 2026,
+      "fonte_id": "retificacao_edital_2026",
+      "instituicao_id": "USP",
+      "oferta_id": "6a1ee0bdb1bc744f",
+      "por_reserva": {
+        "EP": {
+          "A": 3,
+          "B": 1,
+          "C": 1
+        },
+        "PPI": {
+          "A": 2,
+          "B": 1,
+          "C": 1
+        }
+      },
+      "referencia_documental": "Anexo VIII, p. 6 do PDF",
+      "semestre": 1,
+      "total": 9
+    }
+  ],
+  "vinculos": "../vinculos.json"
+}

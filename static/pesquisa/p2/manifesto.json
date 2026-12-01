@@ -1,0 +1,95 @@
+{
+  "arquivos_sha256": {
+    "../2023.json": "65cfcf1599530a8fa2613a92987523b3ff4037e323ad5086a8e7736288ac5f5f",
+    "../2024.json": "e3556228fc93b5c79e14f28d92a3635c72b70788ed40eab894ad72cbaacbe667",
+    "../2025.json": "0702bcb8d8f00bec456f0b561d5ebcc6095af1fb0bdba46fdfcaf798319c3afb",
+    "../chamadas.csv": "2ea3e06eaea3ad73c0eb667e57b8443ae652f03dc1db1a4e9d89617aafbc1917",
+    "../chamadas_fuvest.json": "a6578d8fafa0cc06fa1bdcea3ff5bf29f875b773da4a95d020f93e9097baf2e4",
+    "../nota_comunidade.json": "38ccef1e7ba16312e788e39d935720c2358667bd0ea8e60ced191689ac132ce1",
+    "../notas_relatadas_faixas.json": "5a9523777de12233dd6058f687480ed447af13f11e32490d3c875a455b954cc7",
+    "../ofertas.json": "4d1e5584f9986b8ba403e3fbc82fd163afe440c21c0faa17c06d667bcf245adb",
+    "../previsao.json": "3e7724b595ab69352da2a9c753e3a3f8e9ede95384dc7b572ae96ebde633b069",
+    "../projecao_conjunta.json": "5edab8c3188288c8403b3cf085feb47d6c1e2b2a1aed8bbc8c9f7a5643bcc93d",
+    "../vinculos.json": "200cc155b0b1ebc80a06a5d5db2456f66e78405713db2675ac41d511d290b69f",
+    "catalogo.json": "a8a0c83be09854a3565abfe5a18d1c677a1eba700accad544929247b5ac25f50",
+    "eventos.json": "b6b2ccf071d202a58a8a3dae4c17b6bb4d17d263b5fbc77f54fc3a5c1103129f",
+    "referencias_oferta.json": "59dbb6350c7569ecd9b4464e7f10259e72579af9ed2f66cef205fd41f1176d9d",
+    "regras.json": "ff579b1c1af3bf657131b6f20e230cef1b470b02f88db32b7bb1e52231f5984b",
+    "trajetorias.json": "75f7344ec3b4b4b95f9d616c2153b336700c3e46eb8f4d54e549f808308c7765"
+  },
+  "dataset_version": "p2-2026-12-01-bd0d9321a143d135",
+  "fontes": {
+    "alunoon_2026": {
+      "atribuicao": "Alunoon atribui a Vunesp",
+      "retrato": "2026-11-28T14:40:00-03:00",
+      "url": "https://alunoon.com.br/provao/"
+    },
+    "edital_2024": {
+      "edicao_prova": 2024,
+      "url": "https://midiasstoragesec.blob.core.windows.net/001/2024/08/edital-provo-paulista-1_compressed.pdf"
+    },
+    "edital_2025": {
+      "edicao_prova": 2025,
+      "url": "https://midiasstoragesec.blob.core.windows.net/001/2025/08/edital-004-provo-paulista-seriado-sum.pdf"
+    },
+    "edital_2026": {
+      "edicao_prova": 2026,
+      "url": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf"
+    },
+    "formula_comunitaria": {
+      "artefato": "../nota_comunidade.json",
+      "unidade": "estimativa 0–100; não é boletim"
+    },
+    "fuvest_chamadas_2025": {
+      "unidade": "ocorrências de convocação",
+      "url": "https://www.fuvest.br/acervo-provao-paulista/"
+    },
+    "relatos_2026_curados": {
+      "deduplicacao": "nenhuma no retrato descritivo; não misturar com as rotinas de ajuste",
+      "permissao": "somente agregado protegido",
+      "retrato": "2026-12-01",
+      "rotulo": "Coleta voluntária de aprovados do Meu Provão",
+      "totais": {
+        "linhas_lidas": 173,
+        "notas_validas": 173,
+        "vetores_completos": 126
+      },
+      "unidade": "linhas; não assume pessoa única"
+    },
+    "retificacao_edital_2026": {
+      "edicao_prova": 2026,
+      "url": "https://stcdndev.blob.core.windows.net/lib/SEED2602/SEED2602---RETIFICAO-DO-EDITAL-N-10_2026-de-04-de-agosto-0f622681333c4cacaafe443228b87469.pdf"
+    },
+    "seduc_microdados": {
+      "edicoes": [
+        2023,
+        2024,
+        2025
+      ],
+      "unidade": "acertos objetivos",
+      "url": "https://dados.educacao.sp.gov.br/dataset/microdados-de-alunos-do-sistema-de-avalia%C3%A7%C3%A3o-de-rendimento-escolar-do-estado-de-s%C3%A3o-paulo"
+    },
+    "vunesp_chamadas_2025": {
+      "fonte": "Editais e listas da Vunesp",
+      "unidade": "ocorrências de convocação"
+    }
+  },
+  "gerado_em": "2026-12-01T00:26:21+00:00",
+  "limites": [
+    "Sem notas individuais",
+    "Sem aprovação prevista",
+    "Datas da Vunesp indicadas como previstas"
+  ],
+  "revisao_gerador": {
+    "metodo_relatos": "bandas-I-v1",
+    "sha256": "11ec7b868d8c82681ffad788097ebaadd26c953539d6cb23353a806570cdbfa3"
+  },
+  "schema_version": 1,
+  "unidades": {
+    "acertos_comunitarios": "0–90; escala comparável Seduc é específica da edição/série",
+    "chamadas": "ocorrências, não pessoas únicas ou matrículas",
+    "nota_comunitaria": "0–100",
+    "redacao_comunitaria": "0–20",
+    "redacao_microdados": "0–10"
+  }
+}

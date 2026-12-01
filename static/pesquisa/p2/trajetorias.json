@@ -1,0 +1,46 @@
+{
+  "aprovados": {
+    "III_por_I_e_II": null,
+    "II_e_III_por_I": [
+      {
+        "I_max": 49,
+        "I_min": 40,
+        "mediana_II": 47.0,
+        "mediana_III": 64.0,
+        "n_publicavel": 41,
+        "referencia_id": "relatos_2025_i_40_49"
+      },
+      {
+        "I_max": 60,
+        "I_min": 50,
+        "mediana_II": 54.0,
+        "mediana_III": 68.0,
+        "n_publicavel": 52,
+        "referencia_id": "relatos_2025_i_50_60"
+      }
+    ],
+    "ano_ingresso": 2026,
+    "edicao_prova_final": 2025,
+    "edicoes_por_etapa": null,
+    "escala_id": "acertos_90_relato",
+    "escopo": "mesmas linhas com I–III, redação e nota válidas",
+    "estado_conjunta": "sem_suporte",
+    "fonte_id": "relatos_2026_curados",
+    "observacao": "Relatos não verificados; as linhas não identificam pessoas únicas.",
+    "piso_recorte": 20,
+    "populacao": "relatos_voluntarios_de_aprovados",
+    "selecionar_por": "banda_disjunta_de_I",
+    "tipo": "descritivo_historico",
+    "trajetoria": null
+  },
+  "schema_version": 1,
+  "seduc": {
+    "conjunta": "../projecao_conjunta.json",
+    "conjunta_estado": "pesquisa_exploratoria",
+    "conjunta_habilitada": false,
+    "desfecho_ingresso": false,
+    "fonte_id": "seduc_microdados",
+    "populacao": "participantes_com_trajetoria_pareada",
+    "univariada": "../previsao.json"
+  }
+}

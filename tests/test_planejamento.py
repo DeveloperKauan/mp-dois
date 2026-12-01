@@ -46,6 +46,16 @@ class PlanejamentoTest(unittest.TestCase):
         self.assertEqual(r.text.count("Não se aplica a esta trajetória."), 2)
         self.assertNotIn('name="p1"', r.text)
 
+    def test_faixas_descritivas_do_pacote_ignoram_projecao_experimental(self):
+        for acertos, n in [(40, 41), (49, 41), (55, 52), (60, 52)]:
+            r = self.c.post("/planejar", data=dict(self.campos, p1=acertos))
+            self.assertIn(f"Entre {n} relatos completos", r.text)
+            self.assertIn("projeção conjunta da terceira etapa ainda está indisponível", r.text)
+        r = self.c.post("/planejar", data=dict(self.campos, p1=61))
+        self.assertNotIn("Leitura exploratória de aprovados", r.text)
+        r = self.c.get(self.rota)
+        self.assertIn("Vagas por grupo e reserva · 2027", r.text)
+
     def test_contexto_e_nota_final(self):
         r = self.c.post("/cursos-e-vagas", data=dict(self.campos, q="Medicina Bauru"))
         self.assertIn("Voltar ao meu cenário", r.text)
@@ -62,8 +72,8 @@ class PlanejamentoTest(unittest.TestCase):
         self.assertIn("Chamadas e datas · ingresso 2027", r.text)
 
     def test_chamadas_usp_confirmadas_sem_inferir_grupo(self):
-        fonte = json.loads((dados / "chamadas_usp_2026.json").read_text())
-        self.assertEqual([sum(v.values()) for v in fonte["listas"].values()], [288, 102, 35])
+        fonte = json.loads((dados / "chamadas_fuvest.json").read_text())
+        self.assertEqual([c["ocorrencias"] for c in fonte["chamadas"]], [288, 102, 35])
         vinculo, _ = historico_da_oferta(catalogo()[self.codigo])
         self.assertEqual(vinculo["codigo"], "24010/0")
         contagens = indice_chamadas()["1", "USP", "24010/0"][2]

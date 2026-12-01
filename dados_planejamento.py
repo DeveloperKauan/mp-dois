@@ -12,6 +12,27 @@ LOTE_BASE = {"versao": "acervos-publicos-2026-11", "trajetorias": {}, "referenci
              "por_id": {}, "modalidades": {}}
 
 
+PASTA_P2 = Path(__file__).resolve().parent / "static" / "pesquisa" / "p2"
+
+
+@lru_cache(maxsize=1)
+def pacote_p2():
+    manifesto = json.loads((PASTA_P2 / "manifesto.json").read_bytes())
+    if manifesto["schema_version"] != 1:
+        raise ValueError("Versão de P2 incompatível.")
+    documentos = {}
+    usados = {"trajetorias.json", "catalogo.json", "regras.json", "../chamadas_fuvest.json"}
+    for nome, esperado in manifesto["arquivos_sha256"].items():
+        bruto = (PASTA_P2 / nome).read_bytes()
+        if sha256(bruto).hexdigest() != esperado:
+            raise ValueError(f"Arquivo de P2 fora do manifesto: {nome}")
+        if nome in usados:
+            documentos[nome] = json.loads(bruto)
+    if documentos.keys() != usados:
+        raise ValueError("Pacote P2 incompleto.")
+    return dict(documentos, versao=manifesto["dataset_version"])
+
+
 def decimal_publicavel(valor):
     from planejamento import decimal_valido
 
@@ -99,7 +120,8 @@ def carregar_lote(diretorio):
 def lote_ativo():
     caminho = current_app.config.get("PROVAO_LOTE_PUBLICO")
     if not caminho:
-        return LOTE_BASE
+        pacote = pacote_p2()
+        return dict(LOTE_BASE, versao=pacote["versao"])
     try:
         return carregar_lote(caminho)
     except (OSError, ValueError, KeyError, TypeError):

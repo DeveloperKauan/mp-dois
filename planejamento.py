@@ -2,13 +2,14 @@
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
+from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 from flask import current_app, render_template, request
 
 from analises import ANOS, analises, comparacao, distribuicao, itens_comparaveis, ler
 from calculadora import PESOS_2026, projecao_historica
-from dados_planejamento import lote_ativo, referencia_oferta
+from dados_planejamento import lote_ativo, pacote_p2, referencia_oferta
 from edicao import AREA_ESTUDANTE, DATAS, EDITAL_2026, SEM_DIA
 from jornada import SERIES
 from ofertas import buscar_ofertas, catalogo, historico_da_oferta, identificador
@@ -44,8 +45,15 @@ def decimal_valido(texto, maximo=100, inteiro=False):
     return int(valor) if inteiro else valor
 
 
+@lru_cache(maxsize=1)
+def fatores_historicos():
+    regra = next(r for r in pacote_p2()["regras.json"]["regras"]
+                 if r["regra_id"] == "comunitaria_historica_2025_v1")
+    return tuple(Fraction(e["peso"], e["maximo"]) for e in regra["etapas"])
+
+
 def nota_historica(p1, p2, p3, redacao):
-    return Fraction(15 * p1 + 25 * p2 + 35 * p3, 90) + Fraction(redacao) * Fraction(25, 20)
+    return sum(Fraction(v) * fator for v, fator in zip((p1, p2, p3, redacao), fatores_historicos()))
 
 
 def cenarios_meta(p1, p2, meta, ancora=None):
@@ -54,7 +62,7 @@ def cenarios_meta(p1, p2, meta, ancora=None):
     meta = Fraction(meta)
     redacao_anterior = 201
     for p3 in range(91):
-        falta = (meta - nota_historica(p1, p2, p3, 0)) * 8
+        falta = (meta - nota_historica(p1, p2, p3, 0)) * 10 / fatores_historicos()[3]
         decimos = max(0, -(-falta.numerator // falta.denominator))
         if decimos < redacao_anterior:
             redacao = Decimal(decimos) / 10
@@ -180,9 +188,14 @@ def planejar():
         etapa["valor"] is not None for etapa in resultado["etapas"]
     ) and not request.form.get("voltou_catalogo"):
         current_app.logger.info("evento=simulacao_concluida")
+    primeira = resultado["etapas"][0]
+    banda = None
+    if estado["coorte"] == "historico_2025" and primeira["valor"] is not None and primeira["origem"] == "observado":
+        bandas = pacote_p2()["trajetorias.json"]["aprovados"]["II_e_III_por_I"]
+        banda = next((b for b in bandas if b["I_min"] <= primeira["valor"] <= b["I_max"]), None)
     oferta_preferida = catalogo().get(estado.get("oferta_preferida"))
     return render_template("planejar.html", cenarios=CENARIOS, estado=estado, resultado=resultado,
-                           oferta_preferida=oferta_preferida,
+                           oferta_preferida=oferta_preferida, banda=banda,
                            erros=erros, submetido=request.method == "POST", referencia=ref,
                            mensagem=mensagem, pesos=PESOS_2026, edital=EDITAL_2026,
                            versao_dados=lote["versao"],

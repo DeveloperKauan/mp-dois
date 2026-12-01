@@ -62,11 +62,10 @@ A grade de dez pontos é fundida até que cada categoria tenha dez ou mais relat
 ### Listas complementares da USP
 
 As listas 4–6 de ingresso 2026 ficam no [acervo da
-Fuvest](https://www.fuvest.br/acervo-provao-paulista/). Converta os três PDFs
-com `pdftotext -layout` fora da raiz do repositório e gere o arquivo agregado:
+Fuvest](https://www.fuvest.br/acervo-provao-paulista/). Guarde os três PDFs fora do repositório. Com `pdftotext` instalado, gere o arquivo agregado:
 
 ```sh
-python pesquisa/chamadas_fuvest.py chamada-4.txt chamada-5.txt chamada-6.txt > static/pesquisa/chamadas_usp_2026.json
+python pesquisa/chamadas_fuvest.py DIRETORIO_DOS_PDFS > static/pesquisa/chamadas_fuvest.json
 ```
 
 O agregado guarda apenas código da oferta e ocorrências por lista. Os totais
