@@ -50,9 +50,9 @@
 .lp-busca .busca-campo{border:1px solid #b78d7c}
 .lp-intencoes,.lp-recursos{display:grid;gap:1rem;margin-block:1rem 2.6rem}
 .lp-intencoes article,.lp-recursos section{padding:clamp(1rem,3vw,1.65rem);border-block-start:3px solid #d90a0a;background:#f9ebe4;border-radius:.35rem}
-.lp-intencoes h2,.lp-recursos h2,.lp-equipe h2{margin:0;line-height:1.05}
+.lp-intencoes h2,.lp-recursos h2{margin:0;line-height:1.05}
 .lp-intencoes p{margin:.65rem 0}
-.lp-intencoes a,.lp-links a,.lp-equipe a{display:inline-flex;min-height:44px;align-items:center;gap:.35rem;color:#850c0c;font-weight:780}
+.lp-intencoes a,.lp-links a{display:inline-flex;min-height:44px;align-items:center;gap:.35rem;color:#850c0c;font-weight:780}
 .lp-monitoria{background:#8a0b0b;color:white;padding-block:clamp(1.6rem,5vw,4rem);scroll-margin-top:1rem}
 .lp-monitoria-miolo{display:grid;gap:1.3rem;align-items:center}
 .lp-monitoria h2{font-size:clamp(2rem,5.4vw,4.4rem);line-height:.98;margin:0;letter-spacing:-.042em;max-width:13ch}
@@ -61,8 +61,6 @@
 .lp-monitoria-passos p{margin:.45rem 0}
 .lp-recursos{margin-top:2rem}
 .lp-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .5rem;margin-top:.7rem}
-.lp-equipe{padding-block:1.5rem 2rem;border-top:1px solid #edd6cd}
-.lp-equipe p{max-width:50ch}
 @media(min-width:48rem) {
   .lp-intencoes,.lp-recursos { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .lp-monitoria-miolo { grid-template-columns:1.18fr .82fr; gap:4rem; }
@@ -96,7 +94,7 @@
 .home-data{display:grid;place-items:center;align-content:center;gap:.12rem;min-height:4.2rem;font:800 .9rem/1.06 var(--mp-display);background:#ad0000;color:white;border-radius:.45rem;transform:rotate(-4deg)}
 .home-data span{font-size:2rem;letter-spacing:-.075em}
 
-.lp-busca h2,.lp-intencoes h2,.lp-recursos h2,.lp-equipe h2 { font-family:var(--mp-display); letter-spacing:-.043em; }
+.lp-busca h2,.lp-intencoes h2,.lp-recursos h2 { font-family:var(--mp-display); letter-spacing:-.043em; }
 .lp-busca { border-color:#d5bfae; box-shadow:0 3px 0 #ecddd0; }
 .lp-intencoes article { background:#fbefe2; border:1px solid #dbc7b4; border-left:5px solid #aa2a21; }
 .lp-intencoes article:nth-child(2) { background:#f6f1e3; border-left-color:#ac7917; }

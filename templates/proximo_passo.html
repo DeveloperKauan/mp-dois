@@ -1,22 +1,16 @@
 {% set atual = 'analises.listas' if aba|default('') == 'chamadas' else pagina_canonica|default(request.endpoint) %}
 {% set passos = {
-    'analises.painel': ('Entender como os acertos viram nota', 'analises.calculadora', ''),
-    'analises.calculadora': ('Encontrar meu curso e ver as vagas', 'analises.cursos', ''),
-    'analises.cursos': ('Ver datas da próxima chamada', 'analises.edicao_atual', ''),
-    'analises.listas': ('Ver o calendário e as listas oficiais', 'analises.edicao_atual', ''),
-    'analises.edicao_atual': ('Conferir as regras no edital', 'analises.jornada', '#edital'),
-    'analises.materia_30': ('Comparar meus acertos com as provas anteriores', 'analises.painel', ''),
-    'sobre_page': ('Ir ao guia do Provão', 'analises.jornada', ''),
-    'formulario_page': ('Ver os cursos e os dados disponíveis', 'analises.cursos', '')
+    'analises.painel': ('Conferir pesos e requisitos da prova', 'analises.calculadora', 'regras'),
+    'analises.calculadora': ('Encontrar meu curso e ver as vagas', 'analises.cursos', 'ofertas'),
+    'analises.listas': ('Ver as datas do ingresso em 2027', 'analises.nota_final', 'titulo-datas'),
+    'analises.edicao_atual': ('Conferir as regras no edital', 'analises.estudar_material', 'edital')
 } %}
-{% if atual in passos %}
-{% set rotulo, destino, ancora = passos[atual] %}
-{% set prova = contexto_prova() %}
-{% set recorte = {'ano': prova.ano, 'serie': prova.serie} if prova and destino in ('analises.painel','analises.cursos','analises.calculadora') else {} %}
-<nav class="mp-continuar" aria-label="Continuar no Meu Provão">
-    <div class="mp-miolo">
-        <a href="{{ url_for('analises.cursos', aba='chamadas', **recorte) if destino == 'analises.listas' else url_for('analises.estudar_material', material='edital') if ancora=="#edital" else url_for(destino, **recorte) }}{{ ancora }}">{{ rotulo }}</a>
-        {% if destino != 'analises.jornada' and atual != 'analises.jornada' %}<a class="mp-ver-trilha" href="{{ url_for('analises.jornada') }}">Ver todas as etapas</a>{% endif %}
-    </div>
-</nav>
+{% if atual in passos and not pagina_de_erro|default(false) %}
+    {% set rotulo, destino, ancora = passos[atual] %}
+    {% set params = {'material': 'edital'} if destino == 'analises.estudar_material' else {} %}
+    {% if destino in ('analises.calculadora', 'analises.cursos') %}
+        {% set prova = contexto_prova() %}
+        {% if prova %}{% set params = {'ano': prova.ano, 'serie': prova.serie} %}{% endif %}
+    {% endif %}
+    <a class="mp-continuacao" href="{{ url_for(destino, _anchor=ancora, **params) }}">{{ rotulo }} <span aria-hidden="true">→</span></a>
 {% endif %}

@@ -119,6 +119,30 @@ class JornadaTest(unittest.TestCase):
             self.assertEqual(erro.status_code, 400)
             self.assertIn("Informe um número inteiro de 0 a 88", erro.text)
 
+    def test_correcao_da_ficha_privada_so_leva_codigo_publico(self):
+        codigo = next(iter(catalogo()))
+        resposta = self.client.post(f"/ofertas/2026/{codigo}", data={
+            "tipo_resultado": "acertos_2025", "valor_resultado": "30",
+        })
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+        self.assertEqual(resposta.headers["Referrer-Policy"], "no-referrer")
+        self.assertEqual(resposta.headers["X-Robots-Tag"], "noindex")
+        self.assertEqual(re.findall(r'href="([^"]*correcao=[^"]*)"', resposta.text),
+                         [f"/estudar/apoio?correcao={codigo}#or-corrigir"])
+        apoio = self.client.get("/estudar/apoio?correcao=inexistente")
+        self.assertNotIn('id="or-corrigir"', apoio.text)
+        self.assertIn('id="or-projeto"', apoio.text)
+
+    def test_erro_na_ferramenta_preserva_acao_de_recuperacao(self):
+        from werkzeug.exceptions import InternalServerError
+        with patch.dict(app.app.view_functions, {"analises.painel": MagicMock(side_effect=InternalServerError)}):
+            erro = self.client.get("/analises")
+        self.assertEqual(erro.status_code, 500)
+        self.assertEqual(erro.text.count("<footer"), 1)
+        self.assertNotIn('class="mp-continuacao"', erro.text)
+        self.assertIn("Voltar ao início", erro.text)
+
     def test_limites_e_denominadores(self):
         for ano in ("2023","2024","2025"):
             for g in app.ler(ano+".json").values():
