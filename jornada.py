@@ -5,7 +5,7 @@ from analises import ANOS, analises, comparacao, distribuicao, itens_comparaveis
 
 SERIES = tuple(f"EM-{n}ª série" for n in (1, 2, 3))
 MATERIAIS_ESTUDO = {
-    "provas": ("guias-de-estudo", "Provas e gabaritos", "Pratique com os cadernos oficiais de 2025 e compare seu simulado.", "cartilhas.html", "estudo-provas.css"),
+    "provas": ("guias-de-estudo", "Provas e gabaritos", "Pratique com os cadernos oficiais de 2025 e consulte a distribuição da sua série.", "cartilhas.html", "estudo-provas.css"),
     "redacao": ("redacao", "Oficina de redação", "Parta de uma proposta, escreva e revise seu rascunho.", "redacoes.html", "estudo-redacao.css"),
     "vestibulares": ("vestibulares", "Qual prova fazer?", "Entenda as diferenças entre Provão, Fuvest e Enem antes da inscrição.", "vestibulares.html", "estudo-orientacao.css"),
     "edital": ("edital", "Edital e regras", "Confira grupos, pesos e documentos da edição de 2026.", "visualizador_pdf.html", "estudo-orientacao.css"),
@@ -84,7 +84,14 @@ def estudar_material(material):
     dados = {}
     status = 200
     if material == "provas":
+        if request.method == "GET" and "acertos" in request.args:
+            return redirect(url_for("analises.estudar_material", material=material, serie=serie_do_simulado() or 3))
         limites = {i: sum(itens_comparaveis("2025", serie).values()) for i, serie in enumerate(SERIES, 1)}
+        referencias = {}
+        for numero, limite in limites.items():
+            if limite != 90:
+                _, _, _, n, quartis = distribuicao("2025", SERIES[numero - 1])
+                referencias[numero] = (n, quartis)
         selecionada = serie_do_simulado() or 3
         erro = posicao = mediana = total = None
         entrada = ""
@@ -92,13 +99,14 @@ def estudar_material(material):
             valor = request.form.get("serie")
             serie_enviada = SERIES.index(valor) + 1 if valor in SERIES else None
             selecionada = serie_enviada or selecionada
-            entrada = request.form.get("acertos", "").strip()
+            if serie_enviada and limites[serie_enviada] == 90:
+                entrada = request.form.get("acertos", "").strip()
             limite = limites[selecionada]
             if not serie_enviada:
                 erro = "Escolha a série antes de comparar."
             elif entrada and (len(entrada) > 3 or not entrada.isascii() or not entrada.isdigit() or not 0 <= int(entrada) <= limite):
                 erro = f"Informe um número inteiro de 0 a {limite} para esta série."
-            else:
+            elif selecionada not in referencias:
                 _, hist, acumulada, total, quartis = distribuicao("2025", SERIES[selecionada - 1])
                 mediana = quartis[1] if quartis else None
                 if entrada:
@@ -108,7 +116,7 @@ def estudar_material(material):
                     erro = "A comparação desta série não está disponível."
             if erro:
                 status = 400
-        dados.update(serie_provas=selecionada, limites_simulado=limites, simulado_acertos=entrada[:12],
+        dados.update(referencias=referencias, serie_provas=selecionada, limites_simulado=limites, simulado_acertos=entrada[:12],
                      simulado_erro=erro, simulado_posicao=posicao, simulado_mediana=mediana, simulado_total=total)
     elif material == "apoio":
         from ofertas import catalogo

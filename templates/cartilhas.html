@@ -38,6 +38,16 @@
                 </article>
                 {% endfor %}
                 {% set limite = limites_simulado[serie] %}
+                {% if serie in referencias %}
+                {% set n, quartis = referencias[serie] %}
+                <section class="simulado-devolutiva"{% if serie == serie_provas %} id="comparacao-simulado" tabindex="-1"{% endif %}>
+                    {% if simulado_erro and serie == serie_provas %}<p role="alert">{{ simulado_erro }}</p>{% endif %}
+                    <h3>Como foi a {{ serie }}ª série de 2025?</h3>
+                    <p>Os dois cadernos somam 90 questões. Os microdados da Seduc usam {{ limite }} itens comparáveis. A base disponível não identifica quais questões do caderno entram nesse total. Use o gabarito para escolher o que revisar. O total do simulado não determina sua posição nessa distribuição.</p>
+                    {% if quartis %}<p>Nas <strong>{{ n|br }} provas</strong> da série, a mediana foi de <strong>{{ quartis[1] }} acertos</strong>. O primeiro e o terceiro quartis foram {{ quartis[0] }} e {{ quartis[2] }} acertos.</p>{% endif %}
+                    <a href="{{ url_for('analises.painel', ano='2025', serie='EM-' ~ serie ~ 'ª série', _anchor='resultado-acertos') }}">Ver distribuição completa da {{ serie }}ª série</a>
+                </section>
+                {% else %}
                 <form method="post" class="comparar-simulado" action="{{ url_for('analises.estudar_material', material='provas', _anchor='comparacao-simulado') }}" aria-labelledby="simulado-resultado-{{ serie }}">
                     <input type="hidden" name="serie" value="EM-{{ serie }}ª série">
                     <input type="hidden" name="ano" value="2025">
@@ -48,7 +58,7 @@
                     <label for="simulado-pontos-{{ serie }}">Acertos no simulado <span>(opcional)</span></label>
                     <div class="simulado-entrada"><input id="simulado-pontos-{{ serie }}" name="acertos" type="number" inputmode="numeric" min="0" max="{{ limite }}" placeholder="0 a {{ limite }}" value="{{ simulado_acertos|default('') if serie == serie_provas else '' }}" {% if simulado_erro and serie == serie_provas %}aria-invalid="true" aria-describedby="simulado-erro base-simulado-{{ serie }}"{% else %}aria-describedby="base-simulado-{{ serie }}"{% endif %}>
                     <button type="submit">Comparar meus acertos</button></div>
-                    <p class="nota simulado-base" id="base-simulado-{{ serie }}">{% if limite < 90 %}O caderno tem 90 questões. A base de 2025 compara {{ limite }} nesta série. Se somou as 90, deixe em branco para conhecer a mediana.{% else %}Ainda não somou? Deixe em branco para conhecer a mediana da sua série.{% endif %}</p>
+                    <p class="nota simulado-base" id="base-simulado-{{ serie }}">Ainda não somou? Deixe em branco para conhecer a mediana da sua série.</p>
                 </form>
                 {% if serie == serie_provas and (simulado_erro or simulado_total or simulado_posicao) %}
                 <section class="simulado-devolutiva" id="comparacao-simulado" tabindex="-1" aria-labelledby="simulado-devolutiva-titulo">
@@ -68,6 +78,7 @@
                     </form>
                     {% endif %}
                 </section>
+                {% endif %}
                 {% endif %}
             </div>
             {% endfor %}

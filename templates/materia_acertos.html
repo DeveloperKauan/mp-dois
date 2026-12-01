@@ -13,7 +13,7 @@
             {{ recorte_lapis() }}
             <h1>Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</h1>
             {% if mediana == 30 %}
-            <p class="abertura"><strong>Você ficou no meio da distribuição.</strong> Na parte de múltipla escolha, 30 foi a pontuação mediana entre as {{ total|br }} provas analisadas.</p>
+            <p class="abertura"><strong>Nos microdados oficiais, 30 acertos foi a mediana.</strong> A análise reúne {{ total|br }} provas em uma escala de 88 itens comparáveis. Um total de 30 no simulado de 90 questões não indica essa posição.</p>
             {% else %}
             <p class="abertura">A pontuação mediana foi <strong>{{ mediana }} acertos</strong> entre as {{ total|br }} provas analisadas.</p>
             {% endif %}

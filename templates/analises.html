@@ -15,7 +15,7 @@
 <section class="painel painel-principal" id="desempenho">
     <div class="pergunta">
     <header class="painel-capa folha-caderno">{{ colagem_tema("estudo") }}<h1 id="comparar">Compare seus acertos</h1>
-    <p class="abertura">Veja quantas provas ficaram abaixo, empataram ou ficaram acima da sua.</p></header>
+    <p class="abertura">Use os acertos oficiais comparáveis da edição e série escolhidas. Para a 2ª e a 3ª séries de 2025, o total bruto do simulado de 90 questões não permite calcular sua posição.</p></header>
     <form method="post" action="{{ url_for('analises.painel') }}#resultado-acertos">
         <input type="hidden" name="aba" value="desempenho">
         {{ persistir(estado, ('ano','serie','acertos','materia','pontos')) }}
