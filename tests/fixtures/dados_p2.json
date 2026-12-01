@@ -1,0 +1,41 @@
+{
+  "fixture": true,
+  "nao_publicar": true,
+  "meta_historica": {
+    "regra_id": "comunitaria_historica_2025_v1",
+    "I": 55,
+    "II": 56,
+    "meta": "75.00",
+    "pares_validos": [[65, "20.0"], [73, "17.6"]],
+    "par_invalidado_antes_do_arredondamento": [73, "17.5"],
+    "meta_unica": "84.72",
+    "meta_impossivel": "85.00"
+  },
+  "duas_etapas": [
+    {"I": 40, "II": 55, "referencia_aprovados": null, "referencia_conjunta_seduc": null},
+    {"I": 65, "II": 55, "referencia_aprovados": null, "referencia_conjunta_seduc": null}
+  ],
+  "catalogo_ficticio": {
+    "edicao_prova": 2098,
+    "ano_ingresso": 2099,
+    "escala_id": "boletim_fixture_2098_0_100",
+    "semestre": 1,
+    "oferta_id": "fixture_campus_x",
+    "grupo": "A",
+    "modalidade_reserva_id": "fixture_l1",
+    "tipo": "relato_unico",
+    "autorizacao_sintetica": true,
+    "menor_nota": "72.345",
+    "n_publicavel": 1,
+    "faixa": null,
+    "comparacoes": {"72.344": "abaixo", "72.345": "igual", "72.346": "acima"},
+    "outro_grupo": {"menor_nota": null, "faixa": null, "motivo_publico": "sem_referencia_no_recorte"},
+    "alternativa_ficticia": {
+      "oferta_id": "fixture_campus_y",
+      "motivo": "mesmo curso, outro campus",
+      "n_publicavel": 12,
+      "faixa": ["70", "80"],
+      "substitui_referencia_de_x": false
+    }
+  }
+}

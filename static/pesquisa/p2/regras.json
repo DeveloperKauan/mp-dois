@@ -1,0 +1,422 @@
+{
+  "pesos_area_2026": {
+    "biologicas_e_saude": [
+      2,
+      1,
+      1,
+      3,
+      1
+    ],
+    "exatas_e_tecnologicas": [
+      1,
+      3,
+      1,
+      2,
+      1
+    ],
+    "fonte_id": "edital_2026",
+    "humanas_e_artes": [
+      2,
+      1,
+      2,
+      1,
+      2
+    ],
+    "ordem": [
+      "linguagens",
+      "matematica",
+      "humanas",
+      "natureza",
+      "redacao"
+    ],
+    "referencia_documental": "Anexo V, Quadro V",
+    "uso": "informativo"
+  },
+  "piso_objetivo_2026": {
+    "equivale_a_aprovacao": false,
+    "etapa": "III",
+    "fonte_id": "edital_2026",
+    "instituicoes": [
+      "USP",
+      "UNESP",
+      "UNICAMP"
+    ],
+    "minimo": 22,
+    "referencia_documental": "§13.10",
+    "sem_esse_piso": [
+      "FATEC",
+      "UNIVESP"
+    ]
+  },
+  "regras": [
+    {
+      "ano_ingresso": 2025,
+      "coorte_conclusao": 2024,
+      "coorte_inicio": null,
+      "escala_saida": null,
+      "etapas": [
+        {
+          "aplicavel": false,
+          "edicao_prova": null,
+          "escala_id": null,
+          "etapa": "I",
+          "maximo": null,
+          "peso": 0,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2023,
+          "escala_id": null,
+          "etapa": "II",
+          "maximo": null,
+          "peso": 30,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2024,
+          "escala_id": null,
+          "etapa": "III",
+          "maximo": null,
+          "peso": 50,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2024,
+          "escala_id": null,
+          "etapa": "redacao",
+          "maximo": null,
+          "peso": 20,
+          "resolucao": null
+        }
+      ],
+      "fonte": "https://midiasstoragesec.blob.core.windows.net/001/2024/08/edital-provo-paulista-1_compressed.pdf",
+      "fonte_id": "edital_2024",
+      "nota_oficial_por_acertos_brutos": false,
+      "referencia_documental": "Anexo V, Quadro I",
+      "regra_id": "edital_2024_regular_quadro_i",
+      "trajetoria": "regular_3_anos",
+      "uso": "informativa"
+    },
+    {
+      "ano_ingresso": 2026,
+      "coorte_conclusao": 2025,
+      "coorte_inicio": 2023,
+      "escala_saida": null,
+      "etapas": [
+        {
+          "aplicavel": true,
+          "edicao_prova": 2023,
+          "escala_id": null,
+          "etapa": "I",
+          "maximo": null,
+          "peso": 15,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2024,
+          "escala_id": null,
+          "etapa": "II",
+          "maximo": null,
+          "peso": 25,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2025,
+          "escala_id": null,
+          "etapa": "III",
+          "maximo": null,
+          "peso": 40,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2025,
+          "escala_id": null,
+          "etapa": "redacao",
+          "maximo": null,
+          "peso": 20,
+          "resolucao": null
+        }
+      ],
+      "fonte": "https://midiasstoragesec.blob.core.windows.net/001/2025/08/edital-004-provo-paulista-seriado-sum.pdf",
+      "fonte_id": "edital_2025",
+      "nota_oficial_por_acertos_brutos": false,
+      "referencia_documental": "Anexo V, Quadro II",
+      "regra_id": "edital_2025_regular_quadro_ii",
+      "trajetoria": "regular_3_anos",
+      "uso": "informativa"
+    },
+    {
+      "ano_ingresso": 2026,
+      "coorte_conclusao": 2025,
+      "coorte_inicio": null,
+      "escala_saida": null,
+      "etapas": [
+        {
+          "aplicavel": false,
+          "edicao_prova": null,
+          "escala_id": null,
+          "etapa": "I",
+          "maximo": null,
+          "peso": 0,
+          "resolucao": null
+        },
+        {
+          "aplicavel": false,
+          "edicao_prova": null,
+          "escala_id": null,
+          "etapa": "II",
+          "maximo": null,
+          "peso": 0,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2025,
+          "escala_id": null,
+          "etapa": "III",
+          "maximo": null,
+          "peso": 80,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2025,
+          "escala_id": null,
+          "etapa": "redacao",
+          "maximo": null,
+          "peso": 20,
+          "resolucao": null
+        }
+      ],
+      "fonte": "https://midiasstoragesec.blob.core.windows.net/001/2025/08/edital-004-provo-paulista-seriado-sum.pdf",
+      "fonte_id": "edital_2025",
+      "nota_oficial_por_acertos_brutos": false,
+      "referencia_documental": "Anexo V, Quadro IX",
+      "regra_id": "edital_2025_eja_quadro_ix",
+      "trajetoria": "eja",
+      "uso": "informativa"
+    },
+    {
+      "ano_ingresso": 2027,
+      "coorte_conclusao": 2026,
+      "coorte_inicio": 2024,
+      "escala_saida": null,
+      "etapas": [
+        {
+          "aplicavel": true,
+          "edicao_prova": 2024,
+          "escala_id": null,
+          "etapa": "I",
+          "maximo": null,
+          "peso": 25,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2025,
+          "escala_id": null,
+          "etapa": "II",
+          "maximo": null,
+          "peso": 25,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2026,
+          "escala_id": null,
+          "etapa": "III",
+          "maximo": null,
+          "peso": 30,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2026,
+          "escala_id": null,
+          "etapa": "redacao",
+          "maximo": null,
+          "peso": 20,
+          "resolucao": null
+        }
+      ],
+      "fonte": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf",
+      "fonte_id": "edital_2026",
+      "nota_oficial_por_acertos_brutos": false,
+      "referencia_documental": "Anexo V, Quadro II",
+      "regra_id": "edital_2026_regular_quadro_ii",
+      "trajetoria": "regular_3_anos",
+      "uso": "informativa"
+    },
+    {
+      "ano_ingresso": 2027,
+      "coorte_conclusao": 2026,
+      "coorte_inicio": null,
+      "escala_saida": null,
+      "etapas": [
+        {
+          "aplicavel": false,
+          "edicao_prova": null,
+          "escala_id": null,
+          "etapa": "I",
+          "maximo": null,
+          "peso": 0,
+          "resolucao": null
+        },
+        {
+          "aplicavel": false,
+          "edicao_prova": null,
+          "escala_id": null,
+          "etapa": "II",
+          "maximo": null,
+          "peso": 0,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2026,
+          "escala_id": null,
+          "etapa": "III",
+          "maximo": null,
+          "peso": 80,
+          "resolucao": null
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2026,
+          "escala_id": null,
+          "etapa": "redacao",
+          "maximo": null,
+          "peso": 20,
+          "resolucao": null
+        }
+      ],
+      "fonte": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf",
+      "fonte_id": "edital_2026",
+      "nota_oficial_por_acertos_brutos": false,
+      "referencia_documental": "Anexo V, Quadro IV",
+      "regra_id": "edital_2026_eja_quadro_iv",
+      "trajetoria": "eja",
+      "uso": "informativa"
+    },
+    {
+      "ano_ingresso": null,
+      "coorte_conclusao": 2028,
+      "coorte_inicio": null,
+      "escala_saida": null,
+      "etapas": [
+        {
+          "edicao_prova": 2026,
+          "escala_id": null,
+          "etapa": "I",
+          "peso": 25,
+          "resolucao": null
+        },
+        {
+          "edicao_prova": 2027,
+          "escala_id": null,
+          "etapa": "II",
+          "peso": 25,
+          "resolucao": null
+        },
+        {
+          "edicao_prova": 2028,
+          "escala_id": null,
+          "etapa": "III",
+          "peso": 30,
+          "resolucao": null
+        },
+        {
+          "edicao_prova": 2028,
+          "escala_id": null,
+          "etapa": "redacao",
+          "peso": 20,
+          "resolucao": null
+        }
+      ],
+      "fonte": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf",
+      "fonte_id": "edital_2026",
+      "nota_oficial_por_acertos_brutos": false,
+      "referencia_documental": "Anexo V, Quadros I e III",
+      "regra_id": "edital_2026_coortes_quadro_i_iii",
+      "series_escolares": {
+        "regular_3_anos": [
+          1,
+          2,
+          3
+        ],
+        "regular_4_anos": [
+          2,
+          3,
+          4
+        ]
+      },
+      "trajetorias": [
+        "regular_3_anos",
+        "regular_4_anos"
+      ],
+      "uso": "informativa"
+    },
+    {
+      "ano_ingresso": 2026,
+      "coorte_conclusao": 2025,
+      "coorte_inicio": 2023,
+      "escala_saida": "estimativa_comunitaria_2025_0_100",
+      "etapas": [
+        {
+          "aplicavel": true,
+          "edicao_prova": 2023,
+          "escala_id": "acertos_90",
+          "etapa": "I",
+          "maximo": 90,
+          "peso": 15,
+          "resolucao": "1"
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2024,
+          "escala_id": "acertos_90",
+          "etapa": "II",
+          "maximo": 90,
+          "peso": 25,
+          "resolucao": "1"
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2025,
+          "escala_id": "acertos_90",
+          "etapa": "III",
+          "maximo": 90,
+          "peso": 35,
+          "resolucao": "1"
+        },
+        {
+          "aplicavel": true,
+          "edicao_prova": 2025,
+          "escala_id": "redacao_projeto_0_20",
+          "etapa": "redacao",
+          "maximo": 20,
+          "peso": 25,
+          "resolucao": "0.1"
+        }
+      ],
+      "fonte": null,
+      "fonte_id": "formula_comunitaria",
+      "nota_oficial_por_acertos_brutos": false,
+      "referencia_documental": "Referência do projeto, não edital",
+      "regra_id": "comunitaria_historica_2025_v1",
+      "requisitos": [
+        "totais_objetivos_em_acertos_90",
+        "redacao_0_20_para_nota_completa"
+      ],
+      "trajetoria": "regular_3_anos",
+      "uso": "estimativa_historica"
+    }
+  ],
+  "schema_version": 1
+}
