@@ -1,5 +1,7 @@
 # Revisão da jornada do estudante
 
+A versão publicada em 1/12/2026 começa com Planejar, Cursos, Estudar ou Ingresso. O [inventário atual](INVENTARIO.md) registra as rotas e critérios de uso; o quadro abaixo preserva o desenho inicial para comparação. Na mesa de estudo, só o simulado da primeira série tem pontuação diretamente comparável. As outras séries mostram a distribuição sem calcular posição com o total bruto.
+
 A interface começa pelo que o estudante pode fazer agora, não por um catálogo de páginas. As superfícies usam a linguagem de cartaz do Meu Provão: vermelho e branco para estrutura, recortes monocromáticos e papel pautado; dourado só em detalhes.
 
 | Quando o estudante quer… | Onde começa | O que recebe ali |

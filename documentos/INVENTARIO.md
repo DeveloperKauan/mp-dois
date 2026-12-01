@@ -1,78 +1,53 @@
-# Inventário funcional do Meu Provão
+# Inventário do Meu Provão
 
-Retrato do PR da jornada, após a integração do PR #6 (`a149590`). O mapa abaixo vem de `app.url_map` e dos templates, não de suposições sobre o site publicado. São **34 regras do Flask**, incluindo uma regra genérica para arquivos estáticos. Para simplificar, `HEAD` e `OPTIONS` implícitos não foram repetidos. Páginas HTML e links internos foram conferidos pelo cliente de teste local, sem enviar formulários à produção nem consultar registros pessoais.
+Retrato do site em 1/12/2026, após o [lote de navegação](https://github.com/DeveloperKauan/mp-dois/pull/23). São 40 regras Flask, excluindo os métodos implícitos HEAD/OPTIONS. A regra `/estudar/<material>` tem seis páginas; a regra de oferta é reutilizada em 925 fichas. O sitemap soma 941 URLs: 16 páginas gerais e as fichas.
 
-## Páginas e ferramentas
+## O que o estudante pode fazer
 
-| Método e rota | O que existe | Como se chega / dependências |
+| Rota | Tarefa | Como continua |
 |---|---|---|
-| GET `/` | Busca de vagas por curso, cidade ou instituição; atalhos e chamada para a matéria de 30 acertos. | É a entrada. A busca é um formulário GET que funciona sem JavaScript. Não tem mais busca de notas enviadas por aprovados. |
-| GET `/provao-2026` | Calendário da edição de 2026 para ingresso em 2027, respostas para dúvidas frequentes e links para área do estudante, edital e retificação. | Link “Calendário” da navegação, home e guias. Datas vêm da tabela editorial em `edicao.py`; não há atualização automática. |
-| GET `/analises` | Compara acertos por edição e série de 2023 a 2025. Mostra quantos ficaram abaixo, empataram ou ficaram acima, mediana/quartis, disciplinas, redação quando há dados, cobertura e fontes. | Menu, home e matéria. Também aceita os links legados `?aba=ofertas` e `?aba=chamadas`; sem aba explícita, `q` ou `oferta` selecionam a respectiva ferramenta. Parâmetros de desempenho: `ano`, `serie`, `acertos`, `materia`, `pontos`. |
-| GET `/cursos-e-vagas` | Ofertas da edição de 2026, busca `q`, paginação `pagina` e ordenação `ordem=todas\|primeira`. Compara escolhas de primeira opção e todas as opções por vaga, inclusive uma análise de sensibilidade a poucas vagas. | Menu e links do calendário. A busca da home preserva a URL compatível `/analises?aba=ofertas`. Fonte efetiva: retrato do Alunoon, atribuído à Vunesp; escolha por vaga não é probabilidade individual. |
-| GET `/chamadas-anteriores` | Alias 301 para `/cursos-e-vagas?aba=chamadas`. Convocações da prova de 2025 para ingresso em 2026 por chamada, semestre e grupo; busca textual `oferta` e filtros `semestre`, `grupo`, `instituicao`, `codigo`. | Menu, home e fichas. O identificador histórico combina semestre, instituição e código. Contagens são ocorrências, não pessoas únicas, matrículas, nota de corte ou classificação ordinal. |
-| GET `/ofertas/2026/<codigo>` | Ficha com curso, campus, turno, vagas, escolhas, fonte, cobertura de notas e histórico quando há vínculo confirmado. A ficha conserva o contexto validado do comparador sem tratá-lo como nota oficial. Código do site deriva da identidade da oferta; não é o código da Vunesp. | Lista de ofertas e sitemap. O catálogo local contém 925 fichas e 110 vínculos cadastrados. Vínculo não confirmado é informado como lacuna; há busca por nome nas chamadas. A ficha não carrega relatos individuais. Código desconhecido retorna 404. |
-| GET `/analises/30-acertos-em-2025` | Matéria da 3ª série de 2025: compara 30 acertos, explica os empates e o recorte, mostra gráfico e remete à própria consulta do estudante. | Home, análise de desempenho e sitemap. Os 30 acertos são um exemplo, não um cálculo de ingresso. |
-| GET `/analises/30-acertos-em-2025/distribuicao.csv` | Download com as 91 pontuações de 0 a 90 e respectivas contagens da 3ª série de 2025. | Link da matéria. CSV com ponto e vírgula, BOM UTF-8, ETag e cache HTTP. |
-| GET `/calculadora` | O modo padrão `oficial` explica a nota de 2026 e remete ao boletim/edital; não calcula uma nota oficial personalizada. `modo=final` simula uma nota comunitária histórica de 0 a 100. `modo=proxima` estima acertos da próxima série para faixas históricas com suporte, mostrando amostra e cobertura. | Menu, home, calendário e guia. Os modos históricos usam agregados locais. `calcular` sem modo explícito ainda escolhe a simulação histórica, para compatibilidade. |
-| GET `/guia-do-provao` | Guia “Da prova à matrícula”, com caminhos independentes para estudo, acertos/nota, cursos e chamadas. | Home, menu e links de próximo passo. Não pede cadastro. A navegação de progresso só repassa edição, série e quantidade de acertos quando o recorte é válido. |
-| GET `/cartilhas` | Trilha de treino com 12 links de prova/gabarito, orientação para corrigir o simulado, redação e decisão de curso. | Menu, home e links úteis. Não é uma biblioteca de apostilas independentes nem hospeda novas provas. |
-| GET `/vestibulares` | Guias de Provão Paulista, Fuvest e Enem, com abas e links para as fontes do Provão. | Menu e cartilhas. O HTML traz o conteúdo; JavaScript alterna as abas. |
-| GET `/visualizador_pdf` | Links ao edital e à retificação de 2026 e ao acervo da Vunesp; preserva o PDF local de 2025 (~9,6 MB) sob clique, sem iframe. | Cartilhas. A rota mantém o nome antigo, mas agora é um índice de documentos. |
-| GET `/redacoes` | Treino autoral e checklist local sem coleta; galeria de exemplos quando disponível, filtro por vestibular e seleção inicial por `vestibular`/`ano` na URL. Mostra tema, nota total, feedback geral quando disponível e link ao arquivo. | Menu, cartilhas e desempenho. JavaScript consulta `/redacao/listar`; não é uma interface para enviar ou corrigir redações. |
-| GET `/links` | Portal oficial, guias e perfil público do projeto. Com `correcao=<codigo>` reconhecido, apresenta o contexto da oferta e orienta a não enviar dados de estudantes. | Menu, rodapé e “Comunicar um erro” da ficha. Não grava um chamado de correção nem abre um formulário independente. |
-| GET `/sobre` | História, equipe/créditos, objetivo e fontes do projeto independente. | Menu e rodapé. |
-| GET `/blog` | Leituras sobre acertos, escolhas por vaga, Medicina e chamadas. Renderizado no servidor, com links diretos às ferramentas e à matéria. | Menu. Os comentários que eram apenas locais foram removidos; o índice não fingia oferecer uma conversa compartilhada. A matéria de 30 acertos não depende desse blog. |
-| GET, POST `/formulario` | Recebe um relato voluntário da nota do boletim com oferta, grupo, modalidade e contexto da aprovação. Aceita ofertas do catálogo atual e histórico, valida campos, consulta os vínculos quando necessário e grava em `dados_formulario`. | GET não grava; POST confirmado volta com redirecionamento 303. Entrada em Links úteis quando o banco estiver configurado; nome de conferência não é publicado. Não é um formulário de redação. |
+| GET `/` | Encontrar o próximo passo, buscar um curso, iniciar Planejar com a trajetória regular que termina em 2027, ver a próxima data ou chegar à monitoria. | Planejar, Cursos, Estudar e Ingresso. O grupo é externo, com apoio conforme disponibilidade. |
+| GET/POST `/planejar` | Identificar a trajetória, informar acertos conhecidos de cada etapa, trabalhar uma meta e explorar cenários. A retomada no mesmo aparelho é opcional. | Buscar curso com o cenário, abrir a mesma oferta e voltar com os campos preservados por POST. Não é boletim nem chance de aprovação. |
+| GET/POST `/cursos-e-vagas` | Buscar e filtrar ofertas, ver vagas e escolhas por vaga e, quando há vínculo confirmado, a última chamada histórica observada. Um único resultado usa a largura da coluna no PC. | A resposta a “Conferir meu resultado” mantém edição e medida explícitas. Modo sem JavaScript leva à ficha. |
+| GET/POST `/cursos-e-vagas?aba=chamadas` | Buscar listas históricas por oferta, instituição, código, semestre e grupo. | Uma ocorrência é uma aparição em lista; não é matrícula nem nota de corte. Leva às datas do ingresso de 2027, distinguindo o processo anterior. |
+| GET/POST `/ofertas/2026/<codigo>` | Ver instituição, campus, turno, vagas, concorrência e histórico da mesma oferta. Onde não há referência verificável para o recorte, aparece N/A. | Conferir resultado, consultar chamadas e voltar à origem. Reportar erro leva somente o código público da oferta ao Apoio. |
+| GET/POST `/nota-final` | Acompanhar o ingresso e até quatro ofertas; a nota do boletim é opcional. O catálogo disponível cobre 2027/1; outros recortes mantêm as datas e o portal oficial. | Abrir a ficha ou seu histórico e voltar por POST. O erro de nota devolve o foco ao campo, sem descartar o que foi selecionado. |
+| GET `/provao-2026` | Ver a grade mensal, as datas do exame e do ingresso, os eventos sem dia definido e os links oficiais. | Aplicação extra em 9–10/12 apenas para convocados da 1ª/2ª séries. O prazo de recurso depende da publicação efetiva. A aplicação extra não substitui a próxima etapa geral. |
+| GET `/estudar` | Escolher série e abrir o material correspondente. | As seis guias abaixo entregam conteúdo antes de enviar o leitor a outra fonte. |
+| GET/POST `/estudar/provas` | Abrir os cadernos e gabaritos oficiais de 2025 sob demanda. A 1ª série compara o total do simulado de 0 a 90. | Na 2ª/3ª, mediana, quartis e distribuição continuam disponíveis. O caderno tem 90 questões e a base tem 88 itens comparáveis inferidos, sem mapa por questão; não há percentil do simulado. |
+| GET `/estudar/redacao` | Escrever rascunho privado, revisar pelo checklist, baixar e ler trecho comentado. | A galeria pública é opcional e separada. Não recebe rascunho nem solicita correção. |
+| GET `/estudar/vestibulares` | Entender Provão, Fuvest e Enem e localizar os portais oficiais. | Próximo passo conforme a prova a fazer. |
+| GET `/estudar/edital` | Localizar os documentos da edição, ver grupos A/B/C, pesos e o mínimo de acertos. | `#grupos` recebe links do calendário e das fichas; o edital completo fica na fonte oficial. |
+| GET `/estudar/leituras` | Entender escolhas, vagas e chamadas com exemplos e análises. | Abre a ferramenta ou a matéria pertinente sem confundir anos. |
+| GET `/estudar/apoio` | Saber o que a equipe e os canais oficiais podem resolver, e localizar a orientação de correção por oferta. | Não há chamado gravado no site. O grupo e o Instagram são canais da equipe; a Vunesp é a fonte oficial. |
+| GET/POST `/analises` | Explorar acertos por série/edição de 2023–2025, empates, distribuição e cobertura. | Compare apenas resultados na mesma escala. PDFs de simulado e boletim não são intercambiáveis. |
+| GET `/analises/30-acertos-em-2025` | Ler a matéria de 30 acertos na 3ª série de 2025, com gráfico e recorte. | Pode abrir o comparador ou baixar as contagens em `/analises/30-acertos-em-2025/distribuicao.csv`. |
+| GET/POST `/calculadora` | Consultar o cálculo oficial e o mínimo aplicável, ou os modos históricos realmente cobertos. | Explica a escala e distingue simulação histórica da nota do boletim. |
+| POST `/meu-resultado` | Continuar uma consulta privada ou informar uma expectativa na mesma devolutiva. | Não publica resultado em URL; não é uma página de entrada por GET. |
+| GET `/sobre` | Entender a equipe, a independência do projeto e as fontes em `#fontes`. | O rodapé separa fontes, suporte e Área do Estudante da Vunesp. |
+| GET/POST `/formulario` | Contribuir voluntariamente com um relato, quando houver banco configurado. | A coleta, quando disponível, não torna a nota automaticamente pública. Não é um formulário de redação ou correção. |
 
-## APIs e rotas de serviço
+## Endereços antigos preservados
 
-| Método e rota | Contrato observado | Uso no checkout |
-|---|---|---|
-| GET `/get_json_categories` | Lista as categorias do catálogo histórico. | Sem consumidor de navegador no checkout; catálogo carregado de `output_multi_sheet.json`. |
-| GET `/get_json_institutions?category=…` | Instituições da categoria histórica; categoria inválida ou ausente retorna 400 com lista vazia. | Compatibilidade, sem consumidor interno observado. |
-| GET `/get_json_courses?category=…` | Cursos da categoria histórica; categoria inválida ou ausente retorna 400 com lista vazia. | Compatibilidade, sem consumidor interno observado. |
-| GET `/get_all_institutions` | Lista ordenada da união entre sugestões antigas e instituições das ofertas atuais. | Compatibilidade; não é a busca SSR da home. |
-| GET `/get_all_courses` | Lista ordenada da união entre sugestões antigas e cursos/turnos/campi das ofertas atuais. | Compatibilidade; não é a busca SSR da home. |
-| GET `/get_filter_options` | Anos, semestres e chamadas disponíveis na tabela de relatos, consultados no Supabase. | Sem consumidor interno observado. |
-| POST `/search_supabase` | Rota de compatibilidade desativada: retorna 410 com aviso e link de cursos, sem consultar registros de aprovados. | Antiga busca de notas individuais, sem consumidor de navegador no checkout. |
-| GET `/api/ofertas/<codigo>/relatos` | Rota de compatibilidade desativada: retorna 410 com aviso e link da ficha; se o código não existir, 404. | Antigo resumo textual de relatos por oferta. A resposta aponta para “Notas e corte” na ficha, que não chama a API. |
-| GET `/redacao/listar` | JSON de até 50 redações marcadas como públicas; aceita `vestibular`, `ano` e `destaque=1`. Usa Supabase e respeita a marcação da galeria. | Consumido por `/redacoes`; o contrato público se limita aos campos consumidos pela galeria, sem nome de monitor ou nome de arquivo. |
-| POST `/redacao/enviar` | Recebia Drive/PDF. Hoje responde 503 sem coletar dados. | Preservada como URL de compatibilidade; sem interface de envio. |
-| POST `/redacao/monitor/listar` | Servia uma fila privada com senha compartilhada. Hoje responde 503. | Nenhum painel disponível no checkout. |
-| POST `/redacao/corrigir` | Gravava avaliação, feedback e publicação. Hoje responde 503. | Pausada até revisar acesso e consentimento. |
-| POST `/redacao/publicar_seed` | Inserção administrativa de exemplos. Hoje responde 503. | Não insere originais ou registros na galeria. |
-| GET `/robots.txt` | Informa regras de rastreamento: páginas públicas acessíveis, APIs fora do rastreamento, referência ao sitemap em produção. | `seo.py`. Não é uma barreira de acesso. |
-| GET `/sitemap.xml` | Sitemap XML com 8 páginas principais e as fichas do catálogo quando indexável; não inclui filtros, resultados pessoais ou APIs. | `seo.py`; origem de `PROVAO_URL_PUBLICA`, padrão `https://mp-dois.onrender.com`. Definir `PROVAO_INDEXAVEL=0` em prévias. |
-| GET `/static/<path:filename>` | Regra do Flask para CSS, imagens, fonte local e licença, PDF de 2025 e arquivos de pesquisa. | Vários consumidores. URL estática acessível não significa presença no sitemap. |
+| URL antiga | Destino |
+|---|---|
+| `/guia-do-provao` | `/estudar` ou material selecionado por seção válida. |
+| `/cartilhas`, `/redacoes`, `/vestibulares`, `/visualizador_pdf`, `/blog`, `/links` | Respectivamente `/estudar/provas`, `/estudar/redacao`, `/estudar/vestibulares`, `/estudar/edital`, `/estudar/leituras`, `/estudar/apoio`. |
+| `/chamadas-anteriores` | `/cursos-e-vagas?aba=chamadas`. |
+| `/analises?aba=ofertas` e `?aba=chamadas` | Modos de compatibilidade do comparador, fora do índice quando filtrados. |
 
-## Dados e rotinas que não são páginas
+Os 301 mantêm filtros públicos válidos nos destinos que os usam; não transportam acertos privados. Páginas 404/500 oferecem recuperação, sem expor detalhes internos.
 
-- `static/pesquisa/{2023,2024,2025}.json`: distribuições, filtros de cobertura e indicadores agregados de desempenho da Seduc-SP.
-- `static/pesquisa/ofertas.json`, `chamadas.csv`, `vinculos.json`: retrato de escolhas, contagens das listas da Vunesp e vínculos conferidos. Um vínculo é mais exigente do que compartilhar nome de curso.
-- `static/pesquisa/{nota_comunidade,previsao,transicoes,auditoria}.json`: simulação comunitária, faixas preditivas históricas e evidências de validação. Nem todo arquivo tem tela própria.
-- `pesquisa/`: importação offline, validações temporal e por disciplina, comparação de modelos e auditoria. [Fontes e passos de reprodução](../pesquisa/README.md) · [Validação das estimativas](../pesquisa/VALIDACAO.md).
-- `output_multi_sheet.json` e `static/suggestions_data.json`: insumos de compatibilidade para categorias e sugestões legadas, distintos dos agregados de pesquisa. O primeiro foi reduzido a chaves de categoria, curso e instituição, removendo as notas do arquivo atual; o histórico Git não foi reescrito.
-- Supabase: relatos (`dados_formulario`), galeria/monitoria (`redacoes`) e Storage de redações. As funções de comunidade precisam das variáveis do Supabase; rotas privadas de redações não são habilitadas só com credenciais. As análises, calendário, cursos e chamadas usam dados locais. O checkout não verifica as permissões, dados nem configurações do serviço publicado. [Configuração de execução](../README.md) · [Descoberta/SEO](DESCOBERTA.md).
+## Serviços e dados
 
-## Pontos órfãos ou incompletos
+| Rota | Função |
+|---|---|
+| GET `/get_json_categories`, `/get_json_institutions`, `/get_json_courses`, `/get_all_institutions`, `/get_all_courses` | Categorias, instituições, cursos e sugestões para clientes antigos; a busca atual não depende delas. |
+| GET `/get_filter_options` | Opções de filtro dos relatos se o Supabase estiver configurado. Não é a busca da home. |
+| POST `/search_supabase`; GET `/api/ofertas/<codigo>/relatos` | A antiga busca nominal e a API de notas por oferta não retornam dados individuais. Respondem 410 (404 para oferta desconhecida). |
+| GET `/redacao/listar` | Galeria de exemplos marcados públicos, acionada sob demanda. Depende do Supabase. |
+| POST `/redacao/enviar`, `/redacao/monitor/listar`, `/redacao/corrigir`, `/redacao/publicar_seed` | Compatibilidade; pausadas, retornam 503. Não há painel ativo ou envio privado com correção. |
+| POST `/eventos/monitoria` | Contagens de visualização/saída do convite por origem. Não comprovam inscrição, atendimento, pessoas únicas ou aprovação. |
+| GET `/robots.txt`, `/sitemap.xml`, `/static/<path:filename>` | Rastreamento e arquivos públicos. Sitemap usa `PROVAO_URL_PUBLICA` e exclui consultas pessoais; robots não é controle de acesso. |
 
-1. **Relatos de notas:** o formulário segue ativo via endereço direto ou Links úteis quando o serviço estiver configurado. A home e as fichas não exibem notas individuais; o formulário fica nos canais de apoio quando o banco está configurado. As antigas APIs de busca e de notas por oferta agora retornam 410; seis APIs de opções/sugestões não têm consumidor de navegador no checkout. Antes de manter a coleta ou reintroduzir um caminho para o formulário, confirme o uso e as regras de publicação, sem voltar a expor notas individuais.
-2. **Redações:** o guia tem treino, checklist que não grava marcações e galeria quando configurada. As quatro rotas de envio/monitoria foram pausadas com 503 porque o fluxo anterior não garantia arquivos privados e autorização separada para publicar.
-3. **Leituras:** substitui o blog de modais por um índice HTML que remete às próprias análises; não mantém comentários locais que pareciam públicos.
-4. **Correções:** a ficha leva a um contexto e aos canais gerais do projeto, mas não existe fila ou confirmação de pedido de correção no site.
-5. **Resíduos visuais:** `templates/atalhos.html` não tem inclusão nos templates atuais. Os PNGs sociais antigos (`Instagramlogo.png`, `discordlogo.png`, `whatslogo.png`) e `forms.jpg` seguem acessíveis como arquivos estáticos, sem referência atual nas páginas. `logo.png` ainda tem uso no Open Graph; não confundir com um ativo órfão.
-6. **Compatibilidade e indexação:** as abas antigas de `/analises` ainda funcionam, e alguns links internos as usam. O sitemap prefere `/cursos-e-vagas` e `/chamadas-anteriores`. Estudos, vestibulares, edital, redação, leituras e apoio foram consolidados no guia, com redirecionamentos 301. As chamadas ficam no painel de cursos. Consultas com filtros ficam fora do índice. A ficha traz trilha de navegação também em dados estruturados.
-
-## Notas antigas e critérios de publicação
-
-A auditoria encontrou 248 linhas no arquivo legado. Dos 112 pares de instituição e curso, 65 tinham só um relato. Nenhum cruzamento de instituição, curso, grupo e modalidade chegou a 10 registros; a edição, o semestre e a escala não estavam identificados com confiança. As listas oficiais auditadas informam convocações, sem nota de corte. Por isso a ficha não exibe “menor nota”, não estima aprovação e não compara acertos brutos com notas do boletim. Se houver base verificada no futuro, publicar só faixas agregadas com edição, oferta, modalidade e escala verificáveis, limites de amostra e revisão de risco de divulgação.
-
-A planilha de notas indicada pelo projeto indica a prova de 2025, para ingresso em 2026: 173 relatos com nota numérica (164 e 9 nas duas abas). Separando as ofertas por instituição, curso, campus, turno e semestre, a maior célula tem seis relatos no primeiro semestre e um no segundo. A ficha lê apenas esse agregado geral; a planilha nominal não integra o repositório. As cartilhas consultadas misturam material de orientação com dados de relatos; nenhum PDF original foi incorporado.
-
-## Revisão da ficha, da calculadora e dos endereços
-
-- O card do curso resume notas aproximadas, escolhas por vaga, chamadas anteriores e a indisponibilidade de uma estimativa de chances. Edição e semestre continuam identificados. Fontes e detalhes ficam em `/sobre#fontes`.
-- A simulação histórica destaca a faixa do usuário entre 126 resultados da mesma fórmula. Um gráfico separado mostra as faixas de 173 notas de boletim autodeclaradas. Nenhum valor individual ou faixa por curso é publicado. Ao abrir um curso, leva-se somente a faixa simulada, não as entradas do formulário.
-- No modo de 2026, a ferramenta mostra pesos por trajetória e por área, soma os acertos objetivos do Seriado III e confere o piso do edital. Ela não produz a nota oficial nem supõe escala de redação.
-- As 15 canônicas gerais foram reduzidas para 8. Seis caminhos migraram para o guia e o caminho de chamadas para a aba de cursos. Redirecionamentos preservam favoritos e parâmetros úteis; as 925 fichas ainda têm links próprios.
+O preparo dos dados é offline. [Fontes e reprodução](../pesquisa/README.md) · [Pacote P2 e limites](../pesquisa/PACOTE-P2.md) · [Validação das projeções](../pesquisa/VALIDACAO.md). Não há referências individuais por oferta prontas para publicação no pacote público, nem chance individual de aprovação validada. A alegação de mais de 200 aprovados permanece identificada como estimativa interna, não como contagem comprovada de atendidos. Consentimento de publicação e auditoria da contagem são decisões separadas.
