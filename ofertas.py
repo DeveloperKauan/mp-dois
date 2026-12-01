@@ -56,6 +56,15 @@ def buscar_ofertas(busca, ordem="todas", filtros=None):
             and all(chave(valor) in chave(o[campo]) for campo, valor in filtros.items())]
 
 
+@analises.app_template_global()
+def ingresso_futuro_do_cenario(estado):
+    """A busca aberta usa o catálogo de 2027/1; não transfira sua regra a outro ano."""
+    from planejamento import CENARIOS
+
+    coorte = CENARIOS.get(estado.get("coorte"))
+    return coorte[2] if coorte and coorte[2] > 2027 else None
+
+
 def contexto_da_consulta():
     from jornada import contexto_prova
 
@@ -80,7 +89,8 @@ def ficha(codigo):
     vinculo, linhas = historico_da_oferta(o)
     current_app.logger.info("evento=ficha_aberta historico=%s", bool(linhas))
     estado = estado_view(codigo=texto("codigo_chamada", 24))
-    from planejamento import ESCALA_HISTORICA, estado_cenario
+    from planejamento import ESCALA_HISTORICA, estado_cenario, origem_acompanhamento
+    acompanhar, acompanhar_ids = origem_acompanhamento(request.form, codigo)
     lote = lote_ativo()
     cenario = estado_cenario(request.form) if request.form.get("coorte") else {}
     if cenario:
@@ -137,7 +147,8 @@ def ficha(codigo):
                              estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno, parcial=parcial,
                              referencias=referencias_boletim(notas["boletim_relatos"]), cenario=cenario,
                              recorte=recorte, referencia=ref, usar_meta=usar_meta, comparacao_ref=comparacao_ref,
-                             modalidades=lote["modalidades"], alternativas=alternativas[:5])
+                             modalidades=lote["modalidades"], alternativas=alternativas[:5],
+                             acompanhar=acompanhar, acompanhar_ids=acompanhar_ids)
     if request.method == "POST":
         resposta = make_response(pagina)
         resposta.headers["Cache-Control"] = "private, no-store"

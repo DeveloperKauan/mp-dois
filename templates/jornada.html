@@ -13,7 +13,7 @@
         {{ colagem_tema("estudo") }}
     </header>
 
-    <nav class="mp-indice" aria-label="Escolha o que estudar">
+    <nav id="menu-estudo" tabindex="-1" class="mp-indice" aria-label="Escolha o que estudar">
         {% for sec, nome in [('estudos','Provas por série'),('redacao','Redação'),('vestibulares','Vestibulares'),('leituras','Leituras'),('edital','Editais'),('apoio','Apoio')] %}
         <a href="{{ url_for('analises.jornada', secao=sec, _anchor=secoes[sec][0]) }}"{% if (secao or 'estudos') == sec %} aria-current="page"{% endif %}>{{ nome }}</a>
         {% endfor %}
@@ -22,6 +22,7 @@
     {% set ancora, rotulo, arquivo = secoes[principal] %}
     <section id="{{ ancora }}" class="guia-secao guia-principal" aria-labelledby="guia-titulo-{{ principal }}">
         {% include arquivo %}
+        <a class="guia-voltar" href="#menu-estudo">Escolher outro material <span aria-hidden="true">↑</span></a>
     </section>
 
     <section class="guia-recursos" aria-labelledby="guia-titulo-recursos">

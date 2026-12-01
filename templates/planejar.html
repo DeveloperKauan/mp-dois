@@ -120,6 +120,7 @@
             {% endif %}
         {% endif %}
         <a class="plan-editar" href="#titulo-entradas">Ajustar meus acertos ↑</a>
+        {% if not erros and not resultado.etapas|selectattr("valor", "ne", none)|list %}<p>Informe pelo menos um total de acertos para começar a comparação.</p>{% endif %}
         <ul class="plan-leituras">
         {% for etapa in resultado.etapas if etapa.ano and (etapa.valor is not none or etapa.projecao) %}
             <li>
@@ -128,7 +129,9 @@
                     <p>{{ etapa.valor }} acertos · {{ 'expectativa sua' if etapa.origem == 'expectativa' else 'resultado informado' }}.</p>
                     {% if etapa.comparativo %}
                     <p>Na mesma prova, {{ etapa.comparativo.abaixo|br(1) }}% ficaram abaixo de você. Mediana: {{ etapa.comparativo.mediana }} acertos em {{ etapa.comparativo.total|br }} provas comparáveis. Fonte: Seduc.</p>
-                    {% elif etapa.origem == 'observado' %}<p>Comparação da mesma prova indisponível para este total.</p>{% endif %}
+                    {% elif etapa.origem == 'observado' and not etapa.base_comparavel %}
+                    <p>A base comparável de {{ etapa.ano }} ainda não está disponível aqui.</p>
+                    {% elif etapa.origem == 'observado' %}<p>O total informado não é comparável à base desta prova.</p>{% endif %}
                 {% else %}
                     <p>{{ etapa.projecao.valor }} acertos projetados · {{ etapa.projecao.fonte }} ({{ etapa.projecao.n|br }} registros).</p>
                 {% endif %}
@@ -156,10 +159,13 @@
 
     <section class="plan-painel" aria-labelledby="titulo-curso">
         <h2 id="titulo-curso">Qual curso você tem em mente?</h2>
+        {% if ingresso_futuro_do_cenario(estado) %}
+        <p class="plan-nota" id="catalogo-contexto">Seu cenário é para ingresso em <strong>{{ ingresso_futuro_do_cenario(estado) }}</strong>. O catálogo de 2027 ajuda a explorar cursos e campi; as vagas e escolhas do seu ingresso ainda não estão nesta base.</p>
+        {% endif %}
         {% if oferta_preferida %}<p>Oferta selecionada: <strong>{{ oferta_preferida.curso }}</strong> · {{ oferta_preferida.campus }} · {{ oferta_preferida.turno }}.</p>
-        <button form="cenario" formaction="{{ url_for('analises.ficha', codigo=estado.oferta_preferida) }}#referencia-oferta">Voltar à oferta selecionada</button>{% endif %}
+        <button form="cenario" formaction="{{ url_for('analises.ficha', codigo=estado.oferta_preferida, _anchor="titulo-recorte-cenario" if ingresso_futuro_do_cenario(estado) else "referencia-oferta") }}">Voltar à oferta selecionada</button>{% endif %}
         <div class="plan-busca">
-            <label>Curso, cidade ou instituição<input type="search" form="cenario" name="q" value="{{ estado.get('q','') }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
+            <label>Curso, cidade ou instituição<input type="search" form="cenario" name="q"{% if ingresso_futuro_do_cenario(estado) %} aria-describedby="catalogo-contexto"{% endif %} value="{{ estado.get('q','') }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
             <button class="plan-secundario" form="cenario" formaction="{{ url_for('analises.cursos') }}#resultado-ofertas">Buscar cursos com este cenário</button>
         </div>
         <p><a class="plan-link" href="{{ url_for('index_page', _anchor='monitoria') }}" data-origem-monitoria="resultado">Estudar com a monitoria gratuita</a></p>

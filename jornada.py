@@ -63,6 +63,7 @@ def jornada():
     ordem = ([secao] if secao else []) + [s for s in SECOES_GUIA if s != secao]
     return render_template(
         "jornada.html", secoes=SECOES_GUIA, ordem=ordem, secao=secao, correcao=correcao,
+        limites_simulado={i: sum(itens_comparaveis("2025", serie).values()) for i, serie in enumerate(SERIES, 1)},
         relatos_disponiveis=current_app.config.get("PROVAO_RELATOS_DISPONIVEIS", False),
     )
 

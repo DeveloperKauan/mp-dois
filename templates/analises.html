@@ -76,10 +76,12 @@
     </div>
 </section>
 {% elif aba == 'ofertas' %}
+{% set ingresso_futuro = ingresso_futuro_do_cenario(privado) %}
 <section class="painel painel-principal" id="ofertas">
     <div class="pergunta">
     <header class="painel-capa folha-caderno">{{ colagem_tema("curso") }}<h1>Cursos e vagas</h1>
     <p class="abertura">Ingresso 2027 · 1º semestre. Busque um curso ou uma cidade para conferir campus, turno e vagas.</p></header>
+    {% if ingresso_futuro %}<p class="nota">Você está planejando o ingresso em <strong>{{ ingresso_futuro }}</strong>. As ofertas abaixo são de outro processo: use para conhecer cursos e campi, não para estimar aprovação ou vagas do seu ano.</p>{% endif %}
     <form method="{{ 'post' if privado else 'get' }}" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
         <input type="hidden" name="aba" value="ofertas">
         {{ persistir(estado, ('q','ordem','pagina','acertos','pontos','faixa_simulada','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro')) }}
@@ -118,7 +120,7 @@
             {% endif %}
             {% set historico = historicos.get(o|id_oferta) %}
             <div><dt>Última lista consultada ({{ (historico[0] ~ 'º sem. ') if historico else '' }}2026)</dt><dd>{{ historico[1] ~ 'ª chamada' if historico else 'Sem vínculo' }}</dd></div></dl>
-            <details class="curso-conferir" name="consulta-curso">
+            {% if not ingresso_futuro %}<details class="curso-conferir" name="consulta-curso">
                 <summary>Conferir meu resultado<span class="mp-sr">: {{ o.curso }}, {{ o.turno }}</span></summary>
                 <form class="curso-form" method="post" action="{{ ficha_url(o|id_oferta) }}#meu-resultado">
                     {{ persistir(privado, ()) }}
@@ -134,11 +136,11 @@
                 </form>
                 <p class="mp-feedback curso-mensagem" role="status"></p>
                 <div class="curso-devolutiva"></div>
-            </details>
+            </details>{% endif %}
         </li>
     {% endfor %}
     </ul>
-    <script src="{{ url_for('static', filename='consulta-curso.js') }}" defer></script>
+    {% if not ingresso_futuro %}<script src="{{ url_for('static', filename='consulta-curso.js') }}" defer></script>{% endif %}
     {% if ultima > 1 %}
     <nav class="pags" aria-label="Páginas de cursos">
         {% if pagina > 1 %}{{ navegar(painel_url('ofertas', pagina=pagina-1) ~ '#resultado-ofertas', 'Anterior', privado) }}{% endif %}

@@ -4,10 +4,33 @@
 {% block painel %}
 <main id="conteudo" tabindex="-1" class="planejamento">
     <header class="planejamento-capa">
-        <h1>Já tenho minha nota final</h1>
+        <h1>Acompanhe seu ingresso</h1>
         <p>Consulte as chamadas e acompanhe até quatro opções escolhidas. A nota do boletim é opcional.</p>
-        <p><a href="#titulo-datas">Ir direto às datas do ingresso {{ ingresso }} ↓</a></p>
+
     </header>
+    <section class="plan-painel plan-agora" aria-labelledby="titulo-agora">
+        <div>
+            <p class="plan-recorte">Ingresso {{ ingresso }} · {{ semestre }}º semestre</p>
+            {% if proximo %}
+            <h2 id="titulo-agora">{{ proximo.titulo }}</h2>
+            <p><time datetime="{{ proximo.inicio.isoformat() }}">{{ proximo.data_inicial }}</time>{% if proximo.fim %} a {{ proximo.data_final }}{% endif %} · cronograma do edital</p>
+            {% elif proximo_mes %}
+            <h2 id="titulo-agora">{{ proximo_mes.data_falada }}</h2>
+            <p>{{ proximo_mes.texto }} Ainda sem dia definido no edital.</p>
+            {% else %}
+            <h2 id="titulo-agora">Consulte a banca</h2>
+            <p>Não há próxima data confirmada aqui para este recorte.</p>
+            {% endif %}
+            {% if boletim_previsto %}
+            <p class="plan-nota">Ainda está esperando o boletim? Você pode acompanhar as datas sem preencher uma nota.</p>
+            {% endif %}
+        </div>
+        <div class="plan-agora-acoes">
+            <a class="plan-agora-oficial" href="{{ portal }}">Abrir Área do Estudante na Vunesp</a>
+            {% if proximos or eventos_sem_dia %}<a href="#titulo-datas">Ver todas as datas deste ingresso</a>{% endif %}
+            {% if catalogo_compativel %}<a href="#titulo-boletim">Acompanhar minhas opções</a>{% endif %}
+        </div>
+    </section>
     <section class="plan-painel" aria-labelledby="titulo-boletim">
         <h2 id="titulo-boletim">Seu boletim e suas opções</h2>
         <form method="post" action="{{ url_for('analises.nota_final') }}#acompanhamento">
@@ -56,7 +79,12 @@
                 {% with referencia = item.referencia %}{% include "referencia_oferta.html" %}{% endwith %}
                 {% if item.comparativo %}<p>{{ item.comparativo }} da referência na mesma escala.</p>{% endif %}
             {% else %}<p>Nota de referência para este recorte: indisponível (N/A).</p>{% endif %}
-            {% if item.chamadas %}<p><a href="{{ url_for('analises.ficha', codigo=item.codigo, _anchor='historico') }}">Ver histórico do ingresso {{ item.vinculo.ingresso }}</a></p>{% endif %}
+            <form method="post" action="{{ url_for('analises.ficha', codigo=item.codigo) }}" class="plan-opcao-acoes">
+                {% for campo, valor in estado_acompanhamento.items() %}<input type="hidden" name="acompanhar_{{ campo }}" value="{{ valor }}">{% endfor %}
+                {% for id in ids_acompanhamento %}<input type="hidden" name="acompanhar_oferta" value="{{ id }}">{% endfor %}
+                <button class="plan-secundario">Abrir ficha deste curso · ingresso {{ ingresso }}</button>
+                {% if item.chamadas %}<button class="plan-secundario" formaction="{{ url_for('analises.ficha', codigo=item.codigo, _anchor='historico') }}">Ver histórico do ingresso {{ item.vinculo.ingresso }}</button>{% endif %}
+            </form>
         </article>
         {% endfor %}
         {% if proximos %}
@@ -66,10 +94,12 @@
             {% endfor %}
         </ul>
         <p>Datas do cronograma divulgado. Verifique atualizações no portal.</p>
-        {% elif eventos_sem_dia %}
+        {% endif %}
+        {% if eventos_sem_dia %}
         <ul class="plan-eventos">{% for evento in eventos_sem_dia %}<li>{{ evento.data_falada }} · {{ evento.texto }}</li>{% endfor %}</ul>
         <p><a href="{{ url_for('analises.edicao_atual') }}">Ver calendário completo</a></p>
-        {% else %}<p>Consulte o histórico e eventuais atualizações do seu ingresso no portal.</p>{% endif %}
+        {% endif %}
+        {% if not proximos and not eventos_sem_dia %}<p>Consulte eventuais atualizações do seu ingresso no portal.</p>{% endif %}
         <p><a class="plan-link" href="{{ portal }}">Consultar convocação e matrícula na Vunesp</a></p>
     </section>
     <div class="plan-acoes">
