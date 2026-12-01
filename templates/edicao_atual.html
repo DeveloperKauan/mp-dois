@@ -40,7 +40,7 @@
             <p>Selecione um dia marcado para ver o que acontece. A linha tracejada indica um dia de um prazo de vários dias.</p>
             <nav class="cal-indice" aria-label="Meses do calendário">
                 {% for mes in meses %}<a href="#{{ mes.id }}">{{ mes.curto }}</a>{% endfor %}
-                <a href="#meses-sem-dia">Mar a jun: sem dia</a>
+                <a href="#meses-sem-dia">Previsões sem dia</a>
             </nav>
             {% for mes in meses %}
             <section class="cal-mes" id="{{ mes.id }}" aria-labelledby="titulo-{{ mes.id }}">
@@ -79,7 +79,7 @@
                             </p>
                             <h4>{{ evento.titulo }}</h4>
                             <p>{{ evento.texto }}</p>
-                            {% if evento.ancora == "recurso-gabarito" %}
+                            {% if evento.ancora == "recurso-gabarito" and evento.horas_recurso %}
                                 {% include "orientacao_recurso.html" %}
                             {% endif %}
                         </li>
@@ -94,7 +94,7 @@
             <h2 id="titulo-sem-dia">Previsões sem dia definido</h2>
             <p>O edital informa só o mês dessas etapas. Confirme o dia na Vunesp quando for divulgado.</p>
             <dl class="agenda">
-                {% for iso, mes, etapa in sem_dia %}<div><dt><time datetime="{{ iso }}">{{ mes }}</time></dt><dd>{{ etapa }}</dd></div>{% endfor %}
+                {% for evento in sem_dia %}<div><dt><time datetime="{{ evento.mes }}">{{ evento.data_falada }}</time></dt><dd>{{ evento.texto }}</dd></div>{% endfor %}
             </dl>
         </section>
         <p class="nota">O edital marcou 27 de novembro de 2026 como último dia de escolha de cursos para o 1º semestre. Calendário conferido em 30/11/2026. As datas previstas podem mudar.</p>

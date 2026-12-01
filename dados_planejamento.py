@@ -21,7 +21,7 @@ def pacote_p2():
     if manifesto["schema_version"] != 1:
         raise ValueError("Versão de P2 incompatível.")
     documentos = {}
-    usados = {"trajetorias.json", "catalogo.json", "regras.json", "../chamadas_fuvest.json"}
+    usados = {"trajetorias.json", "catalogo.json", "regras.json", "eventos.json", "../chamadas_fuvest.json"}
     for nome, esperado in manifesto["arquivos_sha256"].items():
         bruto = (PASTA_P2 / nome).read_bytes()
         if sha256(bruto).hexdigest() != esperado:

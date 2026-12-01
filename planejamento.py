@@ -10,7 +10,7 @@ from flask import current_app, render_template, request
 from analises import ANOS, analises, comparacao, distribuicao, itens_comparaveis, ler
 from calculadora import PESOS_2026, projecao_historica
 from dados_planejamento import lote_ativo, pacote_p2, referencia_oferta
-from edicao import AREA_ESTUDANTE, DATAS, EDITAL_2026, SEM_DIA
+from edicao import AREA_ESTUDANTE, EDITAL_2026, agenda_edicao
 from jornada import SERIES
 from ofertas import buscar_ofertas, catalogo, historico_da_oferta, identificador
 
@@ -235,14 +235,17 @@ def nota_final():
         opcoes.append(dict(codigo=codigo, oferta=oferta, vinculo=vinculo, chamadas=chamadas,
                            referencia=ref, comparativo=comparativo))
     hoje = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
-    proximos = [e for e in DATAS[5:] if (e.fim or e.inicio) >= hoje] if ingresso == 2027 and semestre == 1 else []
+    datas, mensais = agenda_edicao()
+    proximos = [e for e in datas if (e.ingresso, e.semestre) == (ingresso, semestre)
+                and e.ultimo_dia_na_grade >= hoje]
+    eventos_sem_dia = [e for e in mensais if (e.ingresso, e.semestre) == (ingresso, semestre)
+                       and e.mes >= hoje.strftime("%Y-%m")]
     encontradas = [(identificador(o), o) for o in buscar_ofertas(consulta)[:12]] if consulta else []
     return render_template("nota_final.html", ingresso=ingresso, edicoes=EDICOES_BOLETIM,
                            nota=nota, nota_raw=nota_raw, erro=erro, consulta=consulta,
                            grupo=grupo, reserva=reserva, semestre=semestre, modalidades=lote["modalidades"], opcoes=opcoes,
                            encontradas=encontradas, proximos=proximos, portal=AREA_ESTUDANTE,
-                           eventos_sem_dia=[(mes, texto) for mes, _, texto in SEM_DIA[:2] if mes >= hoje.strftime("%Y-%m")]
-                           if ingresso == 2027 and semestre == 2 else [])
+                           eventos_sem_dia=eventos_sem_dia)
 
 
 

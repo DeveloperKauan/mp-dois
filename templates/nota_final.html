@@ -63,7 +63,7 @@
         </ul>
         <p>Datas do cronograma divulgado. Verifique atualizações no portal.</p>
         {% elif eventos_sem_dia %}
-        <ul class="plan-eventos">{% for _, texto in eventos_sem_dia %}<li>{{ texto }}</li>{% endfor %}</ul>
+        <ul class="plan-eventos">{% for evento in eventos_sem_dia %}<li>{{ evento.data_falada }} · {{ evento.texto }}</li>{% endfor %}</ul>
         <p><a href="{{ url_for('analises.edicao_atual') }}">Ver calendário completo</a></p>
         {% else %}<p>Consulte o histórico e eventuais atualizações do seu ingresso no portal.</p>{% endif %}
         <p><a class="plan-link" href="{{ portal }}">Consultar convocação e matrícula na Vunesp</a></p>

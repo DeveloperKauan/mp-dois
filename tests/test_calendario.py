@@ -1,8 +1,10 @@
 import unittest
+from copy import deepcopy
 from datetime import date
 from unittest.mock import patch
 
 from app import app
+from dados_planejamento import pacote_p2
 from edicao import calendario_mensal, proxima_data
 
 
@@ -24,6 +26,23 @@ class CalendarioTest(unittest.TestCase):
             self.assertEqual(dias[date(2027, 2, dia)], ["lista-de-chamada"])
         self.assertFalse(dias[date(2027, 2, 9)])
         self.assertFalse(dias[date(2027, 2, 15)])
+
+    def test_alteracao_no_lote_atualiza_grade_e_orientacao(self):
+        pacote = deepcopy(pacote_p2())
+        registros = pacote["eventos.json"]["eventos"]
+        registros.reverse()
+        eventos = {r["evento_id"]: r for r in registros}
+        eventos["gabarito"]["inicio"] = "2026-12-31T18:30:00-03:00"
+        eventos["recurso-gabarito"]["inicio"] = "2026-12-31"
+        eventos["recurso-gabarito"]["prazo_relativo"]["horas"] = 48
+        with patch("edicao.pacote_p2", return_value=pacote):
+            recurso = proxima_data(date(2027, 1, 2))
+            self.assertEqual(recurso.ancora, "recurso-gabarito")
+            self.assertIsNone(recurso.fim)
+            html = app.test_client().get("/provao-2026").text
+            self.assertIn("31/12 às 18h30", html)
+            self.assertIn("até 48 horas", html)
+            self.assertIn("2 de janeiro de 2027: Recurso contra o gabarito", html)
 
     def test_ancoras_e_meses_sem_dia(self):
         r = app.test_client().get("/provao-2026")

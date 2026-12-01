@@ -100,7 +100,7 @@
                 <div>
                     <h2 id="titulo-agenda">{{ evento.titulo }}</h2>
                     <p>{{ evento.texto }}</p>
-                    {% if evento.ancora in ("gabarito", "recurso-gabarito") %}{% include "orientacao_recurso.html" %}{% endif %}
+                    {% if evento.horas_recurso %}{% include "orientacao_recurso.html" %}{% endif %}
                     <a href="{{ url_for('analises.edicao_atual', _anchor=evento.ancora) }}">Ver no calendário</a>
                 </div>
                 {% else %}
