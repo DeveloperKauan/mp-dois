@@ -14,7 +14,7 @@
 .lp-chamada::before { content:""; width:1.6rem; height:3px; background:#b51916; }
 .lp-hero h1 { font:800 clamp(2.35rem,5.3vw,4.9rem)/1.03 var(--mp-display); letter-spacing:-.056em; max-width:14ch; margin:0; }
 .lp-hero h1 em { color:#bb1617; font-family:Georgia,serif; font-weight:600; letter-spacing:-.065em; }
-.lp-intro { font-size:clamp(1rem,1.7vw,1.18rem); max-width:41ch; color:#533e34; margin:.95rem 0; }
+.lp-intro { font-size:clamp(1rem,1.7vw,1.18rem); max-width:25rem; color:#533e34; margin:.95rem 0; }
 .lp-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem .95rem; margin-top:1.15rem; }
 .lp-botao { display:inline-flex; align-items:center; justify-content:center; gap:.8rem; min-height:46px; padding:.62rem 1rem; border:1px solid transparent; border-radius:.35rem; font-weight:740; text-decoration:none; }
 .lp-botao span { font-size:1.25em; line-height:1; }
@@ -111,30 +111,15 @@
 .lp-exemplo { display:grid; gap:1.25rem 3rem; align-items:center; margin:clamp(2rem,6vw,4.5rem) auto; }
 .lp-exemplo h2 { font:800 clamp(2.1rem,4.6vw,3.8rem)/1.05 var(--mp-display); letter-spacing:-.055em; margin:.4rem 0; }
 .lp-exemplo h2 em { font-family:Georgia,serif; color:#aa171d; }
-.lp-exemplo p { max-width:40ch; }
+.lp-exemplo p { max-width:25rem; }
 .lp-exemplo a { display:inline-flex; align-items:center; min-height:44px; color:#8a1718; font-weight:750; gap:.45rem; }
-.lp-demonstracao { min-width:0; margin:0; padding:1rem clamp(.85rem,2.5vw,1.6rem); border:1px solid #d7c5b3; border-radius:.55rem; background:#fffcf7; box-shadow:4px 5px 0 #ead7c4; }
-.lp-demonstracao legend { padding:0 .4rem; font-weight:750; color:#583b30; }
-.lp-demonstracao input { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
-.lp-demonstracao label { cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.3rem .85rem; border:1px solid #c9b4a6; border-radius:2rem; font-weight:700; font-size:.9rem; }
-.lp-demonstracao input:checked + label { background:#7d1c20; border-color:#7d1c20; color:#fff; }
-.lp-demonstracao input:focus-visible + label { outline:3px solid #16100e; outline-offset:2px; }
-.lp-par { display:none; margin-top:1.15rem; gap:.8rem; grid-template-columns:1fr 1fr; }
-#exemplo-1:checked ~ #par-1,#exemplo-2:checked ~ #par-2 { display:grid; }
-.lp-par strong { display:block; font:800 clamp(1.8rem,4vw,2.9rem)/1.2 var(--mp-display); color:#701d1e; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
-.lp-par small { color:#695348; font:500 .85rem var(--mp-fonte); }
-.lp-par meter { width:100%; height:10px; appearance:none; border:0; border-radius:5px; background:#eee0d0; }
-.lp-par meter::-webkit-meter-bar { background:#eee0d0; border:0; }
-.lp-par meter::-webkit-meter-optimum-value { background:#ac2928; }
-.lp-par meter::-moz-meter-bar { background:#ac2928; }
-.lp-par p { max-width:none; grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:.5rem; border-top:1px dashed #c8ac99; padding-top:.9rem; margin:0; }
+.lp-planejar { padding:clamp(1rem,3vw,1.7rem); background:#fffcf7; border:1px solid #d7c5b3; border-radius:.55rem; box-shadow:4px 5px 0 #ead7c4; }
+.lp-planejar fieldset { min-width:0; margin:0 0 1rem; padding:0; border:0; display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+.lp-planejar legend { padding:0 0 .8rem; font-weight:750; }
+.lp-planejar label { font-size:.9rem; font-weight:650; }
+.lp-planejar input { display:block; width:100%; min-height:44px; margin-top:.3rem; font:inherit; font-size:1rem; border:1px solid #967b67; border-radius:.35rem; padding:.5rem; }
+.lp-planejar button { font:inherit; font-weight:750; cursor:pointer; }
 @media(min-width:48rem) { .lp-exemplo { grid-template-columns:1fr 1fr; } }
-@media(prefers-reduced-motion:no-preference) {
-  .lp-par strong { animation:valor-entra .25s ease-out both; }
-  .lp-par meter { transform-origin:left; animation:preenche .4s ease-out both; }
-}
-@keyframes valor-entra { from { opacity:.45; transform:translateY(4px); } }
-@keyframes preenche { from { transform:scaleX(.48); } }
 @media(max-width:22rem) {
   .lp-hero .lp-chamada { grid-column:1; margin:0; }
   .lp-colagem { grid-column:2; grid-row:1; width:5.3rem; justify-self:end; margin:0; }

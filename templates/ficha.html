@@ -44,6 +44,33 @@
         {% endif %}
     </section>
 
+    <section id="notas" class="ficha-notas retorno-curso" aria-labelledby="titulo-notas">
+        <div class="retorno-abertura folha-caderno">
+            {{ recorte_lapis() }}
+            <h2 id="titulo-notas">E com meu resultado?</h2>
+            <p>Confira o mínimo deste curso ou situe sua nota nas faixas de 2025.</p>
+        </div>
+        <form method="post" action="{{ acao_retorno }}">
+            {{ persistir(privado, ()) }}
+            <label>Qual resultado você tem?
+                <select name="tipo_resultado">
+                    <option value="acertos" {% if tipo == 'acertos' %}selected{% endif %}>Acertos na 3ª prova (2026)</option>
+                    <option value="acertos_2025" {% if tipo == 'acertos_2025' %}selected{% endif %}>Acertos na 3ª prova (2025)</option>
+                    <option value="boletim" {% if tipo == 'boletim' %}selected{% endif %}>Nota final no boletim de 2025</option>
+                </select>
+            </label>
+            <label>Meu resultado
+                <input name="valor_resultado" inputmode="decimal" required maxlength="12"
+                       value="{{ devolutiva.valor if devolutiva else prova.acertos if compativel else '' }}" placeholder="Ex.: 32">
+            </label>
+            <button>Conferir meu resultado</button>
+        </form>
+        {% if devolutiva or faixa_simulada %}{% include 'retorno_curso.html' %}{% endif %}
+        {% if prova %}<p class="nota">Você trouxe {{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}. Esse total não é a nota do boletim.</p>{% endif %}
+        {% if not devolutiva and not faixa_simulada %}<p class="nota">Não temos nota de corte oficial verificada para esta oferta.</p>{% endif %}
+        <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('analises.nota_final') }}">Acompanhar ingresso em 2027</a>{% if prova %}<a href="{{ url_for('analises.painel', ano=prova.ano,serie=prova.serie) }}#comparar">Voltar ao comparador de acertos</a>{% endif %}</p>
+    </section>
+
     <section class="ficha-historico" id="referencia-oferta" aria-labelledby="titulo-referencia">
         <h2 id="titulo-referencia">Referência histórica da oferta</h2>
         <form method="post" action="{{ acao_retorno.split('#')[0] }}#referencia-oferta">
@@ -73,33 +100,6 @@
             {% else %}<p>Você pode ampliar a busca e comparar vagas e chamadas de outras ofertas.</p>{% endif %}
         {% endif %}
         {% if cenario %}{{ navegar(url_for('analises.planejar', _anchor='resultado'), 'Voltar ao meu cenário', cenario, 'botao') }}{% endif %}
-    </section>
-
-    <section id="notas" class="ficha-notas retorno-curso" aria-labelledby="titulo-notas">
-        <div class="retorno-abertura folha-caderno">
-            {{ recorte_lapis() }}
-            <h2 id="titulo-notas">E com meu resultado?</h2>
-            <p>Confira o mínimo deste curso ou situe sua nota nas faixas de 2025.</p>
-        </div>
-        <form method="post" action="{{ acao_retorno }}">
-            {{ persistir(privado, ()) }}
-            <label>Qual resultado você tem?
-                <select name="tipo_resultado">
-                    <option value="acertos" {% if tipo == 'acertos' %}selected{% endif %}>Acertos na 3ª prova (2026)</option>
-                    <option value="acertos_2025" {% if tipo == 'acertos_2025' %}selected{% endif %}>Acertos na 3ª prova (2025)</option>
-                    <option value="boletim" {% if tipo == 'boletim' %}selected{% endif %}>Nota final no boletim de 2025</option>
-                </select>
-            </label>
-            <label>Meu resultado
-                <input name="valor_resultado" inputmode="decimal" required maxlength="12"
-                       value="{{ devolutiva.valor if devolutiva else prova.acertos if compativel else '' }}" placeholder="Ex.: 32">
-            </label>
-            <button>Conferir meu resultado</button>
-        </form>
-        {% if devolutiva or faixa_simulada %}{% include 'retorno_curso.html' %}{% endif %}
-        {% if prova %}<p class="nota">Você trouxe {{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}. Esse total não é a nota do boletim.</p>{% endif %}
-        {% if not devolutiva and not faixa_simulada %}<p class="nota">Não temos nota de corte oficial verificada para esta oferta.</p>{% endif %}
-        <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('analises.calculadora', modo='final', oferta_preferida=codigo) }}#simular-nota">Simular minha nota de 2025</a>{% if prova %}<a href="{{ url_for('analises.painel', ano=prova.ano,serie=prova.serie) }}#comparar">Voltar ao comparador de acertos</a>{% endif %}</p>
     </section>
 
         <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">

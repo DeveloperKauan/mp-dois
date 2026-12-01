@@ -143,3 +143,17 @@ body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(
   .mp-nav .mp-atalho { display:inline-flex; }
   .mp-nav { gap:1.6rem; }
 }
+
+.mp-secoes { background:#fffaf4; border-bottom:1px solid #d6c8ba; }
+.mp-cabecalho .mp-secoes .mp-miolo { display:flex; justify-content:flex-start; min-height:44px; gap:1rem; }
+.mp-secoes a,.mp-indice a { display:inline-flex; min-height:44px; align-items:center; padding:0 .65rem; color:#452420; font-weight:700; text-decoration:none; }
+.mp-secoes a[aria-current],.mp-indice a[aria-current] { color:#8a0b0b; box-shadow:inset 0 -3px currentColor; text-decoration:none; }
+.mp-secoes a:hover,.mp-indice a:hover { background:#f2e5d9; }
+.mp-cabecalho .mp-secoes :focus-visible { outline-color:#501a13; outline-offset:-3px; }
+.mp-indice { display:flex; flex-wrap:wrap; gap:.15rem .5rem; border-bottom:1px solid #d6c8ba; margin-block:1rem; }
+.mp-proxima-data { background:#fff3df; border-left:4px solid #ab2927; padding:.85rem 1rem; color:#5c3730; }
+.mp-proxima-data a { font-weight:750; }
+@media(max-width:36rem) {
+  .mp-cabecalho .mp-secoes .mp-miolo { width:100%; justify-content:space-evenly; gap:0; }
+  .mp-secoes a { font-size:.92rem; }
+}

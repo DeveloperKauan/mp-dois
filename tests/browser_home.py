@@ -30,7 +30,7 @@ def rotas(chromium, url):
         assert all(urlsplit(r).netloc == urlsplit(url).netloc for r in rede), rede
         assert not any("/get_" in r or "/search_supabase" in r for r in rede), rede
         assert pagina.get_by_role("link", name="Abrir provas da minha série").is_visible()
-        assert pagina.locator(".lp-hero").get_by_role("link", name="Calcular minha nota").is_visible()
+        assert pagina.locator(".lp-hero").get_by_role("link", name="Planejar minha prova").is_visible()
         assert pagina.locator(".home-agenda h2").is_visible()
         assert pagina.locator(".ferramentas").count() == 0
         pagina.close()
@@ -41,6 +41,15 @@ def rotas(chromium, url):
     )
     pagina.goto(url, wait_until="domcontentloaded")
     assert pagina.get_by_role("heading", name="Sua próxima prova pode abrir a porta da universidade.").is_visible()
+    pagina.get_by_label("Seriado I · 2025").fill("52")
+    pagina.get_by_label("Seriado II · 2026").fill("55")
+    pagina.get_by_role("button", name="Planejar minha terceira prova").click()
+    assert pagina.locator("#p1").input_value() == "52"
+    assert pagina.locator("#p2").input_value() == "55"
+    assert pagina.locator('#cenario input[name=coorte]').input_value() == "regular_2027"
+    assert "46 a 66" in pagina.locator("#resultado").inner_text()
+    assert not urlsplit(pagina.url).query
+    pagina.goto(url)
     pagina.get_by_label("Curso, cidade ou faculdade").fill("USP São Carlos")
     pagina.get_by_role("button", name="Buscar vagas").click()
     pagina.wait_for_url("**/cursos-e-vagas?**")

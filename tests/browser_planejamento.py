@@ -12,7 +12,7 @@ def verificar(browser, base, largura, javascript):
                             java_script_enabled=javascript, reduced_motion="reduce")
     page.goto(base)
     hero = page.locator(".lp-hero")
-    iniciar = hero.get_by_role("link", name="Calcular minha nota")
+    iniciar = hero.get_by_role("link", name="Planejar minha prova")
     monitoria = hero.get_by_role("link", name="Participar da monitoria gratuita")
     assert page.evaluate("document.documentElement.scrollWidth") == largura
     assert iniciar.bounding_box()["y"] < 820

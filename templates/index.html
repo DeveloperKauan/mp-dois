@@ -23,7 +23,7 @@
                     <h1 id="titulo">Sua próxima prova pode abrir a porta da <em>universidade.</em></h1>
                     <p class="lp-intro">Use seus acertos para planejar a próxima prova. Estude com universitários que já fizeram esse caminho.</p>
                     <div class="lp-acoes">
-                        <a class="lp-botao lp-primario" href="{{ url_for('analises.planejar') }}">Calcular minha nota <span aria-hidden="true">→</span></a>
+                        <a class="lp-botao lp-primario" href="{{ url_for('analises.planejar', coorte='regular_2027') }}">Planejar minha prova <span aria-hidden="true">→</span></a>
                         <a class="lp-botao lp-claro" href="#monitoria" data-origem-monitoria="home">Participar da monitoria gratuita</a>
                     </div>
                 </div>
@@ -46,25 +46,18 @@
             </section>
             <section class="lp-exemplo" aria-labelledby="titulo-exemplo">
                 <div>
-                    <p class="lp-chamada">Simulação da edição de 2025</p>
+                    <p class="lp-chamada">Seriado III · 2027</p>
                     <h2 id="titulo-exemplo">Duas provas feitas.<br><em>E agora?</em></h2>
-                    <p>Com 55 acertos no I e 56 no II, veja duas maneiras de mirar 75 pontos na fórmula histórica do projeto.</p>
-                    <a href="{{ url_for('analises.planejar', coorte='historico_2025') }}">Testar com meus acertos <span aria-hidden="true">→</span></a>
+                    <p>Se você fez o I em 2025 e o II em 2026, use os acertos que já conhece para planejar a terceira prova. Pode começar com apenas um resultado.</p>
                 </div>
-                <fieldset class="lp-demonstracao">
-                    <legend>Compare as combinações</legend>
-                    {% for acertos, redacao, total in pares_exemplo %}
-                    <input type="radio" id="exemplo-{{ loop.index }}" name="combinacao" {% if loop.first %}checked{% endif %}>
-                    <label for="exemplo-{{ loop.index }}">{{ 'Mais redação' if loop.first else 'Mais acertos' }}</label>
-                    {% endfor %}
-                    {% for acertos, redacao, total in pares_exemplo %}
-                    <div class="lp-par" id="par-{{ loop.index }}">
-                        <div><span>Seriado III</span><strong>{{ acertos }} <small>/ 90</small></strong><meter min="0" max="90" value="{{ acertos }}" aria-label="Acertos no Seriado III"></meter></div>
-                        <div><span>Redação</span><strong>{{ redacao|pontos_planejamento(1) }} <small>/ 20</small></strong><meter min="0" max="20" value="{{ redacao }}" aria-label="Pontos na redação"></meter></div>
-                        <p>Nota estimada <b>{{ total|pontos_planejamento }} / 100</b></p>
-                    </div>
-                    {% endfor %}
-                </fieldset>
+                <form class="lp-planejar" method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
+                    <input type="hidden" name="coorte" value="regular_2027">
+                    <fieldset><legend>Quantas questões você acertou?</legend>
+                        <label>Seriado I · 2025<input name="p1" type="number" inputmode="numeric" min="0" max="90" placeholder="0 a 90"></label>
+                        <label>Seriado II · 2026<input name="p2" type="number" inputmode="numeric" min="0" max="90" placeholder="0 a 90"></label>
+                    </fieldset>
+                    <button class="lp-botao lp-primario">Planejar minha terceira prova →</button>
+                </form>
             </section>
             <section id="minha-prova" class="lp-intencoes" aria-label="Escolha seu próximo passo">
                 <article>

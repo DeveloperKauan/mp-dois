@@ -105,6 +105,7 @@
         {% else %}
             <p>Acertos brutos não bastam para calcular a nota oficial desta trajetória.</p>
             {% if resultado.meta_acertos %}<p>Meta de estudo: <strong>{{ resultado.meta_acertos.valor }} acertos</strong> na próxima etapa, com base em {{ resultado.meta_acertos.fonte }}.</p>{% endif %}
+            {% if resultado.etapas[2].ano == 2026 %}
             <form method="post" action="{{ url_for('analises.calculadora') }}#regras">
                 <input type="hidden" name="regime" value="{{ 'eja' if estado.coorte == 'eja_2026' else 'regular' if estado.coorte == 'regular_2026' else 'outro' }}">
                 {% if resultado.etapas[2].ano == 2026 and resultado.etapas[2].valor is not none %}
@@ -113,7 +114,9 @@
                 {% endif %}
                 <button class="plan-secundario">Conferir regras e mínimos no edital de 2026</button>
             </form>
-            <p><a href="{{ url_for('analises.planejar', coorte='historico_2025') }}">Explorar combinações de acertos e redação com a fórmula de 2025</a></p>
+            {% else %}
+            <p><a href="{{ url_for('redacoes_page', _anchor='redacao') }}">Praticar redação com o guia de revisão</a></p>
+            {% endif %}
         {% endif %}
         <a class="plan-editar" href="#titulo-entradas">Ajustar meus acertos ↑</a>
         <ul class="plan-leituras">
@@ -141,8 +144,8 @@
         </details>
         {% endif %}
         {% if resultado.secundaria %}
-        <details>
-            <summary>Referência secundária da Seduc</summary>
+        <details {% if estado.coorte != "historico_2025" %}open{% endif %}>
+            <summary>Ver a faixa de acertos na etapa seguinte · referência da Seduc</summary>
             <p>Entre estudantes com acertos próximos aos seus na etapa anterior, a faixa histórica para o próximo seriado foi de <strong>{{ resultado.secundaria.faixa.p10 }} a {{ resultado.secundaria.faixa.p90 }}</strong>, com mediana {{ resultado.secundaria.faixa.mediana }}. A faixa usa apenas os acertos da etapa anterior. Ela foi construída com {{ resultado.secundaria.faixa.n_treino|br }} pares de provas de 2023 e 2024. Na avaliação de 2024 para 2025, {{ resultado.secundaria.faixa.dentro|br }} de {{ resultado.secundaria.faixa.n_teste|br }} pares ficaram nessa faixa.</p>
         </details>
         {% endif %}
