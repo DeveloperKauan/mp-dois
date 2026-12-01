@@ -13,7 +13,7 @@
     <a class="or-acao" href="{{ url_for('analises.calculadora', _anchor='regras') }}">Conferir as regras para meu curso <span aria-hidden="true">→</span></a>
   </section>
   <section class="or-respostas" aria-labelledby="or-regras"><h3 id="or-regras">Antes de escolher uma vaga</h3>
-    <details><summary>Minha escola entra em qual grupo?</summary><p>Rede estadual da Seduc-SP: grupo A. Etec do Centro Paula Souza: grupo C. O grupo B reúne outras redes públicas e concluintes da EJA, nas condições do edital. Grupo de inscrição e reserva PPI não são a mesma coisa.</p><a href="{{ edital_provao }}#page=8">Ler grupos e reservas no edital (PDF)</a></details>
+    <section aria-labelledby="grupos"><h3 tabindex="-1" id="grupos">Minha escola entra em qual grupo?</h3><p>Rede estadual da Seduc-SP: grupo A. Etec do Centro Paula Souza: grupo C. O grupo B reúne outras redes públicas e concluintes da EJA, nas condições do edital. Grupo de inscrição e reserva PPI não são a mesma coisa.</p><a href="{{ edital_provao }}#page=8">Ler grupos e reservas no edital (PDF)</a></section>
     <details><summary>O mínimo de acertos é a nota de corte?</summary><p>Não. A USP, a Unesp e a Unicamp exigem pelo menos 22 acertos no Seriado III. O edital não fixa esse piso para Fatecs e Univesp. Cumprir o mínimo não garante convocação.</p></details>
     <details><summary>Onde confiro vagas e datas?</summary><p>A retificação de 2026 atualiza os anexos de vagas. Confira instituição, campus e turno na <a href="{{ url_for('analises.cursos') }}">ficha do curso</a>. Use o <a href="{{ url_for('analises.edicao_atual') }}">calendário da edição</a> para acompanhar as datas.</p></details>
   </section>
