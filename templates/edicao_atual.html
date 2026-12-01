@@ -8,7 +8,7 @@
         <div class="cal-miolo cal-abertura">
             <div>
                 <h1>Datas do <span>Provão Paulista 2026</span></h1>
-                <p>Gabarito, resultados e chamadas para ingresso em 2027.</p>
+                <p>Veja as datas da aplicação extra para convocados da 1ª e 2ª séries e acompanhe o gabarito, os resultados e as chamadas.</p>
                 <p><a class="cal-oficial" href="{{ area }}">Abrir a área do estudante na Vunesp</a></p>
             </div>
             <svg class="cal-colagem" aria-hidden="true" focusable="false" viewBox="0 0 200 183" width="200" height="183">
@@ -39,8 +39,8 @@
         </nav>
         </div>
         <section aria-labelledby="titulo-calendario">
-            <h2 id="titulo-calendario">Gabarito, resultados e chamadas</h2>
-            <p>Selecione um dia marcado para ver o que acontece. A linha tracejada indica um dia de um prazo de vários dias.</p>
+            <h2 id="titulo-calendario">Calendário por mês</h2>
+            <p>Selecione um dia marcado para ver o que acontece. A linha tracejada indica um evento que dura vários dias.</p>
             <nav class="cal-indice" aria-label="Meses do calendário">
                 {% for mes in meses %}<a href="#{{ mes.id }}">{{ mes.curto }}</a>{% endfor %}
                 <a href="#meses-sem-dia">Previsões sem dia</a>
@@ -75,13 +75,16 @@
                             <p class="cal-data">
                             {% if evento.fim %}
                                 <time datetime="{{ evento.inicio.isoformat() }}">{{ evento.inicio.day }}</time>{{ evento.separador }}<time datetime="{{ evento.fim.isoformat() }}">{{ evento.data_final }}</time>
-                                <span class="cal-periodo">Prazo</span>
+                                <span class="cal-periodo">{{ "Prova" if evento.ancora == "aplicacao-extra" else "Prazo" }}</span>
                             {% else %}
                                 <time datetime="{{ evento.inicio.isoformat() }}">{{ evento.data_inicial }}</time>
                             {% endif %}
                             </p>
                             <h4>{{ evento.titulo }}</h4>
                             <p>{{ evento.texto }}</p>
+                            {% if evento.ancora == "aplicacao-extra" %}
+                                <p><a href="{{ edital }}#page=30">Datas da aplicação extra no Anexo III (PDF)</a> · <a href="{{ evento.url }}">Horários na declaração de presença da Seduc (PDF)</a></p>
+                            {% endif %}
                             {% if evento.ancora == "gabarito" and evento.horas_recurso %}<p><a href="#recurso-gabarito">Ver como recorrer após a divulgação</a></p>{% endif %}
                             {% if evento.ancora == "recurso-gabarito" and evento.horas_recurso %}
                                 {% include "orientacao_recurso.html" %}
