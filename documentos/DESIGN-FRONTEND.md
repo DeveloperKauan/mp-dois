@@ -1,5 +1,7 @@
 # Front-end do Meu Provão
 
+A revisão de 1/12/2026 mantém a direção abaixo: a entrada principal da home é Planejar, com busca disponível na mesma página. Estudar tem seis guias próprias; no desktop, busca e ficha usam a largura disponível, inclusive quando só há uma oferta. O rodapé encerra a página com a mesma marca e destinos específicos, sem repetir o menu. Os relatos de revisões abaixo são históricos. Veja o [inventário atual](INVENTARIO.md).
+
 A versão de **Sobre** indicada pelo projeto é a referência: uma faixa vermelho/vinho, títulos brancos fortes, cantos inferiores largos e dourado pontual. A home leva essa abertura de borda a borda e deixa a busca disponível na primeira tela. Nas ferramentas, o branco é a superfície de leitura; navegação, pergunta e resultado são separados por escala tipográfica e espaço, sem caixas em volta de cada seção.
 
 ## Referências aplicadas
