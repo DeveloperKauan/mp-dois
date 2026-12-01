@@ -1,5 +1,6 @@
 {% extends "base_pesquisa.html" %}
 {% from "caderno_macros.html" import colagem_tema %}
+{% set pagina_de_erro = true %}
 {% block titulo %}{{ 'Página não encontrada' if codigo == 404 else 'Página indisponível' }}{% endblock %}
 {% block descricao %}Encontre novamente seu caminho no Meu Provão.{% endblock %}
 {% block canonica %}{% endblock %}

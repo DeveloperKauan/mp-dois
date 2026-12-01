@@ -1,11 +1,18 @@
-{% include "proximo_passo.html" %}
 <footer class="mp-rodape">
     <div class="mp-miolo">
-        <p><b>Meu Provão</b><br>Projeto independente de apoio aos estudantes.</p>
-        <nav aria-label="Sobre o projeto e apoio">
-            <a href="{{ url_for('sobre_page') }}">Sobre o projeto</a>
-            <a href="{{ url_for('analises.estudar_material', material='apoio') }}">Links úteis</a>
-            <a href="https://www.instagram.com/meuprovao/">Instagram</a>
+        {% include "proximo_passo.html" %}
+        <div class="mp-assinatura">
+            <a class="mp-papel" href="{{ url_for('sobre_page') }}" aria-label="Sobre o Meu Provão">Meu <em>Provão</em></a>
+            <p>Projeto independente de universitários que orientam estudantes da rede pública.</p>
+        </div>
+        <nav class="mp-canais" aria-label="Fontes e atendimento">
+            <a href="{{ url_for('sobre_page', _anchor='fontes') }}">Fontes dos dados</a>
+            <a href="https://provaopaulistaseriado.vunesp.com.br/aluno">Área do Estudante na Vunesp</a>
+            {% if request.endpoint == 'analises.estudar_material' and material == 'apoio' %}
+            <a href="https://www.instagram.com/meuprovao/">Meu Provão no Instagram</a>
+            {% elif request.endpoint != 'analises.ficha' %}
+            <a href="{{ url_for('analises.estudar_material', material='apoio', _anchor='or-projeto') }}">Falar com a equipe do Meu Provão</a>
+            {% endif %}
         </nav>
     </div>
 </footer>
