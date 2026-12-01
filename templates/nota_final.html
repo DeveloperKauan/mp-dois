@@ -3,6 +3,7 @@
 {% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='planejamento.css') }}">{% endblock %}
 {% block painel %}
 <main id="conteudo" tabindex="-1" class="planejamento plan-ingresso">
+    {% with etapa='ingresso' %}{% include 'caminho_etapas.html' %}{% endwith %}
     <header class="planejamento-capa">
         <h1>Acompanhe seu ingresso</h1>
         <p>Consulte as chamadas e acompanhe até quatro opções escolhidas. A nota do boletim é opcional.</p>

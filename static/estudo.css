@@ -128,3 +128,14 @@
   .mesa-estudo .mesa-prova form { grid-template-columns: minmax(13rem,1fr) auto; align-items: end; }
   .mesa-prova form fieldset { margin: 0; width: 100%; }
 }
+
+.mesa-sessao { max-width:32rem; }
+.mesa-sessao > input { width:1px; min-height:0; }
+.mesa-dias { grid-column:1/-1; margin:.42rem 0 0; }
+.mesa-dias > div { display:none; }
+#mesa-serie-1:checked ~ .mesa-dias .mesa-dia-1,
+#mesa-serie-2:checked ~ .mesa-dias .mesa-dia-2,
+#mesa-serie-3:checked ~ .mesa-dias .mesa-dia-3 { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .85rem; }
+.mesa-dias a small { color:inherit; font-size:.72em; font-weight:600; }
+
+.mesa-dias a.botao { display:inline-flex; gap:.36rem; align-items:center; }

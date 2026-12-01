@@ -69,3 +69,11 @@
   .orienta-exames .or-folha:target { animation: or-folhear .18s ease-out; }
   @keyframes or-folhear { from { opacity:.65; transform:translateY(3px); } }
 }
+.orienta .or-correcao textarea {
+  display:block; width:100%; min-height:8rem; resize:vertical; margin:.45rem 0 .85rem;
+  background:repeating-linear-gradient(0deg,#fffdf8 0 1.45rem,#eedfd8 1.45rem 1.5rem);
+  border:1px solid #9b776e; border-radius:.4rem; padding:.65rem; font:inherit; font-size:.95rem; line-height:1.5rem;
+}
+.orienta .or-correcao label { font-weight:750; }
+.orienta .or-copia-status:empty { display:none; }
+.orienta .or-copiar[hidden] { display:none; }

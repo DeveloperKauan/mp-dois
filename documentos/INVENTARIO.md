@@ -4,6 +4,8 @@ Retrato do site em 1/12/2026, após o [lote de navegação](https://github.com/D
 
 ## O que o estudante pode fazer
 
+Na navegação, **Meu caminho** reúne Minha prova, Escolher curso e Acompanhar. As etapas têm URLs canônicas próprias para links diretos. A ficha permite simular e retornar à mesma oferta ou abrir o acompanhamento já com ela selecionada (ingresso 2027/1). Cenários pessoais continuam por POST; acertos não se tornam nota de boletim e um cenário de outra turma não é tratado como parte deste ingresso. A outra guia principal, **Estudar**, começa com treino e redação; regras e guias ficam como referência.
+
 | Rota | Tarefa | Como continua |
 |---|---|---|
 | GET `/` | Encontrar o próximo passo, buscar um curso, iniciar Planejar com a trajetória regular que termina em 2027, ver a próxima data ou chegar à monitoria. | Planejar, Cursos, Estudar e Ingresso. O grupo é externo, com apoio conforme disponibilidade. |
@@ -13,13 +15,13 @@ Retrato do site em 1/12/2026, após o [lote de navegação](https://github.com/D
 | GET/POST `/ofertas/2026/<codigo>` | Ver instituição, campus, turno, vagas, concorrência e histórico da mesma oferta. Onde não há referência verificável para o recorte, aparece N/A. | Conferir resultado, consultar chamadas e voltar à origem. Reportar erro leva somente o código público da oferta ao Apoio. |
 | GET/POST `/nota-final` | Acompanhar o ingresso e até quatro ofertas; a nota do boletim é opcional. O catálogo disponível cobre 2027/1; outros recortes mantêm as datas e o portal oficial. | Abrir a ficha ou seu histórico e voltar por POST. O erro de nota devolve o foco ao campo, sem descartar o que foi selecionado. |
 | GET `/provao-2026` | Ver a grade mensal, as datas do exame e do ingresso, os eventos sem dia definido e os links oficiais. | Aplicação extra em 9–10/12 apenas para convocados da 1ª/2ª séries. O prazo de recurso depende da publicação efetiva. A aplicação extra não substitui a próxima etapa geral. |
-| GET `/estudar` | Escolher série e abrir o material correspondente. | As seis guias abaixo entregam conteúdo antes de enviar o leitor a outra fonte. |
-| GET/POST `/estudar/provas` | Abrir os cadernos e gabaritos oficiais de 2025 sob demanda. A 1ª série compara o total do simulado de 0 a 90. | Na 2ª/3ª, mediana, quartis e distribuição continuam disponíveis. O caderno tem 90 questões e a base tem 88 itens comparáveis inferidos, sem mapa por questão; não há percentil do simulado. |
-| GET `/estudar/redacao` | Escrever rascunho privado, revisar pelo checklist, baixar e ler trecho comentado. | A galeria pública é opcional e separada. Não recebe rascunho nem solicita correção. |
+| GET `/estudar` | Escolher série, abrir direto o primeiro caderno ou iniciar a correção dos dois dias na série escolhida. | As seis guias abaixo entregam conteúdo antes de enviar o leitor a outra fonte. |
+| GET/POST `/estudar/provas` | Abrir os cadernos e gabaritos oficiais de 2025 sob demanda; somar os acertos dos dois dias, ver quantas questões faltaram e por onde revisar. A 1ª série também compara o total de 0 a 90. | Na 2ª/3ª, mediana, quartis e distribuição continuam disponíveis. O caderno tem 90 questões e a base tem 88 itens comparáveis inferidos, sem mapa por questão; não há percentil do simulado. |
+| GET `/estudar/redacao` | Escrever rascunho privado, revisar pelo checklist, reescrever um trecho com opção de desfazer, baixar e ler trecho comentado. | A galeria pública é opcional e separada. Não recebe rascunho nem solicita correção. |
 | GET `/estudar/vestibulares` | Entender Provão, Fuvest e Enem e localizar os portais oficiais. | Próximo passo conforme a prova a fazer. |
 | GET `/estudar/edital` | Localizar os documentos da edição, ver grupos A/B/C, pesos e o mínimo de acertos. | `#grupos` recebe links do calendário e das fichas; o edital completo fica na fonte oficial. |
 | GET `/estudar/leituras` | Entender escolhas, vagas e chamadas com exemplos e análises. | Abre a ferramenta ou a matéria pertinente sem confundir anos. |
-| GET `/estudar/apoio` | Saber o que a equipe e os canais oficiais podem resolver, e localizar a orientação de correção por oferta. | Não há chamado gravado no site. O grupo e o Instagram são canais da equipe; a Vunesp é a fonte oficial. |
+| GET `/estudar/apoio` | Ir ao grupo de estudo ou diretamente à Área do Estudante na Vunesp. Montar mensagem de correção com o código público da oferta, sem enviar pelo site. | Não há chamado gravado no site. O grupo e o Instagram são canais da equipe; a Vunesp é a fonte oficial. |
 | GET/POST `/analises` | Explorar acertos por série/edição de 2023–2025, empates, distribuição e cobertura. | Compare apenas resultados na mesma escala. PDFs de simulado e boletim não são intercambiáveis. |
 | GET `/analises/30-acertos-em-2025` | Ler a matéria de 30 acertos na 3ª série de 2025, com gráfico e recorte. | Pode abrir o comparador ou baixar as contagens em `/analises/30-acertos-em-2025/distribuicao.csv`. |
 | GET/POST `/calculadora` | Consultar o cálculo oficial e o mínimo aplicável, ou os modos históricos realmente cobertos. | Explica a escala e distingue simulação histórica da nota do boletim. |

@@ -58,7 +58,8 @@ class JornadaTest(unittest.TestCase):
 
     def test_guia_e_ligacoes(self):
         guia = self.client.get("/estudar")
-        for rota in ("/estudar/provas", "/estudar/redacao", "/estudar/edital",
+        self.assertIn('href="/estudar/provas?serie=2#simulado-resultado-2"', guia.text)
+        for rota in ("/estudar/redacao", "/estudar/edital",
                      "/estudar/vestibulares", "/estudar/leituras", "/estudar/apoio"):
             self.assertIn(f'="{rota}"', guia.text)
         self.assertIn('id="guias-de-estudo"', guia.text)
@@ -130,6 +131,25 @@ class JornadaTest(unittest.TestCase):
             erro = self.client.post(url, data={"serie": "EM-1ª série", "acertos": nota})
             self.assertEqual(erro.status_code, 400)
 
+    def test_simulado_por_dia_compara_so_na_escala_confirmada(self):
+        for serie in (1, 2, 3):
+            with self.subTest(serie=serie):
+                resposta = self.client.post("/estudar/provas", data={
+                    "serie": f"EM-{serie}ª série", "dia1": "40", "dia2": "30",
+                })
+                self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+                self.assertIn("70/90", resposta.text)
+                self.assertIn("Comece a revisão pelo 2º dia", resposta.text)
+                self.assertEqual('class="posicoes"' in resposta.text, serie == 1)
+                self.assertNotIn("acertos=70", resposta.text)
+        for primeiro, segundo in [("49", "42"), ("0", "43"), ("-1", "0"), ("1.5", "10"), ("", "0")]:
+            erro = self.client.post("/estudar/provas", data={
+                "serie": "EM-3ª série", "dia1": primeiro, "dia2": segundo,
+            })
+            self.assertEqual(erro.status_code, 400)
+            self.assertIn('role="alert"', erro.text)
+            self.assertNotIn('class="posicoes"', erro.text)
+
     def test_correcao_da_ficha_privada_so_leva_codigo_publico(self):
         codigo = next(iter(catalogo()))
         resposta = self.client.post(f"/ofertas/2026/{codigo}", data={
@@ -144,6 +164,22 @@ class JornadaTest(unittest.TestCase):
         apoio = self.client.get("/estudar/apoio?correcao=inexistente")
         self.assertNotIn('id="or-corrigir"', apoio.text)
         self.assertIn('id="or-projeto"', apoio.text)
+
+    def test_ficha_permite_trocar_filtro_antigo_e_preserva_resultado_em_post(self):
+        codigo = next(iter(catalogo()))
+        rota = "/ofertas/2026/" + codigo
+        resposta = self.client.post(rota, query_string={"grupo_filtro": "A", "q": "Medicina Bauru"},
+                                    data={"tipo_resultado": "acertos", "valor_resultado": "32"})
+        acao = re.search(r'<form method="post" action="([^"]+)#referencia-oferta">', resposta.text)[1]
+        self.assertIn("q=Medicina+Bauru", acao)
+        self.assertNotIn("grupo_filtro", acao)
+        self.assertNotIn("valor_resultado", acao)
+        filtrada = self.client.post(acao, data={"grupo_filtro": "B", "semestre_filtro": "2",
+                                                "tipo_resultado": "acertos", "valor_resultado": "32"})
+        self.assertIn("<option selected>B</option>", filtrada.text)
+        self.assertIn('<option value="2" selected>', filtrada.text)
+        self.assertIn('name="valor_resultado" value="32"', filtrada.text)
+        self.assertEqual(filtrada.headers["Cache-Control"], "private, no-store")
 
     def test_erro_na_ferramenta_preserva_acao_de_recuperacao(self):
         from werkzeug.exceptions import InternalServerError

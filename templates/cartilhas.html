@@ -1,3 +1,4 @@
+{% import 'provas_recursos.html' as cadernos %}
 {% from "pesquisa_macros.html" import posicoes %}
 <section id="provas" class="mesa-simulado" aria-labelledby="guia-titulo-estudos">
     <header class="simulado-intro">
@@ -8,12 +9,6 @@
           <path fill="#fff" d="m48 51 4-11L72 12l6 4-20 28z"/><path d="m52 40 6 4m-4-3 21-27"/><path fill="currentColor" d="m48 51 4-3-2-2z"/>
         </svg>
     </header>
-    {% set base = "https://stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/" %}
-    {% set series = [
-        (1, "101", "LT-CNT-1%C2%AASerieEM_024", "151", "MT-CHSA-1%C2%AASerieEM_020"),
-        (2, "201", "LT-CNT-2%C2%AASerieEM_024", "251", "MT-CHSA-2%C2%AASerieEM_024"),
-        (3, "301", "LT-CNT-RD-3%C2%AASerieEM_024", "351", "MT-CHSA-3%C2%AASerieEM_024")
-    ] %}
     {# Tamanhos arredondados (MB/kB decimais), verificados por HEAD nos PDFs oficiais de 2025. #}
     {% set tamanhos = {1: [("2,6 MB", "245 kB"), ("2,3 MB", "244 kB")], 2: [("2,7 MB", "245 kB"), ("2,3 MB", "244 kB")], 3: [("3,1 MB", "245 kB"), ("2,6 MB", "244 kB")]} %}
     <fieldset class="provas-mesa">
@@ -23,8 +18,7 @@
         <label for="prova-serie-{{ s }}">{{ s }}ª série</label>
         {% endfor %}
         <div class="provas-folhas">
-            {% for serie, cod1, cad1, cod2, cad2 in series %}
-            {% set prefixo = base ~ serie ~ "%C2%BA%20Ano%20EM%20-%20Prova%20Principal_" %}
+            {% for serie, cod1, cad1, cod2, cad2 in cadernos.series %}
             <div class="provas-par prova-{{ serie }}">
                 {% for dia, cod, cad, tema in [(1, cod1, cad1, 'Linguagens e Ciências da Natureza'), (2, cod2, cad2, 'Matemática e Ciências Humanas')] %}
                 <article class="simulado-dia" aria-label="{{ serie }}ª série, {{ dia }}º dia">
@@ -32,66 +26,72 @@
                     <h3>{{ tema }}{% if dia == 1 and serie == 3 %} e Redação{% endif %}</h3>
                     {% set caderno_tam, gabarito_tam = tamanhos[serie][dia-1] %}
                     <div class="provas-acoes">
-                        <a class="botao" aria-describedby="tamanho-cad-{{ serie }}-{{ dia }}" href="{{ prefixo }}{{ cod }}_{{ cad }}_1.pdf" type="application/pdf" aria-label="Abrir caderno (PDF): {{ serie }}ª série, {{ dia }}º dia">Abrir caderno <small id="tamanho-cad-{{ serie }}-{{ dia }}">PDF · {{ caderno_tam }}</small></a>
-                        <a class="simulado-gabarito" aria-describedby="tamanho-gab-{{ serie }}-{{ dia }}" href="{{ prefixo }}{{ cod }}_Gabarito_1.pdf" type="application/pdf" aria-label="Abrir gabarito (PDF): {{ serie }}ª série, {{ dia }}º dia">Gabarito <small id="tamanho-gab-{{ serie }}-{{ dia }}">PDF · {{ gabarito_tam }}</small></a>
+                        <a class="botao" aria-describedby="tamanho-cad-{{ serie }}-{{ dia }}" href="{{ cadernos.arquivo(serie,cod,cad) }}" type="application/pdf" aria-label="Abrir caderno (PDF): {{ serie }}ª série, {{ dia }}º dia">Abrir caderno <small id="tamanho-cad-{{ serie }}-{{ dia }}">PDF · {{ caderno_tam }}</small></a>
+                        <a class="simulado-gabarito" aria-describedby="tamanho-gab-{{ serie }}-{{ dia }}" href="{{ cadernos.arquivo(serie,cod,"Gabarito") }}" type="application/pdf" aria-label="Abrir gabarito (PDF): {{ serie }}ª série, {{ dia }}º dia">Gabarito <small id="tamanho-gab-{{ serie }}-{{ dia }}">PDF · {{ gabarito_tam }}</small></a>
                     </div>
                 </article>
                 {% endfor %}
                 {% set limite = limites_simulado[serie] %}
-                {% if serie in referencias %}
-                {% set n, quartis = referencias[serie] %}
-                <section class="simulado-devolutiva"{% if serie == serie_provas %} id="comparacao-simulado" tabindex="-1"{% endif %}>
-                    {% if simulado_erro and serie == serie_provas %}<p role="alert">{{ simulado_erro }}</p>{% endif %}
-                    <h3>Como foi a {{ serie }}ª série de 2025?</h3>
-                    <p>Os dois cadernos somam 90 questões. Os microdados da Seduc usam {{ limite }} itens comparáveis. A base disponível não identifica quais questões do caderno entram nesse total. Use o gabarito para escolher o que revisar. O total do simulado não determina sua posição nessa distribuição.</p>
-                    {% if quartis %}<p>Nas <strong>{{ n|br }} provas</strong> da série, a mediana foi de <strong>{{ quartis[1] }} acertos</strong>. O primeiro e o terceiro quartis foram {{ quartis[0] }} e {{ quartis[2] }} acertos.</p>{% endif %}
-                    <a href="{{ url_for('analises.painel', ano='2025', serie='EM-' ~ serie ~ 'ª série', _anchor='resultado-acertos') }}">Ver distribuição completa da {{ serie }}ª série</a>
-                </section>
-                {% else %}
-                <form method="post" class="comparar-simulado" action="{{ url_for('analises.estudar_material', material='provas', _anchor='comparacao-simulado') }}" aria-labelledby="simulado-resultado-{{ serie }}">
+                {% set ativa = serie == serie_provas %}
+                <form method="post" class="comparar-simulado" action="{{ url_for('analises.estudar_material', material='provas', serie=serie, _anchor='comparacao-simulado') }}" aria-labelledby="simulado-resultado-{{ serie }}">
                     <input type="hidden" name="serie" value="EM-{{ serie }}ª série">
-                    <input type="hidden" name="ano" value="2025">
                     <div class="simulado-chamada">
-                        <h3 id="simulado-resultado-{{ serie }}">Onde ficam meus acertos?</h3>
-                        <p>Compare seu total nos dois dias com o da {{ serie }}ª série de 2025. A redação não entra na conta.</p>
+                        <h3 id="simulado-resultado-{{ serie }}" tabindex="-1">Corrija seu simulado</h3>
+                        <p>Conte os acertos pelo gabarito de cada dia. Não inclua a redação.</p>
                     </div>
-                    <label for="simulado-pontos-{{ serie }}">Acertos no simulado <span>(opcional)</span></label>
-                    <div class="simulado-entrada"><input id="simulado-pontos-{{ serie }}" name="acertos" type="number" inputmode="numeric" min="0" max="{{ limite }}" placeholder="0 a {{ limite }}" value="{{ simulado_acertos|default('') if serie == serie_provas else '' }}" {% if simulado_erro and serie == serie_provas %}aria-invalid="true" aria-describedby="simulado-erro base-simulado-{{ serie }}"{% else %}aria-describedby="base-simulado-{{ serie }}"{% endif %}>
-                    <button type="submit">Comparar meus acertos</button></div>
-                    <p class="nota simulado-base" id="base-simulado-{{ serie }}">Ainda não somou? Deixe em branco para conhecer a mediana da sua série.</p>
+                    <div class="simulado-entrada">
+                        {% for dia, maximo in [(1,48),(2,42)] %}
+                        <label>{{ dia }}º dia · de {{ maximo }} questões
+                            <input id="acertos-dia-{{ serie }}-{{ dia }}" name="dia{{ dia }}" type="number" inputmode="numeric" min="0" max="{{ maximo }}" step="1" required value="{{ simulado_dias[dia-1] if ativa else '' }}"{% if ativa and dia == simulado_dia_erro %} aria-invalid="true" aria-describedby="simulado-erro"{% endif %}>
+                        </label>
+                        {% endfor %}
+                        <button type="submit">Calcular meu total</button>
+                    </div>
                 </form>
-                {% if serie == serie_provas and (simulado_erro or simulado_total or simulado_posicao) %}
+                {% if ativa and (simulado_erro or simulado_placar or simulado_total) %}
                 <section class="simulado-devolutiva" id="comparacao-simulado" tabindex="-1" aria-labelledby="simulado-devolutiva-titulo">
                     {% if simulado_erro %}
-                    <h3 id="simulado-devolutiva-titulo">Confira o total informado</h3>
+                    <h3 id="simulado-devolutiva-titulo">Confira os acertos informados</h3>
                     <p role="alert" id="simulado-erro">{{ simulado_erro }}</p>
-                    <a href="#simulado-pontos-{{ serie }}">Editar os acertos</a>
+                    <a href="#acertos-dia-{{ serie }}-{{ simulado_dia_erro or 1 }}">Editar os acertos</a>
                     {% else %}
-                    <h3 id="simulado-devolutiva-titulo">{% if simulado_posicao %}Com {{ simulado_acertos }} {{ 'acerto' if simulado_acertos|int == 1 else 'acertos' }} na {{ serie }}ª série{% else %}Como foi a {{ serie }}ª série de 2025?{% endif %}</h3>
+                    <h3 id="simulado-devolutiva-titulo">{% if simulado_placar %}<strong>{{ simulado_placar.total }}/90</strong> no simulado{% elif simulado_posicao %}{{ simulado_acertos }} acertos na {{ serie }}ª série{% else %}Como foi a {{ serie }}ª série de 2025?{% endif %}</h3>
+                    {% if simulado_placar %}
+                    <p>Questões sem acerto: {{ simulado_placar.erros[0] }} no 1º dia e {{ simulado_placar.erros[1] }} no 2º. {% if simulado_placar.revisar %}Comece a revisão pelo {{ simulado_placar.revisar }}º dia, em que ficaram mais questões sem acerto.{% elif simulado_placar.total == 90 %}Na revisão, refaça as questões em que você ficou em dúvida.{% else %}Os dois dias tiveram a mesma quantidade de questões sem acerto.{% endif %}</p>
+                    <a href="#revisar-simulado">Montar minha revisão</a>
+                    {% endif %}
                     {% if simulado_posicao %}{{ posicoes(simulado_posicao) }}{% endif %}
-                    <p>Entre as <strong>{{ simulado_total|br }}</strong> provas comparáveis de 2025, a mediana foi de <strong>{{ simulado_mediana }} acertos</strong>. Isso não é uma nota de corte.</p>
+                    {% if simulado_total %}<p>Entre as <strong>{{ simulado_total|br }}</strong> provas comparáveis de 2025, a mediana foi de <strong>{{ simulado_mediana }} acertos</strong>. Isso não é uma nota de corte.</p>
                     <form method="post" class="simulado-aprofundar" action="{{ url_for('analises.painel', _anchor='resultado-acertos') }}">
                         <input type="hidden" name="ano" value="2025">
                         <input type="hidden" name="serie" value="EM-{{ serie }}ª série">
                         {% if simulado_posicao %}<input type="hidden" name="acertos" value="{{ simulado_acertos }}">{% endif %}
                         <button type="submit">Ver distribuição completa</button>
-                    </form>
+                    </form>{% endif %}
                     {% endif %}
                 </section>
                 {% endif %}
-                {% endif %}
+                <details class="simulado-devolutiva" {% if ativa and simulado_placar and serie in referencias %}open{% endif %}>
+                    <summary>Ver referência histórica da {{ serie }}ª série</summary>
+                    {% if serie in referencias %}
+                    {% set n, quartis = referencias[serie] %}
+                    <p>O caderno tem 90 questões. Os microdados da Seduc usam {{ limite }} itens e não identificam quais questões do caderno entraram. Por isso, o total do simulado não pode ser usado para calcular sua posição.</p>
+                    {% if quartis %}<p>Nas <strong>{{ n|br }} provas</strong> da série, a mediana foi de <strong>{{ quartis[1] }} acertos</strong>. A metade central ficou entre {{ quartis[0] }} e {{ quartis[2] }} acertos.</p>{% endif %}
+                    {% endif %}
+                    <a href="{{ url_for('analises.painel', ano='2025', serie='EM-' ~ serie ~ 'ª série', _anchor='resultado-acertos') }}">Ver distribuição da {{ serie }}ª série</a>
+                </details>
             </div>
             {% endfor %}
         </div>
     </fieldset>
-    <details class="provas-revisao">
-        <summary>Como revisar o simulado</summary>
+    <section class="provas-revisao" id="revisar-simulado" aria-labelledby="revisao-titulo">
+        <h3 id="revisao-titulo" tabindex="-1">Minha revisão do simulado</h3>
         <div class="provas-check">
             <label><input type="checkbox"> <span><strong>Marquei onde tive dúvida.</strong> Inclua as questões que acertou no chute.</span></label>
             <label><input type="checkbox"> <span><strong>Entendi um erro.</strong> Refaça a questão sem o gabarito. O que faltou: conteúdo, interpretação ou cálculo?</span></label>
             <label><input type="checkbox"> <span><strong>Escolhi o que estudar depois.</strong> Procure outra questão sobre o mesmo assunto.</span></label>
         </div>
         <p><a href="{{ edital_provao }}#page=35" type="application/pdf">Conteúdo programático de 2026 (PDF)</a></p>
-    </details>
+    </section>
     <p class="nota simulado-fonte">Aplicação principal de 2025, versão 1. <a href="https://provaopaulistaseriado.vunesp.com.br/">Outras versões na Vunesp</a></p>
 </section>

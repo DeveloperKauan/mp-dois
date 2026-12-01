@@ -7,13 +7,18 @@
 {% endblock %}
 {% block painel %}
 <main id="conteudo" tabindex="-1" class="planejamento plan-mesa">
+    {% with etapa='prova', caminho_futuro=ingresso_futuro_do_cenario(estado) %}{% include 'caminho_etapas.html' %}{% endwith %}
     <header class="planejamento-capa">
         <p class="plan-contexto">{{ cenarios[estado.coorte][0] }} · ingresso {{ cenarios[estado.coorte][2] }}</p>
         <h1>O que mirar na <em>próxima prova?</em></h1>
         <p>{% if estado.coorte == "eja_2026" %}Informe os acertos do Seriado III e a redação quando souber.{% else %}Comece pelos acertos das etapas que já fez. Deixe em branco as que faltam.{% endif %}</p>
     </header>
 
-    <form class="plan-coorte" method="get" action="{{ url_for('analises.planejar') }}">
+    <form class="plan-coorte" method="{{ 'post' if oferta_preferida else 'get' }}" action="{{ url_for('analises.planejar', _anchor='titulo-entradas' if oferta_preferida else none) }}">
+        {% if oferta_preferida %}
+        <input type="hidden" name="oferta_preferida" value="{{ estado.oferta_preferida }}">
+        {% for campo in ('q', 'ordem') if estado.get(campo) %}<input type="hidden" name="{{ campo }}" value="{{ estado[campo] }}">{% endfor %}
+        {% endif %}
         <label>Qual é sua trajetória?
             <select name="coorte">
                 {% for id, (rotulo, anos, ingresso) in cenarios.items() %}
@@ -22,6 +27,7 @@
             </select>
         </label>
         <button class="plan-secundario">Aplicar trajetória</button>
+        {% if oferta_preferida %}<p class="plan-nota">A oferta continua selecionada. Preencha os acertos da trajetória escolhida.</p>{% endif %}
     </form>
 
     <section class="plan-painel" aria-labelledby="titulo-entradas">

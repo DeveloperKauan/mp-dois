@@ -32,7 +32,7 @@
             <div><dt>Chamadas anteriores · ingresso 2026</dt><dd>{% if linhas and not parcial %}<a href="#historico">{{ linhas[-1][0][0] }}ª chamada</a>{% elif linhas %}{{ linhas[-1][0][0] }}ª chamada{% else %}Sem vínculo{% endif %}</dd></div>
             <div><dt>Previsão de aprovação</dt><dd>Sem dados para prever</dd></div>
         </dl>
-        {% if por_chamada %}
+        {% if parcial and por_chamada %}
         <details class="curso-rodadas">
             <summary>Ver convocações do {{ vinculo.semestre }}º semestre de 2026</summary>
             <dl class="curso-chamadas" aria-label="Ocorrências por lista">

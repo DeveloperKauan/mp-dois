@@ -1,0 +1,30 @@
+{% from "pesquisa_macros.html" import persistir %}
+<nav class="caminho-etapas" aria-label="Etapas de Meu caminho">
+    <span class="caminho-nome">Meu caminho</span>
+    <ol>
+        <li>{% if etapa == 'prova' %}<span aria-current="step"><b aria-hidden="true">1</b> Minha prova</span>
+        {% elif volta_prova %}
+        <form class="passagem" method="post" action="{{ url_for('analises.planejar', _anchor='titulo-entradas' if primeira_simulacao else 'resultado') }}">
+            {{ persistir(volta_prova, ()) }}
+            <button class="caminho-passo"><b aria-hidden="true">1</b> Minha prova</button>
+        </form>
+        {% else %}<a href="{{ url_for('analises.planejar', _anchor='titulo-entradas') }}"><b aria-hidden="true">1</b> Minha prova</a>{% endif %}</li>
+        <li>{% if etapa == 'curso' %}<span aria-current="step"><b aria-hidden="true">2</b> Escolher curso</span>
+        {% elif etapa == 'prova' and submetido %}
+        <button form="cenario" class="caminho-passo" formaction="{{ url_for('analises.cursos', _anchor='resultado-ofertas') }}"><b aria-hidden="true">2</b> Escolher curso</button>
+        {% else %}<a href="{{ url_for('analises.cursos', _anchor='busca-cursos') }}"><b aria-hidden="true">2</b> Escolher curso</a>{% endif %}</li>
+        <li>{% if etapa == 'ingresso' %}<span aria-current="step"><b aria-hidden="true">3</b> Acompanhar</span>
+        {% elif oferta_da_etapa or acompanhamento_etapa %}
+        <form class="passagem" method="post" action="{{ url_for('analises.nota_final', _anchor='acompanhamento') }}">
+            {% if acompanhamento_etapa %}{{ persistir(acompanhamento_etapa, ()) }}
+            {% for id in ofertas_etapa %}<input type="hidden" name="oferta" value="{{ id }}">{% endfor %}
+            {% else %}
+            <input type="hidden" name="ingresso" value="2027"><input type="hidden" name="semestre" value="1">
+            <input type="hidden" name="oferta" value="{{ oferta_da_etapa }}">
+            {% endif %}
+            <button class="caminho-passo" name="acao" value="acompanhar"><b aria-hidden="true">3</b> Acompanhar</button>
+        </form>
+        {% elif caminho_futuro %}<span class="caminho-inativo"><b aria-hidden="true">3</b> Após a última prova</span>
+        {% else %}<a href="{{ url_for('analises.nota_final') }}"><b aria-hidden="true">3</b> Acompanhar</a>{% endif %}</li>
+    </ol>
+</nav>

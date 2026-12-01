@@ -95,18 +95,36 @@ def estudar_material(material):
         selecionada = serie_do_simulado() or 3
         erro = posicao = mediana = total = None
         entrada = ""
+        dias = ("", "")
+        placar = dia_erro = None
         if request.method == "POST":
             valor = request.form.get("serie")
             serie_enviada = SERIES.index(valor) + 1 if valor in SERIES else None
             selecionada = serie_enviada or selecionada
-            if serie_enviada and limites[serie_enviada] == 90:
+            usando_dias = any(campo in request.form for campo in ("dia1", "dia2"))
+            if usando_dias:
+                dias = tuple(request.form.get(campo, "").strip()[:16] for campo in ("dia1", "dia2"))
+            if not usando_dias and serie_enviada and limites[serie_enviada] == 90:
                 entrada = request.form.get("acertos", "").strip()
             limite = limites[selecionada]
             if not serie_enviada:
                 erro = "Escolha a série antes de comparar."
+            elif usando_dias:
+                for dia, (valor, maximo) in enumerate(zip(dias, (48, 42)), 1):
+                    if not (valor and len(valor) <= 2 and valor.isascii() and valor.isdigit() and int(valor) <= maximo):
+                        dia_erro = dia
+                        erro = f"Informe um total inteiro de 0 a {maximo} para o {dia}º dia."
+                        break
+                if not erro:
+                    primeiro, segundo = map(int, dias)
+                    erros_dia = (48 - primeiro, 42 - segundo)
+                    placar = dict(total=primeiro + segundo, erros=erros_dia,
+                                  revisar=1 if erros_dia[0] > erros_dia[1] else 2 if erros_dia[1] > erros_dia[0] else None)
+                    if limite == 90:
+                        entrada = str(placar["total"])
             elif entrada and (len(entrada) > 3 or not entrada.isascii() or not entrada.isdigit() or not 0 <= int(entrada) <= limite):
                 erro = f"Informe um número inteiro de 0 a {limite} para esta série."
-            elif selecionada not in referencias:
+            if not erro and selecionada not in referencias:
                 _, hist, acumulada, total, quartis = distribuicao("2025", SERIES[selecionada - 1])
                 mediana = quartis[1] if quartis else None
                 if entrada:
@@ -117,12 +135,15 @@ def estudar_material(material):
             if erro:
                 status = 400
         dados.update(referencias=referencias, serie_provas=selecionada, limites_simulado=limites, simulado_acertos=entrada[:12],
-                     simulado_erro=erro, simulado_posicao=posicao, simulado_mediana=mediana, simulado_total=total)
+                     simulado_erro=erro, simulado_posicao=posicao, simulado_mediana=mediana, simulado_total=total,
+                     simulado_dias=dias, simulado_placar=placar, simulado_dia_erro=dia_erro)
     elif material == "apoio":
+        from edicao import AREA_ESTUDANTE
         from ofertas import catalogo
         codigo = request.args.get("correcao", "")
         dados.update(
             correcao=catalogo().get(codigo) if codigo else None,
+            codigo_correcao=codigo, area_estudante=AREA_ESTUDANTE,
             relatos_disponiveis=current_app.config.get("PROVAO_RELATOS_DISPONIVEIS", False),
         )
     elif material == "edital":

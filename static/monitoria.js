@@ -16,7 +16,7 @@
     document.querySelectorAll('[data-origem-monitoria]').forEach((link) => {
         link.addEventListener('click', () => {
             origem = link.dataset.origemMonitoria;
-            if (!convite) {
+            if (!convite && !link.hasAttribute('data-grupo-monitoria')) {
                 try { sessionStorage.setItem(chave, origem); } catch {}
             }
         });
@@ -30,5 +30,7 @@
         }, {threshold: .35});
         observar.observe(convite);
     }
-    document.querySelector('[data-grupo-monitoria]')?.addEventListener('click', () => registrar('grupo_aberto'));
+    document.querySelectorAll('[data-grupo-monitoria]').forEach((link) => {
+        link.addEventListener('click', () => registrar('grupo_aberto'));
+    });
 })();

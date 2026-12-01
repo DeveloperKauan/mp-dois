@@ -82,6 +82,7 @@ def contexto_da_consulta():
 @analises.route("/ofertas/2026/<codigo>", methods=("GET", "POST"))
 def ficha(codigo):
     from dados_planejamento import pacote_p2
+    from edicao import eventos_ingresso
 
     o = catalogo().get(codigo)
     if o is None:
@@ -134,21 +135,27 @@ def ficha(codigo):
     if estado.get("codigo"):
         acao_estado["codigo_chamada"] = estado["codigo"]
     acao_retorno = url_for("analises.ficha", codigo=codigo, _anchor="meu-resultado", **acao_estado)
+    acao_referencia = url_for("analises.ficha", codigo=codigo, _anchor="referencia-oferta", **{
+        chave: valor for chave, valor in acao_estado.items()
+        if chave not in ("ingresso_filtro", "semestre_filtro", "grupo_filtro", "reserva_filtro")
+    })
     parcial = request.method == "POST" and request.headers.get("X-Meu-Provao") == "retorno"
     por_chamada = {}
     for (chamada, _grupo), quantidade in linhas:
         por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
     vagas_grupo = next((v for v in pacote_p2()["catalogo.json"]["vagas_por_grupo_verificadas"]
                         if v["oferta_id"] == codigo), None)
+    proximos, _ = eventos_ingresso(2027, 1) if not parcial else ((), ())
     pagina = render_template("retorno_curso.html" if parcial else "ficha.html",
                              o=o, codigo=codigo, privado=privado, vinculo=vinculo, faixa_simulada=faixa_simulada,
                              linhas=linhas, por_chamada=por_chamada, vagas_grupo=vagas_grupo,
                              rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,
-                             estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno, parcial=parcial,
+                             estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno, acao_referencia=acao_referencia, parcial=parcial,
                              referencias=referencias_boletim(notas["boletim_relatos"]), cenario=cenario,
                              recorte=recorte, referencia=ref, usar_meta=usar_meta, comparacao_ref=comparacao_ref,
                              modalidades=lote["modalidades"], alternativas=alternativas[:5],
-                             acompanhar=acompanhar, acompanhar_ids=acompanhar_ids)
+                             acompanhar=acompanhar, acompanhar_ids=acompanhar_ids,
+                             proximo_ingresso=proximos[0] if proximos else None)
     if request.method == "POST":
         resposta = make_response(pagina)
         resposta.headers["Cache-Control"] = "private, no-store"
