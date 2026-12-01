@@ -1,6 +1,8 @@
 """Passagens públicas entre as ferramentas, sem login nem envio de notas."""
 from flask import abort, current_app, redirect, render_template, request, url_for
 
+from edicao import AREA_ESTUDANTE, eventos_ingresso
+
 from analises import ANOS, analises, comparacao, distribuicao, itens_comparaveis
 
 SERIES = tuple(f"EM-{n}ª série" for n in (1, 2, 3))
@@ -72,7 +74,10 @@ def guia_legado():
 
 @analises.get("/estudar")
 def jornada():
-    return render_template("jornada.html")
+    datas, meses = eventos_ingresso(2027, 1)
+    return render_template("jornada.html", area_estudante=AREA_ESTUDANTE,
+                           proximo_ingresso=datas[0] if datas else None,
+                           mes_ingresso=meses[0] if not datas and meses else None)
 
 
 @analises.route("/estudar/<material>", methods=["GET", "POST"])
@@ -138,7 +143,6 @@ def estudar_material(material):
                      simulado_erro=erro, simulado_posicao=posicao, simulado_mediana=mediana, simulado_total=total,
                      simulado_dias=dias, simulado_placar=placar, simulado_dia_erro=dia_erro)
     elif material == "apoio":
-        from edicao import AREA_ESTUDANTE
         from ofertas import catalogo
         codigo = request.args.get("correcao", "")
         dados.update(

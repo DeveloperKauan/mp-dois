@@ -1,0 +1,86 @@
+{% macro icone(tipo) -%}
+<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{% if tipo == 'notas' %}<path d="M6 3h9l4 4v14H6z M15 3v5h4 M9 12h7m-7 4h5"/>
+{% elif tipo == 'rotas' %}<path d="M5 4v9a6 6 0 0 0 6 6h8m-5-5 5 5-5 4M5 10h7a5 5 0 0 0 5-5V3m-3 3 3-3 3 3"/>
+{% elif tipo == 'prazos' %}<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/>
+{% else %}<path d="M20 11.5a8 8 0 0 1-8 8H4l2-4a8 8 0 1 1 14-4Z M9.7 9.2a2.3 2.3 0 1 1 3.7 1.8c-1 .7-1.4 1.1-1.4 2m0 3h.01"/>
+{% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro pergunta(titulo, tipo) -%}
+<summary class="mesa-pergunta">{{ icone(tipo) }}<span>{{ titulo }}</span><span class="mesa-mais" aria-hidden="true"></span></summary>
+{%- endmacro %}
+
+{% macro grupos_resumo() -%}
+<dl class="mesa-grupos">
+    <div><dt>A</dt><dd>Escolas estaduais da Seduc-SP.</dd></div>
+    <div><dt>B</dt><dd>Outras redes públicas e concluintes da EJA, conforme o edital.</dd></div>
+    <div><dt>C</dt><dd>Etecs do Centro Paula Souza.</dd></div>
+</dl>
+{%- endmacro %}
+
+<section class="mesa-orientacao" aria-labelledby="titulo-orientacao">
+    <header class="mesa-orientacao-intro">
+        <h2 id="titulo-orientacao">Tira-dúvidas</h2>
+        <p>Encontre a resposta aqui, sem sair do estudo.</p>
+    </header>
+
+    <div class="mesa-cadernos">
+        <details name="duvidas-estudar" id="edital">
+            {{ pergunta("Qual é o grupo da minha escola?", "notas") }}
+            <div class="mesa-resposta">
+                <p>Na edição de 2026, para ingresso em 2027:</p>
+                {{ grupos_resumo() }}
+                <p>O grupo de inscrição não é a reserva de vagas.</p>
+                <a class="mesa-acao" href="{{ url_for('analises.estudar_material', material='edital', _anchor='grupos') }}">Conferir meu grupo e as exceções</a>
+            </div>
+        </details>
+        <details name="duvidas-estudar" id="vestibulares">
+            {{ pergunta("Preciso me inscrever em cada prova?", "rotas") }}
+            <div class="mesa-resposta">
+                <p><strong>Cada seleção tem seu próprio processo.</strong> Fazer uma prova não inscreve você nas outras.</p>
+                <dl class="mesa-diferencas">
+                    <div><dt>Provão</dt><dd>Para estudantes da rede pública. O processo depende da sua rede e trajetória escolar.</dd></div>
+                    <div><dt>Fuvest</dt><dd>O vestibular da USP tem inscrição e prova próprias.</dd></div>
+                    <div><dt>Enem</dt><dd>Fazer a prova não inscreve você no Sisu nem no ENEM-USP.</dd></div>
+                </dl>
+                <a class="mesa-acao" href="{{ url_for('analises.estudar_material', material='vestibulares') }}">Comparar os caminhos</a>
+            </div>
+        </details>
+        <details name="duvidas-estudar" id="leituras">
+            {{ pergunta("Já escolhi o curso. E agora?", "prazos") }}
+            <div class="mesa-resposta">
+                <p>Confira a próxima data e a lista oficial. Se for convocado, siga o prazo e as instruções de matrícula da instituição. Chamadas antigas não valem como convocação.</p>
+                <div class="mesa-prazo">
+                    <span>Ingresso 2027 · 1º semestre</span>
+                    {% if proximo_ingresso %}
+                    <strong>{{ proximo_ingresso.titulo }}</strong>
+                    <p><time datetime="{{ proximo_ingresso.inicio.isoformat() }}">{{ proximo_ingresso.data_inicial }}</time>{% if proximo_ingresso.fim %} a <time datetime="{{ proximo_ingresso.fim.isoformat() }}">{{ proximo_ingresso.data_final }}</time>{% endif %} · previsto no edital</p>
+                    {% elif mes_ingresso %}
+                    <strong>{{ mes_ingresso.data_falada }}</strong>
+                    <p>{{ mes_ingresso.texto }} Sem dia definido no edital.</p>
+                    {% else %}
+                    <p>Sem próxima data confirmada aqui. Consulte a Vunesp.</p>
+                    {% endif %}
+                </div>
+                <a class="mesa-acao" href="{{ url_for('analises.nota_final', _anchor='titulo-datas') }}">Ver chamadas e datas</a>
+                <a class="mesa-secundaria" href="{{ url_for('analises.estudar_material', material='leituras') }}">Como ler vagas e chamadas</a>
+            </div>
+        </details>
+        <details name="duvidas-estudar" id="apoio">
+            {{ pergunta("Quem pode me ajudar?", "apoio") }}
+            <div class="mesa-resposta">
+                <p><strong>Dúvida de estudo:</strong> diga à equipe de que prova e questão você precisa de ajuda.</p>
+                {% if config.MONITORIA_WHATSAPP_URL %}
+                <a class="mesa-acao" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer" data-grupo-monitoria data-origem-monitoria="estudar">Entrar no grupo de estudo <span aria-hidden="true">↗</span></a>
+                {% else %}
+                <a class="mesa-acao" href="{{ url_for('analises.estudar_material', material='apoio') }}">Ver canais do Meu Provão</a>
+                {% endif %}
+                <p><strong>Nota, inscrição ou recurso:</strong> confira na Vunesp.</p>
+                <a class="mesa-secundaria" href="{{ area_estudante }}">Abrir a Área do Estudante <span aria-hidden="true">↗</span></a>
+                {% if config.MONITORIA_WHATSAPP_URL %}<a class="mesa-secundaria" href="{{ url_for('analises.estudar_material', material='apoio') }}">Outros canais de ajuda</a>{% endif %}
+            </div>
+        </details>
+    </div>
+</section>

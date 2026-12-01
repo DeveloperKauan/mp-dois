@@ -17,6 +17,29 @@ def verificar(browser, base, largura, js):
     p.goto(base)
     p.get_by_role("navigation", name="Ferramentas do estudante").get_by_role("link", name="Estudar").click()
     expect(p.get_by_role("heading", name="Estudar para o Provão", exact=True)).to_be_visible()
+    duvidas = p.get_by_role("region", name="Tira-dúvidas")
+    expect(duvidas.locator("summary")).to_have_count(4)
+    expect(duvidas.get_by_text("Escolas estaduais da Seduc-SP.")).to_be_hidden()
+    duvidas.get_by_text("Qual é o grupo da minha escola?").click()
+    expect(duvidas.get_by_text("Escolas estaduais da Seduc-SP.")).to_be_visible()
+    grupos = duvidas.get_by_role("link", name="Conferir meu grupo e as exceções")
+    expect(grupos).to_have_attribute("href", "/estudar/edital#grupos")
+    grupos.click()
+    expect(p.locator("#grupos")).to_be_in_viewport()
+    p.go_back()
+    duvidas.get_by_text("Preciso me inscrever em cada prova?").click()
+    expect(duvidas.get_by_text("Fazer a prova não inscreve você no Sisu nem no ENEM-USP.")).to_be_visible()
+    expect(duvidas.get_by_text("Escolas estaduais da Seduc-SP.")).to_be_hidden()
+    duvidas.get_by_text("Quem pode me ajudar?").click()
+    expect(duvidas.get_by_role("link", name="Abrir a Área do Estudante")).to_have_attribute(
+        "href", "https://provaopaulistaseriado.vunesp.com.br/aluno"
+    )
+    duvidas.get_by_text("Já escolhi o curso. E agora?").click()
+    expect(duvidas.get_by_text("Ingresso 2027 · 1º semestre")).to_be_visible()
+    duvidas.get_by_role("link", name="Ver chamadas e datas").click()
+    assert urlsplit(p.url).fragment == "titulo-datas"
+    expect(p.locator("#titulo-datas")).to_be_in_viewport()
+    p.go_back()
     p.locator("label[for=mesa-serie-2]").click()
     p.get_by_role("link", name="Ver os dois dias e os gabaritos").click()
     assert urlsplit(p.url).query == "serie=2"
@@ -47,7 +70,12 @@ def verificar(browser, base, largura, js):
         r = p.goto(base + "/estudar/" + slug)
         assert r.ok, slug
         expect(p.locator("main h1")).to_have_count(1)
-        expect(p.get_by_role("navigation", name="Materiais de estudo").locator("[aria-current]")).to_be_visible()
+        nav = p.get_by_role("navigation", name="Materiais de estudo")
+        expect(nav.get_by_role("heading", name="O que você quer fazer agora?")).to_be_visible()
+        expect(nav.locator(".mesa-proximo a")).to_have_count(2)
+        expect(nav.locator("[aria-current]")).to_be_hidden()
+        nav.locator("summary").click()
+        expect(nav.locator("[aria-current]")).to_be_visible()
         assert p.evaluate("document.documentElement.scrollWidth") == largura, (slug, largura)
         if largura >= 1280:
             miolo = p.locator(".mesa-material-conteudo").bounding_box()
