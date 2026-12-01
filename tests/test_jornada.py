@@ -59,7 +59,7 @@ class JornadaTest(unittest.TestCase):
     def test_guia_e_ligacoes(self):
         guia = self.client.get("/estudar")
         self.assertIn('href="/estudar/provas?serie=2#simulado-resultado-2"', guia.text)
-        for rota in ("/estudar/redacao", "/estudar/edital",
+        for rota in ("/estudar/redacao", "/estudar/edital#grupos", "/nota-final#titulo-datas",
                      "/estudar/vestibulares", "/estudar/leituras", "/estudar/apoio"):
             self.assertIn(f'="{rota}"', guia.text)
         self.assertIn('id="guias-de-estudo"', guia.text)
@@ -74,6 +74,24 @@ class JornadaTest(unittest.TestCase):
             r = self.client.get(rota, follow_redirects=True)
             self.assertEqual(r.status_code, 200, rota)
             self.assertIn("mp-rodape", r.text, rota)
+
+    def test_tira_duvidas_reusa_cronograma_e_nao_inventa_data(self):
+        from datetime import date
+        from edicao import AREA_ESTUDANTE, Evento
+
+        evento = Evento("resultado-vunesp", date(2027, 1, 17), "Resultado de teste",
+                        "", None, 2027, None, None, AREA_ESTUDANTE)
+        with patch("jornada.eventos_ingresso", return_value=([evento], [])) as agenda:
+            resposta = self.client.get("/estudar")
+            agenda.assert_called_once_with(2027, 1)
+            self.assertIn("Ingresso 2027 · 1º semestre", resposta.text)
+            self.assertIn("Resultado de teste", resposta.text)
+            self.assertIn('datetime="2027-01-17"', resposta.text)
+            self.assertIn(AREA_ESTUDANTE, resposta.text)
+        with patch("jornada.eventos_ingresso", return_value=([], [])):
+            resposta = self.client.get("/estudar")
+            self.assertIn("Sem próxima data confirmada aqui", resposta.text)
+            self.assertNotIn("<time ", resposta.text)
 
     def test_galeria_so_pede_campos_publicos_exibidos(self):
         banco = MagicMock()

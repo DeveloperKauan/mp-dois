@@ -29,9 +29,13 @@
                 <div class="mesa-dias">
                     {% for numero, cod1, cad1, cod2, cad2 in cadernos.series %}
                     <div class="mesa-dia-{{ numero }}">
-                        <a class="botao" href="{{ cadernos.arquivo(numero,cod1,cad1) }}" type="application/pdf" aria-label="Abrir caderno do 1º dia (PDF), {{ numero }}ª série">Treinar 1º dia <small>PDF</small></a>
-                        <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='provas', serie=numero) }}">Ver os dois dias e os gabaritos</a>
-                        <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='provas', serie=numero, _anchor='simulado-resultado-' ~ numero) }}">Já fiz: corrigir meu simulado</a>
+                        <div class="mesa-treinar">
+                            <a class="botao" href="{{ cadernos.arquivo(numero,cod1,cad1) }}" type="application/pdf" aria-label="Abrir caderno do 1º dia (PDF), {{ numero }}ª série">Treinar 1º dia <small>PDF</small></a>
+                            <a class="mesa-secundaria" href="{{ url_for('analises.estudar_material', material='provas', serie=numero) }}">Ver os dois dias e os gabaritos</a>
+                        </div>
+                        <div class="mesa-jafez">
+                            <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='provas', serie=numero, _anchor='simulado-resultado-' ~ numero) }}">Já fiz: corrigir meu simulado <span aria-hidden="true">→</span></a>
+                        </div>
                     </div>
                     {% endfor %}
                 </div>
@@ -49,36 +53,6 @@
         </section>
     </div>
 
-    <section class="mesa-orientacao" aria-labelledby="titulo-orientacao">
-        <div class="mesa-orientacao-intro">
-            <h2 id="titulo-orientacao">Quando surgir uma dúvida</h2>
-            <p>As regras e os guias ficam à mão, sem interromper seu treino.</p>
-        </div>
-        <div class="mesa-cadernos">
-            <article id="edital">
-                <span id="edicao-2026" class="mesa-ancora" aria-hidden="true"></span>
-                <span id="edicao-2025" class="mesa-ancora" aria-hidden="true"></span>
-                <h3>Edital e regras</h3>
-                <p>A prova de 2026 é para ingresso em 2027. Grupo de inscrição e reserva de vagas são coisas diferentes.</p>
-                <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='edital') }}">Entender grupos e pesos <span aria-hidden="true">→</span></a>
-            </article>
-            <article id="vestibulares">
-                {% for slug in ('provao', 'fuvest', 'enem') %}<span id="panel-{{ slug }}" class="mesa-ancora" aria-hidden="true"></span>{% endfor %}
-                <h3>Provão, Fuvest ou Enem?</h3>
-                <p>Uma nota não inscreve você automaticamente em outra seleção. Veja o que cada caminho exige.</p>
-                <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='vestibulares') }}">Comparar as três provas <span aria-hidden="true">→</span></a>
-            </article>
-            <article id="leituras">
-                <h3>Escolhas e chamadas</h3>
-                <p>Escolheu os cursos? Acompanhe a lista oficial e guarde o prazo de matrícula. Uma lista antiga serve só como referência.</p>
-                <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='leituras') }}">Ver o que fazer depois <span aria-hidden="true">→</span></a>
-            </article>
-            <article id="apoio">
-                <h3>Onde tirar dúvidas</h3>
-                <p>Nota, inscrição e recurso são assuntos do portal oficial. A monitoria do Meu Provão ajuda no estudo.</p>
-                <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='apoio') }}">Encontrar ajuda <span aria-hidden="true">→</span></a>
-            </article>
-        </div>
-    </section>
+    {% include "mesa_orientacao.html" %}
 </main>
 {% endblock %}

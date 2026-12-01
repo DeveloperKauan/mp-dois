@@ -17,14 +17,30 @@
             {% include item[3] %}
         </div>
         <nav class="mesa-material-indice" aria-label="Materiais de estudo">
-            <h2>Na mesa de estudos</h2>
-            {% for chave, recurso in materiais.items() %}
-            {% if chave == material %}
-            <span class="mesa-indice-atual" aria-current="page">{{ recurso[1] }}</span>
-            {% else %}
-            <a href="{{ url_for('analises.estudar_material', material=chave) }}">{{ recurso[1] }}</a>
-            {% endif %}
-            {% endfor %}
+            <div class="mesa-proximo">
+                <h2>O que você quer fazer agora?</h2>
+                {% set passos = {
+                    'provas': (('redacao', 'Praticar a redação'), ('apoio', 'Pedir ajuda numa questão')),
+                    'redacao': (('provas', 'Fazer um simulado'), ('apoio', 'Tirar uma dúvida')),
+                    'edital': (('provas', 'Treinar com a prova'), ('leituras', 'Entender vagas e chamadas')),
+                    'vestibulares': (('provas', 'Treinar para o Provão'), ('edital', 'Conferir regras do Provão')),
+                    'leituras': (('cursos', 'Buscar meu curso'), ('edital', 'Conferir as regras do edital')),
+                    'apoio': (('provas', 'Treinar com uma prova'), ('redacao', 'Revisar minha redação')),
+                } %}
+                {% for chave, rotulo in passos[material] %}
+                <a class="{{ 'mesa-acao' if loop.first else 'mesa-secundaria' }}" href="{{ url_for('analises.cursos') if chave == 'cursos' else url_for('analises.estudar_material', material=chave) }}">{{ rotulo }}</a>
+                {% endfor %}
+            </div>
+            <details>
+                <summary>Todos os materiais de estudo</summary>
+                {% for chave, recurso in materiais.items() %}
+                {% if chave == material %}
+                <span class="mesa-indice-atual" aria-current="page">{{ recurso[1] }}</span>
+                {% else %}
+                <a href="{{ url_for('analises.estudar_material', material=chave) }}">{{ recurso[1] }}</a>
+                {% endif %}
+                {% endfor %}
+            </details>
         </nav>
     </div>
 </main>
