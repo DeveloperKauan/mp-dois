@@ -247,3 +247,4 @@ body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(
 @media(prefers-reduced-motion:no-preference) {
   .caminho-etapas :is(a,button) { transition:background-color .15s ease; }
 }
+.research .caminho-etapas form.passagem { display:block; width:100%; min-width:0; }
