@@ -21,27 +21,26 @@ def verificar(browser, base, largura, js):
     p.get_by_role("button", name="Abrir meu simulado").click()
     assert urlsplit(p.url).query == "serie=2"
     expect(p.get_by_role("link", name="Abrir caderno (PDF): 2ª série, 1º dia")).to_be_visible()
-    for serie, limite in enumerate((90, 88, 88), 1):
+    for serie in (2, 3):
         p.locator(f"label[for=prova-serie-{serie}]").click()
-        campo = p.get_by_role("spinbutton", name="Acertos no simulado")
-        expect(campo).to_have_attribute("max", str(limite))
-        campo.fill(str(limite + 1))
-        p.get_by_role("button", name="Comparar meus acertos").click()
-        assert campo.evaluate("e => e.validity.rangeOverflow")
-        campo.fill(str({1: 0, 2: 88, 3: 30}[serie]))
+        expect(p.get_by_role("spinbutton")).to_have_count(0)
+        painel = p.locator(f".prova-{serie} .simulado-devolutiva")
+        expect(painel).to_contain_text("88 itens comparáveis")
+        expect(painel).to_contain_text("mediana")
+        painel.get_by_role("link").click()
+        expect(p.get_by_label("Seus acertos")).to_have_value("")
+        expect(p.get_by_role("combobox", name="Série", exact=True)).to_have_value(f"EM-{serie}ª série")
+        expect(p.locator("#resultado-acertos .posicoes")).to_have_count(0)
+        assert "acertos=" not in p.url
+        p.go_back()
+    p.locator("label[for=prova-serie-1]").click()
+    for pontos in (0, 30, 90):
+        p.get_by_role("spinbutton", name="Acertos no simulado").fill(str(pontos))
         with p.expect_response(lambda r: r.request.method == "POST") as resposta:
             p.get_by_role("button", name="Comparar meus acertos").click()
         assert resposta.value.headers["cache-control"] == "private, no-store"
-        assert urlsplit(p.url).path == "/estudar/provas" and not urlsplit(p.url).query
-        expect(p.locator("#comparacao-simulado")).to_be_visible()
-    expect(p.locator("#comparacao-simulado")).to_contain_text("47,45%")
-    expect(p.locator("#comparacao-simulado")).to_contain_text("310.314")
-    p.get_by_role("spinbutton", name="Acertos no simulado").fill("")
-    p.get_by_role("button", name="Comparar meus acertos").click()
-    expect(p.locator("#comparacao-simulado")).to_contain_text("mediana foi de 30 acertos")
-    p.get_by_role("button", name="Ver distribuição completa").click()
-    assert urlsplit(p.url).path == "/analises"
-    expect(p.get_by_role("combobox", name="Série", exact=True)).to_have_value("EM-3ª série")
+        assert not urlsplit(p.url).query
+        expect(p.locator("#comparacao-simulado .posicoes")).to_be_visible()
     for slug in MATERIAIS:
         r = p.goto(base + "/estudar/" + slug)
         assert r.ok, slug

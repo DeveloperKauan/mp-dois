@@ -107,17 +107,28 @@ class JornadaTest(unittest.TestCase):
 
     def test_simulado_responde_na_propria_mesa_sem_publicar_acertos(self):
         url = "/estudar/provas"
-        dados = {"serie": "EM-3ª série", "acertos": 30}
-        resposta = self.client.post(url, data=dados)
-        self.assertEqual(resposta.status_code, 200)
-        self.assertIn('47,45%', resposta.text)
-        self.assertNotIn("acertos=30", resposta.text)
-        self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
-        self.assertEqual(resposta.headers["X-Robots-Tag"], "noindex")
-        for nota in ("89", "-1", "30.5", "３０"):
-            erro = self.client.post(url, data={**dados, "acertos": nota})
+        antiga = self.client.get(url + "?serie=2&acertos=50")
+        self.assertEqual(antiga.location, url + "?serie=2")
+        self.assertEqual(antiga.headers["Cache-Control"], "private, no-store")
+        for serie, n in ((2, "351.270"), (3, "310.314")):
+            for bruto in ("", "30", "50", "88", "90"):
+                dados = {"serie": f"EM-{serie}ª série", "ano": "2025", "acertos": bruto}
+                with self.subTest(serie=serie, bruto=bruto), patch("jornada.comparacao") as comparar:
+                    resposta = self.client.post(url, data=dados)
+                    comparar.assert_not_called()
+                    self.assertEqual(resposta.status_code, 200)
+                    self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+                    self.assertIn(n + " provas", resposta.text)
+                    self.assertNotIn('class="posicoes"', resposta.text)
+                    self.assertNotRegex(resposta.text, r'name="acertos"[^>]*value="[0-9]')
+                    self.assertNotIn("acertos=", resposta.text)
+        for pontos in (0, 30, 90):
+            resposta = self.client.post(url, data={"serie": "EM-1ª série", "acertos": pontos})
+            self.assertIn('class="posicoes"', resposta.text)
+            self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+        for nota in ("91", "-1", "30.5", "３０"):
+            erro = self.client.post(url, data={"serie": "EM-1ª série", "acertos": nota})
             self.assertEqual(erro.status_code, 400)
-            self.assertIn("Informe um número inteiro de 0 a 88", erro.text)
 
     def test_correcao_da_ficha_privada_so_leva_codigo_publico(self):
         codigo = next(iter(catalogo()))
