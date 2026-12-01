@@ -67,7 +67,10 @@ def configurar_seo(app, dominio, indexavel=True):
         ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
         raiz = ET.Element("urlset", xmlns=ns)
         if indexavel:
+            from jornada import MATERIAIS_ESTUDO
+
             urls = [url_publica(ep) for ep in PUBLICAS]
+            urls.extend(url_publica("analises.estudar_material", material=m) for m in MATERIAIS_ESTUDO)
             urls.extend(url_publica("analises.ficha", codigo=codigo) for codigo in sorted(catalogo()))
             for url in urls:
                 ET.SubElement(ET.SubElement(raiz, "url"), "loc").text = url

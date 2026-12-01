@@ -1,26 +1,22 @@
-<header class="research-hero estudo-abertura">
-        <h2 id="guia-titulo-edital">Edital do Provão Paulista</h2>
-        <p class="abertura">Escolha pelo ano em que você fez a prova, não pelo ano de entrada na faculdade.</p>
-    </header>
-    <section class="edital-documentos" aria-labelledby="edicao-2026">
-        <h3 id="edicao-2026">Prova de 2026: ingresso em 2027</h3>
-        <p>Abra o edital junto com a retificação, que atualiza os anexos de vagas. Os grupos estão nas seções 4 e 5; a composição da prova, os pesos e os critérios da redação estão nos anexos IV, V e VI.</p>
-        <ul class="estudo-documentos">
-            <li><a href="{{ edital_provao }}" type="application/pdf">Edital de 2026 (PDF)</a></li>
-            <li><a href="{{ retificacao_provao }}" type="application/pdf">Retificação do edital de 2026 (PDF)</a></li>
-            <li><a href="https://www.vunesp.com.br/SEED2602">Todos os documentos de 2026 na Vunesp</a></li>
-        </ul>
-        <nav class="mp-indice" aria-label="Consultar uma regra">
-            <a href="{{ edital_provao }}#page=8">Grupos e reservas (PDF)</a>
-            <a href="{{ url_for('analises.calculadora', _anchor='regras') }}">Pesos e mínimo de acertos</a>
-            <a href="{{ url_for('analises.cursos') }}">Vagas por curso</a>
-        </nav>
-        <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver o calendário em texto</a></p>
-    </section>
-    <section class="edital-documentos" aria-labelledby="edicao-2025">
-        <h3 id="edicao-2025">Prova de 2025: ingresso em 2026</h3>
-        <ul class="estudo-documentos">
-            <li><a href="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}" type="application/pdf">Arquivo do edital de 2025 (PDF, 9,6 MB)</a></li>
-            <li><a href="https://www.vunesp.com.br/SEED2503">Todos os documentos de 2025 na Vunesp</a></li>
-        </ul>
-    </section>
+<div class="orienta orienta-edital">
+  <header class="or-abre"><h2 id="guia-titulo-edital">O que entra na sua nota?</h2><p>Comece pela edição da prova. As regras abaixo são de quem conclui o seriado em 2026, para entrar na faculdade em 2027.</p></header>
+  <section class="or-folha or-pesos" aria-labelledby="edicao-2026">
+    <h3 id="edicao-2026">Prova de 2026: ingresso em 2027</h3>
+    <p>Para quem termina o ensino médio regular de três anos em 2026, a nota usa as três etapas. A redação tem um peso próprio.</p>
+    {% if pesos_edital %}
+      <dl class="or-regua" aria-label="Pesos do ensino médio regular">{% for nome, peso in pesos_edital.regular %}
+        <div><dt>{{ nome }}</dt><dd><span class="or-trilho" aria-hidden="true"><i style="--peso:{{ peso }}%"></i></span><b>{{ peso }}%</b></dd></div>
+      {% endfor %}</dl>
+      <details><summary>E se eu concluí a EJA?</summary><p>No regime exclusivo da EJA, {% for nome, peso in pesos_edital.eja %}{{ 'a parte objetiva' if loop.first else 'a redação' }} vale <strong>{{ peso }}%</strong>{{ ' e ' if not loop.last else '.' }}{% endfor %} Quem começou no ensino regular não muda automaticamente de regime.</p></details>
+    {% endif %}
+    <p>Os pesos são aplicados às pontuações, não diretamente à sua contagem de acertos. As áreas do Seriado III também têm pesos diferentes conforme o curso.</p>
+    <a class="or-acao" href="{{ url_for('analises.calculadora', _anchor='regras') }}">Conferir as regras para meu curso <span aria-hidden="true">→</span></a>
+  </section>
+  <section class="or-respostas" aria-labelledby="or-regras"><h3 id="or-regras">Antes de escolher uma vaga</h3>
+    <details><summary>Minha escola entra em qual grupo?</summary><p>Rede estadual da Seduc-SP: grupo A. Etec do Centro Paula Souza: grupo C. O grupo B reúne outras redes públicas e concluintes da EJA, nas condições do edital. Grupo de inscrição e reserva PPI não são a mesma coisa.</p><a href="{{ edital_provao }}#page=8">Ler grupos e reservas no edital (PDF)</a></details>
+    <details><summary>O mínimo de acertos é a nota de corte?</summary><p>Não. A USP, a Unesp e a Unicamp exigem pelo menos 22 acertos no Seriado III. O edital não fixa esse piso para Fatecs e Univesp. Cumprir o mínimo não garante convocação.</p></details>
+    <details><summary>Onde confiro vagas e datas?</summary><p>A retificação de 2026 atualiza os anexos de vagas. Confira instituição, campus e turno na <a href="{{ url_for('analises.cursos') }}">ficha do curso</a>. Use o <a href="{{ url_for('analises.edicao_atual') }}">calendário da edição</a> para acompanhar as datas.</p></details>
+  </section>
+  <aside class="or-fontes"><h3>Texto oficial</h3><p><a href="{{ edital_provao }}" type="application/pdf">Edital de 2026 (PDF)</a> e <a href="{{ retificacao_provao }}" type="application/pdf">retificação das vagas (PDF)</a>. Os anexos IV, V e VI detalham a prova, os pesos e a redação. Outros comunicados ficam na <a href="https://www.vunesp.com.br/SEED2602">página da Vunesp</a>.</p></aside>
+  <details id="edicao-2025" class="or-arquivo"><summary>Arquivo: prova de 2025, ingresso em 2026</summary><p>Se você está pesquisando aquela edição, use o <a href="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}" type="application/pdf">edital de 2025 (PDF, 9,6 MB)</a> e os <a href="https://www.vunesp.com.br/SEED2503">documentos de 2025 na Vunesp</a>.</p></details>
+</div>

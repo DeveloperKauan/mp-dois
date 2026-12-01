@@ -63,7 +63,7 @@
                 <article>
                     <h2>Quero estudar</h2>
                     <p>Comece pela sua série. Abra provas, gabaritos e materiais de redação.</p>
-                    <a href="{{ url_for('analises.jornada', _anchor='guias-de-estudo') }}">Abrir provas da minha série <span aria-hidden="true">→</span></a>
+                    <a href="{{ url_for('analises.estudar_material', material='provas') }}">Abrir provas da minha série <span aria-hidden="true">→</span></a>
                 </article>
                 <article>
                     <h2>Já tenho minha nota final</h2>
@@ -111,11 +111,11 @@
             <section aria-labelledby="titulo-materiais">
                 <h2 id="titulo-materiais">Materiais para o próximo passo</h2>
                 <nav class="lp-links" aria-label="Materiais e comunidade">
-                    <a href="{{ url_for('vestibulares_page', _anchor='vestibulares') }}">Vestibulares</a>
-                    <a href="{{ url_for('redacoes_page', _anchor='redacao') }}">Redações</a>
-                    <a href="{{ url_for('blog_page', _anchor='leituras') }}">Blog e leituras</a>
-                    <a href="{{ url_for('visualizador_pdf_page', _anchor='edital') }}">Editais</a>
-                    <a href="{{ url_for('links_page', _anchor='apoio') }}">Links úteis</a>
+                    <a href="{{ url_for('analises.estudar_material', material='vestibulares') }}">Vestibulares</a>
+                    <a href="{{ url_for('analises.estudar_material', material='redacao') }}">Redações</a>
+                    <a href="{{ url_for('analises.estudar_material', material='leituras') }}">Blog e leituras</a>
+                    <a href="{{ url_for('analises.estudar_material', material='edital') }}">Editais</a>
+                    <a href="{{ url_for('analises.estudar_material', material='apoio') }}">Links úteis</a>
                     <a href="{{ url_for('formulario_page') }}">Enviar nota</a>
                     <a href="{{ url_for('analises.painel') }}">Comparar acertos por série</a>
                 </nav>

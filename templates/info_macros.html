@@ -5,6 +5,6 @@
 </details>
 {%- endmacro %}
 {% macro grupo_info() -%}
-    {% set texto %}<b>A:</b> rede estadual paulista. <b>B:</b> outras redes públicas elegíveis e EJA. <b>C:</b> Etecs do Centro Paula Souza. <a href="{{ url_for('analises.jornada', _anchor='panel-provao') }}">Ver as regras completas</a>.{% endset %}
+    {% set texto %}<b>A:</b> rede estadual paulista. <b>B:</b> outras redes públicas elegíveis e EJA. <b>C:</b> Etecs do Centro Paula Souza. <a href="{{ url_for('analises.estudar_material', material='edital', _anchor='grupos') }}">Ver as regras completas</a>.{% endset %}
     {{ info('O que são os grupos A, B e C?', texto) }}
 {%- endmacro %}

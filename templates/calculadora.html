@@ -4,6 +4,7 @@
 {% from "info_macros.html" import info %}
 {% block titulo %}Calculadora do Provão{% endblock %}
 {% block descricao %}Entenda os pesos do Provão Paulista 2026 e por que acertos não são nota oficial. Consulte cenários históricos sem promessa de aprovação.{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='consulta-desktop.css') }}" media="(min-width: 64rem)">{% endblock %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main calculadora-pagina">
 <p class="fontes"><a href="{{ url_for('analises.planejar') }}">Planejar minha próxima etapa</a></p>
@@ -12,12 +13,13 @@
     <a href="{{ url_for('analises.calculadora', modo=id) }}" {% if modo==id %}aria-current="page"{% endif %}>{{ nome }}</a>
 {% endfor %}
 </nav>
-<section>
+<section class="consulta-calculo">
 {% if modo == 'oficial' %}
-<header class="calculadora-capa folha-caderno">{{ colagem_tema("conta") }}<h1>Entenda sua nota de 2026</h1></header>
+<div class="calculo-entrada"><header class="calculadora-capa folha-caderno">{{ colagem_tema("conta") }}<h1>Entenda sua nota de 2026</h1></header>
 <p class="abertura">Somar os acertos não dá a nota oficial. A Vunesp padroniza as pontuações e a terceira prova tem pesos diferentes conforme o curso.</p>
 <p><a class="botao" href="{{ portal }}">Acompanhar minha nota na Vunesp</a></p>
 <p>Só tem o total de acertos? <a href="{{ url_for('analises.painel', ano=contexto_prova().get('ano'), serie=contexto_prova().get('serie')) }}">Veja as comparações de 2023 a 2025</a>. Ainda não temos essa distribuição para a prova de 2026.</p>
+</div><div class="calculo-trabalho">
 <section class="regras-nota" id="regras">
   <h2>Veja quais regras se aplicam a você</h2>
   <form method="post" action="{{ url_for('analises.calculadora') }}#resposta-regras">
@@ -71,13 +73,14 @@
 </div></section>
 <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver datas da edição 2026</a><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a><a href="{{ edital }}#page=22">Ler a seção 13 e o Anexo V do edital</a></p>
 {% else %}
-<header class="calculadora-capa folha-caderno">{{ colagem_tema("conta") }}<h1>{{ 'Simule sua nota de 2025' if modo=='final' else 'Como pode ser a próxima prova?' }}</h1></header>
+<div class="calculo-entrada"><header class="calculadora-capa folha-caderno">{{ colagem_tema("conta") }}<h1>{{ 'Simule sua nota de 2025' if modo=='final' else 'Como pode ser a próxima prova?' }}</h1></header>
 {% if modo=='final' %}
 <p class="abertura">Para quem fez a prova de 2025, para ingresso em 2026. O resultado é uma estimativa do Meu Provão, não a nota oficial. Ela não vale para a prova de 2026.</p>
 <p><a href="#relatos">Quero só ver as notas que foram relatadas</a></p>
 {% else %}
 <p class="abertura">Veja como alunos com acertos parecidos foram no ano seguinte. Use a faixa como referência para estudar, sem tratar o número como meta ou garantia.</p>
 {% endif %}
+</div><div class="calculo-trabalho">
 <form id="simular-nota" method="post" action="{{ url_for('analises.calculadora') }}#resultado">
 {% if oferta_origem %}<input type="hidden" name="oferta_preferida" value="{{ oferta_origem }}">{% endif %}
 <input type="hidden" name="modo" value="{{ modo }}"><input type="hidden" name="calcular" value="1">
@@ -120,7 +123,7 @@
 {% endif %}
 </div>
 {% endif %}
-</section>
+</div></section>
 {% if modo=='final' %}
 <section id="relatos" class="notas-relatadas">
   <h2>Notas que os aprovados relataram</h2>

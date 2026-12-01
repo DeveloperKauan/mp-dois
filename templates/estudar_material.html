@@ -1,0 +1,31 @@
+{% extends "base_pesquisa.html" %}
+{% block titulo %}{{ item[1] }} para o Provão Paulista{% endblock %}
+{% block descricao %}{{ item[2] }}{% endblock %}
+{% block canonica %}{{ url_publica('analises.estudar_material', material=material) }}{% endblock %}
+{% block dados_estruturados %}
+<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename=item[4]) }}">
+{% endblock %}
+{% block painel %}
+<main tabindex="-1" id="conteudo" class="research-main estudo guia mesa-material mesa-material--{{ material }}">
+    <header class="mesa-material-cabeca">
+        <a class="mesa-link" href="{{ url_for('analises.jornada') }}"><span aria-hidden="true">←</span> Estudar</a>
+        <h1>{{ item[1] }}</h1>
+    </header>
+    <div class="mesa-material-miolo">
+        <div class="mesa-material-conteudo" id="{{ item[0] }}">
+            {% include item[3] %}
+        </div>
+        <nav class="mesa-material-indice" aria-label="Materiais de estudo">
+            <h2>Na mesa de estudos</h2>
+            {% for chave, recurso in materiais.items() %}
+            {% if chave == material %}
+            <span class="mesa-indice-atual" aria-current="page">{{ recurso[1] }}</span>
+            {% else %}
+            <a href="{{ url_for('analises.estudar_material', material=chave) }}">{{ recurso[1] }}</a>
+            {% endif %}
+            {% endfor %}
+        </nav>
+    </div>
+</main>
+{% endblock %}

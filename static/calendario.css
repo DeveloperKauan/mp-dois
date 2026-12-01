@@ -98,3 +98,11 @@
   .pagina-calendario .cal-marcado { border:1px solid LinkText; }
   .pagina-calendario .cal-colagem { display:none; }
 }
+
+@media (min-width: 65rem) {
+  .pagina-calendario .cal-corpo { width: min(100% - 4rem, 69rem); }
+  .pagina-calendario .cal-resumo { display: grid; grid-template-columns: minmax(13rem,.72fr) minmax(0,1.85fr); gap:1rem; align-items: stretch; margin-block-end:1.15rem; }
+  .pagina-calendario .cal-resumo > :is(.mp-proxima-data,.cal-destaques) { margin:0; }
+  .pagina-calendario .cal-resumo > .cal-destaques:only-child { grid-column:1/-1; }
+  .pagina-calendario .cal-destaques a { justify-content:center; }
+}

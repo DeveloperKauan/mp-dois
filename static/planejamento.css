@@ -72,3 +72,31 @@
 .plan-dupla { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.45rem; }
 .plan-dupla small { display:block; color:#694f42; font-weight:650; }
 .plan-dupla b { align-self:end; padding-bottom:.2rem; }
+
+/* Ingresso: ver a próxima ação antes de preencher qualquer campo. */
+.plan-agora{display:grid;gap:.85rem 1.4rem;border-left:.28rem solid var(--mp-link,#971e22);background:#fff7ef}
+.plan-agora h2,.plan-agora p{margin:.25rem 0}
+.plan-recorte{font-size:.86rem;font-weight:750;color:#662826}
+.plan-agora time{font-variant-numeric:tabular-nums;font-weight:750}
+.plan-agora-acoes,.plan-opcao-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .9rem}
+.plan-agora-acoes a,.plan-opcao-acoes a{display:inline-flex;align-items:center;min-height:44px}
+.plan-agora-acoes .plan-agora-oficial{padding:.45rem .75rem;border-radius:.4rem;background:#8a0b0b;color:#fff;font-weight:750;text-decoration:none}
+.plan-agora-acoes .plan-agora-oficial:focus-visible{outline-offset:4px}
+.plan-agora-acoes .plan-agora-oficial:hover{background:#660606}
+#titulo-datas,#titulo-boletim{scroll-margin-top:1rem}
+@media(min-width:48rem){.plan-agora{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}.plan-agora-acoes{justify-content:flex-start}}
+
+/* No desktop, mantenha a próxima ação à vista enquanto o aluno preenche o formulário. */
+@media (min-width: 68rem) {
+  .planejamento:is(.plan-mesa,.plan-ingresso) {
+    max-width:76rem; display:grid; gap:1rem 1.25rem; align-items:start;
+    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+  }
+  .planejamento:is(.plan-mesa,.plan-ingresso) > :is(.planejamento-capa,.plan-agora,.plan-acoes) { grid-column:1/-1; }
+  .planejamento:is(.plan-mesa,.plan-ingresso) > :is(.plan-painel,.plan-coorte) { margin:0; }
+  .plan-mesa > .plan-coorte { grid-column:1/-1; }
+  .plan-mesa > .plan-coorte label { max-inline-size:44ch; }
+  .plan-mesa:has(> #resultado) > .plan-painel[aria-labelledby="titulo-curso"] { grid-column:1/-1; }
+  .plan-ingresso > .plan-painel[aria-labelledby="titulo-datas"] { border-top:4px solid #971e22; }
+  .plan-ingresso > .plan-painel[aria-labelledby="titulo-datas"] .plan-eventos { padding-inline-start:1.25rem; }
+}

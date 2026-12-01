@@ -57,13 +57,18 @@ class JornadaTest(unittest.TestCase):
         self.assertTrue(all("?" not in o["item"] for o in dados["itemListElement"]))
 
     def test_guia_e_ligacoes(self):
-        guia = self.client.get("/guia-do-provao")
-        for rota in ("/analises", "/calculadora", "/cursos-e-vagas", "/provao-2026"):
-            self.assertIn(f'href="{rota}"', guia.text)
+        guia = self.client.get("/estudar")
+        for rota in ("/estudar/provas", "/estudar/redacao", "/estudar/edital",
+                     "/estudar/vestibulares", "/estudar/leituras", "/estudar/apoio"):
+            self.assertIn(f'="{rota}"', guia.text)
         self.assertIn('id="guias-de-estudo"', guia.text)
-        self.assertNotIn('class="guia-escolhas"', guia.text)
-        self.assertEqual(guia.text.count('stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/'), 12)
-        self.assertIn("/guia-do-provao", self.client.get("/sitemap.xml").text)
+        provas = self.client.get("/estudar/provas?serie=1")
+        self.assertEqual(provas.text.count('stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/'), 12)
+        self.assertEqual(self.client.get("/guia-do-provao?secao=estudos&serie=2").location,
+                         "/estudar/provas?serie=2")
+        self.assertEqual(self.client.get("/estudar/material-inexistente").status_code, 404)
+        self.assertEqual(self.client.post("/estudar/redacao").status_code, 405)
+        self.assertIn("/estudar/provas", self.client.get("/sitemap.xml").text)
         for rota in ("/cartilhas", "/calculadora", "/links", "/vestibulares", "/blog", "/redacoes", "/formulario", "/visualizador_pdf", "/sobre"):
             r = self.client.get(rota, follow_redirects=True)
             self.assertEqual(r.status_code, 200, rota)
@@ -92,13 +97,27 @@ class JornadaTest(unittest.TestCase):
                 r = self.client.post(rota, json={"texto": "marcador sintético"})
                 self.assertEqual(r.status_code, 503)
                 self.assertNotIn("marcador sintético", r.text)
-                self.assertEqual(r.json["guia"], "/guia-do-provao#redacao")
+                self.assertEqual(r.json["guia"], "/estudar/redacao")
             banco.table.assert_not_called()
-        pagina = self.client.get("/guia-do-provao")
+        pagina = self.client.get("/estudar/redacao")
         self.assertIn("Abrir checklist de revisão", pagina.text)
         self.assertNotIn("noindex", pagina.headers.get("X-Robots-Tag", ""))
         filtro = self.client.get("/redacoes?vestibular=provao", follow_redirects=True)
         self.assertEqual(filtro.headers["X-Robots-Tag"], "noindex")
+
+    def test_simulado_responde_na_propria_mesa_sem_publicar_acertos(self):
+        url = "/estudar/provas"
+        dados = {"serie": "EM-3ª série", "acertos": 30}
+        resposta = self.client.post(url, data=dados)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn('47,45%', resposta.text)
+        self.assertNotIn("acertos=30", resposta.text)
+        self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+        self.assertEqual(resposta.headers["X-Robots-Tag"], "noindex")
+        for nota in ("89", "-1", "30.5", "３０"):
+            erro = self.client.post(url, data={**dados, "acertos": nota})
+            self.assertEqual(erro.status_code, 400)
+            self.assertIn("Informe um número inteiro de 0 a 88", erro.text)
 
     def test_limites_e_denominadores(self):
         for ano in ("2023","2024","2025"):

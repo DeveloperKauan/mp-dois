@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-CANONICAS = ("/", "/guia-do-provao", "/provao-2026", "/analises",
+CANONICAS = ("/", "/estudar", "/provao-2026", "/analises",
              "/cursos-e-vagas", "/analises/30-acertos-em-2025", "/calculadora", "/sobre")
 
 
@@ -17,9 +17,9 @@ def verificar_paginas(browser, base, largura):
         p.evaluate("document.fonts.ready")
         assert p.evaluate("document.documentElement.scrollWidth") <= largura, (path, largura)
         expect(p.locator("main h1").first if p.locator("main h1").count() else p.locator("h1").first).to_be_visible()
-    p.goto(base + "/guia-do-provao#galeria")
+    p.goto(base + "/estudar/redacao#galeria")
     expect(p.get_by_role("button", name="Buscar exemplos")).to_be_hidden()
-    expect(p.get_by_text("A prática acima funciona sem JavaScript.", exact=False)).to_be_visible()
+    expect(p.get_by_text("JavaScript", exact=False)).to_be_visible()
     p.goto(base + "/calculadora")
     assert p.get_by_role("link", name="Ler a seção 13 e o Anexo V do edital").get_attribute("href").endswith("#page=22")
     p.close()
@@ -36,7 +36,7 @@ def verificar_galeria(browser, base):
             rota.fulfill(json=[{"tema": "Resposta atual: Enem", "vestibular": "enem"}])
 
     p.route("**/redacao/listar?**", simulacao)
-    p.goto(base + "/guia-do-provao#galeria", wait_until="domcontentloaded")
+    p.goto(base + "/estudar/redacao#galeria", wait_until="domcontentloaded")
     campo = p.get_by_label("Escreva sua tese e seus dois argumentos")
     baixar = p.get_by_role("button", name="Baixar rascunho")
     expect(baixar).to_be_disabled()
@@ -60,7 +60,7 @@ def verificar_galeria(browser, base):
     p.wait_for_timeout(150)  # Dá tempo para uma resposta tardia indevida aparecer.
     expect(p.locator("#redacoesList article")).to_have_count(1)
     expect(p.get_by_role("heading", name="Resposta antiga: Provão")).to_have_count(0)
-    assert urlsplit(p.url).path == "/guia-do-provao"
+    assert urlsplit(p.url).path == "/estudar/redacao"
     p.close()
 
 

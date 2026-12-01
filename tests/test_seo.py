@@ -26,7 +26,8 @@ class DescobertaTest(unittest.TestCase):
         self.assertEqual(sum("/ofertas/2026/" in url for url in urls), len(catalogo()))
         principais = {urlsplit(url).path for url in urls if "/ofertas/2026/" not in url}
         self.assertEqual(principais, {
-            "/", "/guia-do-provao", "/provao-2026", "/analises", "/cursos-e-vagas",
+            "/", "/estudar", "/estudar/provas", "/estudar/redacao", "/estudar/vestibulares",
+            "/estudar/edital", "/estudar/leituras", "/estudar/apoio", "/provao-2026", "/analises", "/cursos-e-vagas",
             "/analises/30-acertos-em-2025", "/calculadora", "/planejar", "/nota-final", "/sobre",
         })
         for url in [url for url in urls if "/ofertas/2026/" not in url] + [urls[-1]]:
@@ -57,7 +58,7 @@ class DescobertaTest(unittest.TestCase):
 
     def test_aliases_canonicos_mantem_secoes_e_filtros(self):
         casos = {
-            "/cartilhas": ("estudos", "guias-de-estudo"),
+            "/cartilhas": ("provas", "guias-de-estudo"),
             "/vestibulares": ("vestibulares", "panel-fuvest"),
             "/visualizador_pdf": ("edital", "edicao-2025"),
             "/redacoes": ("redacao", "galeria"),
@@ -68,18 +69,18 @@ class DescobertaTest(unittest.TestCase):
             resposta = self.c.get(anterior)
             self.assertEqual(resposta.status_code, 301, anterior)
             destino = urlsplit(resposta.location)
-            self.assertEqual(destino.path, "/guia-do-provao", anterior)
-            self.assertEqual(parse_qs(destino.query)["secao"], [secao])
+            self.assertEqual(destino.path, f"/estudar/{secao}", anterior)
+            self.assertFalse(destino.query)
             # Sem fragmento no Location: o navegador reaproveita o original.
             self.assertFalse(destino.fragment)
             final = self.c.get(resposta.location)
             self.assertEqual(final.status_code, 200)
             self.assertIn(f'id="{ancora}"', final.text)
-            self.assertIn('rel="canonical" href="https://mp-dois.onrender.com/guia-do-provao"', final.text)
-            self.assertEqual(final.headers["X-Robots-Tag"], "noindex")
+            self.assertIn(f'rel="canonical" href="https://mp-dois.onrender.com/estudar/{secao}"', final.text)
+            self.assertNotIn("X-Robots-Tag", final.headers)
         redacao = self.c.get("/redacoes?vestibular=provao&ano=2025")
         self.assertEqual(parse_qs(urlsplit(redacao.location).query),
-                         {"secao": ["redacao"], "vestibular": ["provao"], "ano": ["2025"]})
+                         {"vestibular": ["provao"], "ano": ["2025"]})
         codigo, oferta = next(iter(catalogo().items()))
         correcao = self.c.get("/links?correcao=" + codigo, follow_redirects=True)
         self.assertIn("Corrigir dados de uma oferta", correcao.text)

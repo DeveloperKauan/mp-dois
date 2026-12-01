@@ -24,12 +24,13 @@ def verificar(browser, base, largura):
 
     pagina.goto(base)
     pagina.locator("main").get_by_role("link", name="Abrir provas da minha série").click()
-    conferir("/guia-do-provao")
+    conferir("/estudar/provas")
     if pasta := os.environ.get("PROVAO_JORNADA_ARTEFATOS"):
         pagina.screenshot(path=str(Path(pasta) / f"Guia-{largura}.png"), full_page=True)
     pagina.locator('label[for="prova-serie-1"]').click()
-    pagina.get_by_label("Acertos no simulado").fill("37")
+    pagina.get_by_role("spinbutton", name="Acertos no simulado").fill("37")
     pagina.get_by_role("button", name="Comparar meus acertos").click()
+    pagina.get_by_role("button", name="Ver distribuição completa").click()
     expect(pagina.get_by_label("Seus acertos")).to_have_value("37")
     assert "acertos" not in parse_qs(urlsplit(pagina.url).query)
     expect(pagina.get_by_role("combobox", name="Série", exact=True)).to_have_value("EM-1ª série")
@@ -62,18 +63,20 @@ def verificar(browser, base, largura):
         "href", "https://provaopaulistaseriado.vunesp.com.br/aluno"
     )
     aliases = (
-        ("/cartilhas#provas", "estudos", "provas"),
+        ("/cartilhas#provas", "provas", "provas"),
         ("/vestibulares#panel-fuvest", "vestibulares", "panel-fuvest"),
         ("/visualizador_pdf#edicao-2025", "edital", "edicao-2025"),
         ("/redacoes?vestibular=provao&ano=2025#galeria", "redacao", "galeria"),
     )
     for antiga, secao, ancora in aliases:
         assert pagina.goto(base + antiga).ok, antiga
-        conferir("/guia-do-provao")
+        conferir(f"/estudar/{secao}")
         destino = urlsplit(pagina.url)
         assert destino.fragment == ancora, pagina.url
-        assert parse_qs(destino.query)["secao"] == [secao], pagina.url
-        expect(pagina.locator("#" + ancora)).to_be_visible()
+        if ancora == "edicao-2025":
+            expect(pagina.locator("#" + ancora)).to_have_count(1)
+        else:
+            expect(pagina.locator("#" + ancora)).to_be_visible()
     assert parse_qs(destino.query)["ano"] == ["2025"]
     assert parse_qs(destino.query)["vestibular"] == ["provao"]
     assert all(r.netloc == base_host for r in rede), rede

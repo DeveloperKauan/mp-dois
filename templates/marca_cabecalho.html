@@ -24,7 +24,7 @@
     </div>
     <nav class="mp-secoes" aria-label="Ferramentas do estudante"><div class="mp-miolo">
         {% for destino, nome in [('analises.planejar','Planejar'), ('analises.cursos','Cursos'), ('analises.jornada','Estudar'), ('analises.nota_final','Ingresso')] %}
-        <a href="{{ url_for(destino) }}"{% if request.endpoint == destino %} aria-current="page"{% elif destino == 'analises.cursos' and request.endpoint == 'analises.ficha' %} aria-current="location"{% endif %}>{{ nome }}</a>
+        <a href="{{ url_for(destino) }}"{% if request.endpoint == destino %} aria-current="page"{% elif (destino, request.endpoint) in (('analises.cursos', 'analises.ficha'), ('analises.jornada', 'analises.estudar_material')) %} aria-current="location"{% endif %}>{{ nome }}</a>
         {% endfor %}
     </div></nav>
 </header>

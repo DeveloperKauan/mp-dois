@@ -22,6 +22,7 @@ CENARIOS = {
     "historico_2025": ("Exercício histórico · prova final de 2025", (2023, 2024, 2025), 2026),
 }
 EDICOES_BOLETIM = {2027: 2026, 2026: 2025, 2025: 2024}
+CAMPOS_ACOMPANHAMENTO = ("ingresso", "semestre", "nota", "grupo", "reserva", "q")
 PADRAO = "regular_2026"
 ESCALA_HISTORICA = "estimativa_comunitaria_2025_0_100"
 CAMPOS_NUMERICOS = {"p1": 90, "p2": 90, "p3": 90, "red": 20, "meta": 100}
@@ -103,7 +104,8 @@ def simular(coorte, valores, origens, lote):
     for indice, (ano, valor, origem) in enumerate(zip(anos, valores, origens), 1):
         projecao = projecoes.get(indice)
         comparativo = comparar_etapa(ano, SERIES[indice - 1], valor) if origem == "observado" else None
-        etapas.append(dict(indice=indice, ano=ano, futura=bool(ano and ano > ano_atual), valor=valor, origem=origem, projecao=projecao, comparativo=comparativo))
+        etapas.append(dict(indice=indice, ano=ano, futura=bool(ano and ano > ano_atual), valor=valor, origem=origem, projecao=projecao, comparativo=comparativo,
+                           base_comparavel=str(ano) in ANOS))
     secundaria = None
     for i in (1, 0):
         if observado[i] is not None and valores[i + 1] is None and anos[i + 1]:
@@ -204,6 +206,16 @@ def planejar():
                            estimativas_n=ler("notas_relatadas_faixas.json")["calculo_estimativas"]["n"])
 
 
+def origem_acompanhamento(form, codigo):
+    """Contexto recebido da página de ingresso, enviado só no POST de retorno."""
+    codigos = list(dict.fromkeys(x for x in form.getlist("acompanhar_oferta")[:4] if x in catalogo()))
+    if codigo not in codigos or form.get("acompanhar_ingresso") != "2027" or form.get("acompanhar_semestre") != "1":
+        return None, []
+    limites = {"nota": 16, "grupo": 1, "reserva": 64, "q": 120}
+    estado = {k: form.get("acompanhar_" + k, "").strip()[:limites.get(k, 4)] for k in CAMPOS_ACOMPANHAMENTO}
+    return estado, codigos
+
+
 @analises.route("/nota-final", methods=["GET", "POST"])
 def nota_final():
     try:
@@ -243,12 +255,24 @@ def nota_final():
                 and e.ultimo_dia_na_grade >= hoje]
     eventos_sem_dia = [e for e in mensais if (e.ingresso, e.semestre) == (ingresso, semestre)
                        and e.mes >= hoje.strftime("%Y-%m")]
+    comum = {"resultado-vunesp", "recurso-desempenho"}
+    if ingresso == 2027:
+        proximos.extend(e for e in datas if e.ingresso == ingresso and e.ancora in comum
+                        and e.ultimo_dia_na_grade >= hoje)
+        proximos.sort(key=lambda e: (e.inicio, e.ancora != "resultado-vunesp"))
+    boletim_previsto = next((e for e in proximos if e.ancora == "resultado-vunesp" and e.inicio > hoje), None)
+    proximo = proximos[0] if proximos else None
+    proximo_mes = eventos_sem_dia[0] if not proximo and eventos_sem_dia else None
     encontradas = [(identificador(o), o) for o in buscar_ofertas(consulta)[:12]] if consulta and catalogo_compativel else []
     return render_template("nota_final.html", ingresso=ingresso, edicoes=EDICOES_BOLETIM,
                            nota=nota, nota_raw=nota_raw, erro=erro, consulta=consulta,
                            grupo=grupo, reserva=reserva, semestre=semestre, modalidades=lote["modalidades"], opcoes=opcoes,
                            excedeu_limite=len(ids) > 4, encontradas=encontradas, catalogo_compativel=catalogo_compativel, proximos=proximos, portal=AREA_ESTUDANTE,
-                           eventos_sem_dia=eventos_sem_dia)
+                           eventos_sem_dia=eventos_sem_dia, boletim_previsto=boletim_previsto,
+                           proximo=proximo, proximo_mes=proximo_mes,
+                           estado_acompanhamento=dict(ingresso=ingresso, semestre=semestre,
+                                                      nota=nota_raw, grupo=grupo, reserva=reserva, q=consulta),
+                           ids_acompanhamento=ids[:4])
 
 
 

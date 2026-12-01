@@ -18,7 +18,7 @@
 <body class="research">
 {% include 'marca_cabecalho.html' %}
 {% block painel %}{% endblock %}
-{% if request.endpoint in ('analises.planejar','analises.jornada','analises.nota_final','analises.resultado_estudante') %}
+{% if request.endpoint in ('analises.planejar','analises.jornada','analises.estudar_material','analises.nota_final','analises.resultado_estudante') %}
 <script src="{{ url_for('static', filename='monitoria.js') }}" defer></script>
 {% endif %}
 {% include 'marca_rodape.html' %}

@@ -1,20 +1,19 @@
-<header class="research-hero">
-    <h2 id="guia-titulo-leituras">Leituras do Meu Provão</h2>
-    <p class="abertura">O que as provas e as listas mostram, e o que não dá para concluir com esses dados.</p>
-  </header>
-  <section class="folha-caderno leitura-destaque">
-    <h3><a href="{{ url_for('analises.nota_final') }}">Já escolhi meus cursos. Como acompanho a chamada?</a></h3>
-    <p>Selecione o semestre de ingresso, encontre suas opções e consulte o calendário de convocação.</p>
-  </section>
-  <section>
-    <h3><a href="{{ url_for('analises.materia_30') }}">Fiz 30 acertos. Onde esse resultado ficou?</a></h3>
-    <p>A 3ª série de 2025 ajuda a entender por que quem ficou na mediana não tem exatamente metade das provas abaixo e metade acima.</p>
-  </section>
-  <section>
-    <h3>Da escolha do curso à chamada</h3>
-    <dl class="agenda">
-      <div><dt><a href="{{ url_for('analises.cursos', leitura='ranking') }}#ranking-escolhas">Primeira opção e escolhas por vaga</a></dt><dd>Entenda como muda a ordem dos cursos quando entram as quatro escolhas e por que ofertas com poucas vagas pedem cuidado.</dd></div>
-      <div><dt><a href="{{ url_for('analises.cursos', q='Medicina') }}">Onde pesquisar Medicina</a></dt><dd>Confira campus, turno e vagas na ficha. O número de escolhas por vaga não estima sua chance de passar.</dd></div>
-      <div><dt><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Como ler as chamadas antigas</a></dt><dd>Procure curso e semestre nas listas de 2025 para ingresso em 2026. Convocação não é matrícula nem nota de corte.</dd></div>
+<div class="orienta orienta-leituras">
+  <header class="or-abre"><h2 id="guia-titulo-leituras">Como ler os números do seu curso</h2><p>O que parece uma chance de aprovação às vezes é só uma contagem de escolhas. Veja a diferença em uma oferta de exemplo.</p></header>
+  <article class="or-folha or-reportagem" aria-labelledby="or-todas">
+    <h3 id="or-todas">Duas contas para a mesma vaga</h3>
+    <p>Imagine um curso com <strong>4 vagas</strong>. Oito pessoas o marcaram como primeira opção; outras quatro o escolheram como segunda. Neste exemplo, ninguém o marcou como terceira ou quarta opção.</p>
+    <dl class="or-contas" aria-label="Exemplo fictício com quatro vagas">
+      <div><dt>Só primeiras opções</dt><dd><strong>2</strong> por vaga<span>8 primeiras escolhas ÷ 4 vagas</span></dd></div>
+      <div><dt>Todas as opções</dt><dd><strong>3</strong> por vaga<span>12 escolhas ÷ 4 vagas</span></dd></div>
     </dl>
+    <p>O número de vagas não mudou. A segunda conta inclui quem preferia outro curso. <strong>Isso não significa que sua chance é de uma em três.</strong></p>
+    <a class="or-acao" href="{{ url_for('analises.cursos', leitura='ranking') }}#ranking-escolhas">Comparar os dois números no catálogo <span aria-hidden="true">→</span></a>
+  </article>
+  <section class="or-respostas" aria-labelledby="or-das-vagas"><h3 id="or-das-vagas">Da escolha à chamada</h3>
+    <details><summary>Já escolhi meus cursos. Como acompanho a chamada?</summary><p>Separe as suas opções por instituição, campus e turno. Confira o semestre de ingresso e a convocação oficial antes de seguir as instruções de matrícula. Uma lista antiga não é uma convocação sua.</p><a href="{{ url_for('analises.nota_final') }}">Acompanhar minhas opções e o próximo prazo</a></details>
+    <details><summary>Por que o campus faz diferença?</summary><p>O mesmo curso pode ter ofertas diferentes. Antes de comparar, confira campus, turno, grupo, semestre e quantidade de vagas. Em uma oferta de uma única vaga, só mais uma escolha já aumenta a relação em um ponto.</p><a href="{{ url_for('analises.cursos', q='Medicina') }}">Ver o exemplo de Medicina por campus</a></details>
+    <details><summary>Até qual chamada uma oferta apareceu?</summary><p>As listas da seleção de 2025 registram convocações para ingresso em 2026. Uma pessoa pode aparecer mais de uma vez. A última lista em que a oferta aparece não informa a nota de corte, a posição do último convocado nem quantos se matricularam.</p><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Consultar as listas históricas</a></details>
   </section>
+  <aside class="or-fontes"><h3>Fiz 30 acertos. Onde esse resultado ficou?</h3><p>Na 3ª série de 2025, 30 foi a mediana. Como várias provas empataram, isso não quer dizer que exatamente metade fez menos de 30.</p><a href="{{ url_for('analises.materia_30') }}">Ler a análise dos 30 acertos</a></aside>
+</div>
