@@ -15,11 +15,11 @@ def testar(browser, base, largura):
     page.on("request", lambda r: pedidos.append(urlsplit(r.url)))
     assert page.goto(base + "/provao-2026", wait_until="networkidle").ok
     assert page.evaluate("document.documentElement.scrollWidth") <= largura
-    dia = page.get_by_role("link", name="8 de dezembro de 2026: Recurso contra o gabarito", exact=True)
+    dia = page.get_by_role("link", name="7 de dezembro de 2026: Gabarito; Recurso contra o gabarito", exact=True)
     dia.focus()
     page.keyboard.press("Enter")
-    assert urlsplit(page.url).fragment == "recurso-gabarito"
-    expect(page.locator("#recurso-gabarito")).to_be_focused()
+    assert urlsplit(page.url).fragment == "gabarito"
+    expect(page.locator("#gabarito")).to_be_focused()
     expect(page.get_by_role("table", name="Janeiro de 2027")).to_be_visible()
     expect(page.locator("#listas-vunesp").get_by_text("18 jan 2027", exact=True)).to_be_visible()
     expect(page.locator("#meses-sem-dia")).to_contain_text("Junho de 2027")

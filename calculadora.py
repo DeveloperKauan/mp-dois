@@ -85,7 +85,7 @@ def projecao_historica(serie, pontos):
         fim = min(90, pontos + largura)
     return dict(
         faixa=dict(n_treino=treino, p10=baixo, mediana=mediana, p90=alto,
-                   n_teste=testados, cobertura=100 * dentro / testados),
+                   n_teste=testados, dentro=dentro, cobertura=100 * dentro / testados),
         inicio=inicio, fim=fim, acertos=pontos,
     )
 
@@ -122,7 +122,9 @@ def calculadora():
                 resultado = projecao_historica(serie, pontos)
                 if resultado is None:
                     erro = "Poucos estudantes tiveram esse total nas duas edições. Ainda não temos uma previsão confiável para essa faixa."
-    return render_template("calculadora.html", modelo=modelo, modo=modo, serie=serie, resultado=resultado,
+    from ofertas import catalogo
+    oferta_origem = request.values.get("oferta_preferida")
+    return render_template("calculadora.html", oferta_origem=oferta_origem if oferta_origem in catalogo() else None, modelo=modelo, modo=modo, serie=serie, resultado=resultado,
                            erro=erro, faixas=faixas, oficial=regras_2026() if modo == "oficial" else None, edital=EDITAL_2026, portal=AREA_ESTUDANTE)
 
 

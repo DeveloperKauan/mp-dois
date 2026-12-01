@@ -5,9 +5,9 @@
         <div {% if not parcial %}id="meu-resultado"{% endif %} tabindex="-1" class="retorno-painel" role="{{ 'alert' if devolutiva.erro else 'status' }}">
             {% if devolutiva.erro %}<strong>{{ devolutiva.erro }}</strong>
             {% elif devolutiva.estado == 'atinge' %}
-            <strong>Você atingiu o mínimo de 22 acertos.</strong><p>Isso não confirma aprovação.</p>
+            <strong>{{ 'Sua expectativa atinge o mínimo de 22 acertos.' if devolutiva.expectativa else 'Você atingiu o mínimo de 22 acertos.' }}</strong><p>Isso não confirma aprovação.</p>
             {% elif devolutiva.estado == 'abaixo' %}
-            <strong>Seu resultado fica abaixo do mínimo de 22 acertos.</strong><p>Confira pelo gabarito definitivo.</p>
+            <strong>{{ "Sua expectativa" if devolutiva.expectativa else "Seu resultado" }} fica abaixo do mínimo de 22 acertos.</strong><p>Confira pelo gabarito definitivo.</p>
             {% elif devolutiva.estado == 'sem_piso' %}
             <strong>Esta instituição não tem esse piso de acertos.</strong><p>A aprovação depende da classificação.</p>
             {% elif devolutiva.estado == 'comparacao' %}
@@ -43,6 +43,7 @@
             <p class="nota">Uma pessoa pode aparecer mais de uma vez; esta não é uma contagem de matrículas.</p>
         </details>
         {% endif %}
-        <div class="nota retorno-origem">Notas: amostra geral da prova de 2025. Escolhas: ingresso em 2027. Chamadas: ingresso em 2026. {{ info('Por que não mostramos a nota mais baixa exata?', 'Publicamos faixas com pelo menos dez relatos e não notas individuais. Os relatos não são cortes por curso.') }}</div>
+        <div class="nota retorno-origem">Notas: amostra geral da prova de 2025. Escolhas: ingresso em 2027. Chamadas: ingresso em 2026. {{ info('Por que não mostramos a nota mais baixa exata?', 'Este painel usa faixas da amostra geral. Notas individuais autorizadas, quando disponíveis, aparecem na seção da oferta.') }}</div>
         {% endif %}
+        {% if comparacao_ref %}<p>Comparação na mesma escala: <strong>{{ comparacao_ref }} da nota relatada</strong>.</p>{% endif %}
 </div>

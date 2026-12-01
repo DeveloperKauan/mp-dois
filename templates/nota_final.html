@@ -1,0 +1,79 @@
+{% extends "base_pesquisa.html" %}
+{% block titulo %}Acompanhe seu ingresso{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='planejamento.css') }}">{% endblock %}
+{% block painel %}
+<main id="conteudo" tabindex="-1" class="planejamento">
+    <header class="planejamento-capa">
+        <h1>Já tenho minha nota final</h1>
+        <p>Veja o calendário do seu ingresso e acompanhe as opções que você já escolheu.</p>
+    </header>
+    <section class="plan-painel" aria-labelledby="titulo-boletim">
+        <h2 id="titulo-boletim">Seu boletim e suas opções</h2>
+        <form method="post" action="{{ url_for('analises.nota_final') }}#acompanhamento">
+            <div class="plan-form-duas">
+                <label>Ano de ingresso<select name="ingresso">{% for ano, prova in edicoes.items() %}<option value="{{ ano }}" {% if ano == ingresso %}selected{% endif %}>{{ ano }} · prova {{ prova }}</option>{% endfor %}</select></label>
+                <label>Semestre de ingresso<select name="semestre"><option value="1">1º</option><option value="2"{% if semestre == 2 %} selected{% endif %}>2º</option></select></label>
+                <label>Nota do boletim (0 a 100)<input name="nota" inputmode="decimal" maxlength="16" value="{{ nota_raw }}" {% if erro %}aria-invalid="true" aria-describedby="erro-boletim"{% endif %}></label>
+                <label>Grupo, se souber<select name="grupo"><option value="">Não informado</option>{% for id in ('A','B','C') %}<option {% if id == grupo %}selected{% endif %}>{{ id }}</option>{% endfor %}</select></label>
+                {% if modalidades %}<label>Modalidade de reserva<select name="reserva"><option value="">Não informada</option>{% for id, rotulo in modalidades.items() %}<option value="{{ id }}" {% if id == reserva %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>{% endif %}
+            </div>
+            {% if erro %}<p id="erro-boletim" role="alert" class="plan-erro">{{ erro }}</p>{% endif %}
+            {% if opcoes %}
+            <fieldset class="plan-opcoes"><legend>Opções selecionadas</legend>
+                {% for item in opcoes %}
+                <label><input type="checkbox" name="oferta" value="{{ item.codigo }}" checked> {{ item.oferta.curso }} · {{ item.oferta.campus }} · {{ item.oferta.turno }}</label>
+                {% endfor %}
+            </fieldset>
+            {% endif %}
+            {% if catalogo_compativel %}
+            <div class="plan-busca">
+                <label>Buscar uma opção que você já escolheu<input name="q" type="search" value="{{ consulta }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
+                <button class="plan-secundario" name="acao" value="buscar">Buscar opções</button>
+            </div>
+            {% if consulta %}
+            <p {% if request.form.get("acao") != "acompanhar" %}id="acompanhamento"{% endif %}>Você pode salvar até quatro opções nesta consulta.</p>
+            <fieldset class="plan-opcoes"><legend>Resultados da busca</legend>
+            {% set escolhidas = opcoes|map(attribute='codigo')|list %}
+            {% for codigo, o in encontradas if codigo not in escolhidas %}
+                <label><input type="checkbox" name="oferta" value="{{ codigo }}"> {{ o.curso }} · {{ o.campus }} · {{ o.turno }}</label>
+            {% else %}<p>Nenhuma nova opção encontrada.</p>{% endfor %}
+            </fieldset>
+            {% endif %}
+            {% else %}<p>O catálogo disponível reúne ofertas do 1º semestre de 2027. Para este ingresso e semestre, consulte abaixo as datas e o portal oficial.</p>{% endif %}
+            <button name="acao" value="acompanhar">Atualizar acompanhamento</button>
+        </form>
+    </section>
+    <section {% if not consulta or not catalogo_compativel or request.form.get("acao") == "acompanhar" %}id="acompanhamento"{% endif %} class="plan-painel" aria-labelledby="titulo-datas">
+        <h2 id="titulo-datas">Chamadas e datas · ingresso {{ ingresso }}</h2>
+        {% if nota is not none %}<p>Nota informada: <strong>{{ nota|string|replace('.', ',') }}</strong>.</p>{% endif %}
+        {% for item in opcoes %}
+        <article class="plan-opcao">
+            <h3>{{ item.oferta.curso }}</h3>
+            <p>{{ item.oferta.campus }} · {{ item.oferta.turno }}</p>
+            {% if item.referencia %}
+                {% with referencia = item.referencia %}{% include "referencia_oferta.html" %}{% endwith %}
+                {% if item.comparativo %}<p>{{ item.comparativo }} da referência na mesma escala.</p>{% endif %}
+            {% else %}<p>Nota de referência para este recorte: indisponível (N/A).</p>{% endif %}
+            {% if item.chamadas %}<p><a href="{{ url_for('analises.ficha', codigo=item.codigo, _anchor='historico') }}">Ver histórico do ingresso {{ item.vinculo.ingresso }}</a></p>{% endif %}
+        </article>
+        {% endfor %}
+        {% if proximos %}
+        <ul class="plan-eventos">
+            {% for evento in proximos %}
+            <li><a href="{{ url_for('analises.edicao_atual', _anchor=evento.ancora) }}">{{ evento.titulo }}</a> · {{ evento.data_inicial }}{% if evento.fim %} a {{ evento.data_final }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+        <p>Datas do cronograma divulgado. Verifique atualizações no portal.</p>
+        {% elif eventos_sem_dia %}
+        <ul class="plan-eventos">{% for evento in eventos_sem_dia %}<li>{{ evento.data_falada }} · {{ evento.texto }}</li>{% endfor %}</ul>
+        <p><a href="{{ url_for('analises.edicao_atual') }}">Ver calendário completo</a></p>
+        {% else %}<p>Consulte o histórico e eventuais atualizações do seu ingresso no portal.</p>{% endif %}
+        <p><a class="plan-link" href="{{ portal }}">Consultar convocação e matrícula na Vunesp</a></p>
+    </section>
+    <div class="plan-acoes">
+        <a href="{{ url_for('index_page', _anchor='monitoria') }}" data-origem-monitoria="resultado">Participar da monitoria gratuita</a>
+        <a href="{{ url_for('formulario_page') }}">Contribuir com um relato de aprovação</a>
+        {% if config.MONITORIA_CONTATO_URL %}<a href="{{ config.MONITORIA_CONTATO_URL }}">Falar com a equipe para colaborar</a>{% endif %}
+    </div>
+</main>
+{% endblock %}

@@ -1,5 +1,4 @@
 {% from "seo_macros.html" import metadados %}
-{% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -10,61 +9,105 @@
     {{ metadados("Meu Provão | Provão Paulista", "Encontre vagas do Provão Paulista, compare seus acertos e consulte datas e chamadas.", url_publica("index_page")) }}
     <script type="application/ld+json">{{ {"@context":"https://schema.org", "@type":"WebSite", "name":"Meu Provão", "url":url_publica("index_page"), "inLanguage":"pt-BR"}|tojson }}</script>
     <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
 </head>
 <body class="home">
     {% include 'marca_cabecalho.html' %}
 
     <main tabindex="-1" id="conteudo">
-        <section class="intro" aria-labelledby="titulo">
-            <div class="largura intro-miolo">
-            <div class="intro-texto">
-            <h1 id="titulo">Seus acertos no <em>Provão Paulista</em></h1>
-            <p>Veja sua posição na prova e uma referência para a próxima série.</p>
-            <a class="intro-acertos" href="#minha-prova">Analisar meus acertos ↓</a>
-            <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
-                <label for="curso-vagas">Curso, cidade ou faculdade</label>
-                <div class="busca-campo">
-                    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-                    <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Ex.: Medicina Bauru">
-                    <button>Buscar vagas</button>
+        <section class="lp-hero" aria-labelledby="titulo">
+            <div class="lp-largura lp-hero-miolo">
+                <div>
+                    <p class="lp-chamada">Guia do estudante · Provão Paulista</p>
+                    <h1 id="titulo">Sua próxima prova pode abrir a porta da <em>universidade.</em></h1>
+                    <p class="lp-intro">Use seus acertos para planejar a próxima prova. Estude com universitários que já fizeram esse caminho.</p>
+                    <div class="lp-acoes">
+                        <a class="lp-botao lp-primario" href="{{ url_for('analises.planejar') }}">Calcular minha nota <span aria-hidden="true">→</span></a>
+                        <a class="lp-botao lp-claro" href="#monitoria" data-origem-monitoria="home">Participar da monitoria gratuita</a>
+                    </div>
                 </div>
-            </form>
-            </div>
-            <svg class="colagem" viewBox="0 0 275 232" aria-hidden="true" focusable="false">
-                <defs><pattern id="riscas" width="12" height="14" patternUnits="userSpaceOnUse"><path d="M0 13h12" stroke="#d7d7d7"/></pattern></defs>
-                <path d="m54 19 184 19-11 161-188 15 4-54-14-8 13-10-12-9 13-10-12-12 14-10-11-10 12-10-10-12 13-9-11-12 13-10-12-11z" fill="#000"/>
-                <path d="m61 13 184 19-11 161-188 15 4-54-14-8 13-10-12-9 13-10-12-12 14-10-11-10 12-10-10-12 13-9-11-12 13-10-12-11z" fill="#fff"/>
-                <path d="m61 13 184 19-11 161-188 15 4-54-14-8 13-10-12-9 13-10-12-12 14-10-11-10 12-10-10-12 13-9-11-12 13-10-12-11z" fill="url(#riscas)"/>
-                <path d="m105 28 62-12 2 18-62 12z" fill="var(--mp-dourado,#eea904)"/>
-                <g stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m90 135 19 35 16-5-9-39z" fill="#fff"/>
-                    <path d="m80 101 42-10 52-40 28 89-71-12-41 10q-16 4-20-13t10-24z" fill="#ed0707"/>
-                    <path d="m124 91 10 37-43 10q-16 4-20-13t9-24z" fill="#fff"/>
-                    <path d="m174 51 28 89M204 64l12-18m-5 40 21-8m-15 31 23 6" fill="none"/>
-                    <path d="m76 174-8 9m0-17-17 4" fill="none"/>
-                </g>
-            </svg>
+                <div class="lp-colagem" aria-hidden="true">
+                    <div class="lp-gravura">{% include "campus_cartaz.svg" %}</div>
+                </div>
             </div>
         </section>
 
-        <div class="largura home-embaixo">
-            <section id="minha-prova" class="home-comparar folha-caderno" aria-labelledby="titulo-ferramentas">
-                {{ recorte_lapis() }}
-                <h2 id="titulo-ferramentas">Qual prova você fez?</h2>
-                {% include "form_acertos.html" %}
-                <a class="home-artigo" href="{{ url_for('analises.materia_30') }}">Veja como foi com 30 acertos em 2025</a>
+        <div class="lp-largura">
+            <section class="lp-busca" aria-labelledby="titulo-busca">
+                <h2 id="titulo-busca">Já tem um curso em mente?</h2>
+                <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
+                    <label for="curso-vagas">Curso, cidade ou faculdade</label>
+                    <div class="busca-campo">
+                        <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Ex.: Medicina Bauru">
+                        <button>Buscar vagas</button>
+                    </div>
+                </form>
             </section>
+            <section class="lp-exemplo" aria-labelledby="titulo-exemplo">
+                <div>
+                    <p class="lp-chamada">Simulação da edição de 2025</p>
+                    <h2 id="titulo-exemplo">Duas provas feitas.<br><em>E agora?</em></h2>
+                    <p>Com 55 acertos no I e 56 no II, veja duas maneiras de mirar 75 pontos na fórmula histórica do projeto.</p>
+                    <a href="{{ url_for('analises.planejar', coorte='historico_2025') }}">Testar com meus acertos <span aria-hidden="true">→</span></a>
+                </div>
+                <fieldset class="lp-demonstracao">
+                    <legend>Compare as combinações</legend>
+                    {% for acertos, redacao, total in pares_exemplo %}
+                    <input type="radio" id="exemplo-{{ loop.index }}" name="combinacao" {% if loop.first %}checked{% endif %}>
+                    <label for="exemplo-{{ loop.index }}">{{ 'Mais redação' if loop.first else 'Mais acertos' }}</label>
+                    {% endfor %}
+                    {% for acertos, redacao, total in pares_exemplo %}
+                    <div class="lp-par" id="par-{{ loop.index }}">
+                        <div><span>Seriado III</span><strong>{{ acertos }} <small>/ 90</small></strong><meter min="0" max="90" value="{{ acertos }}" aria-label="Acertos no Seriado III"></meter></div>
+                        <div><span>Redação</span><strong>{{ redacao|pontos_planejamento(1) }} <small>/ 20</small></strong><meter min="0" max="20" value="{{ redacao }}" aria-label="Pontos na redação"></meter></div>
+                        <p>Nota estimada <b>{{ total|pontos_planejamento }} / 100</b></p>
+                    </div>
+                    {% endfor %}
+                </fieldset>
+            </section>
+            <section id="minha-prova" class="lp-intencoes" aria-label="Escolha seu próximo passo">
+                <article>
+                    <h2>Quero estudar</h2>
+                    <p>Comece pela sua série. Abra provas, gabaritos e materiais de redação.</p>
+                    <a href="{{ url_for('analises.jornada', _anchor='guias-de-estudo') }}">Abrir provas da minha série <span aria-hidden="true">→</span></a>
+                </article>
+                <article>
+                    <h2>Já tenho minha nota final</h2>
+                    <p>Acompanhe as opções que você escolheu e veja as próximas datas do seu ingresso.</p>
+                    <a href="{{ url_for('analises.nota_final') }}">Acompanhar meu ingresso <span aria-hidden="true">→</span></a>
+                </article>
+            </section>
+        </div>
+
+        <section class="lp-monitoria" id="monitoria" aria-labelledby="titulo-monitoria">
+            <div class="lp-largura lp-monitoria-miolo">
+                <div>
+                    <h2 id="titulo-monitoria">Estude com quem já fez a prova.</h2>
+                    <p>Leve uma questão que travou seus estudos ou uma dúvida sobre a próxima etapa. No grupo gratuito, você encontra os avisos da equipe e conversa com os monitores conforme a disponibilidade.</p>
+                    <div class="lp-acoes">
+                        <a class="lp-botao lp-primario" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer" data-grupo-monitoria>Entrar no grupo do WhatsApp <span aria-hidden="true">↗</span></a>
+                        {% if config.MONITORIA_CONTATO_URL %}
+                        <a class="lp-botao lp-contorno" href="{{ config.MONITORIA_CONTATO_URL }}" rel="noreferrer">Já passei e quero ajudar</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="lp-monitoria-passos">
+                    <h3>Estimativa interna ainda não verificada</h3>
+                    <p class="lp-impacto"><strong>Mais de 200</strong> aprovados na comunidade, segundo a equipe do Meu Provão.</p>
+                    <p class="lp-fonte">A estimativa reúne dois ciclos. A equipe ainda confere a contagem de pessoas e a participação individual nas monitorias.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="lp-largura lp-recursos">
             <section class="home-agenda" aria-labelledby="titulo-agenda">
                 {% if evento %}
                 <time datetime="{{ evento.inicio.isoformat() }}" class="home-data"><span>{{ evento.inicio.day }}</span> {{ meses[evento.inicio.month-1][:3] }}</time>
                 <div>
                     <h2 id="titulo-agenda">{{ evento.titulo }}</h2>
                     <p>{{ evento.texto }}</p>
-                    {% if evento.ancora in ("gabarito", "recurso-gabarito") %}
-                        {% include "orientacao_recurso.html" %}
-                    {% endif %}
+                    {% if evento.horas_recurso %}{% include "orientacao_recurso.html" %}{% endif %}
                     <a href="{{ url_for('analises.edicao_atual', _anchor=evento.ancora) }}">Ver no calendário</a>
                 </div>
                 {% else %}
@@ -72,18 +115,29 @@
                     <a href="{{ url_for('analises.edicao_atual') }}">Abrir calendário</a></div>
                 {% endif %}
             </section>
-            <section class="home-estudar" aria-labelledby="titulo-estudar">
-                {{ colagem_tema('estudo') }}
-                <div>
-                    <h2 id="titulo-estudar">Treine com uma prova de verdade</h2>
-                    <p>Escolha sua série e abra os cadernos na hora. O gabarito fica ao lado.</p>
-                    <a href="{{ url_for('analises.jornada', _anchor='guias-de-estudo') }}">Abrir provas da minha série</a>
-                </div>
+            <section aria-labelledby="titulo-materiais">
+                <h2 id="titulo-materiais">Materiais para o próximo passo</h2>
+                <nav class="lp-links" aria-label="Materiais e comunidade">
+                    <a href="{{ url_for('vestibulares_page', _anchor='vestibulares') }}">Vestibulares</a>
+                    <a href="{{ url_for('redacoes_page', _anchor='redacao') }}">Redações</a>
+                    <a href="{{ url_for('blog_page', _anchor='leituras') }}">Blog e leituras</a>
+                    <a href="{{ url_for('visualizador_pdf_page', _anchor='edital') }}">Editais</a>
+                    <a href="{{ url_for('links_page', _anchor='apoio') }}">Links úteis</a>
+                    <a href="{{ url_for('formulario_page') }}">Enviar nota</a>
+                    <a href="{{ url_for('analises.painel') }}">Comparar acertos por série</a>
+                </nav>
             </section>
         </div>
-
+        <section class="lp-equipe">
+            <div class="lp-largura">
+                <h2>Quem faz o Meu Provão</h2>
+                <p>O Meu Provão é um projeto independente de universitários que compartilham orientação, materiais e dados com estudantes da rede pública.</p>
+                <a href="{{ url_for('sobre_page') }}">Conheça o projeto e as fontes</a>
+            </div>
+        </section>
     </main>
 
     {% include 'marca_rodape.html' %}
+    <script src="{{ url_for('static', filename='monitoria.js') }}" defer></script>
 </body>
 </html>

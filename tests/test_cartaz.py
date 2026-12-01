@@ -60,5 +60,5 @@ class CartazTest(unittest.TestCase):
 
     def test_home_usa_proximo_evento_com_prazo(self):
         self.assertEqual(proxima_data(date(2026, 11, 30)).ancora, "gabarito")
-        self.assertEqual(proxima_data(date(2026, 12, 8)).ancora, "recurso-gabarito")
+        self.assertEqual(proxima_data(date(2026, 12, 8)).ancora, "resposta-gabarito")
         self.assertIsNone(proxima_data(date(2027, 2, 15)))

@@ -82,16 +82,29 @@
     <p class="abertura">Escolha curso, campus ou turno. Veja as vagas de 2027, as chamadas de 2026 e o que seu resultado diz.</p></header>
     <form method="{{ 'post' if privado else 'get' }}" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
         <input type="hidden" name="aba" value="ofertas">
-        {{ persistir(estado, ('q','ordem','pagina','acertos','pontos','faixa_simulada')) }}
-        {{ persistir(privado, ('ano','serie')) }}
+        {{ persistir(estado, ('q','ordem','pagina','acertos','pontos','faixa_simulada','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro')) }}
+        {{ persistir(privado, ('ano','serie','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro')) }}
         <label>Curso, cidade ou instituição<input type="search" name="q" maxlength="160" value="{{ busca }}" placeholder="Ex.: Estatística São Carlos"></label>
         <label>Ordenar por<select name="ordem"><option value="todas">Escolhas por vaga</option><option value="primeira" {{ 'selected' if ordem=='primeira' }}>Primeiras opções por vaga</option></select></label>
+        <details {% if filtros or estado.grupo_filtro or estado.reserva_filtro %}open{% endif %}>
+            <summary>Filtrar ofertas e referências</summary>
+            {% for campo, rotulo in [('instituicao', 'Instituição'), ('campus','Campus'), ('turno','Turno')] %}
+            <label>{{ rotulo }}<input name="{{ campo }}_filtro" value="{{ filtros.get('local' if campo == 'instituicao' else campo, '') }}" maxlength="100"></label>
+            {% endfor %}
+            <label>Grupo da referência<select name="grupo_filtro"><option value="">Todos</option>{% for g in ('A','B','C') %}<option {% if estado.grupo_filtro == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+            {% if modalidades %}<label>Modalidade de reserva<select name="reserva_filtro"><option value="">Todas</option>{% for id, rotulo in modalidades.items() %}<option value="{{ id }}"{% if estado.reserva_filtro == id %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>{% endif %}
+            <p class="nota">Grupo e modalidade definem a referência histórica na ficha. Os totais de escolhas abrangem toda a oferta.</p>
+        </details>
         <button>Buscar cursos</button>
     </form>
+    {% if privado.coorte %}
+    {{ navegar(url_for('analises.planejar', _anchor='resultado'), 'Voltar ao meu cenário', dict(privado, q=busca, ordem=ordem), 'botao') }}
+    {% endif %}
     </div>
     <p><a href="{{ painel_url('chamadas') }}">Buscar chamadas por código ou grupo</a></p><div class="resultado-analise" id="resultado-ofertas" aria-labelledby="titulo-ofertas">
     {% if ofertas %}<h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}</h2>
     <ul class="ofertas" id="consulta-cursos">
+    {% set tem_iii = privado.get('coorte') in ('regular_2026','eja_2026') and privado.get('p3') %}
     {% for o in ofertas %}
         <li>
             <div>{{ navegar(ficha_url(o|id_oferta), o.curso, privado, 'nome-oferta') }}
@@ -103,7 +116,7 @@
             <div><dt>Escolhas/vaga · 2027</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
             {% endif %}
             {% set historico = historicos.get(o|id_oferta) %}
-            <div><dt>Última lista vista ({{ (historico[0] ~ 'º sem. ') if historico else '' }}2026)</dt><dd>{{ historico[1] ~ 'ª chamada' if historico else 'Sem vínculo' }}</dd></div></dl>
+            <div><dt>Última lista consultada ({{ (historico[0] ~ 'º sem. ') if historico else '' }}2026)</dt><dd>{{ historico[1] ~ 'ª chamada' if historico else 'Sem vínculo' }}</dd></div></dl>
             <details class="curso-conferir" name="consulta-curso">
                 <summary>Conferir meu resultado<span class="mp-sr">: {{ o.curso }}, {{ o.turno }}</span></summary>
                 <form class="curso-form" method="post" action="{{ ficha_url(o|id_oferta) }}#meu-resultado">
@@ -111,11 +124,11 @@
                     <label>Qual resultado?
                         <select name="tipo_resultado">
                             <option value="acertos">Acertos na 3ª prova (2026)</option>
-                            <option value="acertos_2025" {{ 'selected' if estado.get('ano')=='2025' and estado.get('serie')=='EM-3ª série' else '' }}>Acertos na 3ª prova (2025)</option>
+                            <option value="acertos_2025" {{ 'selected' if not tem_iii and estado.get('ano')=='2025' and estado.get('serie')=='EM-3ª série' else '' }}>Acertos na 3ª prova (2025)</option>
                             <option value="boletim">Nota final do boletim de 2025</option>
                         </select>
                     </label>
-                    <label>Meu resultado<input name="valor_resultado" inputmode="decimal" required maxlength="12" placeholder="Ex.: 32" value="{{ privado.get('acertos','') if privado.get('ano')=='2025' and privado.get('serie')=='EM-3ª série' else '' }}"></label>
+                    <label>Meu resultado<input name="valor_resultado" inputmode="decimal" required maxlength="12" placeholder="Ex.: 32" value="{{ privado.p3 if tem_iii else privado.get('acertos','') if privado.get('ano')=='2025' and privado.get('serie')=='EM-3ª série' else '' }}"></label>
                     <button>Comparar</button>
                 </form>
                 <p class="mp-feedback curso-mensagem" role="status"></p>
@@ -155,7 +168,7 @@
         {% endfor %}</ul>
         {% endfor %}
     </details>
-    <p class="nota">Dados de <a href="https://alunoon.com.br/provao/">Alunoon</a>. {{ base.fonte }}</p>
+    <p class="nota">Retrato de escolhas via <a href="https://alunoon.com.br/provao/">Alunoon</a>, atribuído à Vunesp. Sem exportação oficial idêntica confirmada. {{ base.fonte }}</p>
     <p class="fontes"><a href="{{ url_for('static',filename='pesquisa/ofertas.json') }}">Baixar ofertas (JSON)</a></p>
     </div>
 </section>
@@ -163,7 +176,7 @@
 <section class="painel painel-principal" id="chamadas">
     <div class="pergunta">
     <header class="painel-capa folha-caderno">{{ colagem_tema("estudo") }}<h1>Chamadas anteriores</h1>
-    <p class="abertura">Prova de 2025, para ingresso em 2026.</p></header>
+    <p class="abertura">Prova de 2025, para ingresso em 2026. As listas USP 4–6 da Fuvest entram no total geral. Nessas três listas, grupo indisponível.</p></header>
     <form method="get" action="{{ url_for('analises.cursos') }}#resultado-chamadas">
         <input type="hidden" name="aba" value="chamadas">
         {{ persistir(estado, ('oferta','grupo','semestre','instituicao','codigo','acertos','pontos','faixa_simulada')) }}
@@ -212,7 +225,7 @@
     </div>
     <div class="apoio-analise">
     <p class="nota">Consultamos seis listas do 1º semestre e três do 2º. A mesma pessoa pode aparecer mais de uma vez. A lista mostra convocações, não matrículas nem nota de corte.</p>
-    <p class="fontes"><a href="{{ url_for('static',filename='pesquisa/chamadas.csv') }}">Baixar contagens (CSV)</a><a href="https://provaopaulistaseriado.vunesp.com.br/">Listas da Vunesp</a></p>
+    <p class="fontes"><a href="{{ url_for('static',filename='pesquisa/chamadas.csv') }}">Contagens Vunesp (CSV)</a><a href="{{ url_for('static',filename='pesquisa/chamadas_fuvest.json') }}">Listas USP 4–6 (JSON)</a><a href="https://provaopaulistaseriado.vunesp.com.br/">Listas da Vunesp</a></p>
     </div>
 </section>
 {% endif %}

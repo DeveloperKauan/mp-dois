@@ -58,3 +58,18 @@ O dado `redacao` nesta base vai de 0 a 10 nas três edições analisadas. Manten
 `gerar_histogramas_relato.py` lê somente cinco campos numéricos da exportação privada das duas abas da planilha de notas para ingresso em 2026. Use `openpyxl` e rode `python pesquisa/gerar_histogramas_relato.py EXPORTACAO_PRIVADA.xlsx --retrato 2026-11-30` em ambiente autorizado. Não copie a planilha ao Git; somente o JSON agregado em `static/pesquisa/notas_relatadas_faixas.json` pode ser publicado.
 
 A grade de dez pontos é fundida até que cada categoria tenha dez ou mais relatos. Os grupos são não sobrepostos e não permitem filtros por curso. As notas autodeclaradas de boletim e as estimativas feitas pelo Meu Provão ficam em séries distintas; só a segunda é comparada com o cálculo da tela.
+
+### Listas complementares da USP
+
+As listas 4–6 de ingresso 2026 ficam no [acervo da
+Fuvest](https://www.fuvest.br/acervo-provao-paulista/). Guarde os três PDFs fora do repositório. Com `pdftotext` instalado, gere o arquivo agregado:
+
+```sh
+python pesquisa/chamadas_fuvest.py DIRETORIO_DOS_PDFS > static/pesquisa/chamadas_fuvest.json
+```
+
+O agregado guarda apenas código da oferta e ocorrências por lista. Os totais
+das listas são 288, 102 e 35. O grupo fica desconhecido, então as ocorrências
+entram no total geral e ficam fora dos recortes de grupo. O vínculo
+`24010/0` foi conferido no Anexo VIII do edital de 2025 e na retificação
+de 2026 para Medicina integral da FMBRU.

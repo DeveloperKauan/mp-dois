@@ -6,7 +6,10 @@ import os
 from supabase import create_client, Client
 
 app = Flask(__name__)
-app.config["MONITORIA_WHATSAPP_URL"] = "https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS"
+app.config["MONITORIA_WHATSAPP_URL"] = os.environ.get(
+    "MONITORIA_WHATSAPP_URL", "https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS")
+app.config["MONITORIA_CONTATO_URL"] = os.environ.get("MONITORIA_CONTATO_URL")
+app.config["PROVAO_LOTE_PUBLICO"] = os.environ.get("PROVAO_LOTE_PUBLICO")
 CORS(app, origins=[
     "https://provao.onrender.com",
     "https://provao-1.onrender.com",
@@ -51,6 +54,7 @@ from analises import ANOS as analises_anos, analises, ler
 from ofertas import catalogo, curso_completo
 import calculadora
 import jornada
+import planejamento
 from edicao import MESES, proxima_data
 from relatos import configurar, CHAMADAS
 configurar(app, lambda: supabase_client, json_data_for_suggestions)
@@ -58,7 +62,8 @@ app.register_blueprint(analises)
 
 @app.route('/')
 def index_page():
-    return render_template('index.html', evento=proxima_data(), meses=MESES, anos=jornada.ANOS_JORNADA, ano_escolhido=analises_anos[-1], series=jornada.SERIES)
+    pares_exemplo = planejamento.cenarios_meta(55, 56, 75)
+    return render_template('index.html', pares_exemplo=pares_exemplo, evento=proxima_data(), meses=MESES, anos=jornada.ANOS_JORNADA, ano_escolhido=analises_anos[-1], series=jornada.SERIES)
 
 
 @app.route('/links')

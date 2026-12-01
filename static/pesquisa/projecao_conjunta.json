@@ -1,0 +1,1167 @@
+{
+  "versao": 1,
+  "fonte": "https://dados.educacao.sp.gov.br/dataset/microdados-de-alunos-do-sistema-de-avalia%C3%A7%C3%A3o-de-rendimento-escolar-do-estado-de-s%C3%A3o-paulo",
+  "habilitado_em_producao": false,
+  "validacao_temporal_independente": false,
+  "uso": "Exploratório. Não ativar no produto sem verificar compatibilidade das edições e validar o ganho em uma coorte independente.",
+  "edicoes": {
+    "i": 2023,
+    "ii": 2024,
+    "iii": 2025
+  },
+  "unidade": "questões corretas na III/2025; não é nota final, aprovação nem previsão validada para outra edição",
+  "populacao": "Mesma pessoa nas três séries consecutivas, dois dias presentes, nota válida, dez acertos preenchidos e ID único entre elegíveis por edição.",
+  "metodo": "Blocos contíguos de cinco acertos por etapa. Percentis empíricos 10, 50 e 90 (nearest). SHA-256 por ID: partes 0–7 treino, 8–9 teste interno; apenas uma coorte, sem teste temporal independente.",
+  "criterio": "Suporte: 200 treino, 100 teste e 50 em cada metade do treino. Exibir apenas se o suporte retiver >= 80% do teste, superar em MAE II exata, repetir II e a mediana global, limite inferior do IC95% normal pareado do ganho global em MAE > 0, ganho em ambas as partes do teste, mediana varia até 2 entre metades do treino e cobertura local >= 70%. Filtros de qualidade são triagem interna, não validação externa.",
+  "limitacoes": [
+    "Ganho e IC são internos, condicionados ao ajuste. O IC trata trajetórias como independentes e não corrige dependência por escola ou edição.",
+    "Não representa quem faltou, repetiu, mudou de trajetória ou não foi pareado. Sem desfecho de ingresso, redação ou grupo de concorrência.",
+    "P10 e P90 descrevem a distribuição; 80% não é cobertura garantida. Ausência de célula significa que a referência não está habilitada."
+  ],
+  "n_coorte": 239521,
+  "n_treino": 191504,
+  "n_teste": 48017,
+  "n_teste_suporte_comum": 46381,
+  "n_teste_fora_suporte": 1636,
+  "suporte_pct": 96.59,
+  "celulas": [
+    {
+      "i": [
+        10,
+        14
+      ],
+      "ii": [
+        10,
+        14
+      ],
+      "p10": 14,
+      "mediana": 20,
+      "p90": 29,
+      "n_treino": 482,
+      "n_teste": 108,
+      "n_dentro_faixa": 98,
+      "medianas_metades_treino": [
+        20,
+        19
+      ],
+      "mediana_apenas_ii": 21
+    },
+    {
+      "i": [
+        10,
+        14
+      ],
+      "ii": [
+        15,
+        19
+      ],
+      "p10": 14,
+      "mediana": 20,
+      "p90": 29,
+      "n_treino": 1587,
+      "n_teste": 396,
+      "n_dentro_faixa": 331,
+      "medianas_metades_treino": [
+        20,
+        20
+      ],
+      "mediana_apenas_ii": 22
+    },
+    {
+      "i": [
+        10,
+        14
+      ],
+      "ii": [
+        20,
+        24
+      ],
+      "p10": 14,
+      "mediana": 20,
+      "p90": 29,
+      "n_treino": 1370,
+      "n_teste": 340,
+      "n_dentro_faixa": 278,
+      "medianas_metades_treino": [
+        20,
+        20
+      ],
+      "mediana_apenas_ii": 25
+    },
+    {
+      "i": [
+        10,
+        14
+      ],
+      "ii": [
+        25,
+        29
+      ],
+      "p10": 16,
+      "mediana": 23,
+      "p90": 32,
+      "n_treino": 476,
+      "n_teste": 118,
+      "n_dentro_faixa": 91,
+      "medianas_metades_treino": [
+        22,
+        23
+      ],
+      "mediana_apenas_ii": 30
+    },
+    {
+      "i": [
+        15,
+        19
+      ],
+      "ii": [
+        10,
+        14
+      ],
+      "p10": 14,
+      "mediana": 20,
+      "p90": 29,
+      "n_treino": 1905,
+      "n_teste": 440,
+      "n_dentro_faixa": 355,
+      "medianas_metades_treino": [
+        20,
+        20
+      ],
+      "mediana_apenas_ii": 21
+    },
+    {
+      "i": [
+        15,
+        19
+      ],
+      "ii": [
+        15,
+        19
+      ],
+      "p10": 15,
+      "mediana": 21,
+      "p90": 30,
+      "n_treino": 7279,
+      "n_teste": 1854,
+      "n_dentro_faixa": 1523,
+      "medianas_metades_treino": [
+        21,
+        21
+      ],
+      "mediana_apenas_ii": 22
+    },
+    {
+      "i": [
+        15,
+        19
+      ],
+      "ii": [
+        20,
+        24
+      ],
+      "p10": 15,
+      "mediana": 22,
+      "p90": 32,
+      "n_treino": 7763,
+      "n_teste": 1888,
+      "n_dentro_faixa": 1598,
+      "medianas_metades_treino": [
+        22,
+        22
+      ],
+      "mediana_apenas_ii": 25
+    },
+    {
+      "i": [
+        15,
+        19
+      ],
+      "ii": [
+        25,
+        29
+      ],
+      "p10": 16,
+      "mediana": 24,
+      "p90": 35,
+      "n_treino": 3309,
+      "n_teste": 811,
+      "n_dentro_faixa": 663,
+      "medianas_metades_treino": [
+        24,
+        24
+      ],
+      "mediana_apenas_ii": 30
+    },
+    {
+      "i": [
+        15,
+        19
+      ],
+      "ii": [
+        30,
+        34
+      ],
+      "p10": 19,
+      "mediana": 27,
+      "p90": 37,
+      "n_treino": 722,
+      "n_teste": 201,
+      "n_dentro_faixa": 149,
+      "medianas_metades_treino": [
+        27,
+        28
+      ],
+      "mediana_apenas_ii": 36
+    },
+    {
+      "i": [
+        20,
+        24
+      ],
+      "ii": [
+        10,
+        14
+      ],
+      "p10": 15,
+      "mediana": 21,
+      "p90": 30,
+      "n_treino": 2047,
+      "n_teste": 466,
+      "n_dentro_faixa": 385,
+      "medianas_metades_treino": [
+        21,
+        21
+      ],
+      "mediana_apenas_ii": 21
+    },
+    {
+      "i": [
+        20,
+        24
+      ],
+      "ii": [
+        15,
+        19
+      ],
+      "p10": 15,
+      "mediana": 22,
+      "p90": 32,
+      "n_treino": 9451,
+      "n_teste": 2428,
+      "n_dentro_faixa": 2080,
+      "medianas_metades_treino": [
+        22,
+        22
+      ],
+      "mediana_apenas_ii": 22
+    },
+    {
+      "i": [
+        20,
+        24
+      ],
+      "ii": [
+        20,
+        24
+      ],
+      "p10": 17,
+      "mediana": 24,
+      "p90": 34,
+      "n_treino": 13755,
+      "n_teste": 3450,
+      "n_dentro_faixa": 2825,
+      "medianas_metades_treino": [
+        24,
+        24
+      ],
+      "mediana_apenas_ii": 25
+    },
+    {
+      "i": [
+        20,
+        24
+      ],
+      "ii": [
+        25,
+        29
+      ],
+      "p10": 18,
+      "mediana": 27,
+      "p90": 37,
+      "n_treino": 8484,
+      "n_teste": 2119,
+      "n_dentro_faixa": 1763,
+      "medianas_metades_treino": [
+        27,
+        26
+      ],
+      "mediana_apenas_ii": 30
+    },
+    {
+      "i": [
+        20,
+        24
+      ],
+      "ii": [
+        30,
+        34
+      ],
+      "p10": 21,
+      "mediana": 30,
+      "p90": 42,
+      "n_treino": 2815,
+      "n_teste": 727,
+      "n_dentro_faixa": 596,
+      "medianas_metades_treino": [
+        30,
+        30
+      ],
+      "mediana_apenas_ii": 36
+    },
+    {
+      "i": [
+        20,
+        24
+      ],
+      "ii": [
+        35,
+        39
+      ],
+      "p10": 23,
+      "mediana": 33,
+      "p90": 46,
+      "n_treino": 656,
+      "n_teste": 180,
+      "n_dentro_faixa": 142,
+      "medianas_metades_treino": [
+        33,
+        33
+      ],
+      "mediana_apenas_ii": 41
+    },
+    {
+      "i": [
+        25,
+        29
+      ],
+      "ii": [
+        10,
+        14
+      ],
+      "p10": 15,
+      "mediana": 22,
+      "p90": 33,
+      "n_treino": 926,
+      "n_teste": 222,
+      "n_dentro_faixa": 193,
+      "medianas_metades_treino": [
+        22,
+        23
+      ],
+      "mediana_apenas_ii": 21
+    },
+    {
+      "i": [
+        25,
+        29
+      ],
+      "ii": [
+        15,
+        19
+      ],
+      "p10": 17,
+      "mediana": 24,
+      "p90": 35,
+      "n_treino": 5307,
+      "n_teste": 1358,
+      "n_dentro_faixa": 1123,
+      "medianas_metades_treino": [
+        24,
+        24
+      ],
+      "mediana_apenas_ii": 22
+    },
+    {
+      "i": [
+        25,
+        29
+      ],
+      "ii": [
+        20,
+        24
+      ],
+      "p10": 18,
+      "mediana": 26,
+      "p90": 37,
+      "n_treino": 11218,
+      "n_teste": 2871,
+      "n_dentro_faixa": 2390,
+      "medianas_metades_treino": [
+        26,
+        26
+      ],
+      "mediana_apenas_ii": 25
+    },
+    {
+      "i": [
+        25,
+        29
+      ],
+      "ii": [
+        25,
+        29
+      ],
+      "p10": 21,
+      "mediana": 29,
+      "p90": 40,
+      "n_treino": 11713,
+      "n_teste": 2881,
+      "n_dentro_faixa": 2355,
+      "medianas_metades_treino": [
+        29,
+        29
+      ],
+      "mediana_apenas_ii": 30
+    },
+    {
+      "i": [
+        25,
+        29
+      ],
+      "ii": [
+        30,
+        34
+      ],
+      "p10": 23,
+      "mediana": 32,
+      "p90": 43,
+      "n_treino": 6420,
+      "n_teste": 1705,
+      "n_dentro_faixa": 1427,
+      "medianas_metades_treino": [
+        32,
+        33
+      ],
+      "mediana_apenas_ii": 36
+    },
+    {
+      "i": [
+        25,
+        29
+      ],
+      "ii": [
+        35,
+        39
+      ],
+      "p10": 27,
+      "mediana": 37,
+      "p90": 47,
+      "n_treino": 2066,
+      "n_teste": 565,
+      "n_dentro_faixa": 474,
+      "medianas_metades_treino": [
+        36,
+        37
+      ],
+      "mediana_apenas_ii": 41
+    },
+    {
+      "i": [
+        25,
+        29
+      ],
+      "ii": [
+        40,
+        44
+      ],
+      "p10": 28,
+      "mediana": 39,
+      "p90": 50,
+      "n_treino": 490,
+      "n_teste": 116,
+      "n_dentro_faixa": 95,
+      "medianas_metades_treino": [
+        39,
+        39
+      ],
+      "mediana_apenas_ii": 46
+    },
+    {
+      "i": [
+        30,
+        34
+      ],
+      "ii": [
+        15,
+        19
+      ],
+      "p10": 18,
+      "mediana": 25,
+      "p90": 36,
+      "n_treino": 1671,
+      "n_teste": 420,
+      "n_dentro_faixa": 337,
+      "medianas_metades_treino": [
+        26,
+        25
+      ],
+      "mediana_apenas_ii": 22
+    },
+    {
+      "i": [
+        30,
+        34
+      ],
+      "ii": [
+        20,
+        24
+      ],
+      "p10": 20,
+      "mediana": 29,
+      "p90": 39,
+      "n_treino": 5580,
+      "n_teste": 1404,
+      "n_dentro_faixa": 1173,
+      "medianas_metades_treino": [
+        29,
+        29
+      ],
+      "mediana_apenas_ii": 25
+    },
+    {
+      "i": [
+        30,
+        34
+      ],
+      "ii": [
+        25,
+        29
+      ],
+      "p10": 23,
+      "mediana": 32,
+      "p90": 42,
+      "n_treino": 9427,
+      "n_teste": 2433,
+      "n_dentro_faixa": 1999,
+      "medianas_metades_treino": [
+        32,
+        32
+      ],
+      "mediana_apenas_ii": 30
+    },
+    {
+      "i": [
+        30,
+        34
+      ],
+      "ii": [
+        30,
+        34
+      ],
+      "p10": 26,
+      "mediana": 35,
+      "p90": 45,
+      "n_treino": 8717,
+      "n_teste": 2193,
+      "n_dentro_faixa": 1822,
+      "medianas_metades_treino": [
+        35,
+        36
+      ],
+      "mediana_apenas_ii": 36
+    },
+    {
+      "i": [
+        30,
+        34
+      ],
+      "ii": [
+        35,
+        39
+      ],
+      "p10": 30,
+      "mediana": 39,
+      "p90": 48,
+      "n_treino": 4683,
+      "n_teste": 1198,
+      "n_dentro_faixa": 954,
+      "medianas_metades_treino": [
+        39,
+        39
+      ],
+      "mediana_apenas_ii": 41
+    },
+    {
+      "i": [
+        30,
+        34
+      ],
+      "ii": [
+        40,
+        44
+      ],
+      "p10": 32,
+      "mediana": 42,
+      "p90": 52,
+      "n_treino": 1629,
+      "n_teste": 389,
+      "n_dentro_faixa": 313,
+      "medianas_metades_treino": [
+        42,
+        43
+      ],
+      "mediana_apenas_ii": 46
+    },
+    {
+      "i": [
+        35,
+        39
+      ],
+      "ii": [
+        20,
+        24
+      ],
+      "p10": 22,
+      "mediana": 31,
+      "p90": 42,
+      "n_treino": 1613,
+      "n_teste": 422,
+      "n_dentro_faixa": 350,
+      "medianas_metades_treino": [
+        32,
+        31
+      ],
+      "mediana_apenas_ii": 25
+    },
+    {
+      "i": [
+        35,
+        39
+      ],
+      "ii": [
+        25,
+        29
+      ],
+      "p10": 25,
+      "mediana": 35,
+      "p90": 45,
+      "n_treino": 4502,
+      "n_teste": 1141,
+      "n_dentro_faixa": 951,
+      "medianas_metades_treino": [
+        35,
+        35
+      ],
+      "mediana_apenas_ii": 30
+    },
+    {
+      "i": [
+        35,
+        39
+      ],
+      "ii": [
+        30,
+        34
+      ],
+      "p10": 29,
+      "mediana": 38,
+      "p90": 48,
+      "n_treino": 6849,
+      "n_teste": 1698,
+      "n_dentro_faixa": 1414,
+      "medianas_metades_treino": [
+        38,
+        38
+      ],
+      "mediana_apenas_ii": 36
+    },
+    {
+      "i": [
+        35,
+        39
+      ],
+      "ii": [
+        35,
+        39
+      ],
+      "p10": 32,
+      "mediana": 41,
+      "p90": 50,
+      "n_treino": 6131,
+      "n_teste": 1477,
+      "n_dentro_faixa": 1218,
+      "medianas_metades_treino": [
+        41,
+        41
+      ],
+      "mediana_apenas_ii": 41
+    },
+    {
+      "i": [
+        35,
+        39
+      ],
+      "ii": [
+        40,
+        44
+      ],
+      "p10": 36,
+      "mediana": 45,
+      "p90": 54,
+      "n_treino": 3250,
+      "n_teste": 840,
+      "n_dentro_faixa": 699,
+      "medianas_metades_treino": [
+        45,
+        44
+      ],
+      "mediana_apenas_ii": 46
+    },
+    {
+      "i": [
+        35,
+        39
+      ],
+      "ii": [
+        45,
+        49
+      ],
+      "p10": 38,
+      "mediana": 48,
+      "p90": 57,
+      "n_treino": 1091,
+      "n_teste": 281,
+      "n_dentro_faixa": 236,
+      "medianas_metades_treino": [
+        48,
+        47
+      ],
+      "mediana_apenas_ii": 51
+    },
+    {
+      "i": [
+        40,
+        44
+      ],
+      "ii": [
+        25,
+        29
+      ],
+      "p10": 28,
+      "mediana": 37,
+      "p90": 47,
+      "n_treino": 1156,
+      "n_teste": 313,
+      "n_dentro_faixa": 257,
+      "medianas_metades_treino": [
+        37,
+        38
+      ],
+      "mediana_apenas_ii": 30
+    },
+    {
+      "i": [
+        40,
+        44
+      ],
+      "ii": [
+        30,
+        34
+      ],
+      "p10": 31,
+      "mediana": 41,
+      "p90": 50,
+      "n_treino": 2915,
+      "n_teste": 751,
+      "n_dentro_faixa": 627,
+      "medianas_metades_treino": [
+        41,
+        41
+      ],
+      "mediana_apenas_ii": 36
+    },
+    {
+      "i": [
+        40,
+        44
+      ],
+      "ii": [
+        35,
+        39
+      ],
+      "p10": 35,
+      "mediana": 44,
+      "p90": 53,
+      "n_treino": 4406,
+      "n_teste": 1074,
+      "n_dentro_faixa": 888,
+      "medianas_metades_treino": [
+        44,
+        44
+      ],
+      "mediana_apenas_ii": 41
+    },
+    {
+      "i": [
+        40,
+        44
+      ],
+      "ii": [
+        40,
+        44
+      ],
+      "p10": 38,
+      "mediana": 47,
+      "p90": 55,
+      "n_treino": 3885,
+      "n_teste": 989,
+      "n_dentro_faixa": 801,
+      "medianas_metades_treino": [
+        47,
+        47
+      ],
+      "mediana_apenas_ii": 46
+    },
+    {
+      "i": [
+        40,
+        44
+      ],
+      "ii": [
+        45,
+        49
+      ],
+      "p10": 41,
+      "mediana": 50,
+      "p90": 58,
+      "n_treino": 2178,
+      "n_teste": 493,
+      "n_dentro_faixa": 382,
+      "medianas_metades_treino": [
+        50,
+        50
+      ],
+      "mediana_apenas_ii": 51
+    },
+    {
+      "i": [
+        40,
+        44
+      ],
+      "ii": [
+        50,
+        54
+      ],
+      "p10": 45,
+      "mediana": 53,
+      "p90": 60,
+      "n_treino": 688,
+      "n_teste": 178,
+      "n_dentro_faixa": 135,
+      "medianas_metades_treino": [
+        53,
+        53
+      ],
+      "mediana_apenas_ii": 56
+    },
+    {
+      "i": [
+        45,
+        49
+      ],
+      "ii": [
+        30,
+        34
+      ],
+      "p10": 34,
+      "mediana": 43,
+      "p90": 52,
+      "n_treino": 709,
+      "n_teste": 169,
+      "n_dentro_faixa": 130,
+      "medianas_metades_treino": [
+        43,
+        44
+      ],
+      "mediana_apenas_ii": 36
+    },
+    {
+      "i": [
+        45,
+        49
+      ],
+      "ii": [
+        35,
+        39
+      ],
+      "p10": 38,
+      "mediana": 46,
+      "p90": 55,
+      "n_treino": 1698,
+      "n_teste": 419,
+      "n_dentro_faixa": 346,
+      "medianas_metades_treino": [
+        46,
+        46
+      ],
+      "mediana_apenas_ii": 41
+    },
+    {
+      "i": [
+        45,
+        49
+      ],
+      "ii": [
+        40,
+        44
+      ],
+      "p10": 41,
+      "mediana": 49,
+      "p90": 57,
+      "n_treino": 2629,
+      "n_teste": 629,
+      "n_dentro_faixa": 509,
+      "medianas_metades_treino": [
+        49,
+        49
+      ],
+      "mediana_apenas_ii": 46
+    },
+    {
+      "i": [
+        45,
+        49
+      ],
+      "ii": [
+        45,
+        49
+      ],
+      "p10": 44,
+      "mediana": 52,
+      "p90": 60,
+      "n_treino": 2346,
+      "n_teste": 563,
+      "n_dentro_faixa": 479,
+      "medianas_metades_treino": [
+        52,
+        52
+      ],
+      "mediana_apenas_ii": 51
+    },
+    {
+      "i": [
+        45,
+        49
+      ],
+      "ii": [
+        50,
+        54
+      ],
+      "p10": 47,
+      "mediana": 55,
+      "p90": 63,
+      "n_treino": 1205,
+      "n_teste": 292,
+      "n_dentro_faixa": 237,
+      "medianas_metades_treino": [
+        55,
+        55
+      ],
+      "mediana_apenas_ii": 56
+    },
+    {
+      "i": [
+        50,
+        54
+      ],
+      "ii": [
+        40,
+        44
+      ],
+      "p10": 44,
+      "mediana": 52,
+      "p90": 59,
+      "n_treino": 879,
+      "n_teste": 243,
+      "n_dentro_faixa": 192,
+      "medianas_metades_treino": [
+        52,
+        52
+      ],
+      "mediana_apenas_ii": 46
+    },
+    {
+      "i": [
+        50,
+        54
+      ],
+      "ii": [
+        45,
+        49
+      ],
+      "p10": 47,
+      "mediana": 55,
+      "p90": 62,
+      "n_treino": 1308,
+      "n_teste": 341,
+      "n_dentro_faixa": 281,
+      "medianas_metades_treino": [
+        54,
+        55
+      ],
+      "mediana_apenas_ii": 51
+    },
+    {
+      "i": [
+        50,
+        54
+      ],
+      "ii": [
+        50,
+        54
+      ],
+      "p10": 50,
+      "mediana": 57,
+      "p90": 65,
+      "n_treino": 1323,
+      "n_teste": 321,
+      "n_dentro_faixa": 264,
+      "medianas_metades_treino": [
+        57,
+        57
+      ],
+      "mediana_apenas_ii": 56
+    },
+    {
+      "i": [
+        50,
+        54
+      ],
+      "ii": [
+        55,
+        59
+      ],
+      "p10": 52,
+      "mediana": 60,
+      "p90": 68,
+      "n_treino": 633,
+      "n_teste": 159,
+      "n_dentro_faixa": 134,
+      "medianas_metades_treino": [
+        60,
+        60
+      ],
+      "mediana_apenas_ii": 61
+    },
+    {
+      "i": [
+        55,
+        59
+      ],
+      "ii": [
+        50,
+        54
+      ],
+      "p10": 51,
+      "mediana": 59,
+      "p90": 67,
+      "n_treino": 708,
+      "n_teste": 172,
+      "n_dentro_faixa": 135,
+      "medianas_metades_treino": [
+        59,
+        59
+      ],
+      "mediana_apenas_ii": 56
+    },
+    {
+      "i": [
+        55,
+        59
+      ],
+      "ii": [
+        55,
+        59
+      ],
+      "p10": 53,
+      "mediana": 62,
+      "p90": 69,
+      "n_treino": 623,
+      "n_teste": 135,
+      "n_dentro_faixa": 116,
+      "medianas_metades_treino": [
+        62,
+        61
+      ],
+      "mediana_apenas_ii": 61
+    }
+  ],
+  "ii_apenas": {
+    "mae_acertos": 6.399,
+    "vies_acertos": -0.724,
+    "cobertura_pct": 82.93,
+    "largura_media_acertos": 19.8
+  },
+  "ii_apenas_exata": {
+    "mae_acertos": 6.303,
+    "vies_acertos": -0.788,
+    "cobertura_pct": 82.76,
+    "largura_media_acertos": 19.5
+  },
+  "i_mais_ii": {
+    "mae_acertos": 5.954,
+    "vies_acertos": -0.872,
+    "cobertura_pct": 82.6,
+    "largura_media_acertos": 18.04
+  },
+  "mae_mediana_global": 9.947,
+  "mae_repetir_ii": 7.155,
+  "ganho_mae": 0.445,
+  "ic95_ganho": [
+    0.421,
+    0.469
+  ],
+  "ganho_por_parte_teste": [
+    0.454,
+    0.437
+  ],
+  "situacao": "comparação interna favorável",
+  "comparacao_ii_exata": {
+    "ganho_mae": 0.349,
+    "ic95_ganho": [
+      0.324,
+      0.373
+    ],
+    "ganho_por_parte_teste": [
+      0.358,
+      0.339
+    ]
+  },
+  "n_teste_celulas_exibiveis": 46381,
+  "exemplos": [
+    {
+      "i": 40,
+      "ii": 55,
+      "resultado": null,
+      "limitacoes_locais": [
+        "menos de 200 no treino",
+        "menos de 100 no teste"
+      ]
+    },
+    {
+      "i": 65,
+      "ii": 55,
+      "resultado": null,
+      "limitacoes_locais": [
+        "menos de 200 no treino",
+        "menos de 100 no teste"
+      ]
+    }
+  ],
+  "sha256": {
+    "2023_3.zip": "4fb84fd3dd0e6787181631a71690063430e86419c96be420ae1bb3bb64b49a32",
+    "2024_5.zip": "fdf894bc785d21119f52857b80147fcf24467af511c0ed7fc46b8ccf19a141c4",
+    "2025_9.zip": "da2359f27d5f8ec7ce5eab6bdf4d8c957c9e17898bda65d44cde3fe99b8f0ef0"
+  }
+}

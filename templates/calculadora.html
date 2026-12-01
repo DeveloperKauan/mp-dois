@@ -6,6 +6,7 @@
 {% block descricao %}Entenda os pesos do Provão Paulista 2026 e por que acertos não são nota oficial. Consulte cenários históricos sem promessa de aprovação.{% endblock %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main calculadora-pagina">
+<p class="fontes"><a href="{{ url_for('analises.planejar') }}">Novo: planeje com as etapas que você já fez</a></p>
 <nav class="research-tabs" aria-label="O que calcular">
 {% for id, nome in [('oficial','Boletim de 2026'),('proxima','Próxima prova'),('final','Simulação de 2025')] %}
     <a href="{{ url_for('analises.calculadora', modo=id) }}" {% if modo==id %}aria-current="page"{% endif %}>{{ nome }}</a>
@@ -20,6 +21,9 @@
 <section class="regras-nota" id="regras">
   <h2>Veja quais regras se aplicam a você</h2>
   <form method="post" action="{{ url_for('analises.calculadora') }}#resposta-regras">
+    {% if request.form.get("origem3") == "expectativa" %}
+    <input type="hidden" name="origem3" value="expectativa"><p>Você trouxe uma expectativa de acertos para o Seriado III de 2026.</p>
+    {% endif %}
     <label>Minha trajetória<select name="regime">
       <option value="regular" {{ 'selected' if oficial.regime == 'regular' }}>Regular de 3 anos, concluído em 2026</option>
       <option value="eja" {{ 'selected' if oficial.regime == 'eja' }}>EJA, concluída em 2026</option>
@@ -44,8 +48,8 @@
   <div id="resposta-regras" tabindex="-1">
   {% if oficial.soma is not none %}<p class="result">Total objetivo: <strong>{{ oficial.soma }} acertos de 90</strong>. Isso não é a nota oficial.</p>{% endif %}
   {% if oficial.erro %}<p role="alert" class="aviso">{{ oficial.erro }}</p>{% endif %}
-  {% if oficial.minimo == 'atinge' %}<p class="result"><strong>Você atingiu o mínimo de 22 acertos.</strong> Isso não garante classificação.</p>
-  {% elif oficial.minimo == 'abaixo' %}<p class="aviso"><strong>Seu total fica abaixo do mínimo de 22 acertos</strong> exigido para essa instituição.</p>
+  {% if oficial.minimo == 'atinge' %}<p class="result"><strong>{{ 'Sua expectativa atinge o mínimo de 22 acertos.' if request.form.get("origem3") == "expectativa" else 'Você atingiu o mínimo de 22 acertos.' }}</strong> Isso não garante classificação.</p>
+  {% elif oficial.minimo == 'abaixo' %}<p class="aviso"><strong>{{ "Sua expectativa" if request.form.get("origem3") == "expectativa" else "Seu total" }} fica abaixo do mínimo de 22 acertos</strong> exigido para essa instituição.</p>
   {% elif oficial.minimo == 'sem_piso' %}<p class="result"><strong>O edital não fixa mínimo de acertos para essa instituição.</strong> A classificação continua dependendo das outras regras.</p>{% endif %}
   {% if not oficial.minimo and not oficial.erro and oficial.instituicao %}
   <p class="nota">{% if oficial.instituicao in ('usp','unesp','unicamp') %}O mínimo desta instituição é de 22 acertos no Seriado III.{% elif oficial.instituicao in ('fatec','univesp') %}O edital não fixa mínimo de acertos para esta instituição.{% endif %}</p>
@@ -75,6 +79,7 @@
 <p class="abertura">Veja como alunos com acertos parecidos foram no ano seguinte. Use a faixa como referência para estudar, sem tratar o número como meta ou garantia.</p>
 {% endif %}
 <form id="simular-nota" method="post" action="{{ url_for('analises.calculadora') }}#resultado">
+{% if oferta_origem %}<input type="hidden" name="oferta_preferida" value="{{ oferta_origem }}">{% endif %}
 <input type="hidden" name="modo" value="{{ modo }}"><input type="hidden" name="calcular" value="1">
 {% if modo=='final' %}
 {% for k,n in [('p1','1ª série'),('p2','2ª série'),('p3','3ª série')] %}<label>Acertos na {{ n }}<input required type="number" inputmode="numeric" min="0" max="90" name="{{ k }}" value="{{ request.values.get(k,'')[:8] }}"></label>{% endfor %}
@@ -94,6 +99,10 @@
   <div class="nota-regua" aria-hidden="true"><span style="--parte:{{ resultado.total }}%"></span></div>
   <div class="nota-escala" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
   <p>Calculamos a mesma estimativa para {{ faixas.calculo_estimativas.n }} relatos completos de aprovados. Veja onde o seu cálculo caiu entre eles.</p>
+  {% if oferta_origem %}
+  <form method="post" action="{{ url_for('analises.ficha', codigo=oferta_origem) }}#meu-resultado">
+    <input type="hidden" name="faixa_simulada" value="{{ resultado.chave_faixa }}"><button>Voltar à oferta com minha faixa estimada</button>
+  </form>{% endif %}
   {{ faixas_notas(faixas.calculo_estimativas, resultado.indice) }}
   <p class="nota">São estimativas feitas com a mesma fórmula, não notas do boletim nem chance de aprovação.</p>
   {% if resultado.chave_faixa %}<form method="post" action="{{ url_for('analises.cursos') }}"><input type="hidden" name="faixa_simulada" value="{{ resultado.chave_faixa }}"><button>Ver cursos e vagas</button></form><p class="nota">Sua faixa aparece na ficha como referência histórica. Ela não filtra cursos nem recomenda onde você passa.</p>{% endif %}

@@ -391,3 +391,21 @@ a{color:var(--vinho);text-underline-offset:.19em}
   color: var(--mp-branco);
   font-weight: 750;
 }
+
+#ofertas .pergunta > form:not(.passagem) { background:#fffbf5; border:1px solid #dbc9b9; border-radius:.55rem; padding:clamp(.85rem,2.5vw,1.35rem); }
+#ofertas .pergunta > form > details { flex-basis:100%; }
+#ofertas .pergunta > form > details summary { min-height:44px; padding:.65rem 0; cursor:pointer; color:#782321; font-weight:650; }
+#ofertas .pergunta > form > details[open] label { margin-top:.5rem; }
+#resultado-ofertas { scroll-margin-top:1rem; }
+#consulta-cursos > li { background:#fffcf8; border:1px solid #d6c5b8; border-top:3px solid #942626; border-radius:.45rem; padding:clamp(.85rem,2vw,1.3rem); }
+#consulta-cursos .nome-oferta { font-family:var(--mp-display); font-weight:750; letter-spacing:-.025em; text-underline-offset:.18em; }
+#consulta-cursos .metricas { gap:.8rem 1.2rem; border-block:1px solid #e7d9ce; padding-block:.7rem; }
+#consulta-cursos .metricas dt { color:#604e46; }
+#consulta-cursos .metricas dd { font-variant-numeric:tabular-nums; color:#762225; }
+.ficha-decisao .ficha-cartao .ficha-capa { background:#7b1c22; border-bottom:4px solid #e2ae49; }
+@media(prefers-reduced-motion:no-preference) {
+  #consulta-cursos > li { transition:border-color .18s ease,box-shadow .18s ease; }
+  #consulta-cursos > li:focus-within { border-color:#a45749; box-shadow:0 2px 8px #682a1712; }
+  .curso-conferir[open] .curso-form { animation:abrir-curso .22s ease-out both; }
+}
+@keyframes abrir-curso { from { transform:translateY(-4px); opacity:.45; } }

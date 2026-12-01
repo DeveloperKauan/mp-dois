@@ -1,11 +1,12 @@
 from calendar import Calendar, MONDAY
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from flask import render_template
 
 from analises import analises
+from dados_planejamento import pacote_p2
 
 EDITAL_2026 = ("https://stcdndev.blob.core.windows.net/lib/SEED2602/"
                "Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf")
@@ -34,7 +35,11 @@ class Evento:
     inicio: date
     titulo: str
     texto: str
-    fim: date | None = None
+    fim: date | None
+    ingresso: int | None
+    semestre: int | None
+    horas_recurso: int | None
+    url: str
 
     @property
     def data_inicial(self):
@@ -48,50 +53,102 @@ class Evento:
     def separador(self):
         return " e " if self.fim and (self.fim - self.inicio).days == 1 else " a "
 
+    @property
+    def ultimo_dia_na_grade(self):
+        return self.fim or self.inicio
+
     def ocorre_em(self, dia):
-        return self.inicio <= dia <= (self.fim or self.inicio)
+        return self.inicio <= dia <= self.ultimo_dia_na_grade
 
 
-DATAS = (
-    Evento("gabarito", date(2026, 12, 7), "Gabarito",
-           "Gabarito previsto para 7/12 às 20h, horário de Brasília."),
-    Evento("recurso-gabarito", date(2026, 12, 7), "Recurso contra o gabarito",
-           "Prazo para contestar o gabarito.", date(2026, 12, 8)),
-    Evento("resposta-gabarito", date(2026, 12, 14), "Resultado dos recursos do gabarito",
-           "Divulgação da resposta aos recursos contra o gabarito."),
-    Evento("resultado-vunesp", date(2027, 1, 7), "Desempenho no Seriado III",
-           "Divulgação do desempenho. Consulte seu boletim na área do estudante."),
-    Evento("recurso-desempenho", date(2027, 1, 7), "Recurso contra o desempenho do Seriado III",
-           "Prazo para contestar o desempenho divulgado.", date(2027, 1, 8)),
-    Evento("listas-vunesp", date(2027, 1, 18), "Resultado final e 1ª chamada prevista",
-           "Previsão do resultado final do Seriado III e da 1ª chamada para o primeiro semestre."),
-    Evento("segunda-chamada", date(2027, 1, 26), "2ª chamada prevista",
-           "Previsão da 2ª chamada para o primeiro semestre."),
-    Evento("terceira-chamada", date(2027, 2, 2), "3ª chamada prevista",
-           "Previsão da 3ª chamada para o primeiro semestre."),
-    Evento("lista-de-chamada", date(2027, 2, 10), "Escolha para a lista de chamada",
-           "Escolha de uma opção para a lista de chamada, conforme as regras do edital.",
-           date(2027, 2, 14)),
-)
+TEXTOS = {
+    "gabarito": ("Gabarito", "Consulte o gabarito na Vunesp."),
+    "recurso-gabarito": ("Recurso contra o gabarito", "Prazo para contestar o gabarito."),
+    "resposta-gabarito": ("Resultado dos recursos do gabarito", "Divulgação da resposta aos recursos contra o gabarito."),
+    "resultado-vunesp": ("Desempenho no Seriado III", "Consulte seu boletim na área do estudante."),
+    "recurso-desempenho": ("Recurso contra o desempenho do Seriado III", "Prazo para contestar o desempenho divulgado."),
+    "listas-vunesp": ("Resultado final e 1ª chamada prevista", "Previsão do resultado final do Seriado III e da 1ª chamada para o primeiro semestre."),
+    "segunda-chamada": ("2ª chamada prevista", "Previsão da 2ª chamada para o primeiro semestre."),
+    "terceira-chamada": ("3ª chamada prevista", "Previsão da 3ª chamada para o primeiro semestre."),
+    "lista-de-chamada": ("Escolha para a lista de chamada", "Escolha de uma opção para a lista de chamada, conforme as regras do edital."),
+    "escolhas-semestre-2": ("Escolhas", "Previsão de abertura do portal de escolhas para o segundo semestre."),
+    "chamada-semestre-2": ("Chamada unificada", "Previsão da chamada unificada para o segundo semestre."),
+    "resultado-i-ii": ("Resultado", "Previsão dos resultados do Seriado I e II."),
+    "recurso-i-ii": ("Recurso", "Recursos previstos contra o desempenho no Seriado I e II."),
+}
+
+
+@dataclass(frozen=True)
+class EventoMensal:
+    mes: str
+    texto: str
+    ingresso: int | None
+    semestre: int | None
+
+    @property
+    def data_falada(self):
+        ano, mes = self.mes.split("-")
+        return f"{MESES[int(mes) - 1].capitalize()} de {ano}"
+
+
+def agenda_edicao():
+    registros = {r["evento_id"]: r for r in pacote_p2()["eventos.json"]["eventos"]
+                 if r["edicao_prova"] == 2026}
+    datas, mensais = [], []
+    prazos = {r["prazo_relativo"]["evento"]: r["prazo_relativo"] for r in registros.values()
+              if "prazo_relativo" in r}
+    for chave, r in registros.items():
+        titulo, texto = TEXTOS[chave]
+        if r["precisao_inicio"] == "mes":
+            mensais.append(EventoMensal(r["inicio"], texto, r["ano_ingresso"], r["semestre"]))
+            continue
+        inicio = date.fromisoformat(r["inicio"][:10])
+        if r["precisao_inicio"] == "hora":
+            horario = datetime.fromisoformat(r["inicio"]).astimezone(ZoneInfo(r["fuso"]))
+            inicio = horario.date()
+            hora = horario.strftime("%Hh%M") if horario.minute else horario.strftime("%Hh")
+            texto = f"{titulo} previsto para {inicio.day}/{inicio.month} às {hora}, horário de Brasília."
+        fim = date.fromisoformat(r["fim"]) if r["fim"] else None
+        prazo = r.get("prazo_relativo")
+        if prazo:
+            base = registros[prazo["evento"]]
+            publicacao = base.get("publicacao_efetiva")
+            if publicacao:
+                momento = datetime.fromisoformat(publicacao)
+                if momento.utcoffset() is None:
+                    raise ValueError("A publicação efetiva precisa indicar o fuso.")
+                horario = momento.astimezone(ZoneInfo(base["fuso"]))
+                inicio = horario.date()
+                vencimento = horario + timedelta(hours=prazo["horas"])
+                fim = vencimento.date()
+                texto = f"Prazo até {vencimento:%d/%m às %Hh%M}, horário de Brasília."
+            else:
+                texto = "A data final depende da publicação efetiva do gabarito."
+        orientacao = prazo or prazos.get(chave)
+        datas.append(Evento(chave, inicio, titulo, texto, fim,
+                            r["ano_ingresso"], r["semestre"],
+                            orientacao["horas"] if orientacao else None, r["url"]))
+    return sorted(datas, key=lambda e: (e.inicio, e.ancora.startswith("recurso-"), e.ancora)), sorted(mensais, key=lambda e: e.mes)
+
 
 def proxima_data(hoje=None):
     hoje = hoje if hoje is not None else datetime.now(ZoneInfo("America/Sao_Paulo")).date()
-    return next((evento for evento in DATAS if (evento.fim or evento.inicio) >= hoje), None)
+    datas, _ = agenda_edicao()
+    return next((evento for evento in datas if evento.ultimo_dia_na_grade >= hoje), None)
 
 
-SEM_DIA = (
-    ("2027-03", "Março de 2027", "Previsão de abertura do portal de escolhas para o segundo semestre."),
-    ("2027-04", "Abril de 2027", "Previsão da chamada unificada para o segundo semestre."),
-    ("2027-05", "Maio de 2027", "Previsão dos resultados do Seriado I e II."),
-    ("2027-06", "Junho de 2027", "Recursos previstos contra o desempenho no Seriado I e II."),
-)
-
-
-def calendario_mensal():
+def calendario_mensal(datas=None):
     """Mantém a grade cronológica e marca todos os dias de cada intervalo."""
-    grupos = sorted({(e.inicio.year, e.inicio.month) for e in DATAS})
+    if datas is None:
+        datas, _ = agenda_edicao()
+    grupos = set()
+    for evento in datas:
+        mes = evento.inicio.replace(day=1)
+        while mes <= evento.ultimo_dia_na_grade:
+            grupos.add((mes.year, mes.month))
+            mes = (mes + timedelta(days=32)).replace(day=1)
     meses = []
-    for ano, mes in grupos:
+    for ano, mes in sorted(grupos):
         grade = []
         for semana in Calendar(firstweekday=MONDAY).monthdayscalendar(ano, mes):
             linha = []
@@ -100,25 +157,26 @@ def calendario_mensal():
                     linha.append(None)
                     continue
                 dia = date(ano, mes, numero)
-                eventos = tuple(e for e in DATAS if e.ocorre_em(dia))
+                eventos = tuple(e for e in datas if e.ocorre_em(dia))
                 linha.append({"dia": dia, "eventos": eventos, "falada": data_falada(dia),
-                              "intervalo": any(e.fim for e in eventos)})
+                              "intervalo": any(e.ultimo_dia_na_grade > e.inicio for e in eventos)})
             grade.append(linha)
         meses.append({
             "id": f"mes-{ano}-{mes:02d}",
             "nome": f"{MESES[mes - 1].capitalize()} de {ano}",
             "curto": f"{MESES[mes - 1][:3].capitalize()}/{str(ano)[-2:]}",
             "grade": grade,
-            "eventos": tuple(e for e in DATAS if (e.inicio.year, e.inicio.month) == (ano, mes)),
+            "eventos": tuple(e for e in datas if (e.inicio.year, e.inicio.month) == (ano, mes)),
         })
     return meses
 
 
 @analises.get("/provao-2026")
 def edicao_atual():
+    datas, mensais = agenda_edicao()
+    rotulos = {"gabarito": "Gabarito", "resultado-vunesp": "Desempenho III", "listas-vunesp": "1ª chamada prevista"}
     return render_template(
-        "edicao_atual.html", meses=calendario_mensal(), semana=SEMANA, sem_dia=SEM_DIA,
-        destaques=((DATAS[0], "Gabarito"), (DATAS[3], "Desempenho III"),
-                   (DATAS[5], "1ª chamada prevista")), edital=EDITAL_2026,
+        "edicao_atual.html", meses=calendario_mensal(datas), semana=SEMANA, sem_dia=mensais,
+        destaques=[(e, rotulos[e.ancora]) for e in datas if e.ancora in rotulos], edital=EDITAL_2026,
         portal=PORTAL, retificacao=RETIFICACAO_2026, area=AREA_ESTUDANTE,
     )

@@ -1,8 +1,10 @@
 import unittest
+from copy import deepcopy
 from datetime import date
 from unittest.mock import patch
 
 from app import app
+from dados_planejamento import pacote_p2
 from edicao import calendario_mensal, proxima_data
 
 
@@ -18,12 +20,31 @@ class CalendarioTest(unittest.TestCase):
             for m in meses for semana in m["grade"] for celula in semana if celula
         }
         self.assertEqual(dias[date(2026, 12, 7)], ["gabarito", "recurso-gabarito"])
-        self.assertEqual(dias[date(2026, 12, 8)], ["recurso-gabarito"])
+        self.assertFalse(dias[date(2026, 12, 8)])
         self.assertEqual(dias[date(2027, 1, 8)], ["recurso-desempenho"])
         for dia in range(10, 15):
             self.assertEqual(dias[date(2027, 2, dia)], ["lista-de-chamada"])
         self.assertFalse(dias[date(2027, 2, 9)])
         self.assertFalse(dias[date(2027, 2, 15)])
+
+    def test_alteracao_no_lote_atualiza_grade_e_orientacao(self):
+        pacote = deepcopy(pacote_p2())
+        registros = pacote["eventos.json"]["eventos"]
+        registros.reverse()
+        eventos = {r["evento_id"]: r for r in registros}
+        eventos["gabarito"]["inicio"] = "2026-12-31T18:30:00-03:00"
+        eventos["recurso-gabarito"]["inicio"] = "2026-12-31"
+        eventos["recurso-gabarito"]["prazo_relativo"]["horas"] = 48
+        with patch("edicao.pacote_p2", return_value=pacote):
+            html = app.test_client().get("/provao-2026").text
+            self.assertIn("31/12 às 18h30", html)
+            self.assertIn("até 48 horas", html)
+            self.assertNotIn("2 de janeiro de 2027: Recurso contra o gabarito", html)
+            eventos["gabarito"]["publicacao_efetiva"] = "2027-01-01T12:45:00-03:00"
+            recurso = proxima_data(date(2027, 1, 3))
+            self.assertEqual(recurso.ancora, "recurso-gabarito")
+            self.assertEqual(recurso.inicio, date(2027, 1, 1))
+            self.assertIn("03/01 às 12h45", recurso.texto)
 
     def test_ancoras_e_meses_sem_dia(self):
         r = app.test_client().get("/provao-2026")
@@ -48,13 +69,13 @@ class CalendarioTest(unittest.TestCase):
 
     def test_orientacao_no_card_da_proxima_etapa(self):
         for dia, ancora in ((6, "gabarito"), (7, "gabarito"),
-                            (8, "recurso-gabarito"), (9, "resposta-gabarito")):
+                            (8, "resposta-gabarito"), (9, "resposta-gabarito")):
             with self.subTest(dia=dia), patch("app.proxima_data", return_value=proxima_data(date(2026, 12, dia))):
                 resposta = app.test_client().get("/")
                 self.assertEqual(resposta.status_code, 200)
                 card = resposta.text.split('<section class="home-agenda"', 1)[1].split("</section>", 1)[0]
                 self.assertIn(f'/provao-2026#{ancora}"', card)
-                if dia <= 8:
+                if dia <= 7:
                     self.assert_orientacao_recurso(card)
                 else:
                     self.assertNotIn("Área do Estudante → Recurso", card)

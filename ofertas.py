@@ -3,8 +3,9 @@ from hashlib import sha256
 
 from flask import abort, current_app, make_response, render_template, request, url_for
 
-from analises import analises, estado_view, indice_chamadas, ler, texto
+from analises import analises, chave, estado_view, indice_chamadas, indice_ofertas, ler, texto
 from retorno import conferir_curso, referencias_boletim, texto_faixa
+from dados_planejamento import lote_ativo, referencia_oferta
 
 def identidade(o):
     return tuple(o[k] for k in ("local", "campus", "curso", "turno"))
@@ -21,7 +22,16 @@ def catalogo():
 
 @lru_cache(maxsize=1)
 def historicos():
-    return {identidade(v): v for v in ler("vinculos.json")}
+    from dados_planejamento import pacote_p2
+
+    suplemento = pacote_p2()["../chamadas_fuvest.json"]
+    vinculos = {identidade(v): v for v in ler("vinculos.json")}
+    for v in suplemento["vinculos_verificados"]:
+        vinculos.setdefault(identidade(v), dict(
+            v, instituicao=suplemento["instituicao"], codigo=v["codigo_historico"],
+            semestre=str(suplemento["semestre"]), ingresso=suplemento["ingresso"],
+        ))
+    return vinculos
 
 analises.add_app_template_filter(identificador, "id_oferta")
 
@@ -36,6 +46,14 @@ def historico_da_oferta(oferta):
     k = (vinculo["semestre"], vinculo["instituicao"], vinculo["codigo"])
     item = indice_chamadas().get(k)
     return vinculo, sorted(item[2].items()) if item else []
+
+
+def buscar_ofertas(busca, ordem="todas", filtros=None):
+    termos = chave(busca).split()
+    filtros = filtros or {}
+    return [o for nome, o in indice_ofertas(ordem)
+            if all(t in nome for t in termos)
+            and all(chave(valor) in chave(o[campo]) for campo, valor in filtros.items())]
 
 
 def contexto_da_consulta():
@@ -54,30 +72,72 @@ def contexto_da_consulta():
 
 @analises.route("/ofertas/2026/<codigo>", methods=("GET", "POST"))
 def ficha(codigo):
+    from dados_planejamento import pacote_p2
+
     o = catalogo().get(codigo)
     if o is None:
         abort(404)
     vinculo, linhas = historico_da_oferta(o)
     current_app.logger.info("evento=ficha_aberta historico=%s", bool(linhas))
     estado = estado_view(codigo=texto("codigo_chamada", 24))
+    from planejamento import ESCALA_HISTORICA, estado_cenario
+    lote = lote_ativo()
+    cenario = estado_cenario(request.form) if request.form.get("coorte") else {}
+    if cenario:
+        cenario.update({k: v for k, v in estado.items() if k in ("q", "ordem")})
+        cenario["oferta_preferida"] = codigo
+        cenario["voltou_catalogo"] = "1"
+    recorte = dict(
+        ingresso=request.values.get("ingresso_filtro", 2026, type=int),
+        semestre=request.values.get("semestre_filtro", 1, type=int),
+        grupo=texto("grupo_filtro", 1), reserva=texto("reserva_filtro", 64),
+    )
+    ref = referencia_oferta(lote, codigo, *recorte.values())
+    alternativas = []
+    if ref is None and recorte["grupo"] and recorte["reserva"]:
+        for outro_id, outro in catalogo().items():
+            if outro_id == codigo or chave(outro["curso"].split(" (")[0]) != chave(o["curso"].split(" (")[0]):
+                continue
+            if referencia_oferta(lote, outro_id, *recorte.values()):
+                alternativas.append((outro_id, outro))
+    usar_meta = (ref and recorte["ingresso"] == 2026 and ref["escala_id"] == ESCALA_HISTORICA
+                 and ref.get("menor_nota") is not None and "meta_mesma_escala" in ref.get("uso", ())
+                 and (not cenario or cenario.get("coorte") == "historico_2025"))
     notas = ler("notas_relatadas_faixas.json")
     privado, faixa_simulada = contexto_da_consulta()
     devolutiva = conferir_curso(o, request.form, notas) if "tipo_resultado" in request.form else None
+    trouxe_iii = cenario.get("coorte") in ("regular_2026", "eja_2026") and cenario.get("p3")
+    if trouxe_iii and devolutiva is None:
+        devolutiva = conferir_curso(o, {"tipo_resultado": "acertos", "valor_resultado": cenario["p3"]}, notas)
+    if trouxe_iii and devolutiva and devolutiva["tipo"] == "acertos" and devolutiva["valor"] == cenario["p3"]:
+        devolutiva["expectativa"] = cenario.get("origem3") == "expectativa"
+    comparacao_ref = None
+    if (ref and ref["escala_id"] == "boletim_2025_0_100" and "comparar_mesma_escala" in ref.get("uso", ())
+            and devolutiva and devolutiva.get("estado") == "faixa"):
+        from planejamento import decimal_valido
+        valor = decimal_valido(request.form.get("valor_resultado", ""))
+        if valor is not None and ref.get("menor_nota") is not None:
+            minimo = decimal_valido(ref["menor_nota"])
+            comparacao_ref = "↑ Acima" if valor > minimo else "↓ Abaixo" if valor < minimo else "= Igual"
+    privado.update(cenario)
     acao_estado = {k: v for k, v in estado.items() if k not in ("codigo", "acertos", "pontos", "faixa_simulada")}
     if estado.get("codigo"):
         acao_estado["codigo_chamada"] = estado["codigo"]
     acao_retorno = url_for("analises.ficha", codigo=codigo, _anchor="meu-resultado", **acao_estado)
     parcial = request.method == "POST" and request.headers.get("X-Meu-Provao") == "retorno"
     por_chamada = {}
-    if parcial:
-        for (chamada, _grupo), quantidade in linhas:
-            por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
+    for (chamada, _grupo), quantidade in linhas:
+        por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
+    vagas_grupo = next((v for v in pacote_p2()["catalogo.json"]["vagas_por_grupo_verificadas"]
+                        if v["oferta_id"] == codigo), None)
     pagina = render_template("retorno_curso.html" if parcial else "ficha.html",
                              o=o, codigo=codigo, privado=privado, vinculo=vinculo, faixa_simulada=faixa_simulada,
-                             linhas=linhas, por_chamada=por_chamada,
+                             linhas=linhas, por_chamada=por_chamada, vagas_grupo=vagas_grupo,
                              rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,
                              estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno, parcial=parcial,
-                             referencias=referencias_boletim(notas["boletim_relatos"]))
+                             referencias=referencias_boletim(notas["boletim_relatos"]), cenario=cenario,
+                             recorte=recorte, referencia=ref, usar_meta=usar_meta, comparacao_ref=comparacao_ref,
+                             modalidades=lote["modalidades"], alternativas=alternativas[:5])
     if request.method == "POST":
         resposta = make_response(pagina)
         resposta.headers["Cache-Control"] = "private, no-store"

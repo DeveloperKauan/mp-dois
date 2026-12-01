@@ -43,7 +43,7 @@ Retrato do PR da jornada, após a integração do PR #6 (`a149590`). O mapa abai
 | POST `/redacao/corrigir` | Gravava avaliação, feedback e publicação. Hoje responde 503. | Pausada até revisar acesso e consentimento. |
 | POST `/redacao/publicar_seed` | Inserção administrativa de exemplos. Hoje responde 503. | Não insere originais ou registros na galeria. |
 | GET `/robots.txt` | Informa regras de rastreamento: páginas públicas acessíveis, APIs fora do rastreamento, referência ao sitemap em produção. | `seo.py`. Não é uma barreira de acesso. |
-| GET `/sitemap.xml` | Sitemap XML com 8 páginas principais e as fichas do catálogo quando indexável; não inclui filtros, resultados pessoais ou APIs. | `seo.py`; origem de `PROVAO_URL_PUBLICA`, padrão `https://provao.onrender.com`. Definir `PROVAO_INDEXAVEL=0` em prévias. |
+| GET `/sitemap.xml` | Sitemap XML com 8 páginas principais e as fichas do catálogo quando indexável; não inclui filtros, resultados pessoais ou APIs. | `seo.py`; origem de `PROVAO_URL_PUBLICA`, padrão `https://mp-dois.onrender.com`. Definir `PROVAO_INDEXAVEL=0` em prévias. |
 | GET `/static/<path:filename>` | Regra do Flask para CSS, imagens, fonte local e licença, PDF de 2025 e arquivos de pesquisa. | Vários consumidores. URL estática acessível não significa presença no sitemap. |
 
 ## Dados e rotinas que não são páginas
