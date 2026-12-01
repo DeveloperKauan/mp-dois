@@ -407,3 +407,14 @@ a{color:var(--vinho);text-underline-offset:.19em}
   #consulta-cursos > li { transition:border-color .18s ease,box-shadow .18s ease; }
   #consulta-cursos > li:focus-within { border-color:#a45749; box-shadow:0 2px 8px #682a1712; }
 }
+
+/* A ficha devolve o histórico da própria oferta sem tirar o estudante do curso. */
+.ficha-rodadas { margin:.8rem 0; border-color:#decac0; background:#fffbf6; }
+.ficha-rodadas summary { min-height:44px; align-content:center; }
+.ficha-barras { list-style:none; padding:0; margin:.65rem 0; display:grid; gap:.55rem; }
+.ficha-barras li { display:grid; grid-template-columns:max-content minmax(0,1fr) minmax(2.05rem,max-content); gap:.65rem; align-items:center; font-size:.91rem; }
+.ficha-barra { height:.52rem; border-radius:.5rem; background:#eeddd4; position:relative; overflow:hidden; }
+.ficha-barra::before { content:""; display:block; width:var(--parcela); height:100%; background:#a52028; border-radius:inherit; }
+.ficha-barras b { color:#8a101a; text-align:right; font-variant-numeric:tabular-nums; }
+
+.ficha-planejar { margin:0 0 1rem; }

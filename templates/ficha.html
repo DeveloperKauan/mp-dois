@@ -18,6 +18,8 @@
 {% set ingresso_futuro = ingresso_futuro_do_cenario(cenario) %}
 {% set tipo = devolutiva.tipo if devolutiva else 'acertos_2025' if compativel else 'acertos' %}
 <main tabindex="-1" id="conteudo" class="research-main ficha-decisao">
+    {% set inicio_cenario = dict(oferta_preferida=codigo, q=estado.get('q', ''), ordem=estado.get('ordem', '')) %}
+    {% with etapa='curso', volta_prova=cenario or inicio_cenario, primeira_simulacao=not cenario, oferta_da_etapa=codigo if not ingresso_futuro and not acompanhar else none, acompanhamento_etapa=acompanhar, ofertas_etapa=acompanhar_ids, caminho_futuro=ingresso_futuro %}{% include 'caminho_etapas.html' %}{% endwith %}
     <nav aria-label="Caminho até este curso" class="ficha-voltar">
         {% if acompanhar %}
         <form class="passagem" method="post" action="{{ url_for('analises.nota_final', _anchor='acompanhamento') }}">
@@ -48,7 +50,7 @@
         {% if not devolutiva %}
         <dl class="retorno-resumo">
             <div><dt>Escolhas por vaga {{ info('Como contar escolhas por vaga?', 'Cada pessoa podia fazer até quatro escolhas. A razão não indica chance de passar.') }}</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
-            <div><dt>Chamadas anteriores</dt><dd><a href="#historico">{{ linhas[-1][0][0] ~ 'ª chamada' if linhas else 'Sem vínculo confirmado' }}</a></dd></div>
+            <div><dt>Primeiras opções por vaga {{ info('O que conta como primeira opção?', 'Só entram as escolhas que colocaram esta oferta em primeiro lugar. O total é dividido pelas vagas desta mesma oferta.') }}</dt><dd>{{ (o.opcoes[0]/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
         </dl>
         {% endif %}
     </section>
@@ -65,6 +67,13 @@
         <a href="#referencia-oferta">Referência da oferta</a>
         <a href="#historico">Ver chamadas</a>
     </nav>
+    {% if not cenario and not acompanhar %}
+    <form class="ficha-planejar" method="post" action="{{ url_for('analises.planejar', _anchor='titulo-entradas') }}">
+        <input type="hidden" name="oferta_preferida" value="{{ codigo }}">
+        {{ persistir(inicio_cenario, ('oferta_preferida',)) }}
+        <button>Simular mantendo esta oferta</button>
+    </form>
+    {% endif %}
     {% if not ingresso_futuro %}<section id="notas" class="ficha-notas retorno-curso" aria-labelledby="titulo-notas">
         <div class="retorno-abertura folha-caderno">
             {{ recorte_lapis() }}
@@ -90,13 +99,16 @@
         {% if devolutiva or faixa_simulada %}{% include 'retorno_curso.html' %}{% endif %}
         {% if prova %}<p class="nota">Você trouxe {{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}. Esse total não é a nota do boletim.</p>{% endif %}
         {% if not devolutiva and not faixa_simulada %}<p class="nota">Não temos nota de corte oficial verificada para esta oferta.</p>{% endif %}
-        <p class="ficha-link ficha-rodape-links">{% if not acompanhar %}<a href="{{ url_for('analises.nota_final') }}">Acompanhar ingresso em 2027</a>{% endif %}{% if prova %}<a href="{{ url_for('analises.painel', ano=prova.ano,serie=prova.serie) }}#comparar">Voltar ao comparador de acertos</a>{% endif %}</p>
+        {% if prova %}<p class="ficha-link ficha-rodape-links">{{ navegar(url_for('analises.painel', _anchor='resultado-acertos'), 'Voltar à minha comparação de acertos', prova) }}</p>{% endif %}
     </section>{% endif %}
 
     <section class="ficha-historico" id="referencia-oferta" aria-labelledby="titulo-referencia">
         <h2 id="titulo-referencia">Referência histórica da oferta</h2>
-        <form method="post" action="{{ acao_retorno.split('#')[0] }}#referencia-oferta">
+        <form method="post" action="{{ acao_referencia }}">
             {{ persistir(privado, ('ingresso_filtro','semestre_filtro','grupo_filtro','reserva_filtro')) }}
+            {% if devolutiva and not devolutiva.expectativa and not devolutiva.erro %}
+            <input type="hidden" name="tipo_resultado" value="{{ devolutiva.tipo }}"><input type="hidden" name="valor_resultado" value="{{ devolutiva.valor }}">
+            {% endif %}
             {% if acompanhar %}{% for campo, valor in acompanhar.items() %}<input type="hidden" name="acompanhar_{{ campo }}" value="{{ valor }}">{% endfor %}{% for id in acompanhar_ids %}<input type="hidden" name="acompanhar_oferta" value="{{ id }}">{% endfor %}{% endif %}
             <label>Ingresso<select name="ingresso_filtro">{% for ano in (2025,2026,2027) %}<option {% if ano == recorte.ingresso %}selected{% endif %}>{{ ano }}</option>{% endfor %}</select></label>
             <label>Semestre<select name="semestre_filtro">{% for s in (1,2) %}<option value="{{ s }}"{% if s == recorte.semestre %} selected{% endif %}>{{ s }}º</option>{% endfor %}</select></label>
@@ -128,19 +140,39 @@
         <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">
             <h2 id="titulo-historico">Até onde chegou a chamada?</h2>
             {% if linhas %}
-            <p class="ficha-ultima"><strong>{{ linhas[-1][0][0] }}ª chamada</strong><span>Última nas listas consultadas · {{ vinculo.semestre }}º semestre de 2026</span></p>
+            <p class="ficha-ultima"><strong>{{ linhas[-1][0][0] }}ª chamada</strong><span>Última nas listas consultadas · prova de 2025, ingresso no {{ vinculo.semestre }}º semestre de 2026</span></p>
+            <details class="ficha-rodadas">
+                <summary>Quantas convocações em cada chamada?</summary>
+                {% set maior = por_chamada.values()|max %}
+                <ol class="ficha-barras" aria-label="Ocorrências por lista">
+                {% for chamada, total in por_chamada|dictsort %}
+                    <li><span>{{ chamada }}ª lista</span><span class="ficha-barra" aria-hidden="true" style="--parcela:{{ (100*total/maior)|round(2) }}%"></span><b>{{ total|br }}</b></li>
+                {% endfor %}
+                </ol>
+                <p class="nota">Cada número conta aparições na lista, não pessoas distintas, matrículas ou nota de corte.</p>
+            </details>
             {% if vinculo.instituicao == 'USP' %}<p class="nota">Listas 1–3: Vunesp. Listas 4–6: Fuvest, sem grupo na fonte. <a href="https://www.fuvest.br/acervo-provao-paulista/">Acervo da Fuvest</a>.</p>{% endif %}
             <div class="nota">Oferta {{ vinculo.instituicao }} {{ vinculo.codigo }} · Por grupo {{ grupo_info() }}</div>
-            <p class="ficha-link"><a href="{{ painel_url('chamadas',oferta='',instituicao=vinculo.instituicao,codigo=vinculo.codigo,semestre=vinculo.semestre,grupo='') }}#chamadas">Abrir listas desta oferta</a></p>
+            <p class="ficha-link"><a href="{{ painel_url('chamadas',oferta='',instituicao=vinculo.instituicao,codigo=vinculo.codigo,semestre=vinculo.semestre,grupo='') }}#resultado-chamadas">Abrir listas desta oferta por grupo</a></p>
             {% else %}
             <p>Ainda falta confirmar se os registros antigos são do mesmo campus e turno. Isso não quer dizer que o curso não convocou.</p>
-            <p class="ficha-link"><a href="{{ painel_url('chamadas',instituicao='',codigo='',semestre='',grupo='',oferta=o.local.split(' · ')[0]+' '+o.curso.split(' (')[0]) }}#chamadas">Pesquisar nas listas por nome</a></p>
+            <p class="ficha-link"><a href="{{ painel_url('chamadas',instituicao='',codigo='',semestre='',grupo='',oferta=o.local.split(' · ')[0]+' '+o.curso.split(' (')[0]) }}#resultado-chamadas">Pesquisar nas listas por nome</a></p>
             {% endif %}
         </section>
 
     {% if not ingresso_futuro %}<section class="ficha-proximo" aria-labelledby="titulo-proximo">
-        <div><h2 id="titulo-proximo">Acompanhe sua convocação</h2><p>Seu resultado e o prazo de matrícula ficam na Vunesp.</p></div>
-        <a class="botao" href="{{ url_for('analises.edicao_atual') }}">Ver datas e portal da Vunesp</a>
+        <div><h2 id="titulo-proximo">Acompanhe o ingresso de 2027</h2>
+        {% if proximo_ingresso %}<p><strong>{{ proximo_ingresso.titulo }}</strong> · <time datetime="{{ proximo_ingresso.inicio.isoformat() }}">{{ proximo_ingresso.data_inicial }}</time>{% if proximo_ingresso.fim %} a {{ proximo_ingresso.data_final }}{% endif %} <span class="nota">(cronograma previsto)</span></p>
+        {% else %}<p>Confirme o resultado e as orientações de matrícula no portal oficial.</p>{% endif %}
+        <a href="{{ url_for('analises.edicao_atual', _anchor=proximo_ingresso.ancora if proximo_ingresso else none) }}">Ver datas e portal da Vunesp</a></div>
+        {% if not acompanhar %}
+        <form class="passagem" method="post" action="{{ url_for('analises.nota_final', _anchor='acompanhamento') }}">
+            <input type="hidden" name="ingresso" value="2027">
+            <input type="hidden" name="semestre" value="1">
+            <input type="hidden" name="oferta" value="{{ codigo }}">
+            <button name="acao" value="acompanhar">Acompanhar esta oferta</button>
+        </form>
+        {% endif %}
     </section>{% endif %}
     <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a><a href="{{ url_for('analises.estudar_material', material='apoio', correcao=codigo, _anchor='or-corrigir') }}">Comunicar um erro</a></p>
 </main>

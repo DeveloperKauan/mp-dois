@@ -124,3 +124,15 @@
   .lp-hero h1 { grid-column:1/-1; margin-top:.45rem; max-width:14ch; font-size:2.15rem; }
   .lp-hero .lp-botao { width:100%; font-size:.94rem; }
 }
+
+/* A série funciona como uma aba de caderno e já abre a prova certa. */
+.lp-series { display:flex; flex-wrap:wrap; gap:.4rem; margin:.8rem 0 .28rem; }
+.lp-intencoes .lp-series a {
+  padding:.48rem .65rem; border:1px solid #b28c85; border-bottom:2px solid #a32026;
+  border-radius:.5rem .5rem .16rem .16rem; background:#fffaf4; text-decoration:none;
+}
+.lp-intencoes .lp-series a:hover,.lp-intencoes .lp-series a:focus-visible { background:#8a0b0b; color:#fff; }
+.lp-ferramenta { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:.6rem; }
+.lp-ferramenta svg { width:clamp(2rem,7vw,3.75rem); height:auto; color:#a32026; }
+.lp-ferramenta p { margin:.55rem 0 .15rem; }
+.lp-ferramenta a,.home-agenda a { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; }

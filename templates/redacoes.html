@@ -23,10 +23,29 @@
     <label for="rascunho-redacao">Escreva sua tese e seus dois argumentos</label>
     <textarea id="rascunho-redacao" rows="8" spellcheck="true" aria-describedby="rascunho-ajuda" placeholder="Que ideia você quer defender?"></textarea>
     <div class="oficina-ferramentas">
+      <button type="button" id="revisar-selecao" hidden>Revisar trecho selecionado</button>
       <button type="button" id="baixar-rascunho" hidden>Baixar rascunho (.txt)</button>
       <span id="oficina-contagem" hidden></span>
     </div>
     <p id="rascunho-ajuda">O texto não é enviado nem salvo pelo site. Copie antes de sair.</p>
+    <details class="oficina-emenda" id="mesa-reescrita">
+      <summary>Reescrever um trecho</summary>
+      <p>Escolha uma frase vaga. Experimente trocar “isso é importante” por uma explicação: <em>quem faz o quê e por que isso ajuda?</em></p>
+      <div class="oficina-versoes">
+        <label for="trecho-antes"><span>Antes</span>Frase do rascunho
+          <textarea id="trecho-antes" rows="3" spellcheck="true" placeholder="Cole a frase que quer melhorar."></textarea>
+        </label>
+        <label for="trecho-depois"><span>Depois</span>Minha reescrita
+          <textarea id="trecho-depois" rows="3" spellcheck="true" placeholder="Teste sua nova versão aqui."></textarea>
+        </label>
+      </div>
+      <div class="oficina-emenda-acoes">
+        <button type="button" id="aplicar-reescrita" hidden>Trocar trecho no rascunho</button>
+        <button type="button" id="desfazer-reescrita" hidden>Desfazer troca</button>
+      </div>
+      <p id="aviso-reescrita" role="status"></p>
+      <p id="reescrita-manual">Compare as duas versões. Se preferir a segunda, copie e cole no lugar da frase original no seu rascunho.</p>
+    </details>
     <details class="checklist-redacao">
       <summary>Abrir checklist de revisão</summary>
       <label><input type="checkbox"> <span>Minha tese responde à pergunta, não só repete o tema.</span></label>

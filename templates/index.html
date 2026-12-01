@@ -63,7 +63,12 @@
                 <article>
                     <h2>Quero estudar</h2>
                     <p>Comece pela sua série. Abra provas, gabaritos e materiais de redação.</p>
-                    <a href="{{ url_for('analises.estudar_material', material='provas') }}">Abrir provas da minha série <span aria-hidden="true">→</span></a>
+                    <nav class="lp-series" aria-label="Provas e gabaritos de 2025 por série">
+                        {% for serie in (1,2,3) %}
+                        <a href="{{ url_for('analises.estudar_material', material='provas', serie=serie) }}">{{ serie }}ª série</a>
+                        {% endfor %}
+                    </nav>
+                    <a href="{{ url_for('analises.jornada') }}">Ver minha mesa de estudos <span aria-hidden="true">→</span></a>
                 </article>
                 <article>
                     <h2>Já tenho minha nota final</h2>
@@ -108,17 +113,11 @@
                     <a href="{{ url_for('analises.edicao_atual') }}">Abrir calendário</a></div>
                 {% endif %}
             </section>
-            <section aria-labelledby="titulo-materiais">
-                <h2 id="titulo-materiais">Materiais para o próximo passo</h2>
-                <nav class="lp-links" aria-label="Materiais e comunidade">
-                    <a href="{{ url_for('analises.estudar_material', material='vestibulares') }}">Vestibulares</a>
-                    <a href="{{ url_for('analises.estudar_material', material='redacao') }}">Redações</a>
-                    <a href="{{ url_for('analises.estudar_material', material='leituras') }}">Blog e leituras</a>
-                    <a href="{{ url_for('analises.estudar_material', material='edital') }}">Editais</a>
-                    <a href="{{ url_for('analises.estudar_material', material='apoio') }}">Links úteis</a>
-                    <a href="{{ url_for('formulario_page') }}">Enviar nota</a>
-                    <a href="{{ url_for('analises.painel') }}">Comparar acertos por série</a>
-                </nav>
+            <section class="lp-ferramenta" aria-labelledby="titulo-materiais">
+                <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true" focusable="false"><path d="M10 7h40v44H10z" fill="#fffaf4" stroke="currentColor" stroke-width="2" transform="rotate(-7 30 30)"/><path d="M18 37v5m8-11v11m8-21v21m8-26v26M16 43h29" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                <div><h2 id="titulo-materiais">Já sabe quantas acertou?</h2>
+                <p>Veja quantas provas da mesma série ficaram abaixo, empataram ou ficaram acima da sua.</p>
+                <a href="{{ url_for('analises.painel', _anchor='comparar') }}">Comparar meus acertos <span aria-hidden="true">→</span></a></div>
             </section>
         </div>
     </main>

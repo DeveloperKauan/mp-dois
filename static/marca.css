@@ -218,3 +218,33 @@ body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(
   .mp-rodape .mp-miolo { grid-template-columns: 1.4fr 1fr; align-items: center; }
   .mp-canais { border-inline-start: 1px solid #ffffff70; padding-inline-start: clamp(1rem, 4vw, 4rem); }
 }
+
+.mp-cabecalho .mp-secoes .mp-miolo { justify-content:flex-start; gap:clamp(.7rem,4vw,2.25rem); }
+.mp-secoes a { padding-inline:clamp(.9rem,4vw,1.85rem); }
+.caminho-etapas {
+  grid-column:1/-1; margin:.25rem 0 1rem; padding:.65rem .8rem .5rem;
+  background:#fbf0e8; border:1px solid #d9c6bd; border-radius:.3rem .85rem .4rem .4rem;
+}
+.caminho-nome { font-family:var(--mp-display); font-weight:800; color:#691b1c; }
+.caminho-etapas ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; margin:.25rem 0 0; padding:0; list-style:none; }
+.caminho-etapas li { min-width:0; }
+.caminho-etapas li > :is(a,span),.research .caminho-etapas button.caminho-passo {
+  display:flex; gap:.4rem; align-items:center; justify-content:center; width:100%; min-height:46px;
+  padding:.32rem .22rem; border:0; border-radius:.35rem .35rem .15rem .15rem; box-shadow:none;
+  background:#fffaf4; color:#591e1d; text-decoration:none; text-align:center; font:720 clamp(.76rem, 2.8vw, .95rem)/1.2 var(--mp-fonte);
+}
+.caminho-etapas :is(a,button):hover { background:#f0dcd0; }
+.caminho-etapas li > [aria-current] { background:#8a101a; color:white; }
+.caminho-etapas b { display:inline-grid; place-items:center; background:#eedcd2; color:#67201d; width:1.25rem; height:1.25rem; border-radius:50%; flex:none; }
+.caminho-etapas .caminho-inativo { color:#594a45; background:transparent; }
+@media(max-width:25rem) {
+  .caminho-etapas li > :is(a,span),.research .caminho-etapas button.caminho-passo { flex-direction:column; gap:.22rem; min-height:54px; }
+}
+
+.planejamento > .caminho-etapas { margin-bottom:0; }
+.caminho-nome { display:inline-block; padding-inline:.25rem; }
+.caminho-etapas :is(a,button):focus-visible { outline:2px solid #6a171a; outline-offset:2px; }
+@media(prefers-reduced-motion:no-preference) {
+  .caminho-etapas :is(a,button) { transition:background-color .15s ease; }
+}
+.research .caminho-etapas form.passagem { display:block; width:100%; min-width:0; }

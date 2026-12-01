@@ -29,7 +29,7 @@ def rotas(chromium, url):
         )
         assert all(urlsplit(r).netloc == urlsplit(url).netloc for r in rede), rede
         assert not any("/get_" in r or "/search_supabase" in r for r in rede), rede
-        assert pagina.get_by_role("link", name="Abrir provas da minha série").is_visible()
+        assert pagina.get_by_role("navigation", name="Provas e gabaritos de 2025 por série").get_by_role("link").count() == 3
         assert pagina.locator(".lp-hero").get_by_role("link", name="Planejar minha prova").is_visible()
         assert pagina.locator(".home-agenda h2").is_visible()
         assert pagina.locator(".ferramentas").count() == 0

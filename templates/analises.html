@@ -8,6 +8,9 @@
 {% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='consulta-desktop.css') }}" media="(min-width: 64rem)">{% endblock %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main consulta-ampla">
+{% if aba in ('ofertas', 'chamadas') %}
+{% with etapa='curso', volta_prova=dict(privado, q=busca, ordem=ordem) if aba == 'ofertas' and privado.coorte else none, caminho_futuro=ingresso_futuro_do_cenario(privado) if aba == 'ofertas' else none %}{% include 'caminho_etapas.html' %}{% endwith %}
+{% endif %}
 {% if aba == 'chamadas' %}
 <nav class="ficha-voltar" aria-label="Voltar à consulta de curso"><a href="{{ painel_url('ofertas') }}">‹ Voltar aos cursos</a></nav>
 {% endif %}
@@ -87,7 +90,7 @@
         <input type="hidden" name="aba" value="ofertas">
         {{ persistir(estado, ('q','ordem','pagina','acertos','pontos','faixa_simulada','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro')) }}
         {{ persistir(privado, ('ano','serie','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro')) }}
-        <label>Curso, cidade ou instituição<input type="search" name="q" maxlength="160" value="{{ busca }}" placeholder="Ex.: Estatística São Carlos"></label>
+        <label>Curso, cidade ou instituição<input id="busca-cursos" type="search" name="q" maxlength="160" value="{{ busca }}" placeholder="Ex.: Estatística São Carlos"></label>
         <label>Ordenar por<select name="ordem"><option value="todas">Escolhas por vaga</option><option value="primeira" {{ 'selected' if ordem=='primeira' }}>Primeiras opções por vaga</option></select></label>
         <details {% if filtros or estado.grupo_filtro or estado.reserva_filtro %}open{% endif %}>
             <summary>Filtrar ofertas e referências</summary>
@@ -104,7 +107,7 @@
     {% if privado.coorte %}
     {{ navegar(url_for('analises.planejar', _anchor='resultado'), 'Voltar ao meu cenário', dict(privado, q=busca, ordem=ordem), 'botao') }}
     {% endif %}
-    <p><a href="{{ painel_url('chamadas') }}">Buscar chamadas por código ou grupo</a></p>
+    <p><a href="{{ painel_url('chamadas', oferta=busca or none) }}#resultado-chamadas">{{ 'Procurar esse nome nas chamadas de 2026' if busca else 'Buscar nas chamadas de 2026' }}</a></p>
     </div>
     <div class="resultado-analise" id="resultado-ofertas" aria-labelledby="titulo-ofertas">
     {% if ofertas %}<h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}</h2>
@@ -152,6 +155,7 @@
     {% endif %}
     {% else %}
     {% call estado_cartaz('Nenhuma oferta encontrada', 'Tente buscar só pelo curso ou só pela cidade.', 'titulo-ofertas') %}
+        <p><a href="#busca-cursos">Editar minha busca</a></p>
         {% if privado %}
         <form method="post" action="{{ url_for('analises.cursos', _anchor='ofertas') }}">
             {{ persistir(privado, ('q','pagina','ordem','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro','ingresso_filtro','semestre_filtro')) }}
@@ -224,7 +228,7 @@
         <h2>Escolha a oferta que você quer consultar</h2>
         <p>{{ n_ofertas|br }} combinações de oferta e semestre encontradas.{% if n_ofertas > identificadas|length %} A lista mostra as primeiras {{ identificadas|length }}. Use o código para encontrar outra.{% endif %}</p>
         <ul class="lista-chamadas">{% for sem, inst, cod, nome in identificadas %}
-            <li><a href="{{ painel_url('chamadas',semestre=sem,instituicao=inst,codigo=cod,oferta='') }}#chamadas">{{ nome }}<small>{{ inst }} {{ cod }} · {{ sem }}º semestre de 2026</small></a></li>
+            <li><a href="{{ painel_url('chamadas',semestre=sem,instituicao=inst,codigo=cod,oferta='') }}#resultado-chamadas">{{ nome }}<small>{{ inst }} {{ cod }} · {{ sem }}º semestre de 2026</small></a></li>
         {% endfor %}</ul>
         <details>
             <summary>Ver o total deste recorte</summary>

@@ -24,6 +24,83 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   });
 
+  // A revisão pertence ao aluno. Não envia o texto nem usa armazenamento local.
+  const antes = el('trecho-antes'), depois = el('trecho-depois');
+  const aplicar = el('aplicar-reescrita'), desfazer = el('desfazer-reescrita'), aviso = el('aviso-reescrita');
+  let ultimaTroca, recorte;
+  const selecionar = el('revisar-selecao');
+  function atualizarSelecao() {
+    selecionar.hidden = !texto.value.slice(texto.selectionStart, texto.selectionEnd).trim();
+  }
+  texto.addEventListener('select', atualizarSelecao);
+  texto.addEventListener('keyup', atualizarSelecao);
+  texto.addEventListener('pointerup', atualizarSelecao);
+  selecionar.addEventListener('click', () => {
+    const inicio = texto.selectionStart, fim = texto.selectionEnd;
+    const trecho = texto.value.slice(inicio, fim);
+    if (!trecho.trim()) return;
+    el('mesa-reescrita').open = true;
+    if (depois.value.trim() && trecho !== antes.value) {
+      aviso.textContent = 'Já existe uma versão em Depois. Copie ou apague essa versão antes de começar outro trecho.';
+      depois.focus();
+      return;
+    }
+    recorte = {inicio, trecho};
+    antes.value = trecho;
+    aviso.textContent = 'Trecho selecionado. Escreva sua nova versão em Depois.';
+    depois.focus();
+  });
+  aplicar.hidden = false;
+  el("reescrita-manual").hidden = true;
+  const invalidarTroca = () => {
+    ultimaTroca = undefined;
+    desfazer.hidden = true;
+    aviso.textContent = '';
+  };
+  texto.addEventListener('input', () => {
+    invalidarTroca();
+    recorte = undefined;
+    atualizarSelecao();
+  });
+  aplicar.addEventListener('click', () => {
+    const velho = antes.value, novo = depois.value;
+    if (!texto.value.trim()) {
+      aviso.textContent = 'Primeiro escreva seu rascunho na folha acima.';
+      texto.focus();
+      return;
+    }
+    if (!velho.trim() || !novo.trim() || velho === novo) {
+      aviso.textContent = !velho.trim() ? 'Cole no campo Antes a frase como está no rascunho.'
+        : !novo.trim() ? 'Escreva no campo Depois a versão que quer testar.' : 'As duas versões são iguais. Experimente mudar alguma coisa.';
+      (!velho.trim() ? antes : depois).focus();
+      return;
+    }
+    const marcado = recorte && recorte.trecho === velho && texto.value.startsWith(velho, recorte.inicio);
+    const inicio = marcado ? recorte.inicio : texto.value.indexOf(velho);
+    if (inicio < 0 || (!marcado && texto.value.indexOf(velho, inicio + 1) >= 0)) {
+      aviso.textContent = inicio < 0 ? 'Não encontrei essa frase no rascunho. Copie o trecho exato para Antes.'
+        : 'A frase aparece mais de uma vez. Inclua mais palavras antes ou depois para identificar o trecho.';
+      antes.focus();
+      return;
+    }
+    ultimaTroca = {inicio, velho, novo};
+    recorte = undefined;
+    selecionar.hidden = true;
+    texto.setRangeText(novo, inicio, inicio + velho.length, 'end');
+    contar();
+    aviso.textContent = 'Trecho trocado no rascunho. O arquivo para baixar já inclui a nova versão.';
+    desfazer.hidden = false;
+  });
+  desfazer.addEventListener('click', () => {
+    if (!ultimaTroca) return;
+    const {inicio, velho, novo} = ultimaTroca;
+    texto.setRangeText(velho, inicio, inicio + novo.length, 'end');
+    invalidarTroca();
+    contar();
+    aplicar.focus();
+    aviso.textContent = 'Troca desfeita. A frase original voltou para o rascunho.';
+  });
+
   const lista = el('redacoesList'), status = el('redacoesStatus');
   const filtro = el('vestibularFilter'), botao = el('loadRedacoes');
   el('filtrosRedacoes').hidden = false;

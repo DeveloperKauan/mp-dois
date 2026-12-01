@@ -23,13 +23,13 @@ def verificar(browser, base, largura):
         assert medida == largura, (pagina.url, largura, medida)
 
     pagina.goto(base)
-    pagina.locator("main").get_by_role("link", name="Abrir provas da minha série").click()
+    pagina.get_by_role("navigation", name="Provas e gabaritos de 2025 por série").get_by_role("link", name="1ª série").click()
     conferir("/estudar/provas")
     if pasta := os.environ.get("PROVAO_JORNADA_ARTEFATOS"):
         pagina.screenshot(path=str(Path(pasta) / f"Guia-{largura}.png"), full_page=True)
-    pagina.locator('label[for="prova-serie-1"]').click()
-    pagina.get_by_role("spinbutton", name="Acertos no simulado").fill("37")
-    pagina.get_by_role("button", name="Comparar meus acertos").click()
+    pagina.get_by_role("spinbutton", name="1º dia").fill("21")
+    pagina.get_by_role("spinbutton", name="2º dia").fill("16")
+    pagina.get_by_role("button", name="Calcular meu total").click()
     pagina.get_by_role("button", name="Ver distribuição completa").click()
     expect(pagina.get_by_label("Seus acertos")).to_have_value("37")
     assert "acertos" not in parse_qs(urlsplit(pagina.url).query)

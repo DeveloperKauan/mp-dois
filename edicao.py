@@ -131,6 +131,20 @@ def agenda_edicao():
     return sorted(datas, key=lambda e: (e.inicio, e.ancora.startswith("recurso-"), e.ancora)), sorted(mensais, key=lambda e: e.mes)
 
 
+def eventos_ingresso(ingresso, semestre, hoje=None):
+    """A mesma agenda atual para a ficha e para o acompanhamento."""
+    hoje = hoje if hoje is not None else datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+    datas, mensais = agenda_edicao()
+    comum = {"resultado-vunesp", "recurso-desempenho"}
+    proximos = [
+        evento for evento in datas if evento.ultimo_dia_na_grade >= hoje and evento.ingresso == ingresso
+        and (evento.semestre == semestre or (ingresso == 2027 and evento.ancora in comum))
+    ]
+    proximos.sort(key=lambda evento: (evento.inicio, evento.ancora != "resultado-vunesp"))
+    return proximos, [evento for evento in mensais if (evento.ingresso, evento.semestre) == (ingresso, semestre)
+                      and evento.mes >= hoje.strftime("%Y-%m")]
+
+
 def proxima_data(hoje=None):
     hoje = hoje if hoje is not None else datetime.now(ZoneInfo("America/Sao_Paulo")).date()
     datas, _ = agenda_edicao()

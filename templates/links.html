@@ -1,14 +1,45 @@
 <div class="orienta orienta-apoio">
-  <header class="or-abre"><h2 id="guia-titulo-apoio">Quem pode resolver minha dúvida?</h2><p>Se a dúvida é sobre a sua convocação, a resposta oficial vem da Vunesp. Para estudar ou apontar um problema no site, fale com o Meu Provão.</p></header>
   {% if correcao %}
-  <section class="or-folha or-correcao" aria-labelledby="or-corrigir"><h3 id="or-corrigir" tabindex="-1">Corrigir dados de uma oferta</h3><p><strong>{{ correcao.curso }}</strong> · {{ correcao.local }} · {{ correcao.turno }}.</p><p>Informe à equipe o que apareceu aqui, o que deveria aparecer e o link da fonte oficial. Não envie boletins, nomes de estudantes nem dados de acesso.</p><a class="or-acao" href="https://www.instagram.com/meuprovao">Falar com o projeto no Instagram</a></section>
+  <section class="or-folha or-correcao" aria-labelledby="or-corrigir">
+    <h2 id="or-corrigir" tabindex="-1">Corrigir dados de uma oferta</h2>
+    <p><strong>{{ correcao.curso }}</strong> · {{ correcao.local }} · {{ correcao.campus }} · {{ correcao.turno }}</p>
+    <label for="modelo-correcao">Copie este modelo e complete antes de enviar</label>
+    <textarea readonly id="modelo-correcao" rows="5">Oferta: {{ url_publica('analises.ficha', codigo=codigo_correcao) }}
+O que apareceu no site:
+O que deveria aparecer:
+Link da fonte oficial:</textarea>
+    <div class="or-acoes">
+      <button class="or-acao or-copiar" type="button" data-copiar-correcao hidden>Copiar modelo</button>
+      <a href="https://www.instagram.com/meuprovao/">Falar com a equipe no Instagram ↗</a>
+    </div>
+    <p role="status" class="or-copia-status"></p>
+    <p class="nota">Nada é enviado pelo site. Não inclua boletim, RG ou dados de acesso.</p>
+    <script src="{{ url_for('static', filename='apoio.js') }}" defer></script>
+  </section>
   {% endif %}
+  <header class="or-abre"><h2 id="guia-titulo-apoio">Quem pode resolver minha dúvida?</h2><p>Para estudar, fale com o Meu Provão. Para resultado e matrícula, vá à fonte oficial.</p></header>
   <div class="or-atendimento">
-    <section class="or-folha" aria-labelledby="or-oficial"><h3 id="or-oficial">Resultado, recurso ou matrícula</h3><p>Consulte a área do estudante na Vunesp. Só a organização e a instituição podem confirmar uma convocação ou receber documentos nos canais oficiais.</p><a class="or-acao" href="https://provaopaulistaseriado.vunesp.com.br/">Abrir o portal da Vunesp <span aria-hidden="true">↗</span></a><p>Para organizar suas opções antes, use <a href="{{ url_for('analises.nota_final') }}">Consultar meu ingresso</a>.</p></section>
-    <section class="or-folha or-monitor" aria-labelledby="or-humano"><h3 id="or-humano">Ajuda para estudar</h3><p>A monitoria do Meu Provão é feita por pessoas. Confira os canais do projeto para participar; o site não corrige automaticamente sua redação nem agenda atendimento.</p><a class="or-acao" data-origem-monitoria="estudar" href="{{ url_for('index_page', _anchor='monitoria') }}">Conhecer a monitoria gratuita <span aria-hidden="true">→</span></a><p>Prefere começar agora? <a href="{{ url_for('analises.estudar_material', material='provas') }}">Treine com uma prova da sua série</a>.</p></section>
+    <section class="or-folha or-monitor" aria-labelledby="or-humano">
+      <h3 id="or-humano">Ajuda para estudar</h3>
+      <p>Leve o número da questão e diga até onde conseguiu resolver. A equipe e outros estudantes respondem no grupo, conforme a disponibilidade.</p>
+      {% if config.MONITORIA_WHATSAPP_URL %}
+      <a class="or-acao" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer" data-grupo-monitoria data-origem-monitoria="estudar">Entrar no WhatsApp ↗</a>
+      {% else %}
+      <a class="or-acao" href="https://www.instagram.com/meuprovao/" rel="noreferrer">Falar com o projeto no Instagram ↗</a>
+      {% endif %}
+      <p><a href="{{ url_for('analises.estudar_material', material='provas') }}">Treinar com uma prova agora</a></p>
+    </section>
+    <section class="or-folha" aria-labelledby="or-oficial">
+      <h3 id="or-oficial">Resultado, recurso ou matrícula</h3>
+      <p>Resultado e recurso ficam na Área do Estudante. Na convocação, siga as instruções da instituição para enviar documentos.</p>
+      <a class="or-acao" href="{{ area_estudante }}">Abrir Área do Estudante ↗</a>
+      <p><a href="{{ url_for('analises.nota_final', _anchor='titulo-datas') }}">Conferir as datas de ingresso</a></p>
+    </section>
   </div>
-  <section class="or-respostas" aria-labelledby="or-projeto"><h3 id="or-projeto" tabindex="-1">Falar com o projeto</h3>
-    <details><summary>Vi um erro no Meu Provão</summary><p>Envie ao <a href="https://www.instagram.com/meuprovao">Instagram do Meu Provão</a> o endereço da página e descreva o erro. Se envolver uma oferta, inclua instituição, campus, turno e a fonte oficial. Não é preciso enviar informações pessoais.</p></details>
+  <section class="or-respostas" aria-labelledby="or-projeto">
+    <h3 id="or-projeto" tabindex="-1">Falar com o projeto</h3>
+    <p><a href="https://www.instagram.com/meuprovao/">Fale com o Meu Provão no Instagram ↗</a></p>
+    <details><summary>Vi um erro no site</summary><p>Inclua a página, o que você encontrou e o link da fonte oficial. Se for uma oferta, o botão “Comunicar um erro” na ficha monta o modelo com o curso certo.</p></details>
     {% if relatos_disponiveis %}<details><summary>Quero compartilhar minha aprovação</summary><p>Seu relato ajuda a compor referências da comunidade. Ele não é publicado individualmente nem se torna nota de corte.</p><a href="{{ url_for('formulario_page') }}">Contribuir com um relato de aprovação</a></details>{% endif %}
   </section>
 </div>

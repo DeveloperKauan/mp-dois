@@ -1,0 +1,9 @@
+{% set base = "https://stcdndev.blob.core.windows.net/lib/SEED2503/ProvasGabaritos/" %}
+{% set series = [
+    (1, "101", "LT-CNT-1%C2%AASerieEM_024", "151", "MT-CHSA-1%C2%AASerieEM_020"),
+    (2, "201", "LT-CNT-2%C2%AASerieEM_024", "251", "MT-CHSA-2%C2%AASerieEM_024"),
+    (3, "301", "LT-CNT-RD-3%C2%AASerieEM_024", "351", "MT-CHSA-3%C2%AASerieEM_024")
+] %}
+{% macro arquivo(serie, codigo, nome) -%}
+{{ base }}{{ serie }}%C2%BA%20Ano%20EM%20-%20Prova%20Principal_{{ codigo }}_{{ nome }}_1.pdf
+{%- endmacro %}

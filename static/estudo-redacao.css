@@ -55,3 +55,24 @@
   .oficina details[open] > :not(summary) { animation: oficina-nota .2s ease-out both; }
   @keyframes oficina-nota { from { opacity:.55; transform:translateY(-3px); } }
 }
+
+/* Uma emenda de cada vez: a decisão de trocar o texto é sempre do estudante. */
+.oficina .oficina-emenda summary { min-height:44px; align-content:center; font-weight:750; }
+.oficina .oficina-emenda > p { font-size:.94rem; }
+.oficina-versoes { display:grid; gap:.7rem; }
+.oficina-versoes label { display:grid; align-content:start; gap:.25rem; min-width:0; font-weight:680; }
+.oficina-versoes label > span { color:#8a201d; font:italic 600 1.16rem/1.1 Georgia,serif; }
+.oficina-versoes textarea {
+  box-sizing:border-box; width:100%; min-height:5.5rem; resize:vertical; padding:.62rem;
+  border:1px solid #a88c80; border-radius:.3rem; color:var(--grafite);
+  background:#fffaf6; font:1rem/1.45 Georgia,serif;
+}
+.oficina-versoes label:last-child textarea { background:white; border-left:3px solid var(--mp-acao); }
+.oficina-emenda-acoes { display:flex; flex-wrap:wrap; gap:.4rem .7rem; }
+.oficina-emenda-acoes button { min-height:44px; margin-top:.6rem; }
+.oficina-emenda-acoes button[hidden], .oficina #aviso-reescrita:empty { display:none; }
+.oficina #desfazer-reescrita { color:var(--mp-link); background:white; border:1px solid var(--regua); }
+.oficina #aviso-reescrita:not(:empty) { border-left:3px solid var(--mp-acao); padding-left:.6rem; }
+@media(min-width:37rem) and (max-width:55.99rem), (min-width:75rem) {
+  .oficina-versoes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

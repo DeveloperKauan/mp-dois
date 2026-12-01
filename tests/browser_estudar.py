@@ -18,14 +18,15 @@ def verificar(browser, base, largura, js):
     p.get_by_role("navigation", name="Ferramentas do estudante").get_by_role("link", name="Estudar").click()
     expect(p.get_by_role("heading", name="Estudar para o Provão", exact=True)).to_be_visible()
     p.locator("label[for=mesa-serie-2]").click()
-    p.get_by_role("button", name="Abrir meu simulado").click()
+    p.get_by_role("link", name="Ver os dois dias e os gabaritos").click()
     assert urlsplit(p.url).query == "serie=2"
     expect(p.get_by_role("link", name="Abrir caderno (PDF): 2ª série, 1º dia")).to_be_visible()
     for serie in (2, 3):
         p.locator(f"label[for=prova-serie-{serie}]").click()
-        expect(p.get_by_role("spinbutton")).to_have_count(0)
+        expect(p.get_by_role("spinbutton")).to_have_count(2)
         painel = p.locator(f".prova-{serie} .simulado-devolutiva")
-        expect(painel).to_contain_text("88 itens comparáveis")
+        painel.locator("summary").click()
+        expect(painel).to_contain_text("88 itens")
         expect(painel).to_contain_text("mediana")
         painel.get_by_role("link").click()
         expect(p.get_by_label("Seus acertos")).to_have_value("")
@@ -35,11 +36,12 @@ def verificar(browser, base, largura, js):
         p.go_back()
     p.locator("label[for=prova-serie-1]").click()
     for pontos in (0, 30, 90):
-        p.get_by_role("spinbutton", name="Acertos no simulado").fill(str(pontos))
+        p.get_by_role("spinbutton", name="1º dia").fill(str(min(48, pontos)))
+        p.get_by_role("spinbutton", name="2º dia").fill(str(max(0, pontos - 48)))
         with p.expect_response(lambda r: r.request.method == "POST") as resposta:
-            p.get_by_role("button", name="Comparar meus acertos").click()
+            p.get_by_role("button", name="Calcular meu total").click()
         assert resposta.value.headers["cache-control"] == "private, no-store"
-        assert not urlsplit(p.url).query
+        assert urlsplit(p.url).query == "serie=1"
         expect(p.locator("#comparacao-simulado .posicoes")).to_be_visible()
     for slug in MATERIAIS:
         r = p.goto(base + "/estudar/" + slug)

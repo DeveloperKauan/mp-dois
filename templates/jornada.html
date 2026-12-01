@@ -1,4 +1,5 @@
 {% extends "base_pesquisa.html" %}
+{% import 'provas_recursos.html' as cadernos %}
 {% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
 {% block titulo %}Estudar para o Provão Paulista: provas e redação{% endblock %}
 {% block descricao %}Monte seu treino com provas oficiais por série, pratique redação e entenda as regras do Provão Paulista.{% endblock %}
@@ -8,7 +9,7 @@
     <header class="mesa-abertura">
         <div>
             <h1>Estudar para o Provão</h1>
-            <p>Abra o caderno da sua série, corrija com o gabarito e descubra o que vale revisar. No terceiro ano, treine a redação também.</p>
+            <p>Abra a prova da sua série, confira seus acertos e descubra o que revisar.</p>
         </div>
         {{ colagem_tema("estudo") }}
     </header>
@@ -19,18 +20,22 @@
             <p class="mesa-fita">Cadernos oficiais · 2025</p>
             <h2 id="titulo-simulado">Faça um simulado da sua série</h2>
             <p>São dois dias de prova. Resolva um de cada vez e deixe o gabarito para depois.</p>
-            <form method="get" action="{{ url_for('analises.estudar_material', material='provas') }}">
-                <fieldset>
-                    <legend>Qual é a sua série?</legend>
-                    <div class="mesa-series">
-                        {% for numero in (1, 2, 3) %}
-                        <input class="mp-sr" type="radio" id="mesa-serie-{{ numero }}" name="serie" value="{{ numero }}"{% if numero == 3 %} checked{% endif %}>
-                        <label for="mesa-serie-{{ numero }}">{{ numero }}ª série</label>
-                        {% endfor %}
+            <fieldset class="mesa-series mesa-sessao">
+                <legend>Qual é a sua série?</legend>
+                {% for numero in (1, 2, 3) %}
+                <input class="mp-sr" type="radio" id="mesa-serie-{{ numero }}" name="serie" value="{{ numero }}"{% if numero == 3 %} checked{% endif %}>
+                <label for="mesa-serie-{{ numero }}">{{ numero }}ª série</label>
+                {% endfor %}
+                <div class="mesa-dias">
+                    {% for numero, cod1, cad1, cod2, cad2 in cadernos.series %}
+                    <div class="mesa-dia-{{ numero }}">
+                        <a class="botao" href="{{ cadernos.arquivo(numero,cod1,cad1) }}" type="application/pdf" aria-label="Abrir caderno do 1º dia (PDF), {{ numero }}ª série">Treinar 1º dia <small>PDF</small></a>
+                        <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='provas', serie=numero) }}">Ver os dois dias e os gabaritos</a>
+                        <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='provas', serie=numero, _anchor='simulado-resultado-' ~ numero) }}">Já fiz: corrigir meu simulado</a>
                     </div>
-                </fieldset>
-                <button type="submit">Abrir meu simulado <span aria-hidden="true">→</span></button>
-            </form>
+                    {% endfor %}
+                </div>
+            </fieldset>
         </section>
         <section id="redacao" class="mesa-redacao" aria-labelledby="titulo-oficina">
             <span id="galeria" class="mesa-ancora" aria-hidden="true"></span>
@@ -46,8 +51,8 @@
 
     <section class="mesa-orientacao" aria-labelledby="titulo-orientacao">
         <div class="mesa-orientacao-intro">
-            <h2 id="titulo-orientacao">Da prova à vaga</h2>
-            <p>Se sua dúvida é sobre a inscrição, os cursos ou as chamadas, comece aqui.</p>
+            <h2 id="titulo-orientacao">Quando surgir uma dúvida</h2>
+            <p>As regras e os guias ficam à mão, sem interromper seu treino.</p>
         </div>
         <div class="mesa-cadernos">
             <article id="edital">

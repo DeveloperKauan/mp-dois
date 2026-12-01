@@ -41,6 +41,11 @@ def verificar(browser, base, largura, js):
     assert destino.query == "correcao=" + codigo and destino.fragment == "or-corrigir"
     expect(pagina.locator("#or-corrigir")).to_be_focused()
     pagina.keyboard.press("Tab")
+    expect(pagina.locator("#modelo-correcao")).to_be_focused()
+    pagina.keyboard.press("Tab")
+    if js:
+        expect(pagina.get_by_role("button", name="Copiar modelo")).to_be_focused()
+        pagina.keyboard.press("Tab")
     expect(pagina.locator(".or-correcao a")).to_be_focused()
     pagina.close()
 

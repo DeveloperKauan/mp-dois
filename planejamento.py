@@ -10,7 +10,7 @@ from flask import current_app, render_template, request
 from analises import ANOS, analises, comparacao, distribuicao, itens_comparaveis, ler
 from calculadora import PESOS_2026, projecao_historica
 from dados_planejamento import lote_ativo, pacote_p2, referencia_oferta
-from edicao import AREA_ESTUDANTE, EDITAL_2026, agenda_edicao
+from edicao import AREA_ESTUDANTE, EDITAL_2026, eventos_ingresso
 from jornada import SERIES
 from ofertas import buscar_ofertas, catalogo, historico_da_oferta, identificador
 
@@ -250,16 +250,7 @@ def nota_final():
         opcoes.append(dict(codigo=codigo, oferta=oferta, vinculo=vinculo, chamadas=chamadas,
                            referencia=ref, comparativo=comparativo))
     hoje = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
-    datas, mensais = agenda_edicao()
-    proximos = [e for e in datas if (e.ingresso, e.semestre) == (ingresso, semestre)
-                and e.ultimo_dia_na_grade >= hoje]
-    eventos_sem_dia = [e for e in mensais if (e.ingresso, e.semestre) == (ingresso, semestre)
-                       and e.mes >= hoje.strftime("%Y-%m")]
-    comum = {"resultado-vunesp", "recurso-desempenho"}
-    if ingresso == 2027:
-        proximos.extend(e for e in datas if e.ingresso == ingresso and e.ancora in comum
-                        and e.ultimo_dia_na_grade >= hoje)
-        proximos.sort(key=lambda e: (e.inicio, e.ancora != "resultado-vunesp"))
+    proximos, eventos_sem_dia = eventos_ingresso(ingresso, semestre, hoje)
     boletim_previsto = next((e for e in proximos if e.ancora == "resultado-vunesp" and e.inicio > hoje), None)
     proximo = proximos[0] if proximos else None
     proximo_mes = eventos_sem_dia[0] if not proximo and eventos_sem_dia else None
