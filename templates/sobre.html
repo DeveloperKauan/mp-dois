@@ -27,14 +27,15 @@
 
 
     <!-- ── HERO ── -->
-    <section class="sobre-hero" tabindex="-1" id="conteudo">
+    <main id="conteudo" tabindex="-1">
+    <section class="sobre-hero">
         <p class="sobre-hero-eyebrow">Quem somos</p>
         <h1>Democratizando o acesso ao<br><em>ensino superior público</em></h1>
         <p class="sobre-hero-sub">
             Nascemos na USP para garantir que nenhum estudante da rede pública
             enfrente o Provão Paulista sem informação, sem apoio e sem comunidade.
         </p>
-        <div class="sobre-hero-bar"></div>
+        <nav class="mp-indice" aria-label="Nesta página"><a href="#fontes">Conferir as fontes</a><a href="#colaborar">Participar do projeto</a></nav>
     </section>
 
     <!-- ── ORIGEM ── -->
@@ -151,13 +152,13 @@
     </section>
 
     <!-- ── CTA ── -->
-    <section class="cta-banner fade-in">
+    <section id="colaborar" class="cta-banner fade-in">
         <h2>Faça parte desta história</h2>
         <p>
             Seja como monitor, como aluno, como parceiro ou apenas compartilhando —
             cada ação fortalece a comunidade.
         </p>
-        <div class="cta-buttons">
+        <div class="cta-buttons"><a class="cta-btn cta-btn-secondary" href="{{ url_for('index_page', _anchor='monitoria') }}">Entrar na monitoria como aluno</a>
             <a href="https://forms.gle/heoRkGXLRSGtpTAW8" target="_blank" class="cta-btn cta-btn-primary">
                 Quero ser monitor
             </a>
@@ -192,6 +193,7 @@
         <p><a href="{{ url_for('links_page') }}">Pedir uma correção à equipe</a></p>
       </div>
     </section>
+</main>
 {% include 'marca_rodape.html' %}
 
     <script>

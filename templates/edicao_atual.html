@@ -30,6 +30,7 @@
     </header>
 
     <article class="research-main cal-corpo">
+        {% if proximo %}<p class="mp-proxima-data">Próxima etapa prevista · {{ proximo.data_inicial }}<br><a href="#{{ proximo.ancora }}">{{ proximo.titulo }} ↓</a></p>{% endif %}
         <nav class="cal-destaques" aria-label="Nesta edição">
             {% for evento, rotulo in destaques %}
             <a href="#{{ evento.ancora }}"><span>{{ rotulo }}</span><time datetime="{{ evento.inicio.isoformat() }}">{{ evento.data_inicial }}</time></a>
@@ -79,6 +80,7 @@
                             </p>
                             <h4>{{ evento.titulo }}</h4>
                             <p>{{ evento.texto }}</p>
+                            {% if evento.ancora == "gabarito" and evento.horas_recurso %}<p><a href="#recurso-gabarito">Ver como recorrer após a divulgação</a></p>{% endif %}
                             {% if evento.ancora == "recurso-gabarito" and evento.horas_recurso %}
                                 {% include "orientacao_recurso.html" %}
                             {% endif %}

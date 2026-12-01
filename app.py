@@ -62,8 +62,7 @@ app.register_blueprint(analises)
 
 @app.route('/')
 def index_page():
-    pares_exemplo = planejamento.cenarios_meta(55, 56, 75)
-    return render_template('index.html', pares_exemplo=pares_exemplo, evento=proxima_data(), meses=MESES, anos=jornada.ANOS_JORNADA, ano_escolhido=analises_anos[-1], series=jornada.SERIES)
+    return render_template('index.html', evento=proxima_data(), meses=MESES, anos=jornada.ANOS_JORNADA, ano_escolhido=analises_anos[-1], series=jornada.SERIES)
 
 
 @app.route('/links')

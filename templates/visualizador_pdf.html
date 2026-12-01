@@ -10,6 +10,11 @@
             <li><a href="{{ retificacao_provao }}" type="application/pdf">Retificação do edital de 2026 (PDF)</a></li>
             <li><a href="https://www.vunesp.com.br/SEED2602">Todos os documentos de 2026 na Vunesp</a></li>
         </ul>
+        <nav class="mp-indice" aria-label="Consultar uma regra">
+            <a href="{{ edital_provao }}#page=8">Grupos e reservas (PDF)</a>
+            <a href="{{ url_for('analises.calculadora', _anchor='regras') }}">Pesos e mínimo de acertos</a>
+            <a href="{{ url_for('analises.cursos') }}">Vagas por curso</a>
+        </nav>
         <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver o calendário em texto</a></p>
     </section>
     <section class="edital-documentos" aria-labelledby="edicao-2025">

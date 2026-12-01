@@ -79,7 +79,7 @@
 <section class="painel painel-principal" id="ofertas">
     <div class="pergunta">
     <header class="painel-capa folha-caderno">{{ colagem_tema("curso") }}<h1>Cursos e vagas</h1>
-    <p class="abertura">Escolha curso, campus ou turno. Veja as vagas de 2027, as chamadas de 2026 e o que seu resultado diz.</p></header>
+    <p class="abertura">Ingresso 2027 · 1º semestre. Busque um curso ou uma cidade para conferir campus, turno e vagas.</p></header>
     <form method="{{ 'post' if privado else 'get' }}" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
         <input type="hidden" name="aba" value="ofertas">
         {{ persistir(estado, ('q','ordem','pagina','acertos','pontos','faixa_simulada','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro')) }}
@@ -89,7 +89,8 @@
         <details {% if filtros or estado.grupo_filtro or estado.reserva_filtro %}open{% endif %}>
             <summary>Filtrar ofertas e referências</summary>
             {% for campo, rotulo in [('instituicao', 'Instituição'), ('campus','Campus'), ('turno','Turno')] %}
-            <label>{{ rotulo }}<input name="{{ campo }}_filtro" value="{{ filtros.get('local' if campo == 'instituicao' else campo, '') }}" maxlength="100"></label>
+            <label>{{ rotulo }}<input name="{{ campo }}_filtro" value="{{ filtros.get('local' if campo == 'instituicao' else campo, '') }}" maxlength="100" list="sugestoes-{{ campo }}"></label>
+            <datalist id="sugestoes-{{ campo }}">{% for opcao in sugestoes_filtro[campo] %}<option value="{{ opcao }}"></option>{% endfor %}</datalist>
             {% endfor %}
             <label>Grupo da referência<select name="grupo_filtro"><option value="">Todos</option>{% for g in ('A','B','C') %}<option {% if estado.grupo_filtro == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
             {% if modalidades %}<label>Modalidade de reserva<select name="reserva_filtro"><option value="">Todas</option>{% for id, rotulo in modalidades.items() %}<option value="{{ id }}"{% if estado.reserva_filtro == id %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>{% endif %}
@@ -147,7 +148,12 @@
     {% endif %}
     {% else %}
     {% call estado_cartaz('Nenhuma oferta encontrada', 'Tente buscar só pelo curso ou só pela cidade.', 'titulo-ofertas') %}
-        {{ navegar(painel_url('ofertas', q='', pagina='') ~ '#ofertas', 'Limpar busca', privado, 'botao') }}
+        {% if privado %}
+        <form method="post" action="{{ url_for('analises.cursos', _anchor='ofertas') }}">
+            {{ persistir(privado, ('q','pagina','ordem','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro','ingresso_filtro','semestre_filtro')) }}
+            <button>Limpar busca</button>
+        </form>
+        {% else %}<a class="botao" href="{{ url_for('analises.cursos', _anchor='ofertas') }}">Limpar busca</a>{% endif %}
     {% endcall %}
     {% endif %}
     </div>

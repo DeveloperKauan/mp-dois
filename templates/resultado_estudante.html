@@ -20,7 +20,9 @@
     {% if ultima_serie %}
       <h2>Você chegou à última série</h2>
       <p>A nota final também depende da redação e dos pesos previstos no edital.</p>
-      <a href="{{ url_for('analises.calculadora') }}">Consultar as regras de 2026</a>
+      {% if ano == "2026" %}<form method="post" action="{{ url_for('analises.calculadora', _anchor='regras') }}">
+        <input type="hidden" name="acertos_iii" value="{{ acertos }}"><button>Conferir requisitos com meus {{ acertos }} acertos</button>
+      </form>{% else %}<a href="{{ url_for('analises.nota_final') }}">Consultar meu ano de ingresso</a>{% endif %}
     {% elif expectativa is not none %}
       <h2>Seu cenário para a próxima prova</h2>
       <p>Você espera fazer <strong>{{ expectativa }} acertos</strong> na {{ '2ª' if serie.startswith('EM-1') else '3ª' }} série. Esse cenário usa a expectativa que você informou.</p>

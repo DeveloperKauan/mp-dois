@@ -266,7 +266,10 @@ def dados_ofertas():
         privado.update({k: v for k, v in cenario.items() if k not in ("q", "ordem")})
         privado["voltou_catalogo"] = "1"
     from dados_planejamento import lote_ativo
-    return dict(filtros=filtros, privado=privado, modalidades=lote_ativo()["modalidades"], base=ler("ofertas.json"), busca=busca, ordem=ordem, ofertas=recorte, historicos=historicos,
+    catalogo_atual = ler("ofertas.json")
+    sugestoes = {nome: sorted({o[campo].split(" · ")[0] for o in catalogo_atual["ofertas"]})
+                 for nome, campo in (("instituicao", "local"), ("campus", "campus"), ("turno", "turno"))}
+    return dict(sugestoes_filtro=sugestoes, filtros=filtros, privado=privado, modalidades=lote_ativo()["modalidades"], base=catalogo_atual, busca=busca, ordem=ordem, ofertas=recorte, historicos=historicos,
                 quantidade=len(ofertas), pagina=pagina, ultima=ultima, mudancas=mudancas_preferencia())
 
 

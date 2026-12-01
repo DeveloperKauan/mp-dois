@@ -6,6 +6,10 @@
         <p>{{ correcao.curso }} · {{ correcao.local }} · {{ correcao.turno }}.</p>
         <p>Ao falar com o projeto, indique a oferta e a fonte oficial que encontrou. Não envie dados de estudantes.</p>
         {% endif %}
+        <nav class="mp-indice" aria-label="Resolver uma dúvida">
+            <a href="{{ url_for('analises.nota_final') }}">Consultar meu ingresso</a>
+            <a href="{{ url_for('index_page', _anchor='monitoria') }}">Tirar dúvida com a monitoria</a>
+        </nav>
         <dl class="agenda">
             <div><dt><a href="https://provaopaulistaseriado.vunesp.com.br/">Portal da Vunesp</a></dt>
                 <dd>Área do estudante, edital, resultados e chamadas oficiais.</dd></div>

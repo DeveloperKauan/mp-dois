@@ -28,7 +28,10 @@ def verificar(browser, base, largura):
     if pasta := os.environ.get("PROVAO_JORNADA_ARTEFATOS"):
         pagina.screenshot(path=str(Path(pasta) / f"Guia-{largura}.png"), full_page=True)
     pagina.locator('label[for="prova-serie-1"]').click()
+    pagina.get_by_label("Acertos no simulado").fill("37")
     pagina.get_by_role("button", name="Comparar meus acertos").click()
+    expect(pagina.get_by_label("Seus acertos")).to_have_value("37")
+    assert "acertos" not in parse_qs(urlsplit(pagina.url).query)
     expect(pagina.get_by_role("combobox", name="Série", exact=True)).to_have_value("EM-1ª série")
     pagina.get_by_label("Ano da prova").select_option("2025")
     pagina.get_by_role("combobox", name="Série", exact=True).select_option("EM-3ª série")

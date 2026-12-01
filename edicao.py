@@ -177,6 +177,6 @@ def edicao_atual():
     rotulos = {"gabarito": "Gabarito", "resultado-vunesp": "Desempenho III", "listas-vunesp": "1ª chamada prevista"}
     return render_template(
         "edicao_atual.html", meses=calendario_mensal(datas), semana=SEMANA, sem_dia=mensais,
-        destaques=[(e, rotulos[e.ancora]) for e in datas if e.ancora in rotulos], edital=EDITAL_2026,
+        proximo=proxima_data(), destaques=[(e, rotulos[e.ancora]) for e in datas if e.ancora in rotulos], edital=EDITAL_2026,
         portal=PORTAL, retificacao=RETIFICACAO_2026, area=AREA_ESTUDANTE,
     )

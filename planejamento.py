@@ -223,8 +223,8 @@ def nota_final():
     lote = lote_ativo()
     opcoes = []
     catalogo_compativel = (ingresso, semestre) == (2027, 1)
-    ids = dict.fromkeys(request.form.getlist("oferta")[:4]) if catalogo_compativel else ()
-    for codigo in ids:
+    ids = list(dict.fromkeys(c for c in request.form.getlist("oferta") if c in catalogo())) if catalogo_compativel else []
+    for codigo in ids[:4]:
         oferta = catalogo().get(codigo)
         if oferta is None:
             continue
@@ -247,7 +247,7 @@ def nota_final():
     return render_template("nota_final.html", ingresso=ingresso, edicoes=EDICOES_BOLETIM,
                            nota=nota, nota_raw=nota_raw, erro=erro, consulta=consulta,
                            grupo=grupo, reserva=reserva, semestre=semestre, modalidades=lote["modalidades"], opcoes=opcoes,
-                           encontradas=encontradas, catalogo_compativel=catalogo_compativel, proximos=proximos, portal=AREA_ESTUDANTE,
+                           excedeu_limite=len(ids) > 4, encontradas=encontradas, catalogo_compativel=catalogo_compativel, proximos=proximos, portal=AREA_ESTUDANTE,
                            eventos_sem_dia=eventos_sem_dia)
 
 
