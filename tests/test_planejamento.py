@@ -2,7 +2,9 @@ import hashlib
 import json
 import tempfile
 import unittest
+from datetime import datetime
 from decimal import Decimal
+from unittest.mock import patch
 from pathlib import Path
 
 from analises import dados, indice_chamadas
@@ -70,6 +72,32 @@ class PlanejamentoTest(unittest.TestCase):
         self.assertIn("Nota informada: <strong>0</strong>", r.text)
         self.assertIn("histórico do ingresso 2026", r.text)
         self.assertIn("Chamadas e datas · ingresso 2027", r.text)
+
+    def test_espera_e_edicao_no_minimo_da_oferta(self):
+        for total, esperado in [(21, "Sua expectativa fica abaixo"), (22, "Sua expectativa atinge")]:
+            campos = dict(coorte="regular_2026", p3=str(total), origem3="expectativa")
+            ficha = self.c.post(self.rota, data=campos)
+            self.assertIn(esperado, ficha.text)
+            self.assertIn('aria-label="Ocorrências por lista"', ficha.text)
+            self.assertIn('private, no-store', ficha.headers['Cache-Control'])
+            plano = self.c.post("/planejar", data=campos)
+            self.assertIn(f'name="acertos_iii" value="{total}"', plano.text)
+            regra = self.c.post("/calculadora", data=dict(acertos_iii=total, origem3="expectativa", instituicao_minimo="usp"))
+            self.assertIn("expectativa de acertos", regra.text)
+        fatec = next(id for id, o in catalogo().items() if o["local"].upper().startswith("FATEC"))
+        self.assertIn("não tem esse piso", self.c.post(f"/ofertas/2026/{fatec}", data=campos).text)
+        self.assertNotIn("Sua expectativa atinge", self.c.post(self.rota, data=dict(campos, coorte="historico_2025")).text)
+
+    def test_trajetoria_futura_e_catalogo_de_outra_edicao(self):
+        with patch("planejamento.datetime") as relogio:
+            relogio.now.return_value = datetime(2026, 11, 30)
+            futuro = self.c.post("/planejar", data=dict(coorte="regular_2028", p2="55", origem2="observado"))
+        self.assertIn("55 acertos · expectativa sua", futuro.text)
+        self.assertNotIn("Referência secundária da Seduc", futuro.text)
+        antiga = self.c.post("/nota-final", data=dict(ingresso=2025, semestre=2, nota="72", q="Medicina", oferta=self.codigo))
+        self.assertIn("Nota informada: <strong>72", antiga.text)
+        self.assertIn("O catálogo disponível reúne ofertas do 1º semestre de 2027", antiga.text)
+        self.assertNotIn('name="oferta"', antiga.text)
 
     def test_chamadas_usp_confirmadas_sem_inferir_grupo(self):
         fonte = json.loads((dados / "chamadas_fuvest.json").read_text())

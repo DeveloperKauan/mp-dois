@@ -104,6 +104,7 @@
     <p><a href="{{ painel_url('chamadas') }}">Buscar chamadas por código ou grupo</a></p><div class="resultado-analise" id="resultado-ofertas" aria-labelledby="titulo-ofertas">
     {% if ofertas %}<h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}</h2>
     <ul class="ofertas" id="consulta-cursos">
+    {% set tem_iii = privado.get('coorte') in ('regular_2026','eja_2026') and privado.get('p3') %}
     {% for o in ofertas %}
         <li>
             <div>{{ navegar(ficha_url(o|id_oferta), o.curso, privado, 'nome-oferta') }}
@@ -123,11 +124,11 @@
                     <label>Qual resultado?
                         <select name="tipo_resultado">
                             <option value="acertos">Acertos na 3ª prova (2026)</option>
-                            <option value="acertos_2025" {{ 'selected' if estado.get('ano')=='2025' and estado.get('serie')=='EM-3ª série' else '' }}>Acertos na 3ª prova (2025)</option>
+                            <option value="acertos_2025" {{ 'selected' if not tem_iii and estado.get('ano')=='2025' and estado.get('serie')=='EM-3ª série' else '' }}>Acertos na 3ª prova (2025)</option>
                             <option value="boletim">Nota final do boletim de 2025</option>
                         </select>
                     </label>
-                    <label>Meu resultado<input name="valor_resultado" inputmode="decimal" required maxlength="12" placeholder="Ex.: 32" value="{{ privado.get('acertos','') if privado.get('ano')=='2025' and privado.get('serie')=='EM-3ª série' else '' }}"></label>
+                    <label>Meu resultado<input name="valor_resultado" inputmode="decimal" required maxlength="12" placeholder="Ex.: 32" value="{{ privado.p3 if tem_iii else privado.get('acertos','') if privado.get('ano')=='2025' and privado.get('serie')=='EM-3ª série' else '' }}"></label>
                     <button>Comparar</button>
                 </form>
                 <p class="mp-feedback curso-mensagem" role="status"></p>

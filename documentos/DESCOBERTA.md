@@ -19,7 +19,7 @@ Aplicamos “valor primeiro, pedido depois” e “promessa do tamanho da prova�
 
 As páginas principais servem HTML e links sem depender de JavaScript. As páginas canônicas são listadas em `/sitemap.xml`; filtros, resultados pessoais e APIs não são entradas do mapa. O `robots.txt` não bloqueia as páginas públicas para o OAI-SearchBot. Não muda a política do GPTBot, que tem finalidade separada. As datas, fontes, métodos e limitações aparecem no conteúdo para qualquer visitante, também quando o site é lido por um buscador. Metadados Open Graph ajudam o compartilhamento; os dados estruturados descrevem o site e a matéria, sem prometer um tipo de resultado.
 
-- Em produção, confirme `PROVAO_URL_PUBLICA` (origem HTTPS do site, sem caminho, sem relação com o cabeçalho Host). O padrão é `https://provao.onrender.com`.
+- Em produção, confirme `PROVAO_URL_PUBLICA` (origem HTTPS do site, sem caminho, sem relação com o cabeçalho Host). O padrão é `https://mp-dois.onrender.com`.
 - Em prévias, use `PROVAO_INDEXAVEL=0` e não encaminhe esse ambiente ao Search Console.
 - Depois de confirmar o deploy, envie `/sitemap.xml` no Search Console na propriedade verificada. Inspecione a página da edição, a matéria e uma ficha. Acompanhe erros de rastreamento e páginas indexadas. Nenhum envio garante prazo, ranking ou indicação por uma IA.
 - Compartilhe o endereço de uma página útil e específica (calendário, artigo ou ficha), onde a comunidade permite, sem repetição, tráfego comprado ou promessa de aprovação.

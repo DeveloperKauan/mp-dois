@@ -29,3 +29,46 @@
 .plan-painel [data-retomar]:not([hidden]){margin-block-start:.9rem}
 .plan-painel :focus-visible,.plan-coorte :focus-visible{outline:3px solid #8a0b0b;outline-offset:3px}
 @media(min-width:44rem){.plan-etapas{grid-template-columns:repeat(3,minmax(0,1fr))}.plan-form-duas,.plan-pares{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.planejamento { max-width:64rem; padding-inline:clamp(.9rem,4vw,2.3rem); }
+.planejamento-capa { padding:clamp(1.2rem,3.7vw,2.65rem) 0 1.4rem; border-radius:0; border-bottom:3px solid #971e22; background:white; color:#31211a; }
+.planejamento-capa h1 { font-family:var(--mp-display); max-width:19ch; letter-spacing:-.055em; }
+.planejamento-capa h1 em { color:#a81f22; font-family:Georgia,serif; }
+.planejamento-capa .plan-contexto { margin:0 0 .65rem; color:#852627; font-size:.76rem; font-weight:750; text-transform:uppercase; letter-spacing:.08em; }
+.plan-coorte { border:0; padding:.7rem 0; background:transparent; }
+.plan-painel { border-color:#d9c9bc; background:#fffcf7; box-shadow:0 3px 0 #eee3d8; }
+.plan-painel h2 { font:800 clamp(1.5rem,3vw,2rem)/1.1 var(--mp-display); letter-spacing:-.045em; }
+.plan-etapas fieldset { background:#fff; border-color:#c9b6a7; border-top:3px solid #a4322b; }
+.plan-etapas legend { color:#772422; font:750 .93rem var(--mp-display); background:#fffaf3; }
+.plan-etapas label,.plan-form-duas label,.plan-coorte label { font-size:.9rem; }
+.plan-etapas input[type=number] { font-size:1.35rem; font-variant-numeric:tabular-nums; font-weight:650; }
+.plan-painel :is(select,input:not([type=checkbox])),.plan-coorte select { margin-top:.25rem; font-size:1rem; }
+.plan-painel :is(details, .plan-leituras li) { border-radius:.35rem; }
+.plan-painel details { border-top:1px solid #d9c9bc; padding:.35rem 0; }
+.plan-painel summary,.plan-editar { display:list-item; padding:.65rem 0; min-height:44px; cursor:pointer; font-weight:650; color:#792420; }
+.plan-editar { display:inline-flex; align-items:center; }
+#resultado { scroll-margin-top:.8rem; }
+.plan-pares li { background:#fff; border:1px solid #d1b6a4; border-top:.28rem solid #9b271f; border-radius:.4rem; padding:1rem; margin:0; }
+.plan-pares strong { display:inline-block; font:800 1.48rem var(--mp-display); letter-spacing:-.05em; color:#7b171b; }
+.plan-pares b { color:#876658; padding:0 .15rem; }
+.plan-pares span { border-top:1px dashed #d4b9a5; margin-top:.6rem; padding-top:.55rem; font-size:.92rem; }
+.plan-leituras li,.plan-opcao { background:#f8efe6; border-color:#ca9b78; }
+.plan-form-duas:has([name=red]) { padding-top:.65rem; border-top:1px solid #dccbbe; }
+@media(max-width:43.99rem) {
+  .plan-etapas fieldset:has(input) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.55fr); gap:0 .65rem; align-items:end; }
+  .plan-etapas label:nth-of-type(2) { grid-column:2; grid-row:1; margin:0!important; }
+  .plan-etapas input,.plan-etapas select { grid-row:2; }
+  .plan-etapas :is(.plan-nota,.plan-erro) { grid-column:1/-1; }
+  .plan-etapas select { padding-inline:.35rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .plan-pares li { animation:plan-papel .32s ease-out both; }
+  .plan-pares li:nth-child(2) { animation-delay:.07s; }
+  .plan-painel :is(select,input,button) { transition:background-color .16s ease,border-color .16s ease; }
+  .plan-painel :is(select,input):focus { border-color:#8a0b0b; }
+}
+@keyframes plan-papel { from { opacity:.45; transform:translateY(6px); } }
+
+.plan-dupla { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.45rem; }
+.plan-dupla small { display:block; color:#694f42; font-weight:650; }
+.plan-dupla b { align-self:end; padding-bottom:.2rem; }

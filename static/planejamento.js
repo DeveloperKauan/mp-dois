@@ -4,6 +4,17 @@
     const status = document.querySelector('[data-storage-status]');
     if (!form || !retomar) return;
 
+    const busca = form.elements.namedItem('q');
+    const buscarCursos = document.querySelector('.plan-busca button[form="cenario"]');
+    if (busca && buscarCursos) {
+        busca.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.isComposing) {
+                event.preventDefault();
+                form.requestSubmit(buscarCursos);
+            }
+        });
+    }
+
     const key = 'meu-provao.cenario.v1';
     const url = new URL(location.href);
     try {

@@ -8,8 +8,9 @@
 {% block painel %}
 <main id="conteudo" tabindex="-1" class="planejamento">
     <header class="planejamento-capa">
-        <h1>O que mirar na próxima prova?</h1>
-        <p>Informe os resultados que você já tem. Use o que sair daqui para planejar seus estudos.</p>
+        <p class="plan-contexto">Calculadora seriada</p>
+        <h1>O que mirar na <em>próxima prova?</em></h1>
+        <p>Já fez duas provas? Comece pelos acertos do I e do II. Se ainda falta uma etapa, deixe o campo em branco.</p>
     </header>
 
     <form class="plan-coorte" method="get" action="{{ url_for('analises.planejar') }}">
@@ -24,13 +25,13 @@
     </form>
 
     <section class="plan-painel" aria-labelledby="titulo-entradas">
-        <h2 id="titulo-entradas">Suas etapas</h2>
+        <h2 id="titulo-entradas" tabindex="-1">Suas etapas</h2>
         {% if estado.coorte == "historico_2025" %}
             <p>Exercício histórico para ingresso em 2026, com a fórmula comunitária do Meu Provão e {{ estimativas_n }} relatos completos no agregado.</p>
         {% endif %}
         <form id="cenario" method="post" action="{{ url_for('analises.planejar') }}#resultado" data-planejamento
               data-submetido="{{ 'sim' if submetido else 'nao' }}" data-versao="{{ versao_dados }}" data-estado="{{ estado|tojson|forceescape }}">
-            {{ persistir(estado, ('p1','p2','p3','red','meta','origem1','origem2','origem3','origem_red','voltou_catalogo')) }}
+            {{ persistir(estado, ('p1','p2','p3','red','meta','origem1','origem2','origem3','origem_red','voltou_catalogo','q')) }}
             <div class="plan-etapas">
             {% for etapa in resultado.etapas %}
                 {% set campo = 'p' ~ loop.index %}
@@ -45,7 +46,7 @@
                     {% if campo in erros %}<span class="plan-erro" id="erro-{{ campo }}">{{ erros[campo] }}</span>{% endif %}
                     <label for="{{ origem }}">Origem dos acertos</label>
                     <select id="{{ origem }}" name="{{ origem }}">
-                        <option value="observado">Resultado da prova</option>
+                        {% if not etapa.futura %}<option value="observado">Resultado da prova</option>{% endif %}
                         <option value="expectativa" {% if estado.get(origem) == 'expectativa' or (etapa.projecao and etapa.valor is none) %}selected{% endif %}>Minha expectativa</option>
                     </select>
                     {% if etapa.projecao and etapa.valor is none %}
@@ -80,11 +81,41 @@
     </section>
 
     {% if submetido %}
-    <section id="resultado" class="plan-painel" aria-labelledby="titulo-resultado">
+    <section id="resultado" tabindex="-1" class="plan-painel" aria-labelledby="titulo-resultado">
         <h2 id="titulo-resultado">Seu cenário de estudo</h2>
         {% if erros %}<p role="alert" class="plan-erro">Confira os campos marcados. Os demais resultados continuam disponíveis.</p>{% endif %}
         {% if mensagem %}<p role="status">{{ mensagem }}</p>{% endif %}
         {% if referencia %}<p>Meta de <strong>{{ referencia.menor_nota|replace('.', ',') }}</strong> · referência de oferta, ingresso {{ referencia.ingresso }} · {{ referencia.fonte }}.</p>{% endif %}
+        {% if estado.coorte == "historico_2025" %}
+            {% if resultado.total is not none and not erros %}
+            <p>Nota estimada no exercício: <strong>{{ resultado.total|pontos_planejamento }}</strong> pontos.</p>
+            {% endif %}
+            {% if resultado.pares and 'meta' not in erros %}
+                <h3>Combinações para sua meta de {{ estado.meta|replace('.', ',') }}</h3>
+                <ul class="plan-pares">
+                {% for acertos, redacao, total in resultado.pares %}
+                    <li><div class="plan-dupla"><div><small>Seriado III</small><strong>{{ acertos }} acertos</strong></div><b aria-hidden="true">+</b><div><small>Redação</small><strong>{{ redacao|pontos_planejamento(1) }}</strong> / 20</div></div><span>{{ total|pontos_planejamento }} pontos estimados</span></li>
+                {% endfor %}
+                </ul>
+            {% elif estado.get('meta') and resultado.maximo is not none and 'meta' not in erros %}
+                <p>Essa meta fica acima do máximo deste cenário: {{ resultado.maximo|pontos_planejamento }} pontos (valor exibido arredondado).</p>
+            {% elif estado.get('meta') and 'meta' not in erros %}
+                <p>Preencha as etapas I e II para ver combinações de acertos e redação.</p>
+            {% endif %}
+        {% else %}
+            <p>Acertos brutos não bastam para calcular a nota oficial desta trajetória.</p>
+            {% if resultado.meta_acertos %}<p>Meta de estudo: <strong>{{ resultado.meta_acertos.valor }} acertos</strong> na próxima etapa, com base em {{ resultado.meta_acertos.fonte }}.</p>{% endif %}
+            <form method="post" action="{{ url_for('analises.calculadora') }}#regras">
+                <input type="hidden" name="regime" value="{{ 'eja' if estado.coorte == 'eja_2026' else 'regular' if estado.coorte == 'regular_2026' else 'outro' }}">
+                {% if resultado.etapas[2].ano == 2026 and resultado.etapas[2].valor is not none %}
+                <input type="hidden" name="acertos_iii" value="{{ resultado.etapas[2].valor }}">
+                <input type="hidden" name="origem3" value="{{ resultado.etapas[2].origem }}">
+                {% endif %}
+                <button class="plan-secundario">Conferir regras e mínimos no edital de 2026</button>
+            </form>
+            <p><a href="{{ url_for('analises.planejar', coorte='historico_2025') }}">Explorar combinações de acertos e redação com a fórmula de 2025</a></p>
+        {% endif %}
+        <a class="plan-editar" href="#titulo-entradas">Ajustar meus acertos ↑</a>
         <ul class="plan-leituras">
         {% for etapa in resultado.etapas if etapa.ano and (etapa.valor is not none or etapa.projecao) %}
             <li>
@@ -112,42 +143,21 @@
         {% if resultado.secundaria %}
         <details>
             <summary>Referência secundária da Seduc</summary>
-            <p>Entre estudantes com acertos próximos aos seus na etapa anterior, a faixa histórica para o próximo seriado foi de <strong>{{ resultado.secundaria.faixa.p10 }} a {{ resultado.secundaria.faixa.p90 }}</strong>, com mediana {{ resultado.secundaria.faixa.mediana }}. A base acompanha pares de 2023 a 2025 e usa uma etapa de entrada.</p>
+            <p>Entre estudantes com acertos próximos aos seus na etapa anterior, a faixa histórica para o próximo seriado foi de <strong>{{ resultado.secundaria.faixa.p10 }} a {{ resultado.secundaria.faixa.p90 }}</strong>, com mediana {{ resultado.secundaria.faixa.mediana }}. A faixa usa apenas os acertos da etapa anterior. Ela foi construída com {{ resultado.secundaria.faixa.n_treino|br }} pares de provas de 2023 e 2024. Na avaliação de 2024 para 2025, {{ resultado.secundaria.faixa.dentro|br }} de {{ resultado.secundaria.faixa.n_teste|br }} pares ficaram nessa faixa.</p>
         </details>
         {% endif %}
 
-        {% if estado.coorte == "historico_2025" %}
-            {% if resultado.total is not none and not erros %}
-            <p>Nota estimada no exercício: <strong>{{ resultado.total|pontos_planejamento }}</strong> pontos.</p>
-            {% endif %}
-            {% if resultado.pares and 'meta' not in erros %}
-                <h3>Combinações para sua meta de {{ estado.meta|replace('.', ',') }}</h3>
-                <ul class="plan-pares">
-                {% for acertos, redacao, total in resultado.pares %}
-                    <li><strong>{{ acertos }} acertos</strong> no III + <strong>{{ redacao|pontos_planejamento(1) }}</strong> na redação <span>{{ total|pontos_planejamento }} pontos estimados</span></li>
-                {% endfor %}
-                </ul>
-            {% elif estado.get('meta') and resultado.maximo is not none and 'meta' not in erros %}
-                <p>Essa meta fica acima do máximo deste cenário: {{ resultado.maximo|pontos_planejamento }} pontos (valor exibido arredondado).</p>
-            {% elif estado.get('meta') and 'meta' not in erros %}
-                <p>Preencha as etapas I e II para ver combinações de acertos e redação.</p>
-            {% endif %}
-        {% else %}
-            <p>Acertos brutos não bastam para calcular a nota oficial desta trajetória.</p>
-            {% if resultado.meta_acertos %}<p>Meta de estudo: <strong>{{ resultado.meta_acertos.valor }} acertos</strong> na próxima etapa, com base em {{ resultado.meta_acertos.fonte }}.</p>{% endif %}
-            <p><a href="{{ url_for('analises.calculadora', modo='oficial', regime='eja' if estado.coorte == 'eja_2026' else 'regular' if estado.coorte == 'regular_2026' else 'outro') }}">Conferir regras e mínimos no edital de 2026</a></p>
-        {% endif %}
     </section>
     {% endif %}
 
     <section class="plan-painel" aria-labelledby="titulo-curso">
         <h2 id="titulo-curso">Qual curso você tem em mente?</h2>
-        {% if oferta_preferida %}<p>Oferta selecionada: <strong>{{ oferta_preferida.curso }}</strong> · {{ oferta_preferida.campus }} · {{ oferta_preferida.turno }}.</p>{% endif %}
-        <form method="post" action="{{ url_for('analises.cursos') }}#resultado-ofertas" class="plan-busca">
-            {{ persistir(estado, ('q',)) }}
-            <label>Curso, cidade ou instituição<input type="search" name="q" value="{{ estado.get('q','') }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
-            <button class="plan-secundario">Buscar cursos com este cenário</button>
-        </form>
+        {% if oferta_preferida %}<p>Oferta selecionada: <strong>{{ oferta_preferida.curso }}</strong> · {{ oferta_preferida.campus }} · {{ oferta_preferida.turno }}.</p>
+        <button form="cenario" formaction="{{ url_for('analises.ficha', codigo=estado.oferta_preferida) }}#referencia-oferta">Voltar à oferta selecionada</button>{% endif %}
+        <div class="plan-busca">
+            <label>Curso, cidade ou instituição<input type="search" form="cenario" name="q" value="{{ estado.get('q','') }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
+            <button class="plan-secundario" form="cenario" formaction="{{ url_for('analises.cursos') }}#resultado-ofertas">Buscar cursos com este cenário</button>
+        </div>
         <p><a class="plan-link" href="{{ url_for('index_page', _anchor='monitoria') }}" data-origem-monitoria="resultado">Estudar com a monitoria gratuita</a></p>
     </section>
 </main>

@@ -136,3 +136,10 @@ body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(
 
 .research form.passagem { display: inline; margin: 0; padding: 0; background: none; border: 0; }
 .research main :is(a, button, input, select, summary):focus-visible, #fontes a:focus-visible { outline: 3px solid #161616; outline-offset: 2px; }
+
+.mp-cabecalho { background:#a41319; border-bottom:1px solid #831318; }
+.mp-nav .mp-atalho { display:none; }
+@media(min-width:56rem) {
+  .mp-nav .mp-atalho { display:inline-flex; }
+  .mp-nav { gap:1.6rem; }
+}

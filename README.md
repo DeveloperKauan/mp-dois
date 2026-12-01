@@ -1,6 +1,6 @@
 # Meu Provão
 
-O [Meu Provão](https://provao.onrender.com/) é um projeto educacional para estudantes e famílias acompanharem o Provão Paulista. O projeto é mantido por uma equipe de voluntários.
+O [Meu Provão](https://mp-dois.onrender.com/) é um projeto educacional para estudantes e famílias acompanharem o Provão Paulista. O projeto é mantido por uma equipe de voluntários.
 
 O site reúne dados públicos agregados: distribuição de acertos, escolhas por vaga, convocações históricas por oferta e calendário oficial. A nota oficial e a classificação são consultadas na Vunesp. Os agregados são gerados fora do servidor; a consulta não baixa nem processa microdados individuais.
 
@@ -21,7 +21,7 @@ gunicorn -b 127.0.0.1:8000 app:app
 
 ## Publicação
 
-O serviço Render usa `gunicorn app:app`, com a porta fornecida pela hospedagem. A origem canônica padrão é `https://provao.onrender.com`; só altere `PROVAO_URL_PUBLICA` se houver uma mudança de domínio confirmada. Use `PROVAO_INDEXAVEL=0` em prévias.
+O serviço Render usa `gunicorn app:app`, com a porta fornecida pela hospedagem. A origem canônica padrão é `https://mp-dois.onrender.com`; só altere `PROVAO_URL_PUBLICA` se houver uma mudança de domínio confirmada. Use `PROVAO_INDEXAVEL=0` em prévias.
 
 Não registre segredos no Git. Depois de publicar, confirme na URL pública `/`, `/provao-2026`, `/analises`, `/calculadora`, `/robots.txt`, `/sitemap.xml` e o download do CSV agregado.
 

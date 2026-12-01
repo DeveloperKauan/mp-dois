@@ -25,12 +25,13 @@
                 {% endfor %}
             </fieldset>
             {% endif %}
+            {% if catalogo_compativel %}
             <div class="plan-busca">
                 <label>Buscar uma opção que você já escolheu<input name="q" type="search" value="{{ consulta }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
                 <button class="plan-secundario" name="acao" value="buscar">Buscar opções</button>
             </div>
             {% if consulta %}
-            <p id="acompanhamento">Você pode salvar até quatro opções nesta consulta.</p>
+            <p {% if request.form.get("acao") != "acompanhar" %}id="acompanhamento"{% endif %}>Você pode salvar até quatro opções nesta consulta.</p>
             <fieldset class="plan-opcoes"><legend>Resultados da busca</legend>
             {% set escolhidas = opcoes|map(attribute='codigo')|list %}
             {% for codigo, o in encontradas if codigo not in escolhidas %}
@@ -38,10 +39,11 @@
             {% else %}<p>Nenhuma nova opção encontrada.</p>{% endfor %}
             </fieldset>
             {% endif %}
+            {% else %}<p>O catálogo disponível reúne ofertas do 1º semestre de 2027. Para este ingresso e semestre, consulte abaixo as datas e o portal oficial.</p>{% endif %}
             <button name="acao" value="acompanhar">Atualizar acompanhamento</button>
         </form>
     </section>
-    <section {% if not consulta %}id="acompanhamento"{% endif %} class="plan-painel" aria-labelledby="titulo-datas">
+    <section {% if not consulta or not catalogo_compativel or request.form.get("acao") == "acompanhar" %}id="acompanhamento"{% endif %} class="plan-painel" aria-labelledby="titulo-datas">
         <h2 id="titulo-datas">Chamadas e datas · ingresso {{ ingresso }}</h2>
         {% if nota is not none %}<p>Nota informada: <strong>{{ nota|string|replace('.', ',') }}</strong>.</p>{% endif %}
         {% for item in opcoes %}

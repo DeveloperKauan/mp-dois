@@ -31,6 +31,7 @@ def verificar(browser, base, largura, javascript):
         page.get_by_role("button", name="Retomar cenário salvo neste aparelho").click()
         assert page.locator("#p1").input_value() == "55"
         assert page.locator(".plan-pares li").count() == 2
+    page.locator("#p2").fill("57")  # A busca leva também a edição ainda não enviada.
     page.get_by_label("Curso, cidade ou instituição").fill("Medicina Bauru")
     page.get_by_role("button", name="Buscar cursos com este cenário").click()
     page.get_by_role("button", name="Medicina (Bacharelado)", exact=True).click()
@@ -39,7 +40,7 @@ def verificar(browser, base, largura, javascript):
     assert "55" not in urlsplit(page.url).query
     page.get_by_role("button", name="Voltar ao meu cenário").click()
     assert page.locator("#p1").input_value() == "55"
-    assert page.locator("#p2").input_value() == "56"
+    assert page.locator("#p2").input_value() == "57"
     assert page.locator(".plan-pares li").count() == 2
     page.get_by_role("link", name="Estudar com a monitoria gratuita").click()
     assert urlsplit(page.url).fragment == "monitoria"

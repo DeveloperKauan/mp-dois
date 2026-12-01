@@ -95,13 +95,15 @@ def comparar_etapa(ano, serie, acertos):
 
 def simular(coorte, valores, origens, lote):
     _, anos, ingresso = CENARIOS[coorte]
+    ano_atual = datetime.now(ZoneInfo("America/Sao_Paulo")).year
+    origens = ["expectativa" if ano and ano > ano_atual else origem for ano, origem in zip(anos, origens)]
     observado = tuple(v if origem == "observado" else None for v, origem in zip(valores[:3], origens))
     projecoes = lote["trajetorias"].get((coorte, observado), {}) if any(v is not None for v in observado) else {}
     etapas = []
     for indice, (ano, valor, origem) in enumerate(zip(anos, valores, origens), 1):
         projecao = projecoes.get(indice)
         comparativo = comparar_etapa(ano, SERIES[indice - 1], valor) if origem == "observado" else None
-        etapas.append(dict(indice=indice, ano=ano, valor=valor, origem=origem, projecao=projecao, comparativo=comparativo))
+        etapas.append(dict(indice=indice, ano=ano, futura=bool(ano and ano > ano_atual), valor=valor, origem=origem, projecao=projecao, comparativo=comparativo))
     secundaria = None
     for i in (1, 0):
         if observado[i] is not None and valores[i + 1] is None and anos[i + 1]:
@@ -220,7 +222,8 @@ def nota_final():
     consulta = request.form.get("q", "").strip()[:120]
     lote = lote_ativo()
     opcoes = []
-    ids = dict.fromkeys(request.form.getlist("oferta")[:4])
+    catalogo_compativel = (ingresso, semestre) == (2027, 1)
+    ids = dict.fromkeys(request.form.getlist("oferta")[:4]) if catalogo_compativel else ()
     for codigo in ids:
         oferta = catalogo().get(codigo)
         if oferta is None:
@@ -240,11 +243,11 @@ def nota_final():
                 and e.ultimo_dia_na_grade >= hoje]
     eventos_sem_dia = [e for e in mensais if (e.ingresso, e.semestre) == (ingresso, semestre)
                        and e.mes >= hoje.strftime("%Y-%m")]
-    encontradas = [(identificador(o), o) for o in buscar_ofertas(consulta)[:12]] if consulta else []
+    encontradas = [(identificador(o), o) for o in buscar_ofertas(consulta)[:12]] if consulta and catalogo_compativel else []
     return render_template("nota_final.html", ingresso=ingresso, edicoes=EDICOES_BOLETIM,
                            nota=nota, nota_raw=nota_raw, erro=erro, consulta=consulta,
                            grupo=grupo, reserva=reserva, semestre=semestre, modalidades=lote["modalidades"], opcoes=opcoes,
-                           encontradas=encontradas, proximos=proximos, portal=AREA_ESTUDANTE,
+                           encontradas=encontradas, catalogo_compativel=catalogo_compativel, proximos=proximos, portal=AREA_ESTUDANTE,
                            eventos_sem_dia=eventos_sem_dia)
 
 

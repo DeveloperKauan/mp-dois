@@ -99,7 +99,7 @@
         {% if devolutiva or faixa_simulada %}{% include 'retorno_curso.html' %}{% endif %}
         {% if prova %}<p class="nota">Você trouxe {{ prova.acertos }} acertos na {{ prova.serie|replace('EM-', '') }} de {{ prova.ano }}. Esse total não é a nota do boletim.</p>{% endif %}
         {% if not devolutiva and not faixa_simulada %}<p class="nota">Não temos nota de corte oficial verificada para esta oferta.</p>{% endif %}
-        <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('analises.calculadora', modo='final') }}#simular-nota">Simular minha nota de 2025</a>{% if prova %}<a href="{{ url_for('analises.painel', ano=prova.ano,serie=prova.serie) }}#comparar">Voltar ao comparador de acertos</a>{% endif %}</p>
+        <p class="ficha-link ficha-rodape-links"><a href="{{ url_for('analises.calculadora', modo='final', oferta_preferida=codigo) }}#simular-nota">Simular minha nota de 2025</a>{% if prova %}<a href="{{ url_for('analises.painel', ano=prova.ano,serie=prova.serie) }}#comparar">Voltar ao comparador de acertos</a>{% endif %}</p>
     </section>
 
         <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">

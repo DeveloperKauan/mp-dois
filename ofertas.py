@@ -106,6 +106,11 @@ def ficha(codigo):
     notas = ler("notas_relatadas_faixas.json")
     privado, faixa_simulada = contexto_da_consulta()
     devolutiva = conferir_curso(o, request.form, notas) if "tipo_resultado" in request.form else None
+    trouxe_iii = cenario.get("coorte") in ("regular_2026", "eja_2026") and cenario.get("p3")
+    if trouxe_iii and devolutiva is None:
+        devolutiva = conferir_curso(o, {"tipo_resultado": "acertos", "valor_resultado": cenario["p3"]}, notas)
+    if trouxe_iii and devolutiva and devolutiva["tipo"] == "acertos" and devolutiva["valor"] == cenario["p3"]:
+        devolutiva["expectativa"] = cenario.get("origem3") == "expectativa"
     comparacao_ref = None
     if (ref and ref["escala_id"] == "boletim_2025_0_100" and "comparar_mesma_escala" in ref.get("uso", ())
             and devolutiva and devolutiva.get("estado") == "faixa"):
@@ -121,9 +126,8 @@ def ficha(codigo):
     acao_retorno = url_for("analises.ficha", codigo=codigo, _anchor="meu-resultado", **acao_estado)
     parcial = request.method == "POST" and request.headers.get("X-Meu-Provao") == "retorno"
     por_chamada = {}
-    if parcial:
-        for (chamada, _grupo), quantidade in linhas:
-            por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
+    for (chamada, _grupo), quantidade in linhas:
+        por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
     vagas_grupo = next((v for v in pacote_p2()["catalogo.json"]["vagas_por_grupo_verificadas"]
                         if v["oferta_id"] == codigo), None)
     pagina = render_template("retorno_curso.html" if parcial else "ficha.html",

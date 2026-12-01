@@ -5,6 +5,9 @@
             <img src="{{ url_for('static', filename='home-logo.webp') }}" width="144" height="100" alt="">
         </a>
         <nav class="mp-nav" aria-label="Navegação principal">
+            {% for destino, rotulo in [('analises.planejar','Planejar'), ('analises.cursos','Cursos e vagas'), ('analises.jornada','Estudar')] %}
+            <a class="mp-atalho" href="{{ url_for(destino) }}"{% if request.endpoint == destino %} aria-current="page"{% endif %}>{{ rotulo }}</a>
+            {% endfor %}
             <a class="mp-datas" href="{{ url_for('analises.edicao_atual') }}"{% if request.endpoint == 'analises.edicao_atual' %} aria-current="page"{% endif %}>Calendário</a>
             <details class="mp-menu">
                 <summary>Menu <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>

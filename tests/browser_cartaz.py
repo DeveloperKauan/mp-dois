@@ -25,7 +25,7 @@ def verificar(browser, base, largura, js):
     p.get_by_role("button", name="Buscar vagas").click()
     expect(p.get_by_role("heading", name="Cursos e vagas")).to_be_visible()
     ficha = p.locator("#consulta-cursos li").filter(has_text="Estatística e Ciência de Dados").first
-    expect(ficha.get_by_text("3ª chamada", exact=True)).to_be_visible()
+    expect(ficha.get_by_text("4ª chamada", exact=True)).to_be_visible()
     resumo = ficha.locator("summary")
     resumo.focus()
     p.keyboard.press("Enter")

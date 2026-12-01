@@ -36,7 +36,6 @@ class Evento:
     titulo: str
     texto: str
     fim: date | None
-    ultimo_dia_na_grade: date
     ingresso: int | None
     semestre: int | None
     horas_recurso: int | None
@@ -53,6 +52,10 @@ class Evento:
     @property
     def separador(self):
         return " e " if self.fim and (self.fim - self.inicio).days == 1 else " a "
+
+    @property
+    def ultimo_dia_na_grade(self):
+        return self.fim or self.inicio
 
     def ocorre_em(self, dia):
         return self.inicio <= dia <= self.ultimo_dia_na_grade
@@ -106,16 +109,23 @@ def agenda_edicao():
             hora = horario.strftime("%Hh%M") if horario.minute else horario.strftime("%Hh")
             texto = f"{titulo} previsto para {inicio.day}/{inicio.month} às {hora}, horário de Brasília."
         fim = date.fromisoformat(r["fim"]) if r["fim"] else None
-        ultimo_dia = fim or inicio
         prazo = r.get("prazo_relativo")
         if prazo:
-            # Projeta apenas os dias da grade. O vencimento depende da divulgação efetiva.
             base = registros[prazo["evento"]]
-            if base["precisao_inicio"] == "hora":
-                previsto = datetime.fromisoformat(base["inicio"]).astimezone(ZoneInfo(base["fuso"]))
-                ultimo_dia = (previsto + timedelta(hours=prazo["horas"])).date()
+            publicacao = base.get("publicacao_efetiva")
+            if publicacao:
+                momento = datetime.fromisoformat(publicacao)
+                if momento.utcoffset() is None:
+                    raise ValueError("A publicação efetiva precisa indicar o fuso.")
+                horario = momento.astimezone(ZoneInfo(base["fuso"]))
+                inicio = horario.date()
+                vencimento = horario + timedelta(hours=prazo["horas"])
+                fim = vencimento.date()
+                texto = f"Prazo até {vencimento:%d/%m às %Hh%M}, horário de Brasília."
+            else:
+                texto = "A data final depende da publicação efetiva do gabarito."
         orientacao = prazo or prazos.get(chave)
-        datas.append(Evento(chave, inicio, titulo, texto, fim, ultimo_dia,
+        datas.append(Evento(chave, inicio, titulo, texto, fim,
                             r["ano_ingresso"], r["semestre"],
                             orientacao["horas"] if orientacao else None, r["url"]))
     return sorted(datas, key=lambda e: (e.inicio, e.ancora.startswith("recurso-"), e.ancora)), sorted(mensais, key=lambda e: e.mes)

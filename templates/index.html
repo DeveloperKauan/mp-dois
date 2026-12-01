@@ -19,28 +19,16 @@
         <section class="lp-hero" aria-labelledby="titulo">
             <div class="lp-largura lp-hero-miolo">
                 <div>
-                    <p class="lp-chamada">Provão Paulista · Ensino público</p>
+                    <p class="lp-chamada">Guia do estudante · Provão Paulista</p>
                     <h1 id="titulo">Sua próxima prova pode abrir a porta da <em>universidade.</em></h1>
-                    <p class="lp-intro">Descubra o que mirar em cada etapa e estude com universitários que já passaram pelo Provão.</p>
+                    <p class="lp-intro">Use seus acertos para planejar a próxima prova. Estude com universitários que já fizeram esse caminho.</p>
                     <div class="lp-acoes">
                         <a class="lp-botao lp-primario" href="{{ url_for('analises.planejar') }}">Calcular minha nota <span aria-hidden="true">→</span></a>
                         <a class="lp-botao lp-claro" href="#monitoria" data-origem-monitoria="home">Participar da monitoria gratuita</a>
                     </div>
                 </div>
                 <div class="lp-colagem" aria-hidden="true">
-                    <span class="lp-fita">SEU PLANO DE ESTUDO</span>
-                    <svg viewBox="0 0 320 201" focusable="false">
-                        <path d="M30 158h260M55 176V22" fill="none" stroke="#d7b9aa" stroke-width="2"/>
-                        <path d="M55 137C107 143 112 104 159 108S206 57 268 46" fill="none" stroke="#d90a0a" stroke-width="5" stroke-linecap="round"/>
-                        <path d="m254 33 15 13-8 17" fill="none" stroke="#d90a0a" stroke-width="5" stroke-linecap="round"/>
-                        <g fill="#f7b500" stroke="#1a1210" stroke-width="3">
-                            <circle cx="55" cy="137" r="8"/><circle cx="159" cy="108" r="8"/><circle cx="251" cy="50" r="9"/>
-                        </g>
-                        <g font-size="13" font-weight="800" fill="#1a1210">
-                            <text x="42" y="193">I</text><text x="151" y="193">II</text><text x="244" y="193">III</text>
-                        </g>
-                    </svg>
-                    <span class="lp-carimbo">ACERTOS<br>+ REDAÇÃO</span>
+                    <div class="lp-gravura">{% include "campus_cartaz.svg" %}</div>
                 </div>
             </div>
         </section>
@@ -55,6 +43,28 @@
                         <button>Buscar vagas</button>
                     </div>
                 </form>
+            </section>
+            <section class="lp-exemplo" aria-labelledby="titulo-exemplo">
+                <div>
+                    <p class="lp-chamada">Simulação da edição de 2025</p>
+                    <h2 id="titulo-exemplo">Duas provas feitas.<br><em>E agora?</em></h2>
+                    <p>Com 55 acertos no I e 56 no II, veja duas maneiras de mirar 75 pontos na fórmula histórica do projeto.</p>
+                    <a href="{{ url_for('analises.planejar', coorte='historico_2025') }}">Testar com meus acertos <span aria-hidden="true">→</span></a>
+                </div>
+                <fieldset class="lp-demonstracao">
+                    <legend>Compare as combinações</legend>
+                    {% for acertos, redacao, total in pares_exemplo %}
+                    <input type="radio" id="exemplo-{{ loop.index }}" name="combinacao" {% if loop.first %}checked{% endif %}>
+                    <label for="exemplo-{{ loop.index }}">{{ 'Mais redação' if loop.first else 'Mais acertos' }}</label>
+                    {% endfor %}
+                    {% for acertos, redacao, total in pares_exemplo %}
+                    <div class="lp-par" id="par-{{ loop.index }}">
+                        <div><span>Seriado III</span><strong>{{ acertos }} <small>/ 90</small></strong><meter min="0" max="90" value="{{ acertos }}" aria-label="Acertos no Seriado III"></meter></div>
+                        <div><span>Redação</span><strong>{{ redacao|pontos_planejamento(1) }} <small>/ 20</small></strong><meter min="0" max="20" value="{{ redacao }}" aria-label="Pontos na redação"></meter></div>
+                        <p>Nota estimada <b>{{ total|pontos_planejamento }} / 100</b></p>
+                    </div>
+                    {% endfor %}
+                </fieldset>
             </section>
             <section id="minha-prova" class="lp-intencoes" aria-label="Escolha seu próximo passo">
                 <article>
@@ -74,10 +84,7 @@
             <div class="lp-largura lp-monitoria-miolo">
                 <div>
                     <h2 id="titulo-monitoria">Estude com quem já fez a prova.</h2>
-                    <p>Na monitoria gratuita, universitários ajudam a organizar os estudos, resolver questões e entender as etapas do Provão. Entre no grupo para ver os avisos da equipe e tirar dúvidas conforme a disponibilidade dos monitores.</p>
-                    <p class="lp-impacto"><strong>Mais de 200 aprovados que passaram pela monitoria</strong><br>
-                        <small>Estimativa informada pela equipe. A contagem de pessoas e o período de participação ainda estão em conferência.</small>
-                    </p>
+                    <p>Leve uma questão que travou seus estudos ou uma dúvida sobre a próxima etapa. No grupo gratuito, você encontra os avisos da equipe e conversa com os monitores conforme a disponibilidade.</p>
                     <div class="lp-acoes">
                         <a class="lp-botao lp-primario" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer" data-grupo-monitoria>Entrar no grupo do WhatsApp <span aria-hidden="true">↗</span></a>
                         {% if config.MONITORIA_CONTATO_URL %}
@@ -86,9 +93,9 @@
                     </div>
                 </div>
                 <div class="lp-monitoria-passos">
-                    <p><strong>Antes:</strong> encontre uma meta para sua próxima prova.</p>
-                    <p><strong>No grupo:</strong> diga em que etapa você está e procure a orientação que precisa.</p>
-                    <p><strong>Nos estudos:</strong> use os cadernos e gabaritos para praticar entre encontros.</p>
+                    <h3>Estimativa interna ainda não verificada</h3>
+                    <p class="lp-impacto"><strong>Mais de 200</strong> aprovados na comunidade, segundo a equipe do Meu Provão.</p>
+                    <p class="lp-fonte">A estimativa reúne dois ciclos. A equipe ainda confere a contagem de pessoas e a participação individual nas monitorias.</p>
                 </div>
             </div>
         </section>

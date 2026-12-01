@@ -59,3 +59,11 @@
 .guia-mochila .guia-secao[open] { grid-column:1/-1; background:white; }
 .guia-mochila .guia-secao[open] > summary { background:var(--mp-rubor); }
 .guia-mochila .guia-recurso { padding:.75rem .8rem 1rem; }
+
+.guia .guia-resultado { border-left:4px solid #9b2528; padding:.9rem 1.1rem; background:#fff7ea; }
+@media(prefers-reduced-motion:no-preference) {
+  .provas-mesa label { transition:background-color .17s ease,border-color .17s ease; }
+  .provas-par article,.guia-mochila details[open] .guia-recurso { animation:abrir-caderno .26s ease-out both; }
+  .provas-par article:nth-child(2) { animation-delay:.05s; }
+}
+@keyframes abrir-caderno { from { opacity:.5; transform:translateY(6px); } }

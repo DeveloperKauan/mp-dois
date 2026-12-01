@@ -7,7 +7,7 @@ from flask import Response, request, url_for
 
 from ofertas import catalogo
 
-DOMINIO_PADRAO = "https://provao.onrender.com"
+DOMINIO_PADRAO = "https://mp-dois.onrender.com"
 PUBLICAS = (
     "index_page", "analises.jornada", "analises.edicao_atual", "analises.painel", "analises.cursos",
     "analises.materia_30", "analises.calculadora", "analises.planejar", "analises.nota_final", "sobre_page",
