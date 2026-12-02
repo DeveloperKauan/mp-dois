@@ -1,11 +1,14 @@
+from datetime import datetime
 from functools import lru_cache
 from hashlib import sha256
 
-from flask import abort, current_app, make_response, render_template, request, url_for
+from flask import abort, make_response, render_template, request, url_for
 
-from analises import analises, chave, estado_view, indice_chamadas, indice_ofertas, ler, texto
+from analises import (GRUPOS_VAGAS, RESERVAS_VAGAS, analises, chave, estado_view,
+                      indice_chamadas, indice_ofertas, ler, op, recorte_vagas, texto)
 from retorno import conferir_curso, referencias_boletim, texto_faixa
 from dados_planejamento import lote_ativo, referencia_oferta
+from metricas_produto import registrar
 
 def identidade(o):
     return tuple(o[k] for k in ("local", "campus", "curso", "turno"))
@@ -79,6 +82,77 @@ def contexto_da_consulta():
     return privado, faixa
 
 
+# Os dois quadros têm edições diferentes. O grupo das vagas nunca escolhe
+# implicitamente o grupo histórico nem o denominador da procura.
+CAMPOS_SEGUNDA = ("segunda", "comparar_grupo", "comparar_reserva", "comparar_grupo_hist", "comparar_reserva_hist")
+FILTROS_NOTA = ("ingresso_filtro", "semestre_filtro", "grupo_filtro", "reserva_filtro")
+FILTROS_LISTA = ("q", "ordem", "pagina", "item_lista", "grupo_vagas", "reserva_vagas",
+                 "instituicao_filtro", "campus_filtro", "turno_filtro", *FILTROS_NOTA)
+
+
+def opcoes_para_comparar(codigo, oferta, busca):
+    if busca:
+        opcoes = buscar_ofertas(busca, "curso")
+    else:
+        nome = chave(oferta["curso"].split(" (")[0])
+        opcoes = (o for _, o in indice_ofertas("curso") if chave(o["curso"].split(" (")[0]) == nome)
+    ids = [(id_, o) for o in opcoes if (id_ := identificador(o)) != codigo]
+    return ids[:10], len(ids)
+
+
+def quadro_comparacao(codigo, oferta, grupos, grupo, reserva, recorte, lote):
+    vinculo, linhas = historico_da_oferta(oferta)
+    return dict(codigo=codigo, o=oferta, grupo=grupo, reserva=reserva, recorte=recorte,
+                vagas=recorte_vagas(grupos.get(codigo), grupo, reserva),
+                referencia=referencia_oferta(lote, codigo, **recorte),
+                historico=vinculo, ultima=linhas[-1][0][0] if linhas else None)
+
+
+def comparacao_na_ficha(codigo, oferta, grupos, grupo, reserva, recorte, lote):
+    """Só a comparação usa estes controles. Não alteram filtros nem a oferta de origem."""
+    form = request.form
+    acao = form.get("acao_comparacao")
+    busca = form.get("comparar_busca", "").strip()[:100]
+    previa = form.get("segunda", "") if form.get("oferta_preferida", codigo) == codigo else ""
+    selecionada = previa if previa in catalogo() and previa != codigo else ""
+    erro = None
+    if acao == "remover":
+        selecionada, busca = "", ""
+    elif acao == "aplicar":
+        candidata = form.get("comparar_id", "")
+        if candidata in catalogo() and candidata != codigo:
+            selecionada = candidata
+        else:
+            erro = "Escolha outra oferta para comparar. A primeira continua aqui."
+    opcoes, total = opcoes_para_comparar(codigo, oferta, busca)
+    ids = {k for k, _ in opcoes}
+    if selecionada and selecionada not in ids:
+        opcoes = [(selecionada, catalogo()[selecionada]), *opcoes]
+
+    def escolha(campo, permitidos, padrao):
+        valor = form.get(campo, "=")
+        return valor if valor in permitidos else padrao if valor == "=" else ""
+
+    campos = (("comparar_grupo", GRUPOS_VAGAS), ("comparar_reserva", RESERVAS_VAGAS),
+              ("comparar_grupo_hist", GRUPOS_VAGAS), ("comparar_reserva_hist", lote["modalidades"]))
+    state = {k: form[k] for k, permitidos in campos
+             if k in form and form[k] in ("", "=", *permitidos)} if acao != "remover" else {}
+    if busca:
+        state["comparar_busca"] = busca
+    if selecionada:
+        state["segunda"] = selecionada
+    quadros = []
+    if selecionada:
+        grupo2 = escolha("comparar_grupo", GRUPOS_VAGAS, grupo)
+        reserva2 = escolha("comparar_reserva", RESERVAS_VAGAS, reserva)
+        recorte2 = dict(recorte, grupo=escolha("comparar_grupo_hist", GRUPOS_VAGAS, recorte["grupo"]),
+                       reserva=escolha("comparar_reserva_hist", lote["modalidades"], recorte["reserva"]))
+        quadros = [quadro_comparacao(codigo, oferta, grupos, grupo, reserva, recorte, lote),
+                   quadro_comparacao(selecionada, catalogo()[selecionada], grupos, grupo2, reserva2, recorte2, lote)]
+    return dict(busca=busca, opcoes=opcoes, total=total, selecionada=selecionada, quadros=quadros,
+                erro=erro, aberta=bool(acao or selecionada or busca), editando=acao == "buscar" or bool(erro), estado=state)
+
+
 @analises.route("/ofertas/2026/<codigo>", methods=("GET", "POST"))
 def ficha(codigo):
     from dados_planejamento import pacote_p2
@@ -88,20 +162,23 @@ def ficha(codigo):
     if o is None:
         abort(404)
     vinculo, linhas = historico_da_oferta(o)
-    current_app.logger.info("evento=ficha_aberta historico=%s", bool(linhas))
     estado = estado_view(codigo=texto("codigo_chamada", 24))
     from planejamento import ESCALA_HISTORICA, estado_cenario, origem_acompanhamento
     acompanhar, acompanhar_ids = origem_acompanhamento(request.form, codigo)
     lote = lote_ativo()
     cenario = estado_cenario(request.form) if request.form.get("coorte") else {}
     if cenario:
-        cenario.update({k: v for k, v in estado.items() if k in ("q", "ordem")})
+        for campo in FILTROS_LISTA:
+            if campo in estado:
+                cenario[campo] = estado[campo]
+            else:
+                cenario.pop(campo, None)
         cenario["oferta_preferida"] = codigo
         cenario["voltou_catalogo"] = "1"
     recorte = dict(
-        ingresso=request.values.get("ingresso_filtro", 2026, type=int),
-        semestre=request.values.get("semestre_filtro", 1, type=int),
-        grupo=texto("grupo_filtro", 1), reserva=texto("reserva_filtro", 64),
+        ingresso=int(op("ingresso_filtro", ("2025", "2026", "2027"), "2026")),
+        semestre=int(op("semestre_filtro", ("1", "2"), "1")),
+        grupo=op("grupo_filtro", GRUPOS_VAGAS), reserva=texto("reserva_filtro", 64),
     )
     ref = referencia_oferta(lote, codigo, *recorte.values())
     alternativas = []
@@ -116,7 +193,16 @@ def ficha(codigo):
                  and (not cenario or cenario.get("coorte") == "historico_2025"))
     notas = ler("notas_relatadas_faixas.json")
     privado, faixa_simulada = contexto_da_consulta()
-    devolutiva = conferir_curso(o, request.form, notas) if "tipo_resultado" in request.form else None
+    parcial = request.method == "POST" and request.headers.get("X-Meu-Provao") == "retorno"
+    permite_conferencia = cenario.get("coorte") != "manual" and not ingresso_futuro_do_cenario(cenario)
+    devolutiva = None
+    if permite_conferencia and "tipo_resultado" in request.form:
+        devolutiva = conferir_curso(o, request.form, notas)
+    elif not permite_conferencia:
+        privado.pop("faixa_simulada", None)
+        faixa_simulada = None
+        if parcial:
+            devolutiva = {"erro": "Esta conferência não se aplica à edição do seu cenário."}
     trouxe_iii = cenario.get("coorte") in ("regular_2026", "eja_2026") and cenario.get("p3")
     if trouxe_iii and devolutiva is None:
         devolutiva = conferir_curso(o, {"tipo_resultado": "acertos", "valor_resultado": cenario["p3"]}, notas)
@@ -134,24 +220,54 @@ def ficha(codigo):
     acao_estado = {k: v for k, v in estado.items() if k not in ("codigo", "acertos", "pontos", "faixa_simulada")}
     if estado.get("codigo"):
         acao_estado["codigo_chamada"] = estado["codigo"]
-    acao_retorno = url_for("analises.ficha", codigo=codigo, _anchor="meu-resultado", **acao_estado)
-    acao_referencia = url_for("analises.ficha", codigo=codigo, _anchor="referencia-oferta", **{
-        chave: valor for chave, valor in acao_estado.items()
-        if chave not in ("ingresso_filtro", "semestre_filtro", "grupo_filtro", "reserva_filtro")
-    })
-    parcial = request.method == "POST" and request.headers.get("X-Meu-Provao") == "retorno"
+
+    def acao_ficha(ancora, sem=()):
+        return url_for("analises.ficha", codigo=codigo, _anchor=ancora,
+                       **{k: v for k, v in acao_estado.items() if k not in sem})
+
+    acao_retorno = acao_ficha("meu-resultado")
+    acao_referencia = acao_ficha("referencia-oferta", FILTROS_NOTA)
     por_chamada = {}
     for (chamada, _grupo), quantidade in linhas:
         por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
-    vagas_grupo = next((v for v in pacote_p2()["catalogo.json"]["vagas_por_grupo_verificadas"]
-                        if v["oferta_id"] == codigo), None)
+    p2 = pacote_p2()["catalogo.json"]
+    grupos = {v["oferta_id"]: v for v in p2["vagas_por_grupo_verificadas"]}
+    grupo, reserva = op("grupo_vagas", GRUPOS_VAGAS), op("reserva_vagas", RESERVAS_VAGAS)
+    vagas_grupo = grupos.get(codigo)
+    vagas_recorte = recorte_vagas(vagas_grupo, grupo, reserva)
+    comparar = comparacao_na_ficha(codigo, o, grupos, grupo, reserva, recorte, lote) if not parcial else None
+    if not parcial:
+        registrar("ficha_aberta", "geral")
+        if comparar and len(comparar["quadros"]) == 2:
+            registrar("comparacao_exibida", "duas_ofertas")
+    inicio_cenario = {k: v for k, v in estado.items() if k in FILTROS_LISTA}
+    inicio_cenario["oferta_preferida"] = codigo
+    for k in CAMPOS_SEGUNDA:
+        cenario.pop(k, None)
+        privado.pop(k, None)
+    if comparar and comparar["selecionada"]:
+        par = {k: v for k, v in comparar["estado"].items() if k in CAMPOS_SEGUNDA}
+        inicio_cenario.update(par)
+        if cenario:
+            cenario.update(par)
+            privado.update(par)
+    # Indicar zero somente nas listas completas e com identidade comprovada. Na
+    # USP, 2026/1: Vunesp 1–3 (com grupo); Fuvest 4–6 (sem informação de grupo).
+    cobertura_usp = bool(vinculo and vinculo["instituicao"] == "USP" and str(vinculo["semestre"]) == "1")
+    if cobertura_usp:
+        por_chamada = {str(i): por_chamada.get(str(i), 0) for i in range(1, 7)}
+    retrato = datetime.fromisoformat(p2["ofertas"]["atualizado_em"]).strftime("%d/%m/%Y às %Hh%M")
     proximos, _ = eventos_ingresso(2027, 1) if not parcial else ((), ())
     pagina = render_template("retorno_curso.html" if parcial else "ficha.html",
                              o=o, codigo=codigo, privado=privado, vinculo=vinculo, faixa_simulada=faixa_simulada,
                              linhas=linhas, por_chamada=por_chamada, vagas_grupo=vagas_grupo,
-                             rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,
+                             referencias=referencias_boletim(notas["boletim_relatos"]),
+                             n_boletins=notas["boletim_relatos"]["n"], rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,
                              estado=estado, devolutiva=devolutiva, acao_retorno=acao_retorno, acao_referencia=acao_referencia, parcial=parcial,
-                             referencias=referencias_boletim(notas["boletim_relatos"]), cenario=cenario,
+                             cenario=cenario, comparar=comparar, vagas_recorte=vagas_recorte, grupo_vagas=grupo,
+                             reserva_vagas=reserva, retrato=retrato, cobertura_usp=cobertura_usp,
+                             inicio_cenario=inicio_cenario, acao_ficha=acao_ficha, filtros_lista=FILTROS_LISTA,
+                             campos_segunda=CAMPOS_SEGUNDA,
                              recorte=recorte, referencia=ref, usar_meta=usar_meta, comparacao_ref=comparacao_ref,
                              modalidades=lote["modalidades"], alternativas=alternativas[:5],
                              acompanhar=acompanhar, acompanhar_ids=acompanhar_ids,

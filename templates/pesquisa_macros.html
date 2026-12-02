@@ -4,14 +4,38 @@
 {% endfor %}
 {%- endmacro %}
 
-{% macro grafico(chart, legenda) -%}
+{% macro grafico(visual, ano, serie, total) -%}
 <figure class="distribuicao">
-    <svg viewBox="0 0 91 49" preserveAspectRatio="none" role="img" aria-label="{{ legenda }}">
-        <path d="{{ chart[0] }}" fill="none" stroke="currentColor" stroke-width=".82"/>
-        {% if chart[1] %}<path d="{{ chart[1] }}" fill="none" stroke="var(--mp-link)" stroke-width="1.3"/>{% endif %}
-    </svg>
-    <div class="eixo" aria-hidden="true"><span>0</span><span>30</span><span>60</span><span>90 acertos</span></div>
+    <div class="distribuicao-grade">
+        <span class="distribuicao-unidade" aria-hidden="true">Provas</span>
+        <ol class="distribuicao-escala" aria-hidden="true"><li>{{ visual.topo|br }}</li><li>{{ (visual.topo // 2)|br }}</li><li>0</li></ol>
+        <svg viewBox="0 0 {{ visual.limite + 1 }} 48" preserveAspectRatio="none" role="img" aria-labelledby="histograma-titulo histograma-texto">
+            <title id="histograma-titulo">Distribuição de acertos: {{ serie|replace('EM-', '') }} de {{ ano }}</title>
+            <desc id="histograma-texto">De 0 a {{ visual.limite }} acertos. Altura em número de provas por total de acertos.{% if visual.marcador %} Linha tracejada em {{ visual.destaque }} acertos ({{ visual.rotulo }}).{% endif %} A tabela abaixo contém os valores exatos.</desc>
+            <path class="distribuicao-malha" d="M0 0H{{ visual.limite + 1 }}M0 24H{{ visual.limite + 1 }}M0 48H{{ visual.limite + 1 }}" fill="none" vector-effect="non-scaling-stroke"/>
+            <path class="distribuicao-barras" d="{{ visual.barras }}" fill="none" stroke-width=".82"/>
+            {% if visual.marcador %}<path class="distribuicao-marcador" d="{{ visual.marcador }}" fill="none" stroke-width="2" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>{% endif %}
+        </svg>
+        <div class="distribuicao-eixo" aria-hidden="true">{% for marca in visual.marcas %}<span style="--x:{{ (100 * marca / visual.limite)|round(3) }}%">{{ marca }}</span>{% endfor %}</div>
+        <span class="distribuicao-acertos" aria-hidden="true">Acertos na prova objetiva</span>
+    </div>
+    <figcaption>Cada barra conta as provas com o mesmo número de acertos.{% if visual.marcador %} A linha tracejada marca {{ visual.destaque }} ({{ visual.rotulo }}).{% endif %}</figcaption>
 </figure>
+<details class="distribuicao-dados" id="tabela-distribuicao">
+    <summary>Ver tabela de acertos e contagens</summary>
+    <div class="distribuicao-rolagem" role="region" aria-label="Contagens por total de acertos" tabindex="0">
+        <table>
+            <caption>{{ serie|replace('EM-', '') }} de {{ ano }} · 0 a {{ visual.limite }} acertos</caption>
+            <thead><tr><th scope="col">Acertos</th><th scope="col">Provas</th></tr></thead>
+            <tbody>{% for k, n in visual.linhas %}<tr><th scope="row">{{ k }}{% if k == visual.destaque %} <small class="distribuicao-destaque">{{ visual.rotulo }}</small>{% endif %}</th><td>{{ n|br }}</td></tr>{% endfor %}</tbody>
+            <tfoot><tr><th scope="row">Total de provas</th><td>{{ total|br }}</td></tr></tfoot>
+        </table>
+    </div>
+</details>
+{%- endmacro %}
+
+{% macro explicar_mediana() -%}
+<p class="nota">A mediana é o primeiro total que alcança metade das provas, contando do menor para o maior. Quem fez exatamente esse total fica no grupo de empate. Por isso, abaixo e acima não precisam ter 50% cada.</p>
 {%- endmacro %}
 
 {% macro posicoes(posicao) -%}

@@ -24,6 +24,7 @@
             {% endif %}
             <button class="caminho-passo" name="acao" value="acompanhar"><b aria-hidden="true">3</b> Acompanhar</button>
         </form>
+        {% elif caminho_manual %}<span class="caminho-inativo"><b aria-hidden="true">3</b> Ingresso sem edição definida</span>
         {% elif caminho_futuro %}<span class="caminho-inativo"><b aria-hidden="true">3</b> Após a última prova</span>
         {% else %}<a href="{{ url_for('analises.nota_final') }}"><b aria-hidden="true">3</b> Acompanhar</a>{% endif %}</li>
     </ol>

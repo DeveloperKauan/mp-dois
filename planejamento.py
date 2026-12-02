@@ -1,18 +1,18 @@
 """Cálculo e navegação do planejamento seriado."""
 from datetime import datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from fractions import Fraction
-from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 from flask import current_app, render_template, request
 
 from analises import ANOS, analises, comparacao, distribuicao, itens_comparaveis, ler
-from calculadora import PESOS_2026, projecao_historica
+from calculadora import projecao_historica
 from dados_planejamento import lote_ativo, pacote_p2, referencia_oferta
 from edicao import AREA_ESTUDANTE, EDITAL_2026, eventos_ingresso
 from jornada import SERIES
-from ofertas import buscar_ofertas, catalogo, historico_da_oferta, identificador
+from ofertas import CAMPOS_SEGUNDA, buscar_ofertas, catalogo, historico_da_oferta, identificador
+from regras_provao import decimal_de_fracao, decimal_valido, fatores_historicos, parcelas_historicas
 
 CENARIOS = {
     "regular_2026": ("Regular · conclusão em 2026", (2024, 2025, 2026), 2027),
@@ -21,40 +21,28 @@ CENARIOS = {
     "eja_2026": ("EJA · conclusão em 2026", (None, None, 2026), 2027),
     "historico_2025": ("Exercício histórico · prova final de 2025", (2023, 2024, 2025), 2026),
 }
+# Sem edição identificada, o plano não entra no cadastro de regras e projeções.
+TRAJETORIAS = {**CENARIOS, "manual": ("Não sei a edição ou não encontrei minha trajetória", (None,) * 3, None)}
 EDICOES_BOLETIM = {2027: 2026, 2026: 2025, 2025: 2024}
 CAMPOS_ACOMPANHAMENTO = ("ingresso", "semestre", "nota", "grupo", "reserva", "q")
 PADRAO = "regular_2026"
 ESCALA_HISTORICA = "estimativa_comunitaria_2025_0_100"
 CAMPOS_NUMERICOS = {"p1": 90, "p2": 90, "p3": 90, "red": 20, "meta": 100}
-CAMPOS_CENARIO = ("coorte", *CAMPOS_NUMERICOS, "origem1", "origem2", "origem3",
+# Objetivos de treino escolhidos pelo estudante: não são entradas da fórmula.
+PRATICAS_REDACAO = {
+    "tese": ("Formular minha tese", "Escreva uma frase que responda à pergunta do tema e defenda uma posição."),
+    "argumento": ("Explicar um argumento", "Escolha um exemplo e explique por que ele sustenta sua opinião."),
+    "reescrita": ("Reescrever um trecho", "Encurte uma frase sem perder a ideia. Compare sua versão com a original."),
+}
+CAMPOS_CENARIO = ("coorte", *CAMPOS_NUMERICOS, "meta_pessoal_iii", "pratica_redacao", "origem1", "origem2", "origem3",
                   "origem_red", "referencia", "q", "ordem", "instituicao_filtro",
                   "campus_filtro", "turno_filtro", "grupo_filtro", "reserva_filtro", "ingresso_filtro",
-                  "semestre_filtro", "oferta_preferida", "voltou_catalogo")
-
-
-def decimal_valido(texto, maximo=100, inteiro=False):
-    texto = str(texto).strip().replace(",", ".")
-    partes = texto.split(".")
-    if len(texto) > 16 or len(partes) > 2 or not all(p.isascii() and p.isdigit() for p in partes):
-        return None
-    try:
-        valor = Decimal(texto)
-    except InvalidOperation:
-        return None
-    if not 0 <= valor <= maximo or (inteiro and valor != valor.to_integral_value()):
-        return None
-    return int(valor) if inteiro else valor
-
-
-@lru_cache(maxsize=1)
-def fatores_historicos():
-    regra = next(r for r in pacote_p2()["regras.json"]["regras"]
-                 if r["regra_id"] == "comunitaria_historica_2025_v1")
-    return tuple(Fraction(e["peso"], e["maximo"]) for e in regra["etapas"])
+                  "semestre_filtro", "grupo_vagas", "reserva_vagas", "pagina", "item_lista",
+                  "oferta_preferida", "voltou_catalogo", *CAMPOS_SEGUNDA)
 
 
 def nota_historica(p1, p2, p3, redacao):
-    return sum(Fraction(v) * fator for v, fator in zip((p1, p2, p3, redacao), fatores_historicos()))
+    return sum(parcelas_historicas((p1, p2, p3, redacao)))
 
 
 def cenarios_meta(p1, p2, meta, ancora=None):
@@ -86,7 +74,10 @@ def comparar_etapa(ano, serie, acertos):
     if str(ano) not in ANOS or acertos is None:
         return None
     ano = str(ano)
-    if acertos > sum(itens_comparaveis(ano, serie).values()):
+    # O campo no planejamento recebe um total de 0 a 90 sem distinguir
+    # itens que entraram nos percentuais da Seduc. Não transportar uma soma
+    # bruta para um recorte menor, mesmo que o número caiba nele.
+    if sum(itens_comparaveis(ano, serie).values()) != 90:
         return None
     _, hist, acumulada, n, quartis = distribuicao(ano, serie)
     posicoes = comparacao(acertos, hist, acumulada, n)
@@ -95,6 +86,12 @@ def comparar_etapa(ano, serie, acertos):
 
 
 def simular(coorte, valores, origens, lote):
+    if coorte == "manual":
+        etapas = [dict(indice=i, ano=None, futura=False, valor=valor, origem=origem,
+                       projecao=None, comparativo=None, base_comparavel=False)
+                  for i, (valor, origem) in enumerate(zip(valores[:3], origens), 1)]
+        return dict(etapas=etapas, total=None, pares=[], maximo=None, secundaria=None,
+                    ingresso=None, meta_acertos=None)
     _, anos, ingresso = CENARIOS[coorte]
     ano_atual = datetime.now(ZoneInfo("America/Sao_Paulo")).year
     origens = ["expectativa" if ano and ano > ano_atual else origem for ano, origem in zip(anos, origens)]
@@ -135,22 +132,33 @@ def simular(coorte, valores, origens, lote):
 
 @analises.app_template_filter("pontos_planejamento")
 def pontos_planejamento(valor, casas=2):
-    if isinstance(valor, Fraction):
-        # Conversão somente para a apresentação, depois de verificar viabilidade.
-        valor = Decimal(valor.numerator) / Decimal(valor.denominator)
-    return f"{valor:.{casas}f}".replace(".", ",")
+    return f"{decimal_de_fracao(valor):.{casas}f}".replace(".", ",")
 
 
 def estado_cenario(form):
     estado = {campo: form.get(campo, "").strip()[:160] for campo in CAMPOS_CENARIO if form.get(campo)}
-    if estado.get("coorte") not in CENARIOS:
+    if estado.get("coorte") not in TRAJETORIAS:
         estado["coorte"] = PADRAO
+    if estado["coorte"] == "manual":
+        for campo in ("referencia", "red", "origem_red"):
+            estado.pop(campo, None)
     if estado["coorte"] == "eja_2026":
         for campo in ("p1", "p2", "origem1", "origem2"):
             estado.pop(campo, None)
     if estado["coorte"] != "historico_2025":
         estado.pop("meta", None)
+    else:
+        estado.pop("meta_pessoal_iii", None)
+        estado.pop("pratica_redacao", None)
+    if estado.get("pratica_redacao") not in PRATICAS_REDACAO:
+        estado.pop("pratica_redacao", None)
     return estado
+
+
+@analises.app_template_global()
+def meta_pessoal_do_cenario(estado):
+    """Uma meta manual de acertos não é nota do curso nem projeção de etapa."""
+    return decimal_valido(estado.get("meta_pessoal_iii", ""), 90, inteiro=True)
 
 
 def dados_cenario(estado, lote):
@@ -165,15 +173,29 @@ def dados_cenario(estado, lote):
         valores.append(valor)
     origens = ["expectativa" if estado.get(f"origem{i}") == "expectativa" else "observado"
                for i in (1, 2, 3)]
-    return simular(estado["coorte"], valores, origens, lote), erros
+    resultado = simular(estado["coorte"], valores, origens, lote)
+    meta = estado.get("meta_pessoal_iii", "")
+    resultado["meta_pessoal_iii"] = meta_pessoal_do_cenario(estado)
+    if meta and resultado["meta_pessoal_iii"] is None:
+        erros["meta_pessoal_iii"] = "Escolha uma meta inteira de 0 a 90 acertos."
+    return resultado, erros
 
 
 @analises.route("/planejar", methods=["GET", "POST"])
 def planejar():
     lote = lote_ativo()
     estado = estado_cenario(request.form)
-    if request.method == "GET" and request.args.get("coorte") in CENARIOS:
+    if request.method == "GET" and request.args.get("coorte") in TRAJETORIAS:
         estado["coorte"] = request.args["coorte"]
+    coorte_informada = (request.form if request.method == "POST" else request.args).get("coorte")
+    escolher = coorte_informada not in TRAJETORIAS and not request.form.get("usar_referencia")
+    nova = request.form.get("nova_coorte") if request.form.get("trocar_trajetoria") else None
+    trocou = nova in TRAJETORIAS and nova != estado["coorte"]
+    if trocou:
+        # Nenhum par de trajetórias cadastradas compartilha uma etapa de mesma
+        # série, edição e regime. Objetivos pessoais e a consulta não são resultados.
+        provas = {*CAMPOS_NUMERICOS, "origem1", "origem2", "origem3", "origem_red", "referencia", "voltou_catalogo"}
+        estado = estado_cenario({**{k: v for k, v in estado.items() if k not in provas}, "coorte": nova})
     ref = None
     mensagem = ""
     if request.form.get("usar_referencia"):
@@ -190,18 +212,22 @@ def planejar():
     resultado, erros = dados_cenario(estado, lote)
     if request.method == "POST" and not erros and not mensagem and any(
         etapa["valor"] is not None for etapa in resultado["etapas"]
-    ) and not request.form.get("voltou_catalogo"):
-        current_app.logger.info("evento=simulacao_concluida")
+    ) and not request.form.get("voltou_catalogo") and not request.form.get("voltou_oficina"):
+        from metricas_produto import registrar
+
+        registrar("simulacao_resultado", "geral")
     primeira = resultado["etapas"][0]
     banda = None
     if estado["coorte"] == "historico_2025" and primeira["valor"] is not None and primeira["origem"] == "observado":
         bandas = pacote_p2()["trajetorias.json"]["aprovados"]["II_e_III_por_I"]
         banda = next((b for b in bandas if b["I_min"] <= primeira["valor"] <= b["I_max"]), None)
     oferta_preferida = catalogo().get(estado.get("oferta_preferida"))
-    return render_template("planejar.html", cenarios=CENARIOS, estado=estado, resultado=resultado,
+    return render_template("planejar.html", cenarios=TRAJETORIAS, estado=estado, resultado=resultado,
                            oferta_preferida=oferta_preferida, banda=banda,
-                           erros=erros, submetido=request.method == "POST", referencia=ref,
-                           mensagem=mensagem, pesos=PESOS_2026, edital=EDITAL_2026,
+                           erros=erros, escolher=escolher, praticas_redacao=PRATICAS_REDACAO,
+                           trocou=trocou, submetido=request.method == "POST" and not escolher
+                           and (not request.form.get("trocar_trajetoria") or (nova in TRAJETORIAS and not trocou)), referencia=ref,
+                           mensagem=mensagem, edital=EDITAL_2026,
                            versao_dados=lote["versao"],
                            estimativas_n=ler("notas_relatadas_faixas.json")["calculo_estimativas"]["n"])
 
@@ -218,53 +244,119 @@ def origem_acompanhamento(form, codigo):
 
 @analises.route("/nota-final", methods=["GET", "POST"])
 def nota_final():
-    try:
-        ingresso = int(request.form.get("ingresso", 2027))
-    except ValueError:
-        ingresso = 2027
-    if ingresso not in EDICOES_BOLETIM:
-        ingresso = 2027
-    nota_raw = request.form.get("nota", "").strip()[:16]
-    nota = decimal_valido(nota_raw) if nota_raw else None
-    erro = "Informe sua nota de boletim de 0 a 100." if nota_raw and nota is None else ""
-    grupo = request.form.get("grupo", "")
-    grupo = grupo if grupo in ("A", "B", "C") else ""
-    reserva = request.form.get("reserva", "").strip()[:64]
-    semestre = 2 if request.form.get("semestre") == "2" else 1
-    consulta = request.form.get("q", "").strip()[:120]
-    lote = lote_ativo()
-    opcoes = []
+    form = request.form  # Nota e escolhas entram apenas no corpo do POST.
+    # O mesmo formulário pode abrir uma ficha. O namespace existente também
+    # leva o que acabou de ser digitado, sem depender de salvar antes ou de JS.
+    prefixo = "acompanhar_" if "acompanhar_ingresso" in form else ""
+
+    def campo(nome, padrao=""):
+        return form.get(prefixo + nome, padrao)
+
+    acao = form.get("acao", "")
+    ingresso_raw, semestre_raw = campo("ingresso", "2027"), campo("semestre", "1")
+    if acao == "periodo":
+        ingresso_raw = form.get("novo_ingresso", ingresso_raw)
+        semestre_raw = form.get("novo_semestre", semestre_raw)
+    ingresso = next((a for a in EDICOES_BOLETIM if str(a) == ingresso_raw), 2027)
+    semestre = 2 if semestre_raw == "2" else 1
+    mudou_ano = False
+    atual = catalogo()
+    limite = 4
+
+    def ids_validos(nome):
+        return list(dict.fromkeys(c for c in form.getlist(nome) if c in atual))
+
+    if acao == "restaurar_periodo":
+        ingresso, semestre = 2027, 1
     catalogo_compativel = (ingresso, semestre) == (2027, 1)
-    ids = list(dict.fromkeys(c for c in request.form.getlist("oferta") if c in catalogo())) if catalogo_compativel else []
-    for codigo in ids[:4]:
-        oferta = catalogo().get(codigo)
-        if oferta is None:
-            continue
+    ids_originais = ids_validos(prefixo + "oferta")
+    pendentes = ids_validos("oferta_pausada")[:limite]
+    periodo_original = form.get("origem_ingresso"), form.get("origem_semestre")
+    if acao in ("periodo", "restaurar_periodo") and periodo_original[0]:
+        mudou_ano = periodo_original[0] != str(ingresso)
+    if catalogo_compativel:
+        ids = ids_originais if periodo_original in (("2027", "1"), (None, None)) else pendentes
+        pendentes = []
+    else:
+        # Preserva um rascunho de 2027/1 ao olhar outro período. Nunca
+        # apresenta as opções como se fossem da edição que está aberta.
+        if periodo_original == ("2027", "1"):
+            pendentes = ids_originais[:limite]
+        ids = []
+
+    lote = lote_ativo()
+    texto_nota = campo("nota").strip()
+    limpar_nota = acao == "limpar_nota" or mudou_ano
+    nota_raw = "" if limpar_nota else texto_nota[:16]
+    nota = decimal_valido(texto_nota) if nota_raw else None
+    erro = "Informe a nota final do boletim, de 0 a 100, ou deixe em branco." if nota_raw and nota is None else ""
+    grupo = campo("grupo")
+    grupo = grupo if grupo in ("A", "B", "C") and not mudou_ano else ""
+    reserva = campo("reserva").strip()[:64]
+    reserva = reserva if reserva in lote["modalidades"] and not mudou_ano else ""
+    consulta = campo("q").strip()[:120]
+    if acao == "limpar_busca":
+        consulta = ""
+
+    adicionar, remover = form.get("adicionar"), form.get("remover")
+    excedeu_limite = len(ids) > limite
+    ids = ids[:limite]
+    mensagem = "Opções de 2027/1 retomadas." if ids and acao == "restaurar_periodo" else ""
+    if catalogo_compativel:
+        if remover:
+            if remover in ids:
+                ids.remove(remover)
+                mensagem = "Opção removida."
+            else:
+                mensagem = "Essa opção já não está no acompanhamento."
+        elif adicionar:
+            if adicionar not in atual:
+                mensagem = "Essa oferta não está disponível neste catálogo. Faça outra busca."
+            elif adicionar in ids:
+                mensagem = "Esta opção já está no acompanhamento."
+            elif len(ids) == limite:
+                excedeu_limite = True
+            else:
+                ids.append(adicionar)
+                mensagem = "Opção adicionada."
+
+    opcoes = []
+    for codigo in ids:
+        oferta = atual[codigo]
         vinculo, chamadas = historico_da_oferta(oferta)
         ref = referencia_oferta(lote, codigo, ingresso, semestre, grupo, reserva)
         comparativo = None
         if (nota is not None and ref and ref["escala_id"] == f"boletim_{EDICOES_BOLETIM[ingresso]}_0_100"
-                and ref.get("menor_nota") is not None and "comparar_mesma_escala" in ref.get("uso", ())):
-            minimo = Decimal(ref["menor_nota"])
-            comparativo = "Acima" if nota > minimo else "Abaixo" if nota < minimo else "Igual"
+                and "comparar_mesma_escala" in ref.get("uso", ())):
+            if ref.get("faixa"):
+                menor, maior = (Decimal(ref["faixa"][k]) for k in ("de", "ate"))
+                comparativo = ("Abaixo da faixa relatada" if nota < menor else
+                               "Acima da faixa relatada" if nota > maior else "Dentro da faixa relatada")
+            elif ref.get("menor_nota") is not None:
+                minimo = Decimal(ref["menor_nota"])
+                comparativo = ("Acima da nota relatada" if nota > minimo else
+                               "Abaixo da nota relatada" if nota < minimo else "Igual à nota relatada")
         opcoes.append(dict(codigo=codigo, oferta=oferta, vinculo=vinculo, chamadas=chamadas,
                            referencia=ref, comparativo=comparativo))
     hoje = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
     proximos, eventos_sem_dia = eventos_ingresso(ingresso, semestre, hoje)
-    boletim_previsto = next((e for e in proximos if e.ancora == "resultado-vunesp" and e.inicio > hoje), None)
+    boletim_previsto = any(e.ancora == "resultado-vunesp" and not e.publicado for e in proximos)
     proximo = proximos[0] if proximos else None
     proximo_mes = eventos_sem_dia[0] if not proximo and eventos_sem_dia else None
-    encontradas = [(identificador(o), o) for o in buscar_ofertas(consulta)[:12]] if consulta and catalogo_compativel else []
-    return render_template("nota_final.html", ingresso=ingresso, edicoes=EDICOES_BOLETIM,
-                           nota=nota, nota_raw=nota_raw, erro=erro, consulta=consulta,
-                           grupo=grupo, reserva=reserva, semestre=semestre, modalidades=lote["modalidades"], opcoes=opcoes,
-                           excedeu_limite=len(ids) > 4, encontradas=encontradas, catalogo_compativel=catalogo_compativel, proximos=proximos, portal=AREA_ESTUDANTE,
-                           eventos_sem_dia=eventos_sem_dia, boletim_previsto=boletim_previsto,
-                           proximo=proximo, proximo_mes=proximo_mes,
-                           estado_acompanhamento=dict(ingresso=ingresso, semestre=semestre,
-                                                      nota=nota_raw, grupo=grupo, reserva=reserva, q=consulta),
-                           ids_acompanhamento=ids[:4])
-
+    encontradas = [(identificador(o), o) for o in buscar_ofertas(consulta, "curso")] if consulta and catalogo_compativel else []
+    novas = [(codigo, o) for codigo, o in encontradas if codigo not in ids]
+    return render_template(
+        "nota_final.html", ingresso=ingresso, edicoes=EDICOES_BOLETIM, nota=nota,
+        nota_raw=nota_raw, erro=erro, consulta=consulta, grupo=grupo, reserva=reserva,
+        semestre=semestre, modalidades=lote["modalidades"], opcoes=opcoes,
+        excedeu_limite=excedeu_limite, encontradas=novas[:8], total_busca=len(novas),
+        so_escolhidas=bool(encontradas and not novas), catalogo_compativel=catalogo_compativel,
+        proximos=proximos, portal=AREA_ESTUDANTE, eventos_sem_dia=eventos_sem_dia,
+        boletim_previsto=boletim_previsto, proximo=proximo, proximo_mes=proximo_mes,
+        ids_acompanhamento=ids, pendentes=pendentes, limite=limite, mensagem=mensagem,
+        acao=acao, aviso_ano=mudou_ano and bool(texto_nota),
+        focar_erro=erro and acao == "acompanhar" and not (adicionar or remover),
+    )
 
 
 @analises.post("/eventos/monitoria")
@@ -273,5 +365,7 @@ def evento_monitoria():
     origem = request.form.get("origem")
     if evento not in ("convite_visto", "grupo_aberto") or origem not in ("home", "resultado", "estudar"):
         return "", 400
-    current_app.logger.info("evento=monitoria_%s origem=%s", evento, origem)
+    from metricas_produto import registrar
+
+    registrar("convite_aberto" if evento == "grupo_aberto" else "convite_visto", origem)
     return "", 204

@@ -1,6 +1,6 @@
 {% extends "base_pesquisa.html" %}
 {% from "caderno_macros.html" import colagem_tema %}
-{% from "pesquisa_macros.html" import posicoes, persistir %}
+{% from "pesquisa_macros.html" import posicoes, persistir, navegar %}
 {% block titulo %}Seu resultado no Provão{% endblock %}
 {% block canonica %}{{ url_publica('index_page') }}{% endblock %}
 {% block painel %}
@@ -14,13 +14,13 @@
   <header class="painel-capa folha-caderno">
     {{ colagem_tema('estudo') }}
     <p>{{ serie|replace('EM-', '') }} de {{ ano }}</p>
-    <h1>{{ acertos }} {{ 'acerto' if acertos == 1 else 'acertos' }}</h1>
+    <h1>{{ acertos }} {{ 'acerto' if acertos == 1 else 'acertos' }}{{ ' no simulado' if origem_acertos == 'simulado' }}</h1>
   </header>
   <section class="resultado-analise">
     {% if ultima_serie %}
       <h2>Você chegou à última série</h2>
       <p>A nota final também depende da redação e dos pesos previstos no edital.</p>
-      {% if ano == "2026" %}<form method="post" action="{{ url_for('analises.calculadora', _anchor='regras') }}">
+      {% if ano == "2026" and origem_acertos == "prova" %}<form method="post" action="{{ url_for('analises.calculadora', _anchor='regras') }}">
         <input type="hidden" name="acertos_iii" value="{{ acertos }}"><button>Conferir requisitos com meus {{ acertos }} acertos</button>
       </form>{% else %}<a href="{{ url_for('analises.nota_final') }}">Consultar meu ano de ingresso</a>{% endif %}
     {% elif expectativa is not none %}
@@ -39,14 +39,21 @@
     {% if posicao %}
       <p>Cerca de <strong>{{ posicao[0][2]|round|int }}%</strong> das provas comparáveis da {{ serie|replace('EM-', '') }} de {{ ano }} tiveram menos acertos que a sua.</p>
       {{ posicoes(posicao) }}
+    {% elif limite is not none and limite < 90 and origem_acertos == 'simulado' %}
+      <p>Seu simulado tem 90 questões, mas os microdados desta série usam {{ limite }} itens. Veja a distribuição sem calcular sua posição.</p>
     {% elif limite is not none and acertos > limite %}
       <p>Os microdados desta série contabilizam até {{ limite }} acertos. Seu total excede o limite da comparação.</p>
     {% else %}<p>A comparação da {{ serie|replace('EM-', '') }} de {{ ano }} ainda está indisponível.</p>{% endif %}
+    {% if limite is not none %}
+      {% if posicao %}{{ navegar(url_for('analises.painel', _anchor='resultado-acertos'), 'Ver gráfico e tabela desta prova', dict(ano=ano, serie=serie, acertos=acertos, origem_acertos=origem_acertos)) }}
+      {% else %}<p><a href="{{ url_for('analises.painel', ano=ano, serie=serie, _anchor='resultado-acertos') }}">Ver gráfico e tabela desta prova</a></p>{% endif %}
+    {% endif %}
   </section>
   <section class="resultado-analise">
     <h2>Monitoria gratuita</h2>
     <p>Converse com a equipe de monitoria sobre seus estudos.</p>
-    <a class="convite-monitoria" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer">Entrar na monitoria pelo WhatsApp</a>
+    {% set canal = canais_projeto.estudo %}
+    {% if canal %}<a class="convite-monitoria" href="{{ canal.url }}" rel="noreferrer"{% if canal.id in ('whatsapp','discord') %} data-grupo-monitoria data-origem-monitoria="resultado"{% endif %}>{{ canal.rotulo }}</a>{% endif %}
     <p><a href="{{ url_for('index_page', _anchor='monitoria') }}" data-origem-monitoria="resultado">Como funciona a monitoria</a></p>
   </section>
   <div class="apoio-analise">

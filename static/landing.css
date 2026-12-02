@@ -103,7 +103,6 @@
 .lp-monitoria-passos { position:relative; padding:clamp(1.2rem,3vw,2.2rem); background:#fff2d5; color:#42231d; border-top:0; border-radius:2px; box-shadow:5px 5px 0 #5d1010; }
 .lp-monitoria-passos::before { content:""; position:absolute; width:4.4rem; height:1.1rem; top:-.55rem; right:2rem; background:#f7b500d9; transform:rotate(4deg); }
 .lp-monitoria-passos h3 { font-size:.82rem; margin:0; color:#693722; }
-.lp-impacto strong { display:block; font:italic 600 clamp(2.5rem,5vw,4.6rem)/1.13 Georgia,serif; color:#8a1718; letter-spacing:-.055em; }
 .lp-fonte { font-size:.86rem; border-top:1px solid #cab794; padding-top:.7rem; }
 
 .lp-exemplo { display:grid; gap:1.25rem 3rem; align-items:center; margin:clamp(2rem,6vw,4.5rem) auto; }
@@ -136,3 +135,31 @@
 .lp-ferramenta svg { width:clamp(2rem,7vw,3.75rem); height:auto; color:#a32026; }
 .lp-ferramenta p { margin:.55rem 0 .15rem; }
 .lp-ferramenta a,.home-agenda a { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; }
+
+/* Uma tarefa por público; canais secundários só aparecem quando pedidos. */
+.lp-monitoria .lp-secao-nome{font:750 .89rem/1.35 var(--mp-fonte);margin:0 0 .55rem;color:#ffe5e4}
+.lp-monitoria .lp-primario{background:#fffaf4;color:#8a0b0b;box-shadow:0 3px 0 #4c0d15}
+.lp-monitoria .lp-primario:hover{background:white}
+.lp-monitoria .lp-monitoria-passos{background:#fffaf4;color:#1a1210;border-radius:.2rem .85rem .2rem .2rem}
+.lp-monitoria-passos h3{font:800 clamp(1.3rem,3.2vw,1.8rem)/1.15 var(--mp-display);color:#5d1519;letter-spacing:-.035em}
+.lp-monitoria .lp-monitoria-passos a{color:#8a0b0b;font-weight:700}
+.lp-monitoria .lp-monitoria-passos a:focus-visible{outline-color:#1a1210}
+.lp-monitoria-impacto{margin-top:1rem;padding-top:.8rem;border-top:1px solid #e3c4bd}
+.lp-monitoria-impacto p{font-weight:750;line-height:1.42;color:#5d1519}
+.lp-monitoria-impacto small{font-size:.82rem;color:#5c4740}
+.lp-comunidade{display:grid;gap:1rem clamp(1.6rem,5vw,4rem);align-items:start;padding-block:clamp(2rem,6vw,4rem);scroll-margin-top:1rem}
+.lp-comunidade header h2{margin:.35rem 0;font:800 clamp(2rem,5vw,3.5rem)/1.03 var(--mp-display);letter-spacing:-.055em}
+.lp-comunidade header h2 em{font-family:Georgia,serif;color:#8a0b0b}
+.lp-comunidade header p:not(.lp-chamada){max-width:35ch;color:#59443c}
+.lp-destinos{border-top:3px solid #a91920;min-width:0}
+.lp-destinos details{margin:0;border-bottom:1px solid #d9c4ba}
+.lp-destinos summary{display:flex;min-height:48px;align-items:center;gap:.6rem;justify-content:space-between;cursor:pointer;color:#54181d;font:750 clamp(1rem,2vw,1.16rem)/1.28 var(--mp-display);padding:.65rem .25rem;list-style:none}
+.lp-destinos summary::-webkit-details-marker{display:none}
+.lp-destinos summary::after{content:"";width:.56rem;height:.56rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translate(-.15rem,-.16rem) rotate(45deg);flex:none}
+.lp-destinos details[open] summary::after{transform:translate(-.15rem,.1rem) rotate(225deg)}
+.lp-destinos details[open] summary{color:#8a0b0b}
+.lp-destinos p{margin:0 0 .65rem;padding-inline:.25rem;line-height:1.55}
+.lp-destinos a{color:#8a0b0b;font-weight:700;text-underline-offset:.19em}
+.lp-destinos summary:focus-visible,.lp-comunidade a:focus-visible{outline:3px solid #1a1210;outline-offset:2px}
+@media(min-width:48rem){.lp-comunidade{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
+@media(prefers-reduced-motion:no-preference){.lp-destinos summary::after{transition:transform .16s ease}}

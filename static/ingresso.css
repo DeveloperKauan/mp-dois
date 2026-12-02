@@ -1,0 +1,156 @@
+/* Mesa de ingresso: a data e a ação da banca ocupam a primeira dobra. */
+.research-main.ingresso-mesa {
+  --ingresso-papel:#fffaf4;
+  --ingresso-tinta:#1a1210;
+  --ingresso-vinho:#8a0b0b;
+  --ingresso-risco:#e5d5ca;
+  width:min(calc(100% - 2rem),73rem);
+  color:var(--ingresso-tinta);
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:clamp(.85rem,2vw,1.25rem);
+  grid-template-areas:"etapas" "capa" "agora" "periodo" "opcoes" "boletim" "datas" "apoio";
+}
+.ingresso-mesa > .caminho-etapas { grid-area:etapas; margin:0; }
+.research-main.ingresso-mesa > section { margin:0; }
+.ingresso-mesa .ingresso-abertura {
+  grid-area:capa; position:relative; isolation:isolate;
+  padding:.4rem clamp(3.25rem,18vw,8.7rem) .98rem 0;
+  border-bottom:1px solid var(--ingresso-risco);
+}
+.ingresso-mesa .ingresso-abertura h1 { margin:0; max-width:none; font-size:clamp(1.8rem,5.5vw,3.5rem); letter-spacing:-.062em; }
+.ingresso-mesa .ingresso-abertura p { margin:.42rem 0 0; font-size:clamp(.91rem,2.15vw,1.08rem); line-height:1.4; color:#654940; }
+.ingresso-colagem { position:absolute; right:0; top:.1rem; width:clamp(3.8rem,15vw,8rem); height:auto; transform:rotate(4deg); z-index:-1; }
+.ingresso-mesa .plan-agora {
+  grid-area:agora; position:relative; isolation:isolate;
+  display:grid; align-content:start; align-items:start; gap:1rem;
+  padding:clamp(1rem,4vw,2rem);
+  border-radius:1rem 1rem 2rem 1rem; border:0;
+  color:#fff; background:linear-gradient(132deg,#9d1718,#680909);
+  box-shadow:0 .4rem 0 #eed4cb;
+  overflow:hidden;
+}
+.ingresso-mesa .plan-agora::after { content:""; position:absolute; inset:0; z-index:-1; background:repeating-linear-gradient(0deg,transparent 0 1.84rem,#fff1 1.84rem calc(1.84rem + 1px)); mask-image:linear-gradient(to left,#000,transparent 64%); }
+.ingresso-mesa .plan-agora h2 { font-size:clamp(1.48rem,4.3vw,2.65rem); letter-spacing:-.045em; max-width:30ch; line-height:1.12; margin:.35rem 0 .48rem; }
+.ingresso-mesa .plan-agora p { margin:.45rem 0; }
+.ingresso-mesa .plan-agora .plan-recorte { font-size:.8rem; font-weight:750; color:#ffe8df; }
+.ingresso-mesa .plan-agora .ingresso-data { margin:.2rem 0; }
+.ingresso-mesa .plan-agora .ingresso-data time { color:#fff; font:800 clamp(1.1rem,2.8vw,1.6rem)/1.1 var(--mp-display); font-variant-numeric:tabular-nums; }
+.ingresso-mesa .plan-agora .ingresso-fonte,.ingresso-mesa .plan-agora .plan-nota { color:#ffece7; font-size:.88rem; }
+.ingresso-mesa .plan-agora .plan-nota { margin:.9rem 0 0; }
+.ingresso-mesa .plan-agora :focus-visible { outline-color:#fff; }
+.ingresso-mesa .plan-agora-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:.24rem .86rem; margin-top:.1rem; }
+.ingresso-mesa .plan-agora-acoes > a:not(.plan-agora-oficial) { color:#fff; font-size:.89rem; }
+.ingresso-mesa :is(.ingresso-cta,.ingresso-contorno,.ingresso-texto,.ingresso-link,.plan-agora-acoes a) {
+  display:inline-flex; justify-content:center; align-items:center; gap:.48rem;
+  max-width:100%; min-height:44px; line-height:1.27; font-weight:700;
+  text-align:center; overflow-wrap:anywhere;
+}
+.ingresso-mesa .plan-agora-acoes .plan-agora-oficial { color:#761012; background:var(--ingresso-papel); border-color:var(--ingresso-papel); border-radius:999px; text-align:left; }
+.ingresso-mesa .plan-agora-oficial svg { flex:none; width:1rem; height:1rem; }
+.ingresso-mesa .plan-agora-acoes .plan-agora-oficial:hover { color:#541111; background:#f8e3da; border-color:#f8e3da; }
+.ingresso-mesa .ingresso-cta { padding:.64rem .95rem; font-size:.94rem; text-decoration:none; }
+.ingresso-mesa #consulta-ingresso { display:none; }
+.ingresso-mesa .ingresso-periodo {
+  grid-area:periodo; padding:clamp(.9rem,3vw,1.2rem);
+  background:#fbf1e8; border:1px solid var(--ingresso-risco); border-radius:.55rem 1.15rem 1.15rem .55rem;
+}
+.ingresso-mesa .ingresso-periodo h2 { font-size:1.22rem; margin:0 0 .65rem; }
+.ingresso-mesa .ingresso-periodo-form { display:grid; gap:.65rem; margin:0; }
+.ingresso-mesa .ingresso-periodo-campos,.ingresso-mesa .ingresso-recortes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:.55rem; }
+.ingresso-mesa :is(.ingresso-periodo-campos,.ingresso-recortes)>div { min-width:0; }
+.ingresso-mesa :is(.ingresso-periodo,.ingresso-boletim) label,.ingresso-mesa .ingresso-busca label { display:block; margin:0 0 .24rem; font-size:.86rem; font-weight:700; }
+.ingresso-mesa :is(select,input:not([type=hidden])) { width:100%; min-width:0; min-height:46px; padding:.45rem .55rem; margin:0; border-color:#998078; border-radius:.5rem; background:white; font-size:1rem; }
+.research-main.ingresso-mesa .ingresso-contorno {
+  justify-self:start; width:auto; border:1px solid var(--ingresso-vinho); padding:.55rem .88rem;
+  border-radius:999px; color:var(--ingresso-vinho); background:white;
+}
+.research-main.ingresso-mesa .ingresso-texto,.ingresso-mesa .ingresso-link {
+  width:auto; min-width:44px; color:var(--ingresso-vinho); background:transparent;
+  border:0; padding:.22rem .1rem; border-radius:.25rem; text-align:left;
+  text-decoration:underline; text-underline-offset:.2em; text-decoration-thickness:1px;
+}
+.research-main.ingresso-mesa :is(.ingresso-contorno,.ingresso-texto,.ingresso-link):hover { color:#681011; background:#fff1ed; border-color:#681011; }
+.ingresso-mesa .ingresso-opcoes {
+  grid-area:opcoes; position:relative; padding:clamp(1rem,3.75vw,1.6rem);
+  border:1px solid var(--ingresso-risco); border-top:.25rem solid var(--ingresso-vinho);
+  border-radius:.52rem 1.25rem 1.25rem 1.25rem; background:white;
+}
+.ingresso-opcoes header { display:flex; align-items:flex-start; justify-content:space-between; gap:.8rem; }
+.ingresso-mesa .ingresso-opcoes h2 { margin:.1rem 0 .35rem; letter-spacing:-.045em; }
+.ingresso-mesa .ingresso-opcoes header p { margin:0; color:#62483e; font-size:.91rem; line-height:1.45; }
+.ingresso-contagem { flex:none; color:var(--ingresso-vinho); font:700 .84rem/1.3 var(--mp-display); text-align:right; }
+.ingresso-contagem strong { font-size:1.54rem; letter-spacing:-.04em; }
+.ingresso-marcas { display:flex; gap:.2rem; margin-top:.3rem; }
+.ingresso-marcas i { width:clamp(.58rem,1.7vw,.86rem); height:.28rem; border-radius:.5rem; background:#e2c9c6; }
+.ingresso-marcas .ocupado { background:#a71b1c; }
+.ingresso-mesa .ingresso-aviso { margin:.7rem 0; padding:.6rem .78rem; border-radius:.45rem; background:#f6e9e2; color:#641e20; font-size:.91rem; }
+.ingresso-mesa .ingresso-primeira { margin:.85rem 0 0; background:#fcf3ed; border-radius:.65rem; padding:.7rem .85rem; color:#63473a; font-size:.91rem; }
+.ingresso-mesa .ingresso-primeira p { margin:.1rem 0 .48rem; }
+.ingresso-mesa .ingresso-cartoes { margin:1rem 0; border-block:1px solid var(--ingresso-risco); }
+.ingresso-mesa .plan-opcao { min-width:0; padding:.87rem 0; }
+.ingresso-mesa .plan-opcao + .plan-opcao { border-top:1px solid var(--ingresso-risco); }
+.ingresso-mesa .plan-opcao h3 { margin:.16rem 0 .28rem; font-size:clamp(1.16rem,3vw,1.46rem); letter-spacing:-.033em; }
+.ingresso-mesa .ingresso-local { margin:0; color:var(--ingresso-vinho); font-weight:750; font-size:.81rem; }
+.ingresso-mesa .ingresso-campus,.ingresso-mesa .ingresso-sem-nota { margin:.15rem 0; color:#675149; line-height:1.4; font-size:.87rem; overflow-wrap:anywhere; }
+.ingresso-mesa .ingresso-sem-nota { margin-top:.42rem; }
+.ingresso-mesa .ingresso-compara { margin:.45rem 0; padding:.55rem .7rem; border-left:2px solid var(--ingresso-vinho); background:#fff7f3; font-size:.89rem; }
+.ingresso-mesa .plan-opcao-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:.18rem .85rem; margin:.68rem 0 0; }
+.ingresso-mesa .plan-opcao-acoes button,.ingresso-mesa .ingresso-remover { font-size:.88rem; }
+.research-main.ingresso-mesa .ingresso-remover { color:#71544c; }
+.ingresso-mesa .ingresso-busca { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:.28rem .55rem; margin:.95rem 0 0; }
+.ingresso-mesa .ingresso-busca label { grid-column:1 / -1; }
+.ingresso-mesa .ingresso-busca button { width:auto; min-height:46px; }
+.ingresso-busca-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.3rem .5rem; }
+.ingresso-mesa .ingresso-busca-meta p { margin:.45rem 0; font-size:.9rem; overflow-wrap:anywhere; }
+.ingresso-mesa .ingresso-busca-meta button { font-size:.85rem; }
+.ingresso-mesa .ingresso-achados { list-style:none; margin:0; padding:0; border-top:1px solid var(--ingresso-risco); }
+.ingresso-mesa .ingresso-achados li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.34rem .55rem; padding:.63rem 0; border-bottom:1px solid var(--ingresso-risco); }
+.ingresso-mesa .ingresso-achados li > div { flex:1 1 11rem; overflow-wrap:anywhere; }
+.ingresso-achados li strong,.ingresso-achados li span { display:block; }
+.ingresso-achados li span { color:#664a41; font-size:.83rem; }
+.ingresso-mesa .ingresso-boletim {
+  grid-area:boletim; margin:0; padding:.35rem 1rem;
+  border:1px solid var(--ingresso-risco); border-radius:.55rem 1.15rem 1.15rem .55rem; background:var(--ingresso-papel);
+}
+.ingresso-mesa .ingresso-boletim[open] { padding-bottom:1rem; }
+.ingresso-mesa .ingresso-boletim summary { min-height:44px; color:var(--ingresso-vinho); font:800 1.1rem/1.35 var(--mp-display); }
+.ingresso-mesa .ingresso-boletim .plan-nota { margin:.2rem 0 .65rem; }
+.ingresso-mesa .ingresso-recortes { margin:.65rem 0; }
+.research-main.ingresso-mesa .ingresso-boletim-acoes { display:flex; flex-wrap:wrap; gap:.22rem .62rem; align-items:center; margin:.55rem 0 0; }
+.ingresso-mesa :is(.plan-nota,.plan-erro) { font-size:.88rem; }
+.ingresso-mesa .plan-nota { color:#645047; }
+.ingresso-mesa .plan-erro { color:#8a0b0b; font-weight:700; }
+.ingresso-mesa .ingresso-datas { grid-area:datas; border-top:1px solid var(--ingresso-risco); padding:.75rem 0 0; }
+.ingresso-mesa .ingresso-datas h2 { margin:0 0 .16rem; }
+.ingresso-mesa .ingresso-datas header p { margin:0 0 .64rem; font-size:.92rem; color:#684e45; }
+.ingresso-mesa .ingresso-nota-confirmada { margin:.7rem 0; color:#532a27; }
+.ingresso-mesa .ingresso-nota-confirmada span { font-size:.86rem; }
+.ingresso-mesa .ingresso-agenda { list-style:none; margin:.7rem 0; padding:0; }
+.ingresso-mesa .ingresso-agenda li { display:grid; grid-template-columns:minmax(7rem,.37fr) minmax(0,1fr); gap:.2rem .7rem; padding:.55rem 0 .55rem .7rem; border-top:1px solid var(--ingresso-risco); border-left:3px solid #d9b8ae; align-items:center; }
+.ingresso-mesa .ingresso-agenda :is(a,p) { margin:0; overflow-wrap:anywhere; }
+.ingresso-mesa .ingresso-agenda a { display:inline-flex; align-items:center; min-height:44px; font-weight:650; }
+.ingresso-mesa .ingresso-agenda .ingresso-data { color:var(--ingresso-vinho); font-size:.9rem; font-weight:750; }
+.ingresso-mesa .ingresso-apoio { grid-area:apoio; border-top:1px solid var(--ingresso-risco); color:#654e44; }
+.ingresso-mesa .ingresso-apoio p { margin:.7rem 0 .2rem; max-width:none; }
+.ingresso-mesa :is(#titulo-agora,#titulo-opcoes,#titulo-datas,#acompanhamento,#resultados-opcoes,#titulo-boletim,#busca-opcoes) { scroll-margin:1rem; }
+.ingresso-mesa :is(#acompanhamento,#resultados-opcoes):focus-visible { outline-color:#b6857b; outline-width:2px; }
+@media (max-width:25rem) {
+  .ingresso-mesa .ingresso-busca { grid-template-columns:minmax(0,1fr); }
+  .ingresso-mesa .ingresso-busca button { width:100%; }
+  .ingresso-mesa .ingresso-agenda li { grid-template-columns:minmax(0,1fr); }
+}
+@media (min-width:49rem) {
+  .ingresso-mesa .plan-agora { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:center; }
+  .ingresso-mesa .ingresso-busca { grid-template-columns:minmax(0,1fr) max-content; }
+}
+@media (min-width:64rem) {
+  .research-main.ingresso-mesa { grid-template-columns:minmax(0,1.68fr) minmax(18.75rem,1fr); align-items:start; grid-template-areas:"etapas etapas" "capa capa" "agora periodo" "opcoes boletim" "datas datas" "apoio apoio"; }
+  .ingresso-mesa .ingresso-periodo { align-self:stretch; display:grid; align-content:center; }
+  .ingresso-mesa .plan-opcao { position:relative; padding-inline-end:7.2rem; }
+  .ingresso-mesa .ingresso-remover { position:absolute; top:.7rem; right:0; }
+  .ingresso-mesa .ingresso-agenda { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 .9rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ingresso-mesa :is(button,a) { transition:background-color .15s,color .15s; }
+}

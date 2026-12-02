@@ -20,11 +20,11 @@
             <div class="lp-largura lp-hero-miolo">
                 <div>
                     <p class="lp-chamada">Guia do estudante · Provão Paulista</p>
-                    <h1 id="titulo">Sua próxima prova pode abrir a porta da <em>universidade.</em></h1>
-                    <p class="lp-intro">Use seus acertos para planejar a próxima prova. Estude com universitários que já fizeram esse caminho.</p>
+                    <h1 id="titulo">Planeje sua <em>próxima prova.</em></h1>
+                    <p class="lp-intro">Use os acertos que já conhece para escolher uma meta de estudo e explorar cursos.</p>
                     <div class="lp-acoes">
-                        <a class="lp-botao lp-primario" href="{{ url_for('analises.planejar', coorte='regular_2027') }}">Planejar minha prova <span aria-hidden="true">→</span></a>
-                        <a class="lp-botao lp-claro" href="#monitoria" data-origem-monitoria="home">Participar da monitoria gratuita</a>
+                        <a class="lp-botao lp-primario" href="{{ url_for('analises.planejar') }}">Abrir calculadora <span aria-hidden="true">→</span></a>
+                        <a class="lp-botao lp-claro" href="{{ url_for('analises.nota_final') }}">Já tenho minha nota final</a>
                     </div>
                 </div>
                 <div class="lp-colagem" aria-hidden="true">
@@ -71,32 +71,14 @@
                     <a href="{{ url_for('analises.jornada') }}">Ver minha mesa de estudos <span aria-hidden="true">→</span></a>
                 </article>
                 <article>
-                    <h2>Já tenho minha nota final</h2>
-                    <p>Acompanhe as opções que você escolheu e veja as próximas datas do seu ingresso.</p>
-                    <a href="{{ url_for('analises.nota_final') }}">Acompanhar meu ingresso <span aria-hidden="true">→</span></a>
+                    <h2>Já fui aprovado</h2>
+                    <p>Uma nota relatada pode ajudar a próxima turma a entender uma oferta. Não é nota de corte.</p>
+                    <a href="{{ url_for('formulario_page') }}">Ver como enviar minha nota <span aria-hidden="true">→</span></a>
                 </article>
             </section>
         </div>
 
-        <section class="lp-monitoria" id="monitoria" aria-labelledby="titulo-monitoria">
-            <div class="lp-largura lp-monitoria-miolo">
-                <div>
-                    <h2 id="titulo-monitoria">Estude com quem já fez a prova.</h2>
-                    <p>Leve uma questão que travou seus estudos ou uma dúvida sobre a próxima etapa. No grupo gratuito, você encontra os avisos da equipe e conversa com os monitores conforme a disponibilidade.</p>
-                    <div class="lp-acoes">
-                        <a class="lp-botao lp-primario" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer" data-grupo-monitoria>Entrar no grupo do WhatsApp <span aria-hidden="true">↗</span></a>
-                        {% if config.MONITORIA_CONTATO_URL %}
-                        <a class="lp-botao lp-contorno" href="{{ config.MONITORIA_CONTATO_URL }}" rel="noreferrer">Já passei e quero ajudar</a>
-                        {% endif %}
-                    </div>
-                </div>
-                <div class="lp-monitoria-passos">
-                    <h3>Estimativa interna ainda não verificada</h3>
-                    <p class="lp-impacto"><strong>Mais de 200</strong> aprovados na comunidade, segundo a equipe do Meu Provão.</p>
-                    <p class="lp-fonte">A estimativa reúne dois ciclos. A equipe ainda confere a contagem de pessoas e a participação individual nas monitorias.</p>
-                </div>
-            </div>
-        </section>
+        {% include "home_canais.html" %}
 
         <div class="lp-largura lp-recursos">
             <section class="home-agenda" aria-labelledby="titulo-agenda">

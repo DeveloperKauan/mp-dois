@@ -1,14 +1,16 @@
 """Respostas verificáveis, distintas de aprovação ou probabilidade."""
 
-INSTITUICOES_COM_MINIMO = {"USP", "UNESP", "UNICAMP"}
-INSTITUICOES_SEM_MINIMO = {"FATEC", "FATECS", "UNIVESP"}
+from regras_provao import regra_informativa_2026
 
 
 def estado_minimo(instituicao, acertos):
     instituicao = instituicao.upper()
-    if instituicao in INSTITUICOES_COM_MINIMO:
-        return "atinge" if acertos >= 22 else "abaixo"
-    if instituicao in INSTITUICOES_SEM_MINIMO:
+    if instituicao == "FATECS":
+        instituicao = "FATEC"
+    _, _, regra = regra_informativa_2026()
+    if instituicao in regra["instituicoes"]:
+        return "atinge" if acertos >= regra["minimo"] else "abaixo"
+    if instituicao in regra["sem_esse_piso"]:
         return "sem_piso"
     return "sem_regra"
 
@@ -52,7 +54,7 @@ def conferir_curso(oferta, formulario, faixas):
             return {**dados, "erro": "Informe um total inteiro de 0 a 90 acertos no Seriado III."}
         inst = oferta["local"].split(" · ", 1)[0].strip().upper()
         estado = estado_minimo(inst, valor)
-        return {**dados, "estado": estado, "numero": valor}
+        return {**dados, "estado": estado, "numero": valor, "piso": regra_informativa_2026()[2]["minimo"]}
     if tipo == "acertos_2025":
         from analises import comparacao, distribuicao, itens_comparaveis
 

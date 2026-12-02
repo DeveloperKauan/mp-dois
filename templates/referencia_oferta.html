@@ -5,6 +5,6 @@
 {% if referencia.faixa %}
 <p>Faixa entre relatos: <strong>{{ referencia.faixa.de|replace('.', ',') }} a {{ referencia.faixa.ate|replace('.', ',') }}</strong> · {{ referencia.n_publicavel }} relatos · ingresso {{ referencia.ingresso }}.</p>
 {% endif %}
-<p class="nota">Grupo {{ referencia.grupo }} · {{ referencia.modalidade_rotulo }} ·
+<p class="nota">Prova {{ referencia.edicao_prova }} · {{ referencia.semestre }}º semestre de {{ referencia.ingresso }} · grupo {{ referencia.grupo }} · {{ referencia.modalidade_rotulo }} ·
     {% if referencia.fonte_url %}<a href="{{ referencia.fonte_url }}">{{ referencia.fonte }}</a>
-    {% else %}{{ referencia.fonte }}{% endif %}. Referência histórica, sem estimativa de aprovação.</p>
+    {% else %}{{ referencia.fonte }}{% endif %}. {{ 'Nota de boletim' if referencia.escala_id.startswith('boletim_') else 'Estimativa histórica da comunidade' }} (0 a 100). Referência histórica, sem estimativa de aprovação.</p>

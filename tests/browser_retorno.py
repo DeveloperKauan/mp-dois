@@ -72,16 +72,19 @@ def verificar_ida_e_volta(browser, base, js):
     p.get_by_role("button", name="Ver cursos e vagas").click()
     p.get_by_label("Curso, cidade ou instituição").fill("Estatística São Carlos")
     p.get_by_role("button", name="Buscar cursos").click()
-    p.locator(".curso-conferir summary").first.click()
-    p.locator(".curso-form [name=valor_resultado]").fill("31")
+    oferta.click()
+    expect(p.locator("#notas [name=valor_resultado]")).to_have_value("30")
+    expect(p.locator("#notas select")).to_have_value("acertos_2025")
+    p.get_by_role("link", name="Conferir meu resultado").click()
+    p.locator("#notas [name=valor_resultado]").fill("31")
+    caminho_ficha = urlsplit(p.url).path
     with p.expect_response(lambda r: r.request.method == "POST") as comparacao:
-        p.get_by_role("button", name="Comparar", exact=True).click()
+        p.get_by_role("button", name="Conferir meu resultado", exact=True).click()
     assert comparacao.value.headers["cache-control"] == "private, no-store"
     expect(p.get_by_text("31 acertos na 3ª série de 2025", exact=True)).to_be_visible()
     for rotulo in ("Escolhas por vaga · ingresso 2027", "Chamadas anteriores · ingresso 2026"):
         expect(p.locator(".retorno-indicadores").get_by_text(rotulo, exact=True)).to_be_visible()
-    if js:
-        oferta.click()
+    assert urlsplit(p.url).path == caminho_ficha
     with p.expect_response(lambda r: "/cursos-e-vagas" in r.url) as retorno:
         voltar.click()
     assert retorno.value.request.method == "POST"

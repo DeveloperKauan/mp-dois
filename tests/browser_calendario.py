@@ -53,6 +53,33 @@ def testar(browser, base, largura, js):
     expect(page.locator("#listas-vunesp").get_by_text("18 jan 2027", exact=True)).to_be_visible()
     expect(page.locator("#meses-sem-dia")).to_contain_text("Junho de 2027")
     assert all(r.netloc == urlsplit(base).netloc and not r.path.endswith(".pdf") for r in pedidos)
+    page.get_by_role("link", name="Acompanhar escolhas já feitas").click()
+    assert urlsplit(page.url).path == "/nota-final"
+    assert urlsplit(page.url).fragment == "titulo-opcoes"
+    opcoes = page.get_by_role("heading", name="Minhas opções")
+    expect(opcoes).to_be_focused()
+    expect(opcoes).to_be_in_viewport()
+    expect(page.locator(".ingresso-contagem")).to_contain_text("0 de 4")
+    expect(page.locator(".plan-agora")).to_contain_text("Ingresso 2027 · 1º semestre")
+    expect(page.get_by_role("searchbox", name="Buscar uma opção que você já escolheu")).to_be_visible()
+    nota = page.locator('input[name="acompanhar_nota"]')
+    expect(nota).to_be_hidden()
+    expect(nota).to_have_value("")
+    expect(page.locator(".ingresso-nota-confirmada")).to_have_count(0)
+    page.goto(base + "/provao-2026")
+    page.locator(".cal-documentos summary").click()
+    expect(page.locator(".cal-documentos")).to_contain_text("encerrou em 27 de novembro de 2026")
+    page.get_by_role("link", name="Como conferimos as vagas por grupo").click()
+    assert urlsplit(page.url).fragment == "vagas-por-grupo"
+    grupo = page.locator("#vagas-por-grupo")
+    grupo.get_by_text("Regras, vagas e datas").click()
+    expect(grupo).to_contain_text("904 de 925 ofertas")
+    expect(grupo.get_by_role("link", name="Ver retificação das vagas (PDF)")).to_be_visible()
+    dados = grupo.get_by_role("link", name="Conferir a cobertura do cruzamento (JSON)")
+    expect(dados).to_have_attribute("href", "/static/pesquisa/p2/catalogo.json")
+    page.goto(base + "/visualizador_pdf#grupos")
+    assert urlsplit(page.url).path == "/estudar/edital" and urlsplit(page.url).fragment == "grupos"
+    expect(page.locator("#grupos")).to_be_visible()
     if pasta := os.environ.get("PROVAO_CALENDARIO_ARTEFATOS"):
         page.goto(base + "/provao-2026", wait_until="networkidle")
         page.screenshot(path=str(Path(pasta) / f"calendario-capa-{largura}.png"))

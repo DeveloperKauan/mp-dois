@@ -1,72 +1,107 @@
 {% extends "base_pesquisa.html" %}
-{% from "caderno_macros.html" import colagem_tema, estado_cartaz %}
+{% from "caderno_macros.html" import colagem_tema %}
 {% block titulo %}Compartilhe sua nota de aprovado{% endblock %}
-{% block descricao %}Relate sua nota do boletim para a pesquisa do Meu Provão. Sua nota individual não será publicada.{% endblock %}
+{% block descricao %}Relate sua nota final para a pesquisa do Meu Provão.{% endblock %}
 {% block canonica %}{% endblock %}
 {% block seo %}<meta name="robots" content="noindex">{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='relato.css') }}">{% endblock %}
+{% macro erro(campo) %}{% if erros.get(campo) %}<p class="rel-erro" id="erro-{{ campo }}">{{ erros[campo] }}</p>{% endif %}{% endmacro %}
+{% set primeiro_erro = ('grupo', 'cota', 'nota', 'confirmado')|select('in', erros)|first|default('') %}
+{% macro invalido(campo) %}{% if erros.get(campo) %} aria-invalid="true" aria-describedby="erro-{{ campo }}"{% if campo == primeiro_erro %} autofocus{% endif %}{% endif %}{% endmacro %}
+{% set equipe = url_for('analises.estudar_material', material='apoio', _anchor='or-projeto') %}
 {% block painel %}
 <main class="research-main mp-relato" tabindex="-1" id="conteudo">
-    <header class="mp-cartaz">
-        <div>
-            <h1>Compartilhe sua nota de aprovado</h1>
-            <p>Use a nota final do seu boletim. Ela ajuda na pesquisa, mas não será publicada individualmente.</p>
-        </div>
-        {{ colagem_tema('relato') }}
-    </header>
-
-    {% if disponivel and request.args.get('enviado') == '1' %}
-    <div class="mp-feedback" role="status">
-        {% call estado_cartaz('Relato enviado', 'Sua nota foi registrada. Obrigado por contribuir com a pesquisa do Meu Provão.', 'relato-confirmado', 'relato') %}
-        <a class="botao" href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a>
-        {% endcall %}
+  <header class="mp-cartaz rel-capa">
+    <div><h1>Compartilhe sua nota de aprovado</h1><p>Sua nota ajuda quem está escolhendo um curso. Não pedimos seu nome nem publicamos a nota individual.</p></div>
+    {{ colagem_tema('relato') }}
+  </header>
+  {% if estado == 'confirmado' %}
+  <section class="rel-folha" role="status" aria-labelledby="titulo-confirmado">
+    <h2 id="titulo-confirmado">Relato enviado</h2>
+    <p>Guarde o recibo para pedir uma correção ou a retirada do relato.</p>
+    <p><code id="recibo">{{ recibo }}</code></p>
+    <div class="rel-acoes"><a class="rel-botao" href="{{ url_for('analises.cursos') }}">Consultar cursos e notas</a><a href="{{ equipe }}">Falar com a equipe</a></div>
+  </section>
+  {% elif estado in ('desligado', 'origem') %}
+  <section class="rel-folha" aria-labelledby="titulo-pausa">
+    <h2 id="titulo-pausa">{{ 'Envio indisponível por enquanto' if estado == 'desligado' else 'Não foi possível aceitar este formulário' }}</h2>
+    <p>{{ 'A coleta está pausada. Você ainda pode consultar as ofertas.' if estado == 'desligado' else 'Abra o formulário no site antes de tentar novamente.' }}</p>
+    <div class="rel-acoes"><a class="rel-botao" href="{{ url_for('analises.cursos') if estado == 'desligado' else url_for('formulario_page') }}">{{ 'Consultar cursos e notas' if estado == 'desligado' else 'Abrir o formulário' }}</a><a href="{{ equipe }}">Falar com a equipe</a></div>
+  </section>
+  {% elif estado in ('incerto','conflito','indisponivel') or erros.get('operacao') %}
+  <section class="rel-folha" aria-labelledby="titulo-pendencia">
+    <h2 id="titulo-pendencia">{{ 'O envio ainda não foi confirmado' if estado == 'incerto' else 'Esta tentativa tem dados diferentes' if estado == 'conflito' else 'Envio indisponível por enquanto' if estado == 'indisponivel' else 'Abra uma nova tentativa' }}</h2>
+    <p role="alert">
+    {% if estado == 'incerto' %}O envio pode ter sido gravado. Tente confirmar este mesmo relato, sem começar outro.
+    {% elif estado == 'conflito' %}Já existe um relato diferente nesta tentativa. Nenhum dado foi substituído. Peça ajuda à equipe para não enviar em duplicidade.
+    {% elif estado == 'indisponivel' %}Esta tentativa não foi gravada. Você pode tentar de novo sem preencher os dados.
+    {% else %}{{ erros.operacao }}{% endif %}
+    </p>
+    <div class="rel-acoes">
+      {% if estado in ('incerto','indisponivel') %}
+      <form method="post" action="{{ url_for('formulario_page') }}">
+        {% for campo, valor in dados.items() %}<input type="hidden" name="{{ campo }}" value="{{ valor }}">{% endfor %}
+        <button class="rel-botao">{{ 'Confirmar o mesmo envio' if estado == 'incerto' else 'Tentar novamente' }}</button>
+      </form>
+      {% elif erros.get('operacao') %}<a class="rel-botao" href="{{ url_for('formulario_page', oferta=dados.get('oferta')) }}">Abrir novo relato</a>{% endif %}
+      <a href="{{ equipe }}">Falar com a equipe</a>
     </div>
-    {% elif not disponivel %}
-    {% call estado_cartaz('Envio indisponível por enquanto', 'Você ainda pode consultar cursos e vagas sem enviar sua nota.', 'relato-indisponivel', 'relato') %}
-        <a class="botao" href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas</a>
-        <a class="mp-link-acao" href="{{ url_for('analises.estudar_material', material='apoio') }}">Falar com o projeto</a>
-    {% endcall %}
-    {% else %}
-    <form id="dataForm" class="mp-relato-form" method="post" action="{{ url_for('formulario_page') }}">
-        {% if erro %}<p class="mp-feedback aviso" role="alert">{{ erro }}</p>{% endif %}
-        <fieldset>
-            <legend>Seu curso e seu grupo</legend>
-            <div class="mp-relato-campos">
-                <label class="mp-relato-linha" id="filtroLista" hidden>Buscar na lista de ofertas
-                    <input type="search" id="reduzirLista" placeholder="Ex.: Engenharia Guaratinguetá">
-                </label>
-                <p id="estadoLista" class="nota mp-relato-linha" role="status" hidden></p>
-                <label class="mp-relato-linha">Oferta de curso
-                    <select required name="oferta">
-                        <option value="">Selecione curso, campus e turno</option>
-                        {% for id,(ies,curso) in pares.items() %}<option value="{{ id }}" {{ 'selected' if id==escolha }}>{{ ies }} · {{ curso }}{{ ' (histórico)' if id.startswith('legado-') }}</option>{% endfor %}
-                    </select>
-                </label>
-                {% for campo,titulo,opcoes in [('grupo','Grupo',['A','B','C']),('cota','Modalidade',cotas),('ano','Ano de ingresso',['2027','2026','2025','2024']),('semestre','Semestre',semestres),('chamada','Chamada',chamadas)] %}
-                <label>{{ titulo }}
-                    <select name="{{ campo }}" {{ 'required' if campo in ['grupo','cota'] }}>
-                        <option value="">{{ 'Selecione' if campo in ['grupo','cota'] else 'Não sei informar' }}</option>
-                        {% for v in opcoes %}<option {{ 'selected' if request.form.get(campo)==v }}>{{ v }}</option>{% endfor %}
-                    </select>
-                </label>
-                {% endfor %}
-            </div>
-        </fieldset>
-        <fieldset>
-            <legend>Seu boletim</legend>
-            <div class="mp-relato-campos">
-                <label>Nome para conferência interna
-                    <input required name="nome" autocomplete="name" maxlength="160" value="{{ request.form.get('nome','') }}">
-                </label>
-                <label>Nota final (de 0 a 100)
-                    <input type="number" inputmode="decimal" step="any" min="0" max="100" required name="nota" value="{{ request.form.get('nota','') }}">
-                </label>
-            </div>
-            <p class="nota">Não envie CPF, RA, senha ou link do boletim. Para retirar um relato depois, <a href="{{ url_for('analises.estudar_material', material='apoio') }}">fale com o projeto</a>.</p>
-            <label class="mp-consentimento"><input type="checkbox" name="confirmado" required> <span>Conferi a nota no resultado oficial e concordo com o uso do relato na pesquisa do Meu Provão.</span></label>
-        </fieldset>
-        <button>Enviar relato</button>
+  </section>
+  {% elif escolhido and operacao_valida %}
+  <form id="dataForm" class="rel-folha" method="post" action="{{ url_for('formulario_page') }}">
+    <input type="hidden" name="operacao" value="{{ dados.operacao }}">
+    <input type="hidden" name="oferta" value="{{ dados.oferta }}">
+    <div class="rel-oferta">
+      <span class="rel-etiqueta">1º semestre de {{ ingresso }}</span>
+      <h2>{{ escolhido.curso }}</h2>
+      <p>{{ escolhido.local }} · {{ escolhido.campus }} · {{ escolhido.turno }}</p>
+      <a href="{{ url_for('formulario_page') }}#buscar">Trocar oferta</a>
+    </div>
+    {% if erros %}<p class="rel-erro" role="alert">Confira os campos marcados antes de enviar.</p>{% endif %}
+    <div class="rel-campos">
+      {% for campo, titulo, opcoes in [('grupo', 'Grupo', {'A':'A','B':'B','C':'C'}), ('cota', 'Modalidade no boletim', reservas)] %}
+      <div><label for="rel-{{ campo }}">{{ titulo }}</label>
+        <select id="rel-{{ campo }}" name="{{ campo }}" required{{ invalido(campo) }}>
+          <option value="">Selecione</option>
+          {% for id, rotulo in opcoes.items() %}<option value="{{ id }}"{% if dados.get(campo) == id %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+        </select>{{ erro(campo) }}
+      </div>
+      {% endfor %}
+      <div><label for="rel-nota">Nota final do boletim (0 a 100)</label>
+        <input id="rel-nota" name="nota" type="text" inputmode="decimal" maxlength="17" autocomplete="off" required value="{{ dados.get('nota','') }}" placeholder="Ex.: 72,34"{{ invalido('nota') }}>
+        {{ erro('nota') }}
+      </div>
+    </div>
+    <label class="rel-consente"><input type="checkbox" name="confirmado" value="{{ consentimento }}" required{% if dados.get('confirmado') == consentimento %} checked{% endif %}{{ invalido('confirmado') }}> <span>Conferi minha nota no boletim e concordo com o uso do relato na pesquisa do Meu Provão.</span></label>
+    {{ erro('confirmado') }}
+    <div class="rel-acoes"><button class="rel-botao">Enviar relato</button><a href="{{ equipe }}">Pedir correção ou retirada</a></div>
+    <p class="nota">Não envie boletim, CPF, RA ou senha, nem pelo canal de ajuda.</p>
+  </form>
+  {% else %}
+  <section class="rel-folha" aria-labelledby="buscar">
+    <span class="rel-etiqueta">1º semestre de {{ ingresso }}</span>
+    <h2 id="buscar" tabindex="-1">Encontre a oferta do seu boletim</h2>
+    <p>Busque pelo curso e confira a instituição, o campus e o turno antes de escolher.</p>
+    {{ erro('oferta') }}
+    <form class="rel-busca" method="get" action="{{ url_for('formulario_page', _anchor='opcoes') }}">
+      <label for="rel-buscar">Curso, cidade ou instituição</label>
+      <input id="rel-buscar" name="q" type="search" placeholder="Ex.: Medicina Bauru" value="{{ busca }}" maxlength="100" required>
+      <button class="rel-botao">Buscar oferta</button>
     </form>
-    <script defer src="{{ url_for('static', filename='relato.js') }}"></script>
-    {% endif %}
+    <div id="opcoes" tabindex="-1">
+      {% if ofertas %}
+      <ul class="rel-opcoes">
+        {% for id, o in ofertas %}<li><a href="{{ url_for('formulario_page', oferta=id, _anchor='dataForm') }}"><strong>{{ o.curso }}</strong><span>{{ o.local }} · {{ o.campus }} · {{ o.turno }}</span></a></li>{% endfor %}
+      </ul>
+      {% if ultima > 1 %}<nav aria-label="Páginas da busca" class="rel-acoes">
+        {% if pagina > 1 %}<a href="{{ url_for('formulario_page', q=busca, pagina=pagina-1, _anchor='opcoes') }}">Anterior</a>{% endif %}
+        <span>{{ pagina }} de {{ ultima }}</span>
+        {% if pagina < ultima %}<a href="{{ url_for('formulario_page', q=busca, pagina=pagina+1, _anchor='opcoes') }}">Próxima</a>{% endif %}
+      </nav>{% endif %}
+      {% elif busca %}<p role="status">Nenhuma oferta confirmada. Tente só o nome do curso ou da cidade.</p>{% endif %}
+    </div>
+    <p class="nota">Não sabe o período ou seu boletim é de outro semestre? A coleta só identifica com segurança as ofertas documentadas acima. <a href="{{ equipe }}">Fale com a equipe</a> sem enviar o boletim.</p>
+  </section>
+  {% endif %}
 </main>
 {% endblock %}

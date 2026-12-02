@@ -72,14 +72,15 @@
             {{ pergunta("Quem pode me ajudar?", "apoio") }}
             <div class="mesa-resposta">
                 <p><strong>Dúvida de estudo:</strong> diga à equipe de que prova e questão você precisa de ajuda.</p>
-                {% if config.MONITORIA_WHATSAPP_URL %}
-                <a class="mesa-acao" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer" data-grupo-monitoria data-origem-monitoria="estudar">Entrar no grupo de estudo <span aria-hidden="true">↗</span></a>
+                {% set canal = canais_projeto.estudo %}
+                {% if canal %}
+                <a class="mesa-acao" href="{{ canal.url }}" rel="noreferrer"{% if canal.id in ('whatsapp', 'discord') %} data-grupo-monitoria data-origem-monitoria="estudar"{% endif %}>{{ canal.rotulo }}</a>
                 {% else %}
                 <a class="mesa-acao" href="{{ url_for('analises.estudar_material', material='apoio') }}">Ver canais do Meu Provão</a>
                 {% endif %}
                 <p><strong>Nota, inscrição ou recurso:</strong> confira na Vunesp.</p>
                 <a class="mesa-secundaria" href="{{ area_estudante }}">Abrir a Área do Estudante <span aria-hidden="true">↗</span></a>
-                {% if config.MONITORIA_WHATSAPP_URL %}<a class="mesa-secundaria" href="{{ url_for('analises.estudar_material', material='apoio') }}">Outros canais de ajuda</a>{% endif %}
+                {% if canal %}<a class="mesa-secundaria" href="{{ url_for('analises.estudar_material', material='apoio') }}">Outros canais de ajuda</a>{% endif %}
             </div>
         </details>
     </div>

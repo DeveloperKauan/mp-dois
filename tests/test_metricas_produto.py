@@ -1,0 +1,28 @@
+from unittest import TestCase
+from unittest.mock import patch
+
+from app import app
+from metricas_produto import registrar
+
+
+class MetricasProduto(TestCase):
+    def test_fora_do_escopo_ou_desligado_nao_logam(self):
+        with app.app_context(), patch.dict(app.config, PROVAO_CONTAGENS_ATIVAS=False):
+            with self.assertNoLogs("meuprovao.contagens", "INFO"):
+                self.assertFalse(registrar("convite_aberto", "home"))
+        with app.app_context(), patch.dict(app.config, PROVAO_CONTAGENS_ATIVAS=True):
+            with self.assertNoLogs("meuprovao.contagens", "INFO"):
+                self.assertFalse(registrar("convite_aberto", "texto-livre"))
+                self.assertFalse(registrar("campo-do-estudante", "home"))
+
+    def test_busca_e_calculo_emitem_categorias_sem_valores(self):
+        with patch.dict(app.config, PROVAO_CONTAGENS_ATIVAS=True, PROVAO_VERSAO_CONTAGENS="candidato-1"):
+            c = app.test_client()
+            with self.assertLogs("meuprovao.contagens", "INFO") as ls:
+                self.assertEqual(c.get("/cursos-e-vagas?q=MARCADOR-LIVRE-SINTETICO").status_code, 200)
+                self.assertEqual(c.post("/planejar", data={"coorte": "regular_2027", "p1": "61"}).status_code, 200)
+            self.assertEqual(len(ls.output), 2)
+            self.assertIn("versao=candidato-1 evento=busca_curso modo=vazia", ls.output[0])
+            self.assertIn("evento=simulacao_resultado modo=geral", ls.output[1])
+            self.assertNotIn("MARCADOR-LIVRE-SINTETICO", str(ls.output))
+            self.assertNotIn("61", ls.output[1].split("versao=", 1)[1])

@@ -34,7 +34,7 @@
                 {% endfor %}
                 {% set limite = limites_simulado[serie] %}
                 {% set ativa = serie == serie_provas %}
-                <form method="post" class="comparar-simulado" action="{{ url_for('analises.estudar_material', material='provas', serie=serie, _anchor='comparacao-simulado') }}" aria-labelledby="simulado-resultado-{{ serie }}">
+                <form method="post" class="comparar-simulado" action="{{ url_for('analises.estudar_material', material='provas', serie=serie, _anchor='comparacao-simulado', **(origem_revisao|default({}))) }}" aria-labelledby="simulado-resultado-{{ serie }}">
                     <input type="hidden" name="serie" value="EM-{{ serie }}ª série">
                     <div class="simulado-chamada">
                         <h3 id="simulado-resultado-{{ serie }}" tabindex="-1">Corrija seu simulado</h3>
@@ -66,6 +66,7 @@
                     <form method="post" class="simulado-aprofundar" action="{{ url_for('analises.painel', _anchor='resultado-acertos') }}">
                         <input type="hidden" name="ano" value="2025">
                         <input type="hidden" name="serie" value="EM-{{ serie }}ª série">
+                        <input type="hidden" name="origem_acertos" value="simulado">
                         {% if simulado_posicao %}<input type="hidden" name="acertos" value="{{ simulado_acertos }}">{% endif %}
                         <button type="submit">Ver distribuição completa</button>
                     </form>{% endif %}

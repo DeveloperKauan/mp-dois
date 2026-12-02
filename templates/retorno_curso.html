@@ -5,9 +5,9 @@
         <div {% if not parcial %}id="meu-resultado"{% endif %} tabindex="-1" class="retorno-painel" role="{{ 'alert' if devolutiva.erro else 'status' }}">
             {% if devolutiva.erro %}<strong>{{ devolutiva.erro }}</strong>
             {% elif devolutiva.estado == 'atinge' %}
-            <strong>{{ 'Sua expectativa atinge o mínimo de 22 acertos.' if devolutiva.expectativa else 'Você atingiu o mínimo de 22 acertos.' }}</strong><p>Isso não confirma aprovação.</p>
+            <strong>{{ 'Sua expectativa atinge' if devolutiva.expectativa else 'Você atingiu' }} o mínimo de {{ devolutiva.piso }} acertos.</strong><p>Isso não confirma aprovação.</p>
             {% elif devolutiva.estado == 'abaixo' %}
-            <strong>{{ "Sua expectativa" if devolutiva.expectativa else "Seu resultado" }} fica abaixo do mínimo de 22 acertos.</strong><p>Confira pelo gabarito definitivo.</p>
+            <strong>{{ "Sua expectativa" if devolutiva.expectativa else "Seu resultado" }} fica abaixo do mínimo de {{ devolutiva.piso }} acertos.</strong><p>Confira pelo gabarito definitivo.</p>
             {% elif devolutiva.estado == 'sem_piso' %}
             <strong>Esta instituição não tem esse piso de acertos.</strong><p>A aprovação depende da classificação.</p>
             {% elif devolutiva.estado == 'comparacao' %}
@@ -26,12 +26,18 @@
         {% endif %}
         {% if (devolutiva and not devolutiva.erro) or (faixa_simulada and not devolutiva) %}
         <dl class="retorno-indicadores">
-            <div><dt>Menores notas relatadas</dt><dd>{{ referencias.menores or 'Sem faixa publicada' }}</dd></div>
-            <div><dt>Mediana dos relatos</dt><dd>{{ referencias.mediana or 'Sem faixa publicada' }}</dd></div>
+            <div><dt>Menor nota relatada nesta oferta</dt><dd>{{ referencia.menor_nota|replace('.', ',') if referencia and referencia.menor_nota is not none else 'Sem nota publicada' }}</dd></div>
+            <div><dt>Faixa relatada nesta oferta</dt><dd>{% if referencia and referencia.faixa %}{{ referencia.faixa.de|replace('.', ',') }} a {{ referencia.faixa.ate|replace('.', ',') }}{% elif referencia and referencia.n_publicavel == 1 %}1 nota, sem faixa{% else %}Sem faixa publicada{% endif %}</dd></div>
             <div><dt>Escolhas por vaga · ingresso 2027</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
             <div><dt>Chamadas anteriores · ingresso 2026</dt><dd>{% if linhas and not parcial %}<a href="#historico">{{ linhas[-1][0][0] }}ª chamada</a>{% elif linhas %}{{ linhas[-1][0][0] }}ª chamada{% else %}Sem vínculo{% endif %}</dd></div>
             <div><dt>Previsão de aprovação</dt><dd>Sem dados para prever</dd></div>
         </dl>
+        <details class="b10-amostra">
+            <summary>Como foram os boletins relatados na comunidade?</summary>
+            <p>São {{ n_boletins }} boletins da prova de 2025, ingresso em 2026. A amostra junta cursos diferentes, não representa esta oferta.</p>
+            <dl><dt>Menores notas relatadas · amostra geral</dt><dd>{{ referencias.menores or 'Sem faixa publicada' }}</dd>
+                <dt>Mediana dos relatos · amostra geral</dt><dd>{{ referencias.mediana or 'Sem faixa publicada' }}</dd></dl>
+        </details>
         {% if parcial and por_chamada %}
         <details class="curso-rodadas">
             <summary>Ver convocações do {{ vinculo.semestre }}º semestre de 2026</summary>
@@ -43,7 +49,7 @@
             <p class="nota">Uma pessoa pode aparecer mais de uma vez; esta não é uma contagem de matrículas.</p>
         </details>
         {% endif %}
-        <div class="nota retorno-origem">Notas: amostra geral da prova de 2025. Escolhas: ingresso em 2027. Chamadas: ingresso em 2026. {{ info('Por que não mostramos a nota mais baixa exata?', 'Este painel usa faixas da amostra geral. Notas individuais autorizadas, quando disponíveis, aparecem na seção da oferta.') }}</div>
+        <div class="nota retorno-origem">As notas da oferta exigem o mesmo campus, turno, grupo e reserva. A procura é da oferta inteira; as aparições nas listas não são matrículas.</div>
         {% endif %}
         {% if comparacao_ref %}<p>Comparação na mesma escala: <strong>{{ comparacao_ref }} da nota relatada</strong>.</p>{% endif %}
 </div>

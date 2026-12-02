@@ -7,6 +7,8 @@ import tempfile
 import unittest
 
 from pesquisa.gerar_pacote_p2 import descrever_relatos, gerar, numero
+from pesquisa.integrar_vagas_p2 import PONTE_SHA, LISTA, COBERTURA
+from pesquisa.vagas_grupo import PDF_SHA, id_publico
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "static/pesquisa/p2"
@@ -25,6 +27,14 @@ class PacoteP2Test(unittest.TestCase):
                          m["revisao_gerador"]["sha256"])
         for relpath, digest in m["arquivos_sha256"].items():
             self.assertEqual(sha256((DATA / relpath).read_bytes()).hexdigest(), digest, relpath)
+        b04 = m["revisao_gerador"]["b04_vagas_grupo"]
+        self.assertEqual(b04["sha256"], sha256((ROOT / "pesquisa/integrar_vagas_p2.py").read_bytes()).hexdigest())
+        self.assertEqual(b04["sha256_ponte_offline"], PONTE_SHA)
+        self.assertEqual(m["fontes"]["retificacao_edital_2026"]["sha256_documento"], PDF_SHA)
+        base = dict(m["arquivos_sha256"], **{"catalogo.json": b04["sha256_catalogo_base"]})
+        for hashes, v in [(base,b04["dataset_version_base"]), (m["arquivos_sha256"],m["dataset_version"])]:
+            self.assertEqual(v, "p2-2026-12-01-" + sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:16])
+        self.assertEqual(m["fontes"]["alunoon_2026"]["retrato"], "2026-11-28T14:40:00-03:00")
         self.assertNotIn("docs.google", json.dumps(m))
         self.assertEqual(m["fontes"]["relatos_2026_curados"]["totais"],
                          {"linhas_lidas": 173, "notas_validas": 173, "vetores_completos": 126})
@@ -70,11 +80,44 @@ class PacoteP2Test(unittest.TestCase):
             for f in (p / "a").iterdir():
                 self.assertEqual(f.read_bytes(), (p / "b" / f.name).read_bytes())
 
+    def test_cobertura_vagas_por_grupo_por_oferta(self):
+        cat = ler(DATA / "catalogo.json")
+        escolhas = {id_publico(v): v for v in ler(DATA / cat["ofertas"]["artefato"])["ofertas"]}
+        alocacoes = {r["oferta_id"]: r for r in cat[LISTA]}
+        c = cat[COBERTURA]
+        self.assertEqual(len(cat[LISTA]), len(alocacoes))
+        self.assertEqual(len({(r["instituicao_id"], r["codigo_oficial"]) for r in cat[LISTA]}), len(alocacoes))
+        self.assertEqual((len(escolhas), len(alocacoes), c["ofertas_sem_vinculo"]), (925, 904, 21))
+        self.assertEqual((c["vagas_oficiais"], c["vagas_com_vinculo"], c["vagas_sem_vinculo"]), (10675, 10407, 268))
+        self.assertTrue(c["sem_vinculo_nao_equivale_a_zero"])
+        self.assertIsNone(c["procura_por_grupo_ou_reserva"])
+        self.assertIsNone(cat["ofertas"]["candidatos_unicos"])
+        for i, r in alocacoes.items():
+            ep = r["por_reserva"]["EP"]
+            ppi = r["por_reserva"]["PPI"]
+            self.assertEqual(set(r["por_reserva"]), {"EP", "PPI"})
+            self.assertEqual(set(ep), set(ppi))
+            self.assertEqual(set(ep), set("ABC"))
+            self.assertTrue(all(type(n) is int and n >= 0 for n in (*ep.values(), *ppi.values())))
+            self.assertEqual(sum(ep.values()) + sum(ppi.values()), r["total"])
+            self.assertEqual(escolhas[i]["vagas"], r["total"])
+            self.assertEqual(r["instituicao_id"], escolhas[i]["local"].split(" · ", 1)[0])
+            self.assertEqual((r["edicao_prova"], r["ano_ingresso"], r["semestre"]), (2026, 2027, 1))
+        for ies, contagem in c["instituicoes"].items():
+            registros = [r for r in alocacoes.values() if r["instituicao_id"] == ies]
+            self.assertEqual(len(registros), contagem["ofertas_com_vinculo"])
+            self.assertEqual(sum(r["total"] for r in registros), contagem["vagas_com_vinculo"])
+        self.assertEqual(alocacoes["c74ea7fefe2a31a2"]["por_reserva"]["EP"]["B"], 0)
+        for i, codigo in {"c4eb0d6fad3253cb": "0040481", "daab1868ad2fbf70": "0040482"}.items():
+            self.assertEqual(alocacoes[i]["codigo_oficial"], codigo)
+        self.assertIn("9c22090c6a869f08", escolhas)
+        self.assertNotIn("9c22090c6a869f08", alocacoes)
+
     def test_catalogo_eventos_e_limites_da_regra(self):
         cat = ler(DATA / "catalogo.json")
-        v, = cat["vagas_por_grupo_verificadas"]
+        v = next(v for v in cat[LISTA] if v["oferta_id"] == "6a1ee0bdb1bc744f")
         self.assertEqual((v["codigo_oficial"], v["ano_ingresso"], v["total"]), ("24010/0", 2027, 9))
-        self.assertEqual(sum(sum(g.values()) for g in v["por_reserva"].values()), v["total"])
+        self.assertEqual(v["por_reserva"], {"EP": {"A": 3, "B": 1, "C": 1}, "PPI": {"A": 2, "B": 1, "C": 1}})
         extra = ler(DATA / cat["chamadas"]["fuvest"])
         self.assertEqual(extra["ingresso"], 2026)
         self.assertIsNone(extra["grupo"])

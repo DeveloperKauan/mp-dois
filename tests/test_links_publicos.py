@@ -43,13 +43,11 @@ class DestinosPublicosTest(TestCase):
         @lru_cache(maxsize=None)
         def carregar(rota):
             indice = IndiceHTML()
-            if rota.startswith("/static/"):
-                resultado = cliente.head(rota, follow_redirects=True)
-            else:
-                resultado = cliente.get(rota, follow_redirects=True)
-                if resultado.mimetype == "text/html":
+            requisitar = cliente.head if rota.startswith("/static/") else cliente.get
+            with requisitar(rota, follow_redirects=True) as resultado:
+                if resultado.mimetype == "text/html" and not rota.startswith("/static/"):
                     indice.feed(resultado.text)
-            return resultado.status_code, indice
+                return resultado.status_code, indice
 
         falhas = []
         for rota in rotas:

@@ -1,0 +1,122 @@
+# Meu Provão · Estado da execução
+
+- **Início:** 01/12/2026, horário de Brasília. Plano de Kauan aprovado para implementação em branch.
+- **Base fixada:** `DeveloperKauan/mp-dois`, `main` em `b1719787e278dfd1d9c610d67b8a4955d9538d15` (#28, só testes). `Meu-Provao` não é o serviço atual: HEAD `6bef28e23eacbe22895b06986c43cffc8e3bc552`, só README. #27 é a última alteração de produto nessa base.
+- **Branch/estado atual:** `execucao-plano-mestre`; o SHA corrente deste registro é o commit que o contém (`git rev-parse HEAD`). Travar o hash candidato na entrega para revisão.
+- **Dados:** base/produção observada `p2-2026-12-01-bd0d9321a143d135`; branch local candidata `p2-2026-12-01-e112ac0ee7a4b635` (manifesto v1, 16 hashes, alocações do edital). Nenhum lote novo ativado em produção.
+- **Destino:** teste local/candidato. Produção `mp-dois.onrender.com` apenas leitura; não confundir equivalência de respostas com SHA atestado pelo Render.
+- **Aprovação em vigor:** mudanças reversíveis em branch; frontend com Astra e aviso antes do protótipo/complexidade. Não inclui deploy, merge em `main`, escrita de dados reais, migração em produção, contato externo ou mudanças em Drive/permissões.
+- **Próxima ação:** aguardar autorização para abrir a prévia sem indexação, sem alterar a produção; validar serviço da coleta separadamente antes de ativá-la.
+
+## Acompanhamento
+
+| ID | Estado | Dependência, arquivos/evidência e próxima ação |
+|---|---|---|
+| B01 | validado | 40 regras Flask, 87 unittest e 16 roteiros Chromium passaram. Seis GETs (Home, Planejar, oferta de Bauru, Estudar, marca.css, manifesto) idênticos em servidor local e produção. SHA do processo Render não disponível. |
+| B02 | validado | Dois formatos v1; lote inválido não substitui o anterior. Seleção e rollback ensaiados no CLI local, ficha com fixture e 6 regressões. Núcleo permanece ligado ao build; sem ensaio de cluster/Render. Ver `pesquisa/CONTRATO-LOTES.md`. |
+| B03 | validado com lacuna | Conciliação reproduzível; nenhuma nota específica publicável nesta versão. A confirmação de vínculo, modalidade e escopo de uso permanece independente do site. |
+| B04 | validado em laboratório | Lote e112ac0ee7a4b635: 904/925 ofertas com alocação verificada, 21 sem confirmação. Uma vaga zero é exibida como zero; sem fonte, fica N/A. Ver pesquisa/VAGAS-GRUPO.md. |
+| B05 | validado em laboratório | Protótipo Astra integrado (25cff38): três destinos e home móvel com Calculadora. Não encerra a revisão das sete áreas. |
+| B06 | validado em laboratório | Um motor exato de referência comunitária para calculadora/planejador. Quadros informativos, piso 22 e pesos vêm do P2; 69,958… fica abaixo de 70 antes da exibição. Trajetória manual não aplica regra ou nota oficial; confirmar as integrações com catálogo e ficha. |
+| B07 | validado em laboratório | Cadastro local, teste e relato em `documentos/B07-RECURSOS-EDITORIAIS.md`. Formulário de dúvidas 401; alternativa confirmada. Integração e nova verificação de acesso em B14–16. |
+| B08 | validado em laboratório | Fatia Astra integrada: Home → I 55 / II 56 → meta 62 para III → redação → Medicina Bauru → meta 64 na mesma ficha. JS opcional, storage bloqueado e lote anterior exercitados. Sem nota oficial inferida, sem texto da redação em POST. Trajetória manual passou a 360 px com e sem JS. Retomada só por ação explícita; GET legado da calculadora não lê acertos. Limitação conhecida: com JS desligado, usar o botão Buscar cursos; Enter no campo da busca ainda aciona Atualizar cenário. |
+| B09 | validado em laboratório | Astra, commit reunido dbd25b8. Recorte de grupo/reserva, 10 ofertas por página, zero e não confirmado separados; catálogo inicial 25.737 B HTML no teste do lote. Volta à linha/cenário atravessa B10. |
+| B10 | validado em laboratório | Astra, e264df1: vagas do grupo primeiro, Bauru × Ribeirão, comparação e retorno ao contexto privado. Nove roteiros Chromium da revisão isolada passaram. Sem nota específica real liberada. |
+| B11 | validado em laboratório | Astra, cc4ee0f: datas de ingresso e até quatro opções do período, busca com Enter e volta à ficha sem perder rascunho, inclusive sem JS. Cinco larguras passaram na revisão isolada. |
+| B12 | validado em laboratório | Astra, fa537c2: painel e artigo com tabelas equivalentes aos gráficos, 89/90 explicitados, precaução de escala e volta ao cenário/oferta em POST. 155 testes e cinco larguras na revisão isolada. |
+| B13 | validado em laboratório; staging pendente | Testes locais com e sem JS confirmaram foco no erro (11c95cc), timeout, recibo repetível sem duplicar e pausa segura sem banco. O candidato não ativa a coleta sem serviço verificado. |
+| B14 | validado em laboratório | Temas por série/disciplina/edição e checklists com o cadastro B07 integrados (9260683), com ausência explícita. Testados sem abrir Docs automaticamente; simulado e oficina mantidos. |
+| B15 | validado em laboratório | Estrutura de Monitorias, Comunidade e banca integrada (f98a047). Form de dúvidas 401 não anunciado; fallback a WhatsApp/Discord/Sobre. Sem evidência de atendimento ao vivo. |
+| B16 | validado em laboratório | Home aponta para Calculadora e boletim na primeira dobra, busca, Estudar, Monitorias, Comunidade e Envie sua nota. Inclui o balanço de 2026 informado pela equipe, conforme autorização mais recente (a330cf8). |
+| B17 | validado em laboratório | Calendário aponta para as opções já escolhidas; Sobre usa cobertura dinâmica e fontes em 4969ec5. API legada não repassa falha privada. Grade, ICS e aliases preservados; retestado no candidato final. |
+| B18 | validado em laboratório | Orçamentos das entradas medidos em cinco visitas por caso. As contagens opcionais são desligadas por padrão. Sem observação em tráfego real. |
+| B19 | validado em laboratório | 168/168 unittest com duas retificações e dependências íntegras. Achado 1: a resposta parcial aplicava piso de 2026 a coorte futura; 5738198 e teste. Achado 2: promoção seguinte perdia o último lote legível; 36f5334 retestou A→B inválido→C→A, inclusive a ficha. Sem banco real. |
+| B20 | validado em laboratório | 220 combinações (22 superfícies × 5 larguras × 2 modos), sem overflow da página, perda de main/h1 ou campo visível sem rótulo. 24 roteiros passaram após retestes pontuais: o calendário agora chega às opções (558e729), e o roteiro de provas distingue simulado 90 da base 88 (3bc44f2). Zoom 200%, teclado e árvore semântica exercitados onde indicado; não houve leitor de tela ou celular físico. |
+| B21 | validado em laboratório | Cinco percursos × dois modos de JS completos a 360 px, com 150 ms, 1,6 Mb/s e CPU 4×. Reteste de foco nativo (ef0cf3b), série selecionada (50a3240) e erro de nota (11c95cc). Só dados sintéticos, sem alunos e sem tráfego real. |
+| B22 | candidato local; publicação não autorizada | Código testado 11c95ccb59ccb5547bd5fc868cff5d0be1fa5a5b; registro de entrega posterior só documental. Lote e112ac0ee7a4b635. Aguardar autorização separada para prévia hospedada e validar staging antes de ligar a coleta. |
+| B23 | fora desta execução | Pesquisa offline opcional. Amostra voluntária não permite calibrar probabilidade de aprovação por oferta/campus/grupo; não se publica um modelo sem rótulo, validação temporal e cobertura. |
+
+## Cobertura e decisões
+
+- As 40 regras e aliases têm mapa inicial em `INVENTARIO.md`; a validação cruzará UI e variantes: início, calculadora/regras/nota final, cursos/ficha/chamadas, envio, monitoria, estudo, comunidade, calendário, Sobre, compatibilidade e falhas. Roteiros atuais cobrem amostras; não são aceite final do novo plano.
+- 01/12 · Usar `mp-dois` em vez de mesclar branches antigas. Fonte: SHA do remoto e histórico de PRs. Reversível: branch isolada, sem alterar a principal.
+- 01/12 · Grupos A/B/C e EP/PPI são vagas iniciais; escolha geral não tem numerador por grupo. Validar Enfermagem/UNESP 51 (B=0 inicial), Medicina USP/Bauru e turnos distintos antes de ligar a base à interface. Preservar vaga zero observada separada de dado ausente.
+- 01/12 · O balanço de 2026, informado e aprovado pelo responsável do Meu Provão, declara mais de 200 alunos aprovados que passaram pelas monitorias. A fonte é a equipe, não uma auditoria externa. Sem autorização para depoimentos, nova nota individual ou outras contagens.
+
+## B03 · leitura inicial das planilhas (1/12/2026)
+
+- Ingresso 2025 / prova 2024: `Página1`, cabeçalho A:H. Foram lidas as colunas A:E e H, sem classificação ou chamada. Há 94 linhas preenchidas na projeção mínima; 87 valores da pontuação são numéricos no intervalo 0–100 pela validação inicial. Sete ainda exigem interpretação, não devem virar zero. Campus e turno não têm campos próprios: não atribuir os números a uma oferta por proximidade.
+- Ingresso 2026 / prova 2025: `1º semestre` e `2º semestre`, cabeçalho B:O. A leitura mínima foi B:M, excluindo identificadores/carimbo, classificação, chamada e anexos. 164 + 9 = 173 notas dentro do intervalo 0–100; 118 + 8 = 126 vetores completos na escala de auditoria. Uma resposta da primeira aba está sem semestre declarado, seis estão sem campus e uma sem turno. As contagens não confirmam aprovação, precisão de boletim, pessoas distintas ou autorização para expor célula individual.
+- B03 ainda não produz referência da oferta. Validar modalidade/categoria na fonte, edição, ambiguidades, duplicação e estabilidade antes de gerar candidato público. O formulário e o banco de produção não foram usados.
+
+## Linha de base de peso e desempenho (preparação B18)
+
+`tests/medir_jornadas.py` foi executado em servidor local, Chromium 360×800, cinco contextos frios por rota, cache desligado, CPU 4× e condição de rede configurada em 1,6 Mb/s com latência de 150 ms. LCP e CLS são laboratoriais; não medimos usuários reais nem INP. O servidor de medição não usa banco e rejeita POST; a renderização habilitada do formulário foi simulada por configuração local.
+
+| Página | HTML descomprimido | Corpos da mesma origem na rede local | LCP mediano / pior | CLS mediano |
+|---|---:|---:|---:|---:|
+| Home | 14.130 B | 71.147 B | 688 / 724 ms | 0 |
+| Planejar | 9.334 B | 93.689 B | 740 / 796 ms | 0 |
+| Cursos e vagas | 52.347 B | 130.843 B | 784 / 824 ms | 0 |
+| Estudar | 15.208 B | 100.672 B | 760 / 812 ms | 0 |
+| Envie sua nota, UI habilitada em simulação | 146.006 B | 219.408 B | 1.300 / 1.520 ms | 0,036 |
+
+Gunicorn local respondeu com `identity`, não gzip. O medidor separa tamanhos decoded, encoded e transferência com headers. Não compare estes bytes de transferência com os comprimidos do Render nem reporte estes tempos como dados de campo. Catálogo e envio ainda excedem os limites de HTML do plano.
+
+- Verificação integrada pré-protótipo: 102 unittest com `MP_VAGAS_PDF` ligado ao PDF oficial, sem contatos nem escrita externa.
+
+- Verificação M1 na árvore `e70ca1a`: **107 unittest**, incluindo o PDF oficial, e **17 roteiros Chromium** passaram. Foi acrescentado `browser_cenario_oficina.py` (320/360/390/768/1280; sem JS, storage bloqueado, troca de trajetória, limpeza). A primeira conferência visual estática não substitui a revisão do produto todo. A revisão independente da fatia M1 é prévia aos três ciclos finais.
+
+- Ensaio de reversão do catálogo candidato, em checkout separado: restituir `catalogo.json` e `manifesto.json` de `b1719787` em conjunto mudou o lote de 904 para a 1 oferta verificada da base. Voltar ambos à árvore candidata restabeleceu 904. Cada leitura, em processo novo, confirmou hashes, Home, Planejar, Estudar, ficha de Bauru e o vetor histórico 55/56/meta 75. A reversão de suplemento B02 e a reversão de núcleo/build B04 não são a mesma operação.
+
+- Medição local da fatia reunida (5 visitas, mesmo procedimento, não é campo): Home 14.302 B HTML, 72.525 B de corpos na origem, LCP mediano 984 ms (pior 1.332 ms), CLS 0; Planejar sem trajetória 5.950 B HTML, LCP 860/988 ms; com conclusão 2027, 10.240 B HTML, LCP 844/1.492 ms, CLS mediano 0 e pior 0,0021. Home foi mais lenta nesta amostra que na anterior (688 ms); ambos abaixo da meta de 3 s, com diferença de ambiente/carga ainda a investigar no B18, sem afirmar ganho de velocidade.
+
+- Pré-catálogo e formulário, revisão da árvore `252f192`/pai: 131 unittest (duas retificações, sem skips) e 19 roteiros Chromium. O catálogo e o formulário reunidos exigem nova execução; não contar estes testes como aceite final deles.
+
+- B09 no integrado `dbd25b8`: catálogo inicial de 52.347 para 26.012 B de HTML (−50,3%) e de 8.482 para 2.793 px de altura em 360×800 (−67,1%). Cinco visitas frias locais: LCP mediano 824 ms, pior 876 ms; CLS 0. Não é medição em campo. Botucatu B retorna 0 observado; Barueri preserva desconhecido. A coleta valida grupo/modalidade reportados sem rejeitar um relato só por 0 vagas iniciais: o remanejamento deve continuar possível.
+
+- Árvore `dbd25b8`, catálogo e formulário reunidos antes do ajuste de vaga inicial zero: 139 unittest com os documentos oficiais e 21 roteiros Chromium passaram. Comparação de duas ofertas ainda não concluída.
+
+- Na árvore com Home/Comunidade (e4452df), 147 unittest com os PDFs reais. No Chromium, o envio simulado falhou após uma troca de política de referência: Origin passou a null. Usei `same-origin` (sem referenciador para terceiros), mantive validação de origem e reexecutei o roteiro de recibo com e sem JS em 1ba4757; ambos passaram. Os demais roteiros da rodada passaram. `python tests/auditar_sitemap.py` confirmou 941 canônicas, zero falhas, sem rede ou banco.
+
+- Prova social, decisão mais recente de 01/12: Kauan informa mais de 200 alunos aprovados em 2026 que passaram pela monitoria e pede preservar o dado. Recolocar com atribuição à equipe, como balanço informado (sem auditoria externa ou testemunhos); prevalece sobre a retirada no lote B15 inicial. Astra integrou em a330cf8; Home 320/360/768/1280 px e sem JS a 360 px passaram.
+
+- Inspeção automatizada preparatória em 4969ec5 com `tests/auditar_superficies.py`: 22 estados iniciais × 5 larguras × com/sem JS, 220 verificações. Sem overflow, falta de rótulo em campos visíveis ou divergência de quantidade de H1/main no escopo. Não equivale a auditoria WCAG, teclado ou teste com pessoas.
+
+- B18, amostra local na árvore 67200f8 (antes de restaurar a frase de impacto), cinco visitas frias a 360×800, CPU 4×, rede emulada: Home 16.520 B de HTML/77.374 B de corpos na origem, LCP mediano 688 ms; Planejar 6.397 B/748 ms; catálogo 26.429 B/832 ms; Estudar 20.215 B/832 ms; formulário habilitado por fixture de leitura 5.652 B/768 ms. CLS 0 nas cinco rotas. Nenhum JS próprio carregado no catálogo/formulário no registro do Resource Timing (scripts inline contam nos bytes de HTML). Codificação `identity`, sem produção ou dados de campo. Formulário e catálogo ficam abaixo das metas de HTML; repetir após ficha e acompanhamento.
+- Dependências diretas congeladas nas seis versões instaladas e testadas (Python 3.12.16, `pip check` sem requisitos quebrados); ainda não é lock de transitivas ou matriz de versões. CORS dos consumidores históricos fica inalterado enquanto não houver confirmação de uso; novos envios bloqueiam origem externa e exigem adaptador explícito.
+
+- B18 · Contagens opcionais: `metricas_produto.py` usa apenas dia de Brasília, versão, ação e categorias fixas de busca/cálculo/convite. Desativado por padrão. Não registra entradas, tokens, termo livre ou pessoas. Novo logger não implica implantação; validação local usou captura INFO e entradas sintéticas. Sem denominador de sessões/pessoas, não inferir taxa, conversão, atendimento ou aprovação. Confirmação de envio deve contabilizar gravações únicas após staging, não todo retry; não foi instrumentada.
+
+## Três ciclos e emissão da candidata
+
+Os testes usam o código e agregados da branch, em loopback. As duas conferências documentais usam os PDFs oficiais fora do Git. Os ensaios de coleta usam uma nota sintética e SQLite descartável, não staging ou alunos reais.
+
+- **Cálculo e versões (B19).** Com I=55 e II=56 no exercício histórico: 65 e redação 20,0 dão 75,00; 90 e 12,3 dão 75,10; 73 e 17,5 não atingem 75; 85 é impossível. Na turma futura, III é meta pessoal, não uma nota oficial. Para vagas, 904 de 925 ofertas têm alocação documentada, 21 ainda não. O agregado não contém novas notas individuais. Rollback de dados validado por leitura da ficha depois de falha e recuperação; implantação anterior é a `main` registrada no início (artefato anterior do Render ainda não confirmado por metadado).
+- **Interface (B20).** Partes específicas dos roteiros usam teclado, preferências de movimento, zoom ou árvore semântica. A matriz não atesta conformidade integral de acessibilidade. Contraste calculado em pares sólidos representativos: branco/vermelho de ação 6,07:1, link/vitrine branca 7,56:1, tinta/papel 17,78:1, vermelho/papel 5,06:1, tinta/amarelo 10,16:1. Não houve amplitude de teste de leitor de tela, teclado virtual real ou dispositivo físico.
+- **SEO e destino (B17/B22).** Sitemap local: 941 URLs canônicas, zero falhas e nenhuma origem antiga. Com `PROVAO_INDEXAVEL=0`, sete páginas conferidas com `X-Robots-Tag: noindex` e sitemap vazio. Não equivale a uma prévia hospedada, SEO de campo ou garantia de recomendações.
+
+### Limites e liberação
+
+1. **Código:** a próxima ação reversível é apresentar o SHA para revisão e, se autorizado, abrir prévia sem indexação. Antes de uma eventual publicação, conferir novamente o remoto e o lote, validar as cinco entradas da prévia, conservar a implantação anterior e checar o que de fato foi servido. Não publicar nem alterar a branch principal a partir deste registro.
+2. **Coleta:** está pausada sem conexão verificada. Antes de ativar, validar o serviço em staging, permissões, chaves, limitação de taxa, retenção e processo de correção/retirada com a equipe. Não usar boletim real como teste; decidir separadamente se uma prévia só de leitura basta para este release.
+3. **Notas:** confirmar vínculo e modalidade ou autorização editorial adequada antes de liberar um relato, e proteção/estabilidade antes de faixa. Até lá, N/A no recorte exato, sem importar nota de outro campus.
+4. **Monitoria:** formulário oficial da equipe retornou 401 sem login. O grupo é alternativa, não confirmação de atendimento. O balanço de 2026 foi informado e autorizado por Kauan; não é uma medição auditada. Depoimentos e eventual agenda de plantão dependem de material e autorização próprios.
+
+### Desempenho de laboratório (B18/B21)
+
+Cinco visitas frias por entrada, 360 × 800 px, RTT de 150 ms, download de 1,6 Mb/s e CPU 4×; Gunicorn na mesma máquina, sem compressão HTTP. HTML é medido sem compressão. LCP é o instante em que aparece o maior conteúdo visível. CSS, fonte, scripts, imagens da origem e cabeçalhos estão incluídos na transferência; não é tráfego real.
+
+| Entrada | HTML (B) | Transferência fria da origem (B, mediana) | LCP frio mediano |
+|---|---:|---:|---:|
+| Início | 16.766 | 79.638 | 0,772 s |
+| Calculadora | 6.397 | 100.471 | 0,816 s |
+| Cursos e notas | 26.429 | 117.928 | 0,884 s |
+| Ficha Bauru | 19.919 | 102.974 | 0,852 s |
+| Acompanhar | 13.324 | 105.072 | 0,852 s |
+| Estudar | 20.215 | 114.561 | 0,920 s |
+| Formulário pausado | 5.117 | 85.073 | 0,720 s |
+
+CLS mediano 0 em todas as entradas; JS próprio inicial ≤4.649 B sem compressão. Com cache quente, Início transferiu 18.566 B e LCP 0,440 s; catálogo, 28.529 B e 0,444 s. Gzip local nível 6 reduziria o corpo HTML a 5.488 B e 6.390 B, respectivamente; é estimativa, não a transferência medida. Formulário ligado ao SQLite de laboratório: entrada de cerca de 5,7 KB, sem gravação real. Comparação de catálogo na mesma base: HTML inicial de cerca de 52 KB para 26 KB e altura aproximada de 8.482 para 2.793 px a 360 px. Reproduzir com `tests/medir_jornadas.py` e `--cache-quente` para aquecimento. Não há p75 de campo, medição de conversão nem usuários convidados.
+
+**Reprodução de B21:** em Chromium, `python tests/cinco_percursos_rede.py`. São 10 percursos automatizados em loopback. Os testes não substituem uma sessão com estudantes. O arquivo de testes usa valores sintéticos e a contagem confirmada de uma linha após nova tentativa.

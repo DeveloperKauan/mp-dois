@@ -1,17 +1,22 @@
 {% extends "base_pesquisa.html" %}
 {% import 'provas_recursos.html' as cadernos %}
 {% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
-{% block titulo %}Estudar para o Provão Paulista: provas e redação{% endblock %}
-{% block descricao %}Monte seu treino com provas oficiais por série, pratique redação e entenda as regras do Provão Paulista.{% endblock %}
+{% block titulo %}Estudar para o Provão Paulista: provas, temas e redação{% endblock %}
+{% block descricao %}Treine com provas e gabaritos, escolha uma disciplina para revisar, use os checklists da equipe e pratique redação.{% endblock %}
 {% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main estudo mesa-estudo">
     <header class="mesa-abertura">
         <div>
             <h1>Estudar para o Provão</h1>
-            <p>Abra a prova da sua série, confira seus acertos e descubra o que revisar.</p>
+            <p>Treine com uma prova, revise uma disciplina ou trabalhe na sua redação.</p>
         </div>
         {{ colagem_tema("estudo") }}
+        <nav class="mesa-atalhos" aria-label="Atividades de estudo">
+            <a href="#guias-de-estudo">Treinar com prova</a>
+            <a href="#revisar">Revisar por disciplina</a>
+            <a href="#redacao">Praticar redação</a>
+        </nav>
     </header>
 
     <div class="mesa-trabalho">
@@ -23,7 +28,7 @@
             <fieldset class="mesa-series mesa-sessao">
                 <legend>Qual é a sua série?</legend>
                 {% for numero in (1, 2, 3) %}
-                <input class="mp-sr" type="radio" id="mesa-serie-{{ numero }}" name="serie" value="{{ numero }}"{% if numero == 3 %} checked{% endif %}>
+                <input class="mp-sr" type="radio" id="mesa-serie-{{ numero }}" name="serie" value="{{ numero }}"{% if numero == estante.filtros.serie|default('3')|int %} checked{% endif %}>
                 <label for="mesa-serie-{{ numero }}">{{ numero }}ª série</label>
                 {% endfor %}
                 <div class="mesa-dias">
@@ -53,6 +58,7 @@
         </section>
     </div>
 
+    {% include "mesa_revisao.html" %}
     {% include "mesa_orientacao.html" %}
 </main>
 {% endblock %}

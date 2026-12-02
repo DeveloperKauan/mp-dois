@@ -30,8 +30,11 @@ def rotas(chromium, url):
         assert all(urlsplit(r).netloc == urlsplit(url).netloc for r in rede), rede
         assert not any("/get_" in r or "/search_supabase" in r for r in rede), rede
         assert pagina.get_by_role("navigation", name="Provas e gabaritos de 2025 por série").get_by_role("link").count() == 3
-        assert pagina.locator(".lp-hero").get_by_role("link", name="Planejar minha prova").is_visible()
+        assert pagina.locator(".lp-hero").get_by_role("link", name="Abrir calculadora").is_visible()
         assert pagina.locator(".home-agenda h2").is_visible()
+        impacto = pagina.locator("#monitoria .lp-monitoria-impacto")
+        assert impacto.is_visible() and "mais de 200 alunos" in impacto.inner_text()
+        assert "balanço informado pelo Meu Provão" in impacto.inner_text()
         assert pagina.locator(".ferramentas").count() == 0
         pagina.close()
 
@@ -40,13 +43,16 @@ def rotas(chromium, url):
         is_mobile=True, has_touch=True, java_script_enabled=False
     )
     pagina.goto(url, wait_until="domcontentloaded")
-    assert pagina.get_by_role("heading", name="Sua próxima prova pode abrir a porta da universidade.").is_visible()
+    assert pagina.get_by_role("heading", name="Planeje sua próxima prova.").is_visible()
+    assert pagina.locator("#monitoria .lp-monitoria-impacto").is_visible()
     pagina.get_by_label("Seriado I · 2025").fill("52")
     pagina.get_by_label("Seriado II · 2026").fill("55")
     pagina.get_by_role("button", name="Planejar minha terceira prova").click()
     assert pagina.locator("#p1").input_value() == "52"
     assert pagina.locator("#p2").input_value() == "55"
     assert pagina.locator('#cenario input[name=coorte]').input_value() == "regular_2027"
+    pagina.get_by_text("Como ler os acertos e as referências", exact=True).click()
+    pagina.get_by_text("Ver a faixa de acertos na etapa seguinte", exact=False).click()
     assert "46 a 66" in pagina.locator("#resultado").inner_text()
     assert not urlsplit(pagina.url).query
     pagina.goto(url)

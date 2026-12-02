@@ -99,6 +99,11 @@ class EventoMensal:
         return f"{MESES[int(mes) - 1].capitalize()} de {ano}"
 
 
+@analises.app_template_global()
+def cobertura_vagas_por_grupo():
+    return pacote_p2()["catalogo.json"].get("cobertura_vagas_por_grupo")
+
+
 def agenda_edicao():
     registros = {r["evento_id"]: r for r in pacote_p2()["eventos.json"]["eventos"]
                  if r["edicao_prova"] == 2026}

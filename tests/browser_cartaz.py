@@ -23,25 +23,25 @@ def verificar(browser, base, largura, js):
     tela("Home")
     p.get_by_label("Curso, cidade ou faculdade").fill("Estatística São Carlos")
     p.get_by_role("button", name="Buscar vagas").click()
-    expect(p.get_by_role("heading", name="Cursos e vagas")).to_be_visible()
+    expect(p.get_by_role("heading", name="Cursos e notas")).to_be_visible()
     ficha = p.locator("#consulta-cursos li").filter(has_text="Estatística e Ciência de Dados").first
-    expect(ficha.get_by_text("4ª chamada", exact=True)).to_be_visible()
-    resumo = ficha.locator("summary")
-    resumo.focus()
+    # A lista não anuncia chamada ou demanda geral como resultado do estudante.
+    expect(ficha.get_by_text("4ª chamada", exact=True)).to_have_count(0)
+    nome = ficha.locator(".nome-oferta")
+    nome.focus()
     p.keyboard.press("Enter")
-    expect(ficha.get_by_role("combobox", name="Qual resultado?")).to_be_visible()
-    ficha.get_by_role("combobox", name="Qual resultado?").select_option("acertos_2025")
-    ficha.get_by_label("Meu resultado").fill("30")
-    anterior = p.url
+    p.wait_for_url("**/ofertas/2026/**")
+    assert urlsplit(p.url).path.startswith("/ofertas/")
+    expect(p.locator("#historico").get_by_text("4ª chamada", exact=True)).to_be_visible()
+    p.get_by_role("link", name="Conferir meu resultado").click()
+    painel = p.locator("#notas")
+    painel.get_by_label("Qual resultado você tem?").select_option("acertos_2025")
+    painel.get_by_label("Meu resultado", exact=True).fill("30")
+    anterior = urlsplit(p.url).path
     with p.expect_response(lambda r: r.request.method == "POST") as recebido:
-        ficha.get_by_role("button", name="Comparar").click()
+        painel.get_by_role("button", name="Conferir meu resultado").click()
     assert recebido.value.headers["cache-control"] == "private, no-store"
-    if js:
-        assert p.url == anterior
-        painel = ficha
-    else:
-        assert urlsplit(p.url).path.startswith("/ofertas/")
-        painel = p.locator("main")
+    assert urlsplit(p.url).path == anterior
     expect(painel.get_by_text("47,45%", exact=True)).to_be_visible()
     expect(painel.get_by_text("Sem dados para prever", exact=True)).to_be_visible()
     tela("Curso")

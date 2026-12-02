@@ -5,11 +5,16 @@
             <a class="mp-papel" href="{{ url_for('sobre_page') }}" aria-label="Sobre o Meu Provão">Meu <em>Provão</em></a>
             <p>Projeto independente de universitários que orientam estudantes da rede pública.</p>
         </div>
+        <nav class="mp-canais mp-rodape-participe" aria-label="Participar do Meu Provão">
+            <a href="{{ url_for('index_page', _anchor='monitoria') }}">Monitorias</a>
+            <a href="{{ url_for('index_page', _anchor='comunidade') }}">Comunidade</a>
+            <a href="{{ url_for('formulario_page') }}">Envie sua nota</a>
+        </nav>
         <nav class="mp-canais" aria-label="Fontes e atendimento">
             <a href="{{ url_for('sobre_page', _anchor='fontes') }}">Fontes dos dados</a>
-            <a href="https://provaopaulistaseriado.vunesp.com.br/aluno">Área do Estudante na Vunesp</a>
+            <a href="{{ canais_projeto.area_estudante }}">Área do Estudante na Vunesp</a>
             {% if request.endpoint == 'analises.estudar_material' and material == 'apoio' %}
-            <a href="https://www.instagram.com/meuprovao/">Meu Provão no Instagram</a>
+            {% if canais_projeto.instagram %}<a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Meu Provão no Instagram</a>{% endif %}
             {% elif request.endpoint != 'analises.ficha' %}
             <a href="{{ url_for('analises.estudar_material', material='apoio', _anchor='or-projeto') }}">Falar com a equipe do Meu Provão</a>
             {% endif %}

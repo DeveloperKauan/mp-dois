@@ -21,6 +21,9 @@
   text-underline-offset: .15em; text-decoration-skip-ink: none;
 }
 .pagina-calendario .cal-abertura p { max-width: 42ch; margin: .8rem 0 0; }
+.pagina-calendario .cal-capa-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem 1rem; margin-top:.8rem; }
+.pagina-calendario .cal-iniciar-ingresso { display:inline-flex; align-items:center; min-height:44px; color:white; font-weight:730; text-underline-offset:.2em; }
+.pagina-calendario .cal-iniciar-ingresso:focus-visible { outline-color:white; }
 .pagina-calendario .cal-oficial {
   min-height:44px; display:inline-flex; align-items:center; padding:.48rem .88rem;
   background:white; color:var(--mp-link); border-radius:.85rem;

@@ -10,7 +10,7 @@ O que deveria aparecer:
 Link da fonte oficial:</textarea>
     <div class="or-acoes">
       <button class="or-acao or-copiar" type="button" data-copiar-correcao hidden>Copiar modelo</button>
-      <a href="https://www.instagram.com/meuprovao/">Falar com a equipe no Instagram ↗</a>
+      {% if canais_projeto.instagram %}<a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Falar com a equipe no Instagram ↗</a>{% else %}<a href="{{ url_for('index_page', _anchor='comunidade') }}">Conferir canais do projeto</a>{% endif %}
     </div>
     <p role="status" class="or-copia-status"></p>
     <p class="nota">Nada é enviado pelo site. Não inclua boletim, RG ou dados de acesso.</p>
@@ -22,11 +22,11 @@ Link da fonte oficial:</textarea>
     <section class="or-folha or-monitor" aria-labelledby="or-humano">
       <h3 id="or-humano">Ajuda para estudar</h3>
       <p>Leve o número da questão e diga até onde conseguiu resolver. A equipe e outros estudantes respondem no grupo, conforme a disponibilidade.</p>
-      {% if config.MONITORIA_WHATSAPP_URL %}
-      <a class="or-acao" href="{{ config.MONITORIA_WHATSAPP_URL }}" rel="noreferrer" data-grupo-monitoria data-origem-monitoria="estudar">Entrar no WhatsApp ↗</a>
-      {% else %}
-      <a class="or-acao" href="https://www.instagram.com/meuprovao/" rel="noreferrer">Falar com o projeto no Instagram ↗</a>
+      {% set canal = canais_projeto.estudo %}
+      {% if canal %}
+      <a class="or-acao" href="{{ canal.url }}" rel="noreferrer"{% if canal.id in ('whatsapp','discord') %} data-grupo-monitoria data-origem-monitoria="estudar"{% endif %}>{{ 'Entrar no WhatsApp' if canal.id == 'whatsapp' else canal.rotulo }}</a>
       {% endif %}
+      <p><a href="{{ url_for('index_page', _anchor='monitoria') }}">Como pedir ajuda e ver alternativas</a></p>
       <p><a href="{{ url_for('analises.estudar_material', material='provas') }}">Treinar com uma prova agora</a></p>
     </section>
     <section class="or-folha" aria-labelledby="or-oficial">
@@ -38,7 +38,7 @@ Link da fonte oficial:</textarea>
   </div>
   <section class="or-respostas" aria-labelledby="or-projeto">
     <h3 id="or-projeto" tabindex="-1">Falar com o projeto</h3>
-    <p><a href="https://www.instagram.com/meuprovao/">Fale com o Meu Provão no Instagram ↗</a></p>
+    <p>{% if canais_projeto.instagram %}<a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Fale com o Meu Provão no Instagram ↗</a>{% else %}<a href="{{ url_for('index_page', _anchor='comunidade') }}">Ver canais da comunidade</a>{% endif %}</p>
     <details><summary>Vi um erro no site</summary><p>Inclua a página, o que você encontrou e o link da fonte oficial. Se for uma oferta, o botão “Comunicar um erro” na ficha monta o modelo com o curso certo.</p></details>
     {% if relatos_disponiveis %}<details><summary>Quero compartilhar minha aprovação</summary><p>Seu relato ajuda a compor referências da comunidade. Ele não é publicado individualmente nem se torna nota de corte.</p><a href="{{ url_for('formulario_page') }}">Contribuir com um relato de aprovação</a></details>{% endif %}
   </section>
