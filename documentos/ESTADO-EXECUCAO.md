@@ -3,7 +3,7 @@
 ## Retomada de 02/12/2026
 
 - **Base da manhã:** `965d112` ([PR #29](https://github.com/DeveloperKauan/mp-dois/pull/29)).
-- **Última mudança de produto verificada:** `c58a9a8a13a5ad5159096ac0ab88c4277a2199c6` ([PR #37](https://github.com/DeveloperKauan/mp-dois/pull/37)). Destino: [produção](https://mp-dois.onrender.com/); conferida por conteúdo servido, não por metadados privados do Render.
+- **Última mudança de produto verificada:** `a7f8d7bacbef3404cfbdee7f9118352695ddefb8` ([PR #39](https://github.com/DeveloperKauan/mp-dois/pull/39)). Destino: [produção](https://mp-dois.onrender.com/); conferida por conteúdo servido, não por metadados privados do Render.
 - **Dados:** `p2-2026-12-01-3aedc2f71435e61d`. Catálogo SHA256 `63f29b61825c4557c5823b3a6fa2adeedd16a0f86636d99128605f27eb13b5fd`. São 924 de 925 ofertas com vagas por grupo vinculadas; não inferir as quatro vagas da oferta de Física Médica/USP sem confirmar o vínculo.
 - **Coleta:** real e homologação hospedada continuam pausadas a pedido de Kauan. O teste local usa um banco temporário com valores sintéticos, não acessa boletins nem comprova gravação hospedada.
 - **Release:** a aprovação temporária para integrar e publicar lotes testados termina em 02/12 às 10h de Brasília. Depois disso, por padrão, inspeção e candidato sem publicação até nova autorização. Não altera os limites para dados de alunos, custo, Drive e contato externo.
@@ -18,8 +18,16 @@
 | B18, [#34](https://github.com/DeveloperKauan/mp-dois/pull/34) | Teste e documentação: Estudar não baixa PDFs na abertura. Metodologia em [DESEMPENHO](../tests/DESEMPENHO.md). Não muda o site. |
 | B17, [#35](https://github.com/DeveloperKauan/mp-dois/pull/35) | Publicado: títulos de Estudar distinguem edição e finalidade; sete páginas canônicas mantidas, filtros fora do índice. |
 | Calendário e início, [#37](https://github.com/DeveloperKauan/mp-dois/pull/37) | Publicado: ação de recurso vai à Área do Estudante, testada até a tela pública de RA/CPF. Consulta de gabarito segue na fonte pública. |
+| Simulado, [#39](https://github.com/DeveloperKauan/mp-dois/pull/39) | Publicado: avisos dos recursos de 2025 apenas nos dois gabaritos afetados. Sem notas inferidas, alterações nos agregados ou republicação de PDFs nominais. |
 
-**Conferência de 02/12:** 173 testes, incluindo as duas retificações oficiais fora do Git. Em produção, oito páginas responderam 200, incluindo Planejar, Ingresso, a busca e a ficha de Medicina/Bauru, a prova da 2ª série e o calendário; a pausa da coleta e o texto de mais de 200 aprovados permanecem visíveis. O manifesto e o catálogo público coincidem byte a byte com os arquivos da revisão verificada. Não houve POST em produção. Os cinco percursos em 360 px, rede lenta e com/sem JavaScript passaram em laboratório (10 combinações, `python tests/cinco_percursos_rede.py`).
+**Conferência de 02/12:** 173 testes, incluindo as duas retificações oficiais fora do Git. Em produção, oito páginas responderam 200, incluindo Planejar, Ingresso, a busca e a ficha de Medicina/Bauru, a prova da 2ª série e o calendário; a pausa da coleta e o texto de mais de 200 aprovados permanecem visíveis. O manifesto público coincide com o Git, e os 16 arquivos públicos do lote coincidem com seus SHA256. Não houve POST em produção. Os cinco percursos em 360 px, rede lenta e com/sem JavaScript passaram em laboratório (10 combinações, `python tests/cinco_percursos_rede.py`).
+
+### Pendências e reversão
+
+- **Dados:** a oferta de Física Médica/USP fica sem contagem por grupo até confirmar o vínculo com o campus. O conteúdo de 2025 distingue itens contestados da publicação do gabarito curto; a relação com os denominadores da Seduc não altera o cálculo.
+- **Coleta:** sem criação de conta ou aprovação pendente agora. Só retomar a homologação hospedada e decidir a ativação real se Kauan pedir.
+- **Reversão do último lote:** o diff em relação ao primeiro pai, entre `66b4cf5` e `a7f8d7b` altera só o aviso do simulado, seu teste e a documentação. Para desfazer, reverter apenas o PR #39 em branch e retestar; a versão dos dados não muda. O ensaio local reproduziu a árvore de `66b4cf5`, com o pacote carregando e a página de provas respondendo 200. Não houve reversão em produção.
+
 
 ## Registro original de 01/12/2026 (histórico, não representa o release acima)
 
