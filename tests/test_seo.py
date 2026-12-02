@@ -44,6 +44,48 @@ class DescobertaTest(unittest.TestCase):
         self.assertIn('X-Robots-Tag',r.headers)
         self.assertNotIn('rel="canonical" href="https://mp-dois.onrender.com/analises?acertos=',r.text)
 
+    def test_estudo_paginas_publicas_distinguem_ano_e_finalidade(self):
+        rotas = {
+            "/estudar": "Estudar para o Provão Paulista",
+            "/estudar/provas": "Provas e gabaritos do Provão Paulista 2025",
+            "/estudar/redacao": "Oficina de redação para o Provão Paulista",
+            "/estudar/vestibulares": "Provão Paulista, Fuvest ou Enem: qual prova fazer?",
+            "/estudar/edital": "Edital e regras do Provão Paulista 2026",
+            "/estudar/leituras": "Como entender vagas e chamadas do Provão Paulista",
+            "/estudar/apoio": "Onde tirar dúvidas sobre o Provão Paulista",
+        }
+        titulos, descricoes = set(), set()
+        for rota, titulo in rotas.items():
+            with self.subTest(rota=rota):
+                r = self.c.get(rota)
+                self.assertEqual(r.status_code, 200)
+                self.assertNotIn("X-Robots-Tag", r.headers)
+                self.assertIn(f'rel="canonical" href="https://mp-dois.onrender.com{rota}"', r.text)
+                t = re.search(r"<title>([^<]+)</title>", r.text).group(1)
+                self.assertTrue(t.startswith(titulo), t)
+                titulos.add(t)
+                descricoes.add(re.search(r'<meta name="description" content="([^"]+)"', r.text).group(1))
+        self.assertEqual(len(titulos), len(rotas))
+        self.assertEqual(len(descricoes), len(rotas))
+
+    def test_estudo_indexa_paginas_limpas_nao_variantes(self):
+        for rota, query in (
+            ("/estudar", "disciplina=matematica"),
+            ("/estudar", "edicao=2025"),
+            ("/estudar", "mes=2026-11"),
+            ("/estudar/provas", "de=revisao&r_disciplina=matematica"),
+            ("/estudar/provas", "serie=2"),
+        ):
+            with self.subTest(rota=rota, query=query):
+                r = self.c.get(f"{rota}?{query}")
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual(r.headers["X-Robots-Tag"], "noindex")
+                self.assertIn(f'rel="canonical" href="https://mp-dois.onrender.com{rota}"', r.text)
+        r = self.c.post("/estudar/provas", data={"serie": "EM-1ª série", "dia1": "30", "dia2": "25"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.headers["X-Robots-Tag"], "noindex")
+        self.assertEqual(r.headers["Cache-Control"], "private, no-store")
+
     def test_chamadas_no_painel_de_cursos(self):
         r = self.c.get("/chamadas-anteriores?oferta=USP+55071%2F4&semestre=1")
         self.assertEqual(r.status_code, 301)

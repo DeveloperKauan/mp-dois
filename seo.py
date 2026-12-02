@@ -20,6 +20,9 @@ PARAMETROS_DE_USO = {"acertos", "pontos", "ano", "serie", "q", "oferta", "pagina
                     "instituicao_filtro", "campus_filtro", "turno_filtro", "grupo_filtro", "reserva_filtro",
                     "ingresso_filtro", "semestre_filtro", "grupo_vagas", "reserva_vagas", "item_lista"}
 
+FILTROS_DE_ESTUDO = {"disciplina", "edicao", "mes", "de",
+                     "r_disciplina", "r_serie", "r_edicao", "r_mes"}
+
 
 def origem_publica(url):
     u = urlsplit(url)
@@ -39,6 +42,8 @@ def configurar_seo(app, dominio, indexavel=True):
         ep = request.endpoint or ""
         return (not indexavel or
                 bool(PARAMETROS_DE_USO.intersection(request.args)) or
+                (ep in ("analises.jornada", "analises.estudar_material") and
+                 (request.method == "POST" or bool(FILTROS_DE_ESTUDO.intersection(request.args)))) or
                 (ep == "analises.cursos" and request.args.get("aba") == "chamadas") or
                 (ep == "analises.calculadora" and request.args.get("modo") not in (None, "oficial")))
 

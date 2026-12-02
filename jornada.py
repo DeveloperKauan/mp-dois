@@ -8,12 +8,20 @@ from analises import ANOS, ORIGENS_ACERTOS, analises, comparacao, distribuicao, 
 
 SERIES = tuple(f"EM-{n}ª série" for n in (1, 2, 3))
 MATERIAIS_ESTUDO = {
-    "provas": ("guias-de-estudo", "Provas e gabaritos", "Pratique com os cadernos oficiais de 2025 e consulte a distribuição da sua série.", "cartilhas.html", "estudo-provas.css"),
-    "redacao": ("redacao", "Oficina de redação", "Parta de uma proposta, escreva e revise seu rascunho.", "redacoes.html", "estudo-redacao.css"),
-    "vestibulares": ("vestibulares", "Qual prova fazer?", "Entenda as diferenças entre Provão, Fuvest e Enem antes da inscrição.", "vestibulares.html", "estudo-orientacao.css"),
-    "edital": ("edital", "Edital e regras", "Confira grupos, pesos e documentos da edição de 2026.", "visualizador_pdf.html", "estudo-orientacao.css"),
-    "leituras": ("leituras", "Escolhas e chamadas", "Entenda as vagas e o que fazer depois de escolher seus cursos.", "blog.html", "estudo-orientacao.css"),
-    "apoio": ("apoio", "Onde tirar dúvidas", "Saiba o que o projeto e os canais oficiais podem resolver.", "links.html", "estudo-orientacao.css"),
+    "provas": ("guias-de-estudo", "Provas e gabaritos", "Baixe os cadernos e gabaritos oficiais de 2025. Confira os dois dias de prova da sua série e use o simulado para contar seus acertos.", "cartilhas.html", "estudo-provas.css"),
+    "redacao": ("redacao", "Oficina de redação", "Treine com um tema de redação, revise seus argumentos com um checklist e reescreva os trechos que podem ficar mais claros.", "redacoes.html", "estudo-redacao.css"),
+    "vestibulares": ("vestibulares", "Qual prova fazer?", "Veja como Provão Paulista, Fuvest e Enem funcionam e descubra o que conferir antes de se inscrever.", "vestibulares.html", "estudo-orientacao.css"),
+    "edital": ("edital", "Edital e regras", "Consulte o edital e as retificações do Provão Paulista 2026. Confira grupos, pesos, exigências e documentos.", "visualizador_pdf.html", "estudo-orientacao.css"),
+    "leituras": ("leituras", "Escolhas e chamadas", "Entenda escolhas por vaga, diferenças por campus e o que as listas de convocação dizem sobre o seu curso.", "blog.html", "estudo-orientacao.css"),
+    "apoio": ("apoio", "Onde tirar dúvidas", "Saiba onde pedir ajuda para estudar e quando consultar a Área do Estudante para resultado, recurso ou matrícula.", "links.html", "estudo-orientacao.css"),
+}
+TITULOS_ESTUDO = {
+    "provas": "Provas e gabaritos do Provão Paulista 2025",
+    "redacao": "Oficina de redação para o Provão Paulista",
+    "vestibulares": "Provão Paulista, Fuvest ou Enem: qual prova fazer?",
+    "edital": "Edital e regras do Provão Paulista 2026",
+    "leituras": "Como entender vagas e chamadas do Provão Paulista",
+    "apoio": "Onde tirar dúvidas sobre o Provão Paulista",
 }
 SECOES_LEGADAS = {"estudos": "provas", **{s: s for s in MATERIAIS_ESTUDO if s != "provas"}}
 
@@ -170,7 +178,8 @@ def estudar_material(material):
         pesos, _, piso = regra_informativa_2026()
         dados.update(pesos_edital=pesos, piso_edital=piso["minimo"])
     return render_template("estudar_material.html", material=material,
-                           materiais=MATERIAIS_ESTUDO, item=MATERIAIS_ESTUDO[material], **dados), status
+                           materiais=MATERIAIS_ESTUDO, item=MATERIAIS_ESTUDO[material],
+                           titulo_estudo=TITULOS_ESTUDO[material], **dados), status
 
 
 ANOS_JORNADA = (*ANOS, "2026")
