@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from analises import GRUPOS_VAGAS, recorte_vagas, volta_catalogo_url
 from app import app
 from dados_planejamento import pacote_p2
-from ofertas import buscar_ofertas
+from ofertas import buscar_ofertas, identificador
 
 
 BAURU = "6a1ee0bdb1bc744f"
@@ -97,6 +97,16 @@ class CatalogoGruposTest(unittest.TestCase):
         self.assertIn("Página 1 de 93", self.c.get("/cursos-e-vagas?pagina=zero").text)
         self.assertFalse(set(re.findall(r'id="oferta-([0-9a-f]{16})"',r.text)) &
                          set(re.findall(r'id="oferta-([0-9a-f]{16})"',r2.text)))
+
+    def test_inovasaude_encontra_so_a_unidade_certa_sem_trocar_ids(self):
+        esperadas = {"9c22090c6a869f08", "6f311c6eef99593f"}
+        for busca in ("InovaSaúde", "Inova Saúde", "Fatec InovaSaúde Barueri"):
+            with self.subTest(busca=busca):
+                self.assertEqual({identificador(o) for o in buscar_ofertas(busca)}, esperadas)
+        self.assertGreater(len(buscar_ofertas("Fatec Barueri")), len(esperadas))
+        r = self.c.get("/cursos-e-vagas", query_string={"q": "InovaSaúde", "grupo_vagas": "B"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(set(re.findall(r'id="oferta-([0-9a-f]{16})"', r.text)), esperadas)
 
     def test_destino_de_volta_existe_quando_o_filtro_muda(self):
         for busca, ancora in (("medicina bauru", "oferta-"+BAURU), ("outro-inexistente", "resultado-ofertas")):

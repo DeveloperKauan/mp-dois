@@ -80,6 +80,12 @@ def percurso(browser, base, largura, js, pasta=None):
     expect(grupo).to_have_value("")
     expect(termo).to_have_value("")
     expect(page.get_by_text("Página 1 de 93",exact=True)).to_be_visible()
+    termo.fill("InovaSaúde")
+    grupo.select_option("B")
+    page.get_by_role("button",name="Buscar cursos").click()
+    expect(page.locator("#resultado-ofertas .nome-oferta")).to_have_count(2)
+    expect(page.locator("#oferta-9c22090c6a869f08 .catalogo-vagas dd")).to_have_text("2 vagas")
+    expect(page.locator("#oferta-6f311c6eef99593f .catalogo-vagas dd")).to_have_text("2 vagas")
     if largura == 1280 and js:
         page.evaluate("document.documentElement.style.zoom=2")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
