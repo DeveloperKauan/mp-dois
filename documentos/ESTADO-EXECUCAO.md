@@ -1,5 +1,29 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 02/12/2026: lote b11.1 (candidato, sem publicação)
+
+Base: `5a2e10af02e0482a63c94e769aabc77a0b1da965`. Destino: branch
+`faq-usp-2027`, sem integração ou deploy autorizados. Lote de dados
+inalterado: `p2-2026-12-01-548528f19d8b7d3e`.
+
+A Nota Final de 2027/1 leva à pergunta sobre pré-matrícula em mais de
+uma seleção da USP, no calendário. A resposta separa a perda da vaga
+anterior no envio de nova pré-matrícula de curso e período diferentes
+da prioridade em chamadas coincidentes para o mesmo curso e período.
+Fonte: [Resolução CoG 9008/2026, arts. 18 a 20](https://leginf.usp.br/resolucoes/resolucao-cog-no-9008-de-30-de-julho-de-2026/).
+Não altera datas, dados ou regras gerais do Provão.
+
+Validação local: Nota Final → pergunta focada no calendário → abertura
+por teclado, em Chromium a 320, 390 e 1280 px, com e sem JavaScript.
+O atalho não aparece em 2027/2 nem em 2026. Passaram 174 testes
+(incluindo os dois PDFs oficiais), os roteiros de calendário e opções
+e os 941 endereços canônicos (zero falhas). Não foi feita pré-matrícula
+real nem alterada a produção. Reversão: desfazer o commit do candidato
+sem alterar o pacote de dados. Pendência externa: conferir as instruções
+específicas de matrícula da USP pelo Provão para 2027/1 quando publicadas.
+Próximo: revisar o PR antes de integrar; o teste hospedado da coleta
+continua adiado.
+
 ## Complemento de 02/12/2026: lote b04.3
 
 O código deste lote prepara `p2-2026-12-01-548528f19d8b7d3e`, com
