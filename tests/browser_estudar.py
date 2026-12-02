@@ -54,6 +54,14 @@ def verificar(browser, base, largura, js):
         "href", "https://www.vunesp.com.br/SEED2503"
     )
     checklist.locator("summary").click()
+    aviso2 = p.locator(".prova-2 .simulado-dia").nth(1).get_by_text("questões 5 e 34", exact=False)
+    aviso3 = p.locator(".prova-3 .simulado-dia").first.get_by_text("questões 42 e 47", exact=False)
+    expect(aviso2).to_be_visible()
+    expect(aviso3).to_be_hidden()
+    expect(p.locator(".prova-1 .simulado-dia").get_by_text("Recursos de 2025:", exact=False)).to_have_count(0)
+    p.locator("label[for=prova-serie-3]").click()
+    expect(aviso3).to_be_visible()
+    expect(aviso2).to_be_hidden()
     for serie in (2, 3):
         p.locator(f"label[for=prova-serie-{serie}]").click()
         expect(p.get_by_role("spinbutton")).to_have_count(2)
