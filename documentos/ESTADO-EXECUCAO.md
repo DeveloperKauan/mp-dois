@@ -1,5 +1,18 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 02/12/2026: lote b04.3
+
+O código deste lote prepara `p2-2026-12-01-548528f19d8b7d3e`, com
+**925 de 925 ofertas** e **10.675 de 10.675 vagas iniciais por grupo**.
+A única inclusão é Física Médica/USP IF/FM em São Paulo, `66001/4`;
+as 924 alocações e todos os demais arquivos de dados permanecem iguais.
+Detalhes, fontes e reprodução: [VAGAS-GRUPO](../pesquisa/VAGAS-GRUPO.md#revisão-b043-física-médica-usp-iffm).
+
+Base de reversão: `bc6b292d5ea02fc4feade7d555af8d03380aa539` (b04.2).
+Validação local: 173 testes, reconciliação do PDF e busca/ficha em cinco
+configurações de navegador. Validar o hash do catálogo e os grupos da
+ficha pública após a publicação; o registro abaixo descreve o lote anterior.
+
 ## Retomada de 02/12/2026
 
 - **Base da manhã:** `965d112` ([PR #29](https://github.com/DeveloperKauan/mp-dois/pull/29)).

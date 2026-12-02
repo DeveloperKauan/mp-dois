@@ -31,7 +31,8 @@ class CatalogoGruposTest(unittest.TestCase):
         self.pacote = pacote_p2()
         self.amostra = [exemplo(BAURU, "USP", (3, 1, 1), (2, 1, 1)),
                         exemplo(ENFERMAGEM, "UNESP", (1, 0, 1), (1, 0, 0)),
-                        exemplo(AMERICANA, "FATEC", (10, 2, 3), (0, 0, 0))]
+                        exemplo(AMERICANA, "FATEC", (10, 2, 3), (0, 0, 0)),
+                        exemplo(FISICA_MEDICA, "USP", (1, 0, 1), (1, 0, 1))]
         docs = dict(self.pacote)
         docs["catalogo.json"] = dict(self.pacote["catalogo.json"], vagas_por_grupo_verificadas=self.amostra)
         mocked = patch("dados_planejamento.pacote_p2", return_value=docs)
@@ -46,11 +47,11 @@ class CatalogoGruposTest(unittest.TestCase):
                      dict(boa, por_reserva={"EP": {"B": False}})]:
             self.assertEqual(recorte_vagas(ruim, "B", "EP"), {"conhecido": False})
 
-    def test_duas_reservas_zero_edital_e_ausencia(self):
+    def test_duas_reservas_e_zero_do_edital(self):
         for q, codigo, valores, termos in [
             ("medicina bauru", BAURU, ["1", "1"], ["EP", "PPI"]),
             ("enfermagem botucatu", ENFERMAGEM, ["0", "0"], ["EP", "PPI"]),
-            ("fisica medica sao paulo", FISICA_MEDICA, [], ["Divisão por grupo ainda não confirmada."]),
+            ("fisica medica sao paulo", FISICA_MEDICA, ["0", "0"], ["EP", "PPI"]),
         ]:
             with self.subTest(codigo=codigo):
                 r = self.c.get("/cursos-e-vagas", query_string={"q": q, "grupo_vagas":"B"})

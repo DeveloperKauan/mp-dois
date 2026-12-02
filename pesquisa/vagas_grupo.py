@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-VERSAO = "b04.2"
+VERSAO = "b04.3"
 PDF_SHA = "639a62596c5b91f952f0360688e0b9ab9f5c019cc26c14c4645ed06d6c4f3b66"
 CAT_SHA = "4d1e5584f9986b8ba403e3fbc82fd163afe440c21c0faa17c06d667bcf245adb"
 FONTE_PDF = ("https://stcdndev.blob.core.windows.net/lib/SEED2602/"
@@ -102,6 +102,13 @@ def compativel(r, chave):
             alvo = {"fm": "usp quadrilatero da saude", "fsp": "usp quadrilatero da saude",
                     "ee": "usp quadrilatero da saude", "fd": "usp largo sao francisco"}.get(u)
             return cidade == "sao paulo" and alvo is not None and campus == alvo
+        # Curso interunidades IF/FM, com aulas nos dois endereços (Júpiter/FMUSP).
+        # Compatibilidade documentada só para esta oferta e este código.
+        if (r["codigo"], mun, u, curso, turno) == (
+            "66001/4", "sao paulo/butanta/quadrilater o saude", "if/fm",
+            "fisica medica(bacharelado)", "noturno"
+        ):
+            return (cidade, campus) == ("sao paulo", "usp butanta")
         if mun == "sao paulo/butanta/quadrilater o saude" and u == "fm":
             return (cidade, campus) == ("sao paulo", "usp quadrilatero da saude")
         locais = {

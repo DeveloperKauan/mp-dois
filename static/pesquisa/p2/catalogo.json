@@ -43,24 +43,24 @@
         "vagas_oficiais": 326
       },
       "USP": {
-        "ofertas_ambiguas": 1,
+        "ofertas_ambiguas": 0,
         "ofertas_ausentes": 0,
-        "ofertas_com_vinculo": 172,
+        "ofertas_com_vinculo": 173,
         "ofertas_oficiais": 173,
-        "vagas_com_vinculo": 1496,
+        "vagas_com_vinculo": 1500,
         "vagas_oficiais": 1500
       }
     },
-    "ofertas_com_vinculo": 924,
+    "ofertas_com_vinculo": 925,
     "ofertas_oficiais": 925,
-    "ofertas_sem_vinculo": 1,
+    "ofertas_sem_vinculo": 0,
     "procura_por_grupo_ou_reserva": null,
     "sem_vinculo_nao_equivale_a_zero": true,
     "semestre": 1,
     "unidade": "vagas_iniciais",
-    "vagas_com_vinculo": 10671,
+    "vagas_com_vinculo": 10675,
     "vagas_oficiais": 10675,
-    "vagas_sem_vinculo": 4
+    "vagas_sem_vinculo": 0
   },
   "identidade": {
     "alias_publico": "hash_dos_campos_local_campus_curso_turno",
@@ -989,6 +989,7 @@
     {"ano_ingresso": 2027, "cobertura": "vagas_iniciais", "codigo_oficial": "90011/104", "edicao_prova": 2026, "fonte_id": "retificacao_edital_2026", "instituicao_id": "USP", "oferta_id": "f07e1d9ba90ed25c", "por_reserva": {"EP": {"A": 1, "B": 1, "C": 1}, "PPI": {"A": 2, "B": 1, "C": 1}}, "referencia_documental": "Anexo VIII, p. 3 do PDF", "semestre": 1, "total": 7},
     {"ano_ingresso": 2027, "cobertura": "vagas_iniciais", "codigo_oficial": "2760933", "edicao_prova": 2026, "fonte_id": "retificacao_edital_2026", "instituicao_id": "FATEC", "oferta_id": "f0ab523211ba8e64", "por_reserva": {"EP": {"A": 10, "B": 2, "C": 3}, "PPI": {"A": 0, "B": 0, "C": 0}}, "referencia_documental": "Anexo XII, p. 99 do PDF", "semestre": 1, "total": 15},
     {"ano_ingresso": 2027, "cobertura": "vagas_iniciais", "codigo_oficial": "1190643", "edicao_prova": 2026, "fonte_id": "retificacao_edital_2026", "instituicao_id": "FATEC", "oferta_id": "f1326cc8b436499b", "por_reserva": {"EP": {"A": 10, "B": 2, "C": 3}, "PPI": {"A": 0, "B": 0, "C": 0}}, "referencia_documental": "Anexo XII, p. 101 do PDF", "semestre": 1, "total": 15},
+    {"ano_ingresso": 2027, "cobertura": "vagas_iniciais", "codigo_oficial": "66001/4", "edicao_prova": 2026, "fonte_id": "retificacao_edital_2026", "instituicao_id": "USP", "oferta_id": "f145917b66498242", "por_reserva": {"EP": {"A": 1, "B": 0, "C": 1}, "PPI": {"A": 1, "B": 0, "C": 1}}, "referencia_documental": "Anexo VIII, p. 5 do PDF", "semestre": 1, "total": 4},
     {"ano_ingresso": 2027, "cobertura": "vagas_iniciais", "codigo_oficial": "87", "edicao_prova": 2026, "fonte_id": "retificacao_edital_2026", "instituicao_id": "UNESP", "oferta_id": "f16063051533e607", "por_reserva": {"EP": {"A": 1, "B": 1, "C": 1}, "PPI": {"A": 1, "B": 0, "C": 0}}, "referencia_documental": "Anexo IX, p. 10 do PDF", "semestre": 1, "total": 4},
     {"ano_ingresso": 2027, "cobertura": "vagas_iniciais", "codigo_oficial": "43021/104", "edicao_prova": 2026, "fonte_id": "retificacao_edital_2026", "instituicao_id": "USP", "oferta_id": "f19c9994e3c2ee92", "por_reserva": {"EP": {"A": 2, "B": 1, "C": 1}, "PPI": {"A": 4, "B": 1, "C": 1}}, "referencia_documental": "Anexo VIII, p. 4 do PDF", "semestre": 1, "total": 10},
     {"ano_ingresso": 2027, "cobertura": "vagas_iniciais", "codigo_oficial": "86501/100", "edicao_prova": 2026, "fonte_id": "retificacao_edital_2026", "instituicao_id": "USP", "oferta_id": "f1a2f315f5fe5209", "por_reserva": {"EP": {"A": 1, "B": 1, "C": 1}, "PPI": {"A": 3, "B": 1, "C": 1}}, "referencia_documental": "Anexo VIII, p. 6 do PDF", "semestre": 1, "total": 8},
