@@ -145,7 +145,7 @@ class CalendarioTest(unittest.TestCase):
                 self.assertIn(f'/provao-2026#{ancora}"', card)
                 if dia <= 7:
                     self.assert_orientacao_recurso(card)
-                    self.assertIn('href="https://www.vunesp.com.br/SEED2602"', card)
+                    self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/aluno"', card)
                 else:
                     self.assertNotIn("Área do Estudante → Recurso", card)
                     self.assertNotIn("24 horas", card)
