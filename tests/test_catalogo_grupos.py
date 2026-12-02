@@ -31,7 +31,8 @@ class CatalogoGruposTest(unittest.TestCase):
         self.pacote = pacote_p2()
         self.amostra = [exemplo(BAURU, "USP", (3, 1, 1), (2, 1, 1)),
                         exemplo(ENFERMAGEM, "UNESP", (1, 0, 1), (1, 0, 0)),
-                        exemplo(AMERICANA, "FATEC", (10, 2, 3), (0, 0, 0))]
+                        exemplo(AMERICANA, "FATEC", (10, 2, 3), (0, 0, 0)),
+                        exemplo(FISICA_MEDICA, "USP", (1, 0, 1), (1, 0, 1))]
         docs = dict(self.pacote)
         docs["catalogo.json"] = dict(self.pacote["catalogo.json"], vagas_por_grupo_verificadas=self.amostra)
         mocked = patch("dados_planejamento.pacote_p2", return_value=docs)
