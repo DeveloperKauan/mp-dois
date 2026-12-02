@@ -69,6 +69,19 @@ def testar(browser, base, largura, js):
     expect(nota).to_be_hidden()
     expect(nota).to_have_value("")
     expect(page.locator(".ingresso-nota-confirmada")).to_have_count(0)
+    page.get_by_role("link", name="Pré-matrícula na USP por mais de uma seleção").click()
+    assert urlsplit(page.url).path == "/provao-2026"
+    assert urlsplit(page.url).fragment == "pre-matricula-usp-2027"
+    faq = page.locator("#pre-matricula-usp-2027")
+    expect(faq).to_be_focused()
+    expect(faq).to_be_in_viewport()
+    fonte = page.get_by_role("link", name="Ler a regra oficial da USP")
+    expect(fonte).to_be_hidden()
+    page.keyboard.press("Enter")
+    expect(page.get_by_text("a vaga anterior é perdida no envio, sem volta")).to_be_visible()
+    expect(page.get_by_text("Se a chamada do Provão for da lista de espera", exact=False)).to_be_visible()
+    expect(fonte).to_have_attribute("href", "https://leginf.usp.br/resolucoes/resolucao-cog-no-9008-de-30-de-julho-de-2026/")
+
     page.goto(base + "/provao-2026")
     page.locator(".cal-documentos summary").click()
     expect(page.locator(".cal-documentos")).to_contain_text("encerrou em 27 de novembro de 2026")

@@ -33,6 +33,15 @@ class IngressoAgoraTest(unittest.TestCase):
             self.assertIn("Março de 2027", r2.text)
             self.assertNotIn("2ª chamada prevista", r2.text)
 
+    def test_faq_usp_restrito_ao_primeiro_semestre_de_2027(self):
+        destino = 'href="/provao-2026#pre-matricula-usp-2027"'
+        self.assertIn(destino, self.cliente.get("/nota-final").text)
+        for ingresso, semestre in ((2027, 2), (2026, 1), (2026, 2)):
+            with self.subTest(ingresso=ingresso, semestre=semestre):
+                resposta = self.cliente.post("/nota-final", data={"ingresso": ingresso, "semestre": semestre})
+                self.assertEqual(resposta.status_code, 200)
+                self.assertNotIn(destino, resposta.text)
+
     def test_depois_do_boletim_proxima_chamada_sem_inventar_data_no_semestre_2(self):
         with patch("planejamento.datetime") as relogio:
             relogio.now.return_value = datetime(2027, 1, 9, tzinfo=ZoneInfo("America/Sao_Paulo"))
