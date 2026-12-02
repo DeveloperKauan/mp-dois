@@ -115,9 +115,10 @@
                                 </details>
                             {% elif evento.ancora == "gabarito" %}
                                 {% if evento.divulgacao %}
-                                <p><time class="cal-hora" datetime="{{ evento.divulgacao.isoformat() }}">{{ evento.inicio.day }}/{{ evento.inicio.month }} às {{ evento.horario_divulgacao }}</time> · horário de Brasília</p>
+                                <p>{{ 'Publicado em' if evento.publicado else 'A partir de' }} <time class="cal-hora" datetime="{{ evento.divulgacao.isoformat() }}">{{ evento.inicio.day }}/{{ evento.inicio.month }} às {{ evento.horario_divulgacao }}</time> · horário de Brasília</p>
                                 {% else %}<p>{{ evento.texto }}</p>{% endif %}
                                 <a class="cal-acao" href="{{ evento.url }}">Conferir o gabarito na Vunesp</a>
+                                <a class="cal-texto-acao" href="{{ url_for('analises.estudar_material', material='provas', _anchor='provas') }}">Treinar com provas de 2025</a>
                                 {% if evento.horas_recurso %}<a class="cal-texto-acao" href="#recurso-gabarito">Quero contestar uma questão</a>{% endif %}
                             {% elif evento.ancora in ('resultado-vunesp', 'listas-vunesp', 'segunda-chamada', 'terceira-chamada') %}
                                 <a class="cal-acao" href="{{ area if evento.ancora == 'resultado-vunesp' else portal }}">{{ 'Consultar meu boletim' if evento.ancora == 'resultado-vunesp' else 'Conferir a convocação na Vunesp' }}</a>

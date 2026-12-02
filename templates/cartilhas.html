@@ -10,6 +10,13 @@
           <path fill="#fff" d="m48 51 4-11L72 12l6 4-20 28z"/><path d="m52 40 6 4m-4-3 21-27"/><path fill="currentColor" d="m48 51 4-3-2-2z"/>
         </svg>
     </header>
+    {% if gabarito_atual %}
+    <p class="nota" id="gabarito-2026"><strong>Fez a prova de 2026?</strong>
+        {% if gabarito_atual.divulgacao %}{{ 'Publicação confirmada em' if gabarito_atual.publicado else 'Previsão: a partir de' }}
+        <time datetime="{{ gabarito_atual.divulgacao.isoformat() }}">{{ gabarito_atual.inicio.day }}/{{ gabarito_atual.inicio.month }} às {{ gabarito_atual.horario_divulgacao }}</time>, horário de Brasília.{% endif %}
+        <a href="{{ url_for('analises.edicao_atual', _anchor='gabarito') }}">Ver gabarito de 2026 e prazo de recurso</a>
+    </p>
+    {% endif %}
     {# Tamanhos arredondados (MB/kB decimais), verificados por HEAD nos PDFs oficiais de 2025. #}
     {% set tamanhos = {1: [("2,6 MB", "245 kB"), ("2,3 MB", "244 kB")], 2: [("2,7 MB", "245 kB"), ("2,3 MB", "244 kB")], 3: [("3,1 MB", "245 kB"), ("2,6 MB", "244 kB")]} %}
     <fieldset class="provas-mesa">
