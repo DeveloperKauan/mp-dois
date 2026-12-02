@@ -21,12 +21,15 @@ Link da fonte oficial:</textarea>
   <div class="or-atendimento">
     <section class="or-folha or-monitor" aria-labelledby="or-humano">
       <h3 id="or-humano">Ajuda para estudar</h3>
-      <p>Leve o número da questão e diga até onde conseguiu resolver. A equipe e outros estudantes respondem no grupo, conforme a disponibilidade.</p>
+      <p>Diga sua série, indique a questão e conte onde travou. A equipe e outros estudantes respondem conforme a disponibilidade.</p>
       {% set canal = canais_projeto.estudo %}
       {% if canal %}
-      <a class="or-acao" href="{{ canal.url }}" rel="noreferrer"{% if canal.id in ('whatsapp','discord') %} data-grupo-monitoria data-origem-monitoria="estudar"{% endif %}>{{ 'Entrar no WhatsApp' if canal.id == 'whatsapp' else canal.rotulo }}</a>
+      <a class="or-acao" href="{{ canal.url }}" rel="noreferrer"{% if canal.id in ('whatsapp','discord') %} data-grupo-monitoria data-origem-monitoria="estudar"{% endif %}>{{ 'Entrar no grupo do WhatsApp' if canal.id == 'whatsapp' else canal.rotulo }}</a>
       {% endif %}
-      <p><a href="{{ url_for('index_page', _anchor='monitoria') }}">Como pedir ajuda e ver alternativas</a></p>
+      {% if canal and canal.id == 'whatsapp' and canais_projeto.discord %}
+      <p><a href="{{ canais_projeto.discord.url }}" rel="noreferrer" data-grupo-monitoria data-origem-monitoria="estudar">Entrar pelo Discord</a></p>
+      {% endif %}
+      <p class="nota">O formulário individual não está disponível sem login. Não envie boletim, documentos ou senhas no grupo.</p>
       <p><a href="{{ url_for('analises.estudar_material', material='provas') }}">Treinar com uma prova agora</a></p>
     </section>
     <section class="or-folha" aria-labelledby="or-oficial">

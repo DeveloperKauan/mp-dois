@@ -121,7 +121,9 @@ def conferir(browser, base, largura, js):
     expect(pagina.get_by_label("Copie este modelo e complete antes de enviar")).to_have_value(
         f"Oferta: https://mp-dois.onrender.com{ficha}\nO que apareceu no site:\nO que deveria aparecer:\nLink da fonte oficial:"
     )
-    expect(pagina.get_by_role("link", name="Entrar no WhatsApp")).to_have_attribute("href", re.compile(r"^https://chat\.whatsapp\.com/"))
+    expect(pagina.get_by_role("link", name="Entrar no grupo do WhatsApp")).to_have_attribute("href", re.compile(r"^https://chat\.whatsapp\.com/"))
+    expect(pagina.get_by_role("link", name="Entrar pelo Discord")).to_have_attribute("href", "https://discord.gg/NFmkM5kNPX")
+    expect(pagina.locator("#or-humano + p")).to_contain_text("onde travou")
     expect(pagina.get_by_role("link", name="Abrir Área do Estudante")).to_have_attribute("href", "https://provaopaulistaseriado.vunesp.com.br/aluno")
 
     abrir("/nota-final")
