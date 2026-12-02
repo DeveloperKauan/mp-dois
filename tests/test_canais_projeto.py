@@ -25,6 +25,19 @@ class CanaisProjetoTest(unittest.TestCase):
         self.assertIn('Área do Estudante da Vunesp',texto)
         self.assertIn('/formulario',texto)
 
+    def test_apoio_oferece_alternativa_direta_sem_duplicar_quando_whatsapp_cai(self):
+        def ajuda():
+            return self.c.get("/estudar/apoio").text.split('aria-labelledby="or-humano"', 1)[1].split("</section>", 1)[0]
+        html = ajuda()
+        self.assertIn("Entrar no grupo do WhatsApp", html)
+        self.assertIn("Entrar pelo Discord", html)
+        self.assertIn("Não envie boletim, documentos ou senhas", html)
+        self.assertNotIn("forms.gle", html)
+        with patch.dict(app.config, MONITORIA_WHATSAPP_URL=""):
+            html = ajuda()
+        self.assertNotIn("Entrar pelo Discord", html)
+        self.assertEqual(html.count(CADASTRO_EDITORIAL["discord"].destino_publico), 1)
+
     def test_convite_invalido_tem_fallback_real_sem_alegar_whatsapp(self):
         for valor in ("", "http://exemplo.test/convite", "https://exemplo.test/outro"):
             with patch.dict(app.config, MONITORIA_WHATSAPP_URL=valor):
