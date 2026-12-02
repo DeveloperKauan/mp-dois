@@ -19,6 +19,19 @@ def curso_completo(o):
 def identificador(o):
     return sha256("\n".join(identidade(o)).encode()).hexdigest()[:16]
 
+# Nomes oficiais que não aparecem no retrato bruto. IDs ficam estáveis
+# e a outra unidade de Barueri não herda o alias. Ver pesquisa/VAGAS-GRUPO.md.
+_ALIASES_DE_BUSCA = {
+    ("FATEC · Barueri", "Fatec Barueri", "Ciência de Dados e Inteligência em Saúde", "Noite"): "inovasaude inova saude",
+    ("FATEC · Barueri", "Fatec Barueri", "Gestão Estratégica de Saúde e Hospitais", "Noite"): "inovasaude inova saude",
+}
+
+
+def texto_busca_oferta(o):
+    campos = identidade(o)
+    return chave(" ".join((*campos, _ALIASES_DE_BUSCA.get(campos, ""))))
+
+
 @lru_cache(maxsize=1)
 def catalogo():
     return {identificador(o): o for o in ler("ofertas.json")["ofertas"]}

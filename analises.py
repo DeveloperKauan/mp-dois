@@ -151,6 +151,8 @@ def numero_br(valor, casas=0):
 
 @lru_cache(maxsize=3)
 def indice_ofertas(ordem):
+    from ofertas import texto_busca_oferta
+
     def razao(o):
         return (o["opcoes"][0] if ordem == "primeira" else sum(o["opcoes"])) / o["vagas"] if o["vagas"] else -1
     ofertas = ler("ofertas.json")["ofertas"]
@@ -158,8 +160,7 @@ def indice_ofertas(ordem):
         ordenadas = sorted(ofertas, key=lambda o: tuple(chave(o[c]) for c in ("curso", "local", "campus", "turno")))
     else:
         ordenadas = sorted(ofertas, key=razao, reverse=True)
-    return tuple((chave(" ".join(o[c] for c in ("curso", "turno", "local", "campus"))), o)
-                 for o in ordenadas)
+    return tuple((texto_busca_oferta(o), o) for o in ordenadas)
 
 
 def ranking(ofertas):
