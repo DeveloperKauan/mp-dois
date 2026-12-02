@@ -44,6 +44,16 @@ def verificar(browser, base, largura, js):
     p.get_by_role("link", name="Ver os dois dias e os gabaritos").click()
     assert urlsplit(p.url).query == "serie=2"
     expect(p.get_by_role("link", name="Abrir caderno (PDF): 2ª série, 1º dia")).to_be_visible()
+    checklist = p.locator(".provas-check")
+    checklist.locator("summary").click()
+    for serie, pagina in ((1, 35), (2, 39), (3, 44)):
+        link = checklist.get_by_role("link", name=f"Conteúdo programático de 2026: {serie}ª série (PDF)")
+        expect(link).to_be_visible()
+        assert urlsplit(link.get_attribute("href")).fragment == f"page={pagina}"
+    expect(p.get_by_role("link", name="Página oficial da edição de 2025 na Vunesp")).to_have_attribute(
+        "href", "https://www.vunesp.com.br/SEED2503"
+    )
+    checklist.locator("summary").click()
     for serie in (2, 3):
         p.locator(f"label[for=prova-serie-{serie}]").click()
         expect(p.get_by_role("spinbutton")).to_have_count(2)
