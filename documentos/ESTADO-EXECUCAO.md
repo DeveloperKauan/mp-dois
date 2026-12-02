@@ -1,5 +1,14 @@
 # Meu Provão · Estado da execução
 
+## Retomada de 02/12/2026
+
+- O [PR #29](https://github.com/DeveloperKauan/mp-dois/pull/29) publicou a árvore do candidato em `965d112`. A produção foi verificada por respostas e hashes públicos, não por metadado do Render.
+- Branch `ampliar-vagas-por-grupo` (base `965d112`): B04 b04.2 candidato, `p2-2026-12-01-3aedc2f71435e61d`. 924 de 925 ofertas vinculadas (20 novas, 264 vagas). A nota de pesquisa registra a evidência por instituição e a única ausência remanescente.
+- A pedido de Kauan, a próxima rodada de homologação da coleta foi adiada. Coleta real permanece desativada; esta branch não inclui o adaptador candidato de homologação.
+- Próxima ação de release: conferir a prévia/candidato e só depois publicar esse novo lote com autorização específica.
+
+## Registro original de 01/12/2026
+
 - **Início:** 01/12/2026, horário de Brasília. Plano de Kauan aprovado para implementação em branch.
 - **Base fixada:** `DeveloperKauan/mp-dois`, `main` em `b1719787e278dfd1d9c610d67b8a4955d9538d15` (#28, só testes). `Meu-Provao` não é o serviço atual: HEAD `6bef28e23eacbe22895b06986c43cffc8e3bc552`, só README. #27 é a última alteração de produto nessa base.
 - **Branch/estado atual:** `execucao-plano-mestre`; o SHA corrente deste registro é o commit que o contém (`git rev-parse HEAD`). Travar o hash candidato na entrega para revisão.
@@ -7,6 +16,7 @@
 - **Destino:** teste local/candidato. Produção `mp-dois.onrender.com` apenas leitura; não confundir equivalência de respostas com SHA atestado pelo Render.
 - **Aprovação em vigor:** mudanças reversíveis em branch; frontend com Astra e aviso antes do protótipo/complexidade. Não inclui deploy, merge em `main`, escrita de dados reais, migração em produção, contato externo ou mudanças em Drive/permissões.
 - **Próxima ação:** aguardar autorização para abrir a prévia sem indexação, sem alterar a produção; validar serviço da coleta separadamente antes de ativá-la.
+
 
 ## Acompanhamento
 

@@ -65,8 +65,8 @@ class ContratoVagas(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("MP_VAGAS_PDF"),"informe MP_VAGAS_PDF para a reconciliação com o documento")
     def test_reconciliacao_documental(self):
         d = vg.gerar(Path(os.environ["MP_VAGAS_PDF"]),CAT)
-        self.assertEqual(d["cobertura"],{"USP":{"exato":161,"ambiguo":12},"UNESP":{"exato":166},
-                         "UNICAMP":{"exato":58},"FATEC":{"exato":519,"ambiguo":9}})
+        self.assertEqual(d["cobertura"],{"USP":{"exato":172,"ambiguo":1},"UNESP":{"exato":166},
+                         "UNICAMP":{"exato":58},"FATEC":{"exato":528}})
         index = {(r["instituicao"],r["codigo"]):r for r in d["oficiais"]}
         for i,c,p,ep,ppi in [
             ("6a1ee0bdb1bc744f","24010/0",6,[3,1,1],[2,1,1]),
@@ -79,6 +79,17 @@ class ContratoVagas(unittest.TestCase):
                 self.assertEqual(v["codigo"],c)
                 r = index[v["instituicao"],v["codigo"]]
                 self.assertEqual((r["pagina_pdf"],list(r["por_reserva"]["EP"].values()),list(r["por_reserva"]["PPI"].values())),(p,ep,ppi))
-        for i in ("3eb196eb3ca0aec9","76aadaf3e5343375","3422555912dd8c4d","9c22090c6a869f08"):
-            self.assertIsNone(d["vinculos"][i]["codigo"])
+        for i, c in {
+            "3eb196eb3ca0aec9": "5052/0", "76aadaf3e5343375": "11070/4",
+            "3422555912dd8c4d": "1631693", "9c22090c6a869f08": "3191733",
+            "6f311c6eef99593f": "3191823", "54f8274501b82d1e": "2014/104",
+            "6b5cff63265a3c56": "2014/102",
+        }.items():
+            self.assertEqual(d["vinculos"][i]["codigo"], c)
+        self.assertIsNone(d["vinculos"]["f145917b66498242"]["codigo"])
+        barueri = index["FATEC", "3191733"]
+        catalogo = json.loads(CAT.read_bytes())["ofertas"]
+        original = next(r for r in catalogo if vg.id_publico(r) == "9c22090c6a869f08")
+        outro_campus = {**original, "campus": "Fatec Barueri - Padre Danilo José de Oliveira Ohl"}
+        self.assertIsNone(vg.vincular([outro_campus], [barueri])[vg.id_publico(outro_campus)]["codigo"])
         self.assertNotIn("UNIVESP",{r["instituicao"] for r in d["oficiais"]})

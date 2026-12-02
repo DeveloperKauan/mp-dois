@@ -11,7 +11,7 @@ if __package__:
 else:
     from vagas_grupo import CAT_SHA, FONTE_PDF, IES, PDF_SHA, VERSAO, conferir, id_publico, vincular
 
-PONTE_SHA = "6e5e0eb991873c616405d672bb8cbea7d36d8eb65c0c113bc1a2d75330bb2205"
+PONTE_SHA = "a5606bab9f55f241d1165d06d42ecb1fdaa193c99a1e7a6ef8470483adb13171"
 ANEXOS = {"USP": "VIII", "UNESP": "IX", "UNICAMP": "X", "FATEC": "XII"}
 FONTE_ID = "retificacao_edital_2026"
 LISTA = "vagas_por_grupo_verificadas"
@@ -72,7 +72,7 @@ def aplicar(cat, escolha, ponte):
     legados = {row["oferta_id"]: {k:v for k,v in row.items() if k != "cobertura"} for row in cat[LISTA]}
     novos = {row["oferta_id"]: {k:v for k,v in row.items() if k != "cobertura"} for row in alocacoes}
     conferir("6a1ee0bdb1bc744f" in legados and legados.items() <= novos.items(), "Alocação legada mudou.")
-    conferir(COBERTURA not in cat and len(alocacoes) == 904 and sum(vagas_por_ies.values()) == 10407,
+    conferir(COBERTURA not in cat and len(alocacoes) == 924 and sum(vagas_por_ies.values()) == 10671,
              "Pacote base incorreto ou cobertura diferente do lote B04 validado.")
     cat["identidade"]["reservas_por_instituicao"].update({f"{ies}:2027:1": ["EP", "PPI"] for ies in ANEXOS})
     cat[LISTA] = alocacoes

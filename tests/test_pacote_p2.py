@@ -87,8 +87,8 @@ class PacoteP2Test(unittest.TestCase):
         c = cat[COBERTURA]
         self.assertEqual(len(cat[LISTA]), len(alocacoes))
         self.assertEqual(len({(r["instituicao_id"], r["codigo_oficial"]) for r in cat[LISTA]}), len(alocacoes))
-        self.assertEqual((len(escolhas), len(alocacoes), c["ofertas_sem_vinculo"]), (925, 904, 21))
-        self.assertEqual((c["vagas_oficiais"], c["vagas_com_vinculo"], c["vagas_sem_vinculo"]), (10675, 10407, 268))
+        self.assertEqual((len(escolhas), len(alocacoes), c["ofertas_sem_vinculo"]), (925, 924, 1))
+        self.assertEqual((c["vagas_oficiais"], c["vagas_com_vinculo"], c["vagas_sem_vinculo"]), (10675, 10671, 4))
         self.assertTrue(c["sem_vinculo_nao_equivale_a_zero"])
         self.assertIsNone(c["procura_por_grupo_ou_reserva"])
         self.assertIsNone(cat["ofertas"]["candidatos_unicos"])
@@ -111,7 +111,8 @@ class PacoteP2Test(unittest.TestCase):
         for i, codigo in {"c4eb0d6fad3253cb": "0040481", "daab1868ad2fbf70": "0040482"}.items():
             self.assertEqual(alocacoes[i]["codigo_oficial"], codigo)
         self.assertIn("9c22090c6a869f08", escolhas)
-        self.assertNotIn("9c22090c6a869f08", alocacoes)
+        self.assertEqual(alocacoes["9c22090c6a869f08"]["codigo_oficial"], "3191733")
+        self.assertEqual(set(escolhas) - set(alocacoes), {"f145917b66498242"})
 
     def test_catalogo_eventos_e_limites_da_regra(self):
         cat = ler(DATA / "catalogo.json")
