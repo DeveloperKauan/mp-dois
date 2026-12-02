@@ -133,7 +133,6 @@ class CalendarioTest(unittest.TestCase):
         self.assertIn("até 24 horas", html)
         self.assertIn("um recurso justificado por questão", html)
         self.assertIn("15.2 e 15.4", html)
-        self.assertIn('href="https://www.vunesp.com.br/SEED2602"', html)
         self.assertIn("Área do Estudante → Recurso", html)
 
     def test_orientacao_no_card_da_proxima_etapa(self):
@@ -146,6 +145,7 @@ class CalendarioTest(unittest.TestCase):
                 self.assertIn(f'/provao-2026#{ancora}"', card)
                 if dia <= 7:
                     self.assert_orientacao_recurso(card)
+                    self.assertIn('href="https://www.vunesp.com.br/SEED2602"', card)
                 else:
                     self.assertNotIn("Área do Estudante → Recurso", card)
                     self.assertNotIn("24 horas", card)
@@ -157,3 +157,7 @@ class CalendarioTest(unittest.TestCase):
         self.assertEqual(resposta.status_code, 200)
         evento = resposta.text.split('<li id="recurso-gabarito"', 1)[1].split("</li>", 1)[0]
         self.assert_orientacao_recurso(evento)
+        self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/aluno">Abrir Área do Estudante', evento)
+        self.assertNotIn("www.vunesp.com.br/SEED2602", evento)
+        gabarito = resposta.text.split('<li id="gabarito"', 1)[1].split("</li>", 1)[0]
+        self.assertIn('href="https://www.vunesp.com.br/SEED2602">Conferir o gabarito', gabarito)

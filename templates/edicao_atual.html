@@ -111,7 +111,7 @@
                                 <p>Após a divulgação efetiva do gabarito, você tem <strong>até {{ evento.horas_recurso }} horas</strong> para recorrer.</p>
                                 <details class="cal-dobra"><summary>Como enviar meu recurso?</summary>
                                     <p>Envie um recurso justificado por questão em <strong>Área do Estudante → Recurso</strong> (itens 15.2 e 15.4 do edital).</p>
-                                    <a class="cal-acao" href="{{ evento.url }}">Abrir a página do Provão na Vunesp</a>
+                                    <a class="cal-acao" href="{{ area }}">Abrir Área do Estudante na Vunesp</a>
                                 </details>
                             {% elif evento.ancora == "gabarito" %}
                                 {% if evento.divulgacao %}
