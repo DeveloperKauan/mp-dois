@@ -1,116 +1,196 @@
 {% extends "base_pesquisa.html" %}
 {% block titulo %}Acompanhe seu ingresso{% endblock %}
+{% block descricao %}Veja os prazos do Provão Paulista e confira suas opções de curso. Acompanhe as datas e acesse o resultado da Vunesp sem informar nota.{% endblock %}
 {% block dados_estruturados %}
-<link rel="stylesheet" href="{{ url_for('static', filename='planejamento.css') }}">
-<script src="{{ url_for('static', filename='planejamento.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='ingresso.css') }}">
 {% endblock %}
 {% block painel %}
-<main id="conteudo" tabindex="-1" class="planejamento plan-ingresso">
+{% set rota = url_for('analises.nota_final') %}
+{% macro identidade(oferta) -%}{{ oferta.curso }} · {{ oferta.local }} · {{ oferta.campus }} · {{ oferta.turno }}{%- endmacro %}
+{% macro rascunho() -%}
+    <input type="hidden" name="origem_ingresso" value="{{ ingresso }}">
+    <input type="hidden" name="origem_semestre" value="{{ semestre }}">
+    {% for id in ids_acompanhamento %}<input type="hidden" name="acompanhar_oferta" value="{{ id }}">{% endfor %}
+    {% for id in pendentes %}<input type="hidden" name="oferta_pausada" value="{{ id }}">{% endfor %}
+{%- endmacro %}
+<main id="conteudo" tabindex="-1" class="research-main ingresso-mesa">
     {% with etapa='ingresso' %}{% include 'caminho_etapas.html' %}{% endwith %}
-    <header class="planejamento-capa">
-        <h1>Acompanhe seu ingresso</h1>
-        <p>Consulte as chamadas e acompanhe até quatro opções escolhidas. A nota do boletim é opcional.</p>
-
+    <header class="ingresso-abertura">
+        <div><h1>Acompanhe seu ingresso</h1><p>Veja quando consultar o resultado e acompanhe os cursos que você já escolheu.</p></div>
+        <svg class="ingresso-colagem" width="142" height="100" viewBox="0 0 142 100" aria-hidden="true" focusable="false">
+            <path fill="#e5d6cc" d="m16 32 100-14 15 69-104 9z"/>
+            <path fill="#fffbf6" stroke="#2c1813" stroke-width="2.4" d="m14 26 97-14 15 69-104 9z"/>
+            <path fill="#d90a0a" d="m22 38 85-12 2 14-85 11z"/>
+            <path fill="none" stroke="#864145" stroke-width="1" d="m29 57 77-10m-75 20 77-10m-75 19 77-10m-59-20 4 28m18-32 4 28m17-31 5 29"/>
+            <path fill="none" stroke="#d90a0a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m78 57 6 5 8-12"/>
+            <path fill="#f6c244" d="m38 17 40-8 2 13-40 7z"/>
+            <path fill="none" stroke="#2c1813" stroke-width="2" stroke-linecap="round" d="m3 53 8 1m-4 9 6-4m108-46 5-7m3 14 8-3"/>
+        </svg>
     </header>
+    {# Um formulário associativo: buscar e remover também conservam o rascunho
+       do boletim e dos filtros. Nenhum desses campos participa de GET. #}
+    <form id="consulta-ingresso" method="post" action="{{ rota }}#acompanhamento" hidden>
+        <button type="submit" name="acao" value="acompanhar" hidden>Atualizar acompanhamento</button>
+        <input type="hidden" name="acompanhar_ingresso" value="{{ ingresso }}">
+        <input type="hidden" name="acompanhar_semestre" value="{{ semestre }}">
+        {{ rascunho() }}
+        {% if not catalogo_compativel %}
+        <input type="hidden" name="acompanhar_q" value="{{ consulta }}">
+        <input type="hidden" name="acompanhar_grupo" value="{{ grupo }}">
+        <input type="hidden" name="acompanhar_reserva" value="{{ reserva }}">
+        {% endif %}
+    </form>
+
     <section class="plan-painel plan-agora" aria-labelledby="titulo-agora">
-        <div>
+        <div class="ingresso-proxima">
             <p class="plan-recorte">Ingresso {{ ingresso }} · {{ semestre }}º semestre</p>
             {% if proximo %}
-            <h2 id="titulo-agora">{{ proximo.titulo }}</h2>
-            <p><time datetime="{{ proximo.inicio.isoformat() }}">{{ proximo.data_inicial }}</time>{% if proximo.fim %} a {{ proximo.data_final }}{% endif %} · cronograma do edital</p>
+            <h2 id="titulo-agora" tabindex="-1">{{ proximo.titulo }}</h2>
+            <p class="ingresso-data"><time datetime="{{ proximo.inicio.isoformat() }}">{{ proximo.data_inicial }}</time>{% if proximo.fim %} a <time datetime="{{ proximo.fim.isoformat() }}">{{ proximo.data_final }}</time>{% endif %}</p>
+            <p class="ingresso-fonte">{{ 'Publicação confirmada na fonte' if proximo.publicado else 'Data prevista no edital' }}{% if proximo.horario_divulgacao %} · {{ proximo.horario_divulgacao }} (Brasília){% endif %}.</p>
+            {% if not boletim_previsto %}<p>{{ proximo.texto }}</p>{% endif %}
             {% elif proximo_mes %}
-            <h2 id="titulo-agora">{{ proximo_mes.data_falada }}</h2>
+            <h2 id="titulo-agora" tabindex="-1"><time datetime="{{ proximo_mes.mes }}">{{ proximo_mes.data_falada }}</time></h2>
             <p>{{ proximo_mes.texto }} Ainda sem dia definido no edital.</p>
             {% else %}
-            <h2 id="titulo-agora">Consulte a banca</h2>
-            <p>Não há próxima data confirmada aqui para este recorte.</p>
+            <h2 id="titulo-agora" tabindex="-1">Consulte a banca</h2>
+            <p>Não há próxima data confirmada aqui para este período.</p>
             {% endif %}
-            {% if boletim_previsto %}
-            <p class="plan-nota">Ainda está esperando o boletim? Você pode acompanhar as datas sem preencher uma nota.</p>
-            {% endif %}
+            {% if boletim_previsto %}<p class="plan-nota">Ainda está esperando o boletim? Dá para acompanhar sem preencher uma nota.</p>{% endif %}
+            {% if aviso_ano %}<p class="ingresso-aviso" role="status">A nota da outra edição não foi usada neste período.</p>{% endif %}
         </div>
         <div class="plan-agora-acoes">
-            <a class="plan-agora-oficial" href="{{ portal }}">Abrir Área do Estudante na Vunesp</a>
-            {% if proximos or eventos_sem_dia %}<a href="#titulo-datas">Ver todas as datas deste ingresso</a>{% endif %}
-            {% if catalogo_compativel %}<a href="#titulo-boletim">Acompanhar minhas opções</a>{% endif %}
+            <a class="ingresso-cta plan-agora-oficial" href="{{ portal }}" rel="noreferrer">Abrir Área do Estudante na Vunesp <svg viewBox="0 0 16 16" width="16" height="16" focusable="false" aria-hidden="true"><path d="M4 12 12 4m-6 0h6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            {% if proximos or eventos_sem_dia %}<a href="#titulo-datas">Ver as próximas datas deste ingresso</a>{% endif %}
+            {% if catalogo_compativel %}<a href="#titulo-opcoes">Acompanhar minhas opções</a>{% endif %}
         </div>
     </section>
-    <section class="plan-painel" aria-labelledby="titulo-boletim">
-        <h2 id="titulo-boletim">Seu boletim e suas opções</h2>
-        <form method="post" action="{{ url_for('analises.nota_final') }}#acompanhamento">
-            {# Enter na nota atualiza o acompanhamento; a busca é uma ação separada. #}
-            <button hidden type="submit" name="acao" value="acompanhar">Atualizar acompanhamento</button>
-            <div class="plan-form-duas">
-                <label>Ano de ingresso<select name="ingresso">{% for ano, prova in edicoes.items() %}<option value="{{ ano }}" {% if ano == ingresso %}selected{% endif %}>{{ ano }} · prova {{ prova }}</option>{% endfor %}</select></label>
-                <label>Semestre de ingresso<select name="semestre"><option value="1">1º</option><option value="2"{% if semestre == 2 %} selected{% endif %}>2º</option></select></label>
-                <div><label>Nota do boletim (0 a 100)<input name="nota" inputmode="decimal" maxlength="16" value="{{ nota_raw }}" {% if erro %}id="acompanhamento" autofocus aria-invalid="true" aria-describedby="erro-boletim"{% endif %}></label>{% if erro %}<p id="erro-boletim" role="alert" class="plan-erro">{{ erro }}</p>{% endif %}</div>
-                <label>Grupo, se souber<select name="grupo"><option value="">Não informado</option>{% for id in ('A','B','C') %}<option {% if id == grupo %}selected{% endif %}>{{ id }}</option>{% endfor %}</select></label>
-                {% if modalidades %}<label>Modalidade de reserva<select name="reserva"><option value="">Não informada</option>{% for id, rotulo in modalidades.items() %}<option value="{{ id }}" {% if id == reserva %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>{% endif %}
+
+    <section class="ingresso-periodo" aria-labelledby="titulo-periodo">
+        <h2 id="titulo-periodo">Qual é seu ingresso?</h2>
+        <div class="ingresso-periodo-form">
+            <div class="ingresso-periodo-campos">
+                <div><label for="ano-ingresso">Ano de ingresso</label>
+                <select id="ano-ingresso" name="novo_ingresso" form="consulta-ingresso">{% for ano in edicoes %}<option value="{{ ano }}"{% if ano == ingresso %} selected{% endif %}>{{ ano }}</option>{% endfor %}</select></div>
+                <div><label for="semestre-ingresso">Semestre de ingresso</label>
+                <select id="semestre-ingresso" name="novo_semestre" form="consulta-ingresso"><option value="1">1º</option><option value="2"{% if semestre == 2 %} selected{% endif %}>2º</option></select></div>
             </div>
+            <button class="ingresso-contorno" form="consulta-ingresso" formaction="{{ rota }}#titulo-agora" name="acao" value="periodo">Ver este período</button>
+        </div>
+    </section>
+
+    <section class="ingresso-opcoes" {% if not focar_erro %}id="acompanhamento"{% endif %} tabindex="-1" aria-labelledby="titulo-opcoes">
+        <header>
+            <div><h2 id="titulo-opcoes" tabindex="-1">Minhas opções</h2>
+            {% if catalogo_compativel %}<p>Adicione cursos que você já escolheu na Vunesp. Isso não altera sua inscrição.</p>{% endif %}</div>
+            {% if catalogo_compativel %}<div class="ingresso-contagem">
+                <span><strong>{{ opcoes|length }}</strong> de {{ limite }}</span>
+                <span class="ingresso-marcas" aria-hidden="true">{% for i in range(limite) %}<i{% if i < opcoes|length %} class="ocupado"{% endif %}></i>{% endfor %}</span>
+            </div>{% endif %}
+        </header>
+        {% if nota is not none %}<p class="ingresso-nota-confirmada">Nota informada: <strong>{{ nota|string|replace('.', ',') }}</strong> <span>· prova de {{ edicoes[ingresso] }}</span></p>{% endif %}
+        {% if excedeu_limite %}
+        <p class="ingresso-aviso" role="alert">Você tentou acompanhar mais de quatro ofertas. Remova uma para adicionar outra.</p>
+        {% elif mensagem or (catalogo_compativel and opcoes|length == limite) %}
+        <p class="ingresso-aviso"{% if mensagem %} role="status"{% endif %}>{{ mensagem }}{% if opcoes|length == limite %} Limite de quatro opções atingido. Remova uma para adicionar outra.{% endif %}</p>
+        {% endif %}
+        {% if catalogo_compativel %}
             {% if opcoes %}
-            <fieldset class="plan-opcoes"><legend>Opções selecionadas</legend>
-                {% for item in opcoes %}
-                <label><input type="checkbox" name="oferta" value="{{ item.codigo }}" checked> {{ item.oferta.curso }} · {{ item.oferta.campus }} · {{ item.oferta.turno }}</label>
-                {% endfor %}
-            </fieldset>
-            {% endif %}
-            {% if catalogo_compativel %}
-            <div class="plan-busca">
-                <label>Buscar uma opção que você já escolheu<input name="q" type="search" data-busca-enter enterkeyhint="search" value="{{ consulta }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
-                <button class="plan-secundario" name="acao" value="buscar" data-busca-acao>Buscar opções</button>
-            </div>
-            {% if consulta %}
-            <p {% if not erro and request.form.get("acao") != "acompanhar" %}id="acompanhamento"{% endif %}>Você pode salvar até quatro opções nesta consulta.</p>
-            <fieldset class="plan-opcoes"><legend>Resultados da busca</legend>
-            {% set escolhidas = opcoes|map(attribute='codigo')|list %}
-            {% for codigo, o in encontradas if codigo not in escolhidas %}
-                <label><input type="checkbox" name="oferta" value="{{ codigo }}"> {{ o.curso }} · {{ o.campus }} · {{ o.turno }}</label>
-            {% else %}<p>Nenhuma nova opção encontrada.</p>{% endfor %}
-            </fieldset>
-            {% endif %}
-            {% else %}<p>O catálogo disponível reúne ofertas do 1º semestre de 2027. Para este ingresso e semestre, consulte abaixo as datas e o portal oficial.</p>{% endif %}
-            <button name="acao" value="acompanhar">Atualizar acompanhamento</button>
-        </form>
-    </section>
-    <section {% if not erro and (not consulta or not catalogo_compativel or request.form.get("acao") == "acompanhar") %}id="acompanhamento"{% endif %} class="plan-painel" aria-labelledby="titulo-datas">
-        {% if excedeu_limite %}<p role="alert">Você selecionou mais de quatro ofertas. As quatro primeiras aparecem abaixo. Desmarque uma para trocar de opção.</p>{% endif %}
-        <h2 id="titulo-datas" tabindex="-1">Chamadas e datas · ingresso {{ ingresso }}</h2>
-        {% if nota is not none %}<p>Nota informada: <strong>{{ nota|string|replace('.', ',') }}</strong>.</p>{% endif %}
-        {% for item in opcoes %}
-        <article class="plan-opcao">
-            <h3>{{ item.oferta.curso }}</h3>
-            <p>{{ item.oferta.campus }} · {{ item.oferta.turno }}</p>
-            {% if item.referencia %}
-                {% with referencia = item.referencia %}{% include "referencia_oferta.html" %}{% endwith %}
-                {% if item.comparativo %}<p>{{ item.comparativo }} da referência na mesma escala.</p>{% endif %}
-            {% else %}<p>Nota de referência para este recorte: indisponível (N/A).</p>{% endif %}
-            <form method="post" action="{{ url_for('analises.ficha', codigo=item.codigo) }}" class="plan-opcao-acoes">
-                {% for campo, valor in estado_acompanhamento.items() %}<input type="hidden" name="acompanhar_{{ campo }}" value="{{ valor }}">{% endfor %}
-                {% for id in ids_acompanhamento %}<input type="hidden" name="acompanhar_oferta" value="{{ id }}">{% endfor %}
-                <button class="plan-secundario">Abrir ficha deste curso · ingresso {{ ingresso }}</button>
-                {% if item.chamadas %}<button class="plan-secundario" formaction="{{ url_for('analises.ficha', codigo=item.codigo, _anchor='historico') }}">Ver histórico do ingresso {{ item.vinculo.ingresso }}</button>{% endif %}
-            </form>
-        </article>
-        {% endfor %}
-        {% if proximos %}
-        <ul class="plan-eventos">
-            {% for evento in proximos %}
-            <li><a href="{{ url_for('analises.edicao_atual', _anchor=evento.ancora) }}">{{ evento.titulo }}</a> · {{ evento.data_inicial }}{% if evento.fim %} a {{ evento.data_final }}{% endif %}</li>
+            <div class="ingresso-cartoes">
+            {% for item in opcoes %}
+                <article class="plan-opcao" id="opcao-{{ item.codigo }}" aria-labelledby="curso-{{ item.codigo }}">
+                    <p class="ingresso-local">{{ item.oferta.local }}</p>
+                    <h3 id="curso-{{ item.codigo }}">{{ item.oferta.curso }}</h3>
+                    <p class="ingresso-campus">{{ item.oferta.campus }} · {{ item.oferta.turno }}</p>
+                    {% if item.referencia %}
+                    {% with referencia = item.referencia %}{% include "referencia_oferta.html" %}{% endwith %}
+                    {% if item.comparativo %}<p class="ingresso-compara"><strong>{{ item.comparativo }}.</strong> A comparação não indica convocação.</p>{% endif %}
+                    {% else %}<p class="ingresso-sem-nota">Sem nota relatada publicada neste recorte.</p>{% endif %}
+                    <div class="plan-opcao-acoes">
+                        <button class="ingresso-contorno" form="consulta-ingresso" formaction="{{ url_for('analises.ficha', codigo=item.codigo) }}" aria-label="Abrir ficha de {{ identidade(item.oferta) }}">Abrir ficha</button>
+                        {% if item.chamadas %}<button class="ingresso-texto ingresso-historico" form="consulta-ingresso" formaction="{{ url_for('analises.ficha', codigo=item.codigo, _anchor='historico') }}">Ver histórico do ingresso {{ item.vinculo.ingresso }}</button>{% endif %}
+                    </div>
+                    <button class="ingresso-texto ingresso-remover" type="submit" form="consulta-ingresso" name="remover" value="{{ item.codigo }}" aria-label="Remover {{ identidade(item.oferta) }}">Remover opção</button>
+                </article>
             {% endfor %}
-        </ul>
-        <p>Datas do cronograma divulgado. Verifique atualizações no portal.</p>
+            </div>
+            {% else %}
+            <p class="ingresso-primeira">Nenhuma opção adicionada. Você já pode usar o calendário e consultar a Vunesp.</p>
+            {% endif %}
+            <div class="ingresso-busca">
+                <label for="busca-opcoes">Buscar uma opção que você já escolheu</label>
+                <input id="busca-opcoes" type="search" form="consulta-ingresso" name="acompanhar_q" value="{{ consulta }}" maxlength="120" placeholder="Ex.: Medicina Bauru" enterkeyhint="search">
+                <button class="ingresso-cta" form="consulta-ingresso" formaction="{{ rota }}#resultados-opcoes" name="acao" value="buscar">Buscar opções</button>
+            </div>
+            <div id="resultados-opcoes" tabindex="-1">
+                {% if consulta %}
+                <div class="ingresso-busca-meta"><p>Busca: <b>{{ consulta }}</b></p>
+                <button class="ingresso-texto" type="submit" form="consulta-ingresso" formaction="{{ rota }}#busca-opcoes" name="acao" value="limpar_busca">Limpar busca</button></div>
+                {% if encontradas %}
+                {% if total_busca > encontradas|length %}<p class="plan-nota">Mostrando {{ encontradas|length }} de {{ total_busca }} novas ofertas. Digite também a cidade, o campus ou o turno para refinar.</p>{% endif %}
+                <ul class="ingresso-achados">{% for codigo, o in encontradas %}
+                    <li><div><strong>{{ o.curso }}</strong><span>{{ o.local }} · {{ o.campus }} · {{ o.turno }}</span></div>
+                        {% if opcoes|length < limite %}<button class="ingresso-contorno" type="submit" form="consulta-ingresso" name="adicionar" value="{{ codigo }}" aria-label="Adicionar {{ identidade(o) }}">Adicionar</button>{% endif %}
+                    </li>
+                {% endfor %}</ul>
+                {% elif so_escolhidas %}<p class="ingresso-primeira">As opções dessa busca já estão na sua lista.</p>
+                {% else %}<p class="ingresso-primeira">Nenhuma oferta encontrada. Tente só o nome do curso ou da cidade.</p>{% endif %}
+                {% elif acao == "buscar" %}<p class="ingresso-primeira">Digite um curso, um campus ou uma cidade para buscar.</p>{% endif %}
+            </div>
+        {% else %}
+        <div class="ingresso-primeira">
+            <p>O catálogo disponível reúne ofertas do 1º semestre de 2027. Para este período, use as datas e o portal oficial.</p>
+            {% if pendentes %}<p>Suas opções de 2027/1 continuam separadas.</p>
+            <button class="ingresso-contorno" type="submit" form="consulta-ingresso" name="acao" value="restaurar_periodo">Voltar às opções de 2027/1</button>{% endif %}
+        </div>
         {% endif %}
-        {% if eventos_sem_dia %}
-        <ul class="plan-eventos">{% for evento in eventos_sem_dia %}<li>{{ evento.data_falada }} · {{ evento.texto }}</li>{% endfor %}</ul>
-        <p><a href="{{ url_for('analises.edicao_atual') }}">Ver calendário completo</a></p>
-        {% endif %}
-        {% if not proximos and not eventos_sem_dia %}<p>Consulte eventuais atualizações do seu ingresso no portal.</p>{% endif %}
-        <p><a class="plan-link" href="{{ portal }}">Consultar convocação e matrícula na Vunesp</a></p>
     </section>
-    <div class="plan-acoes">
-        <a href="{{ url_for('index_page', _anchor='monitoria') }}" data-origem-monitoria="resultado">Participar da monitoria gratuita</a>
-        <a href="{{ url_for('formulario_page') }}">Contribuir com um relato de aprovação</a>
-        {% if config.MONITORIA_CONTATO_URL %}<a href="{{ config.MONITORIA_CONTATO_URL }}">Falar com a equipe para colaborar</a>{% endif %}
+
+    <details class="ingresso-boletim" id="boletim" {% if nota_raw or grupo or reserva or acao == "limpar_nota" %}open{% endif %}>
+        <summary id="titulo-boletim">Nota do boletim (opcional)</summary>
+        <p class="plan-nota">Use a nota final da prova de {{ edicoes[ingresso] }}. Só comparamos notas da mesma oferta, edição e escala. Anote apenas se quiser; a Vunesp continua sendo a fonte do resultado.</p>
+        <label for="{{ 'acompanhamento' if focar_erro else 'nota-boletim' }}">Nota do boletim (0 a 100)</label>
+        <input name="acompanhar_nota" id="{{ 'acompanhamento' if focar_erro else 'nota-boletim' }}" form="consulta-ingresso" inputmode="decimal" maxlength="16" value="{{ nota_raw }}"{% if focar_erro %} autofocus{% endif %}{% if erro %} aria-invalid="true" aria-describedby="erro-boletim"{% endif %}>
+        {% if erro %}<p id="erro-boletim" role="alert" class="plan-erro">{{ erro }}</p>{% endif %}
+        {% if catalogo_compativel %}
+        <div class="ingresso-recortes">
+            <div><label for="grupo-nota">Grupo, se souber</label>
+            <select id="grupo-nota" name="acompanhar_grupo" form="consulta-ingresso"><option value="">Não informado</option>{% for id in ('A','B','C') %}<option value="{{ id }}"{% if id == grupo %} selected{% endif %}>Grupo {{ id }}</option>{% endfor %}</select></div>
+            {% if modalidades %}<div><label for="reserva-nota">Modalidade de reserva</label>
+            <select id="reserva-nota" name="acompanhar_reserva" form="consulta-ingresso"><option value="">Não informada</option>{% for id, rotulo in modalidades.items() %}<option value="{{ id }}"{% if id == reserva %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></div>{% endif %}
+        </div>
+        {% endif %}
+        <div class="ingresso-boletim-acoes">
+            <button class="ingresso-contorno" type="submit" form="consulta-ingresso" name="acao" value="acompanhar">Atualizar acompanhamento</button>
+            {% if nota_raw %}<button class="ingresso-texto" type="submit" form="consulta-ingresso" formaction="{{ rota }}#titulo-boletim" name="acao" value="limpar_nota">Limpar nota</button>{% endif %}
+        </div>
+    </details>
+
+    <section class="ingresso-datas" aria-labelledby="titulo-datas">
+        <header><h2 id="titulo-datas" tabindex="-1">Chamadas e datas · ingresso {{ ingresso }}</h2>
+        <p>{{ semestre }}º semestre · edição da prova {{ edicoes[ingresso] }}</p></header>
+        {% if proximos or eventos_sem_dia %}
+        <ol class="ingresso-agenda">
+            {% for evento in proximos %}
+            <li>
+                <p class="ingresso-data"><time datetime="{{ evento.inicio.isoformat() }}">{{ evento.data_inicial }}</time>{% if evento.fim %} a <time datetime="{{ evento.fim.isoformat() }}">{{ evento.data_final }}</time>{% endif %}</p>
+                <a href="{{ url_for('analises.edicao_atual', _anchor=evento.ancora) }}">{{ evento.titulo }}</a>
+            </li>
+            {% endfor %}
+            {% for evento in eventos_sem_dia %}
+            <li><p class="ingresso-data"><time datetime="{{ evento.mes }}">{{ evento.data_falada }}</time></p><p>{{ evento.texto }} Ainda sem dia definido.</p></li>
+            {% endfor %}
+        </ol>
+        <p class="plan-nota">O cronograma informa datas, não nomes convocados. Consulte a banca para confirmar.</p>
+        <a class="ingresso-link" href="{{ url_for('analises.edicao_atual') }}">Abrir calendário da prova de 2026</a>
+        {% else %}
+        <p>Para saber sobre divulgações ou matrícula neste período, consulte o portal.</p>
+        {% if ingresso == 2026 %}<a class="ingresso-link" href="{{ url_for('analises.cursos', aba='chamadas', semestre=semestre, _anchor='resultado-chamadas') }}">Ver chamadas anteriores do {{ semestre }}º semestre de 2026</a>{% endif %}
+        {% endif %}
+    </section>
+    <div class="ingresso-apoio">
+        <p>O resultado e a convocação são da banca. As orientações de matrícula são da instituição.</p>
+        <a class="ingresso-link" href="{{ url_for('analises.estudar_material', material='apoio', _anchor='or-projeto') }}">Pedir ajuda sobre o Meu Provão</a>
     </div>
 </main>
 {% endblock %}

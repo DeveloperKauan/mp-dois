@@ -18,7 +18,9 @@
 <div class="calculo-entrada"><header class="calculadora-capa folha-caderno">{{ colagem_tema("conta") }}<h1>Entenda sua nota de 2026</h1></header>
 <p class="abertura">Somar os acertos não dá a nota oficial. A Vunesp padroniza as pontuações e a terceira prova tem pesos diferentes conforme o curso.</p>
 <p><a class="botao" href="{{ portal }}">Acompanhar minha nota na Vunesp</a></p>
-<p>Só tem o total de acertos? <a href="{{ url_for('analises.painel', ano=contexto_prova().get('ano'), serie=contexto_prova().get('serie')) }}">Veja as comparações de 2023 a 2025</a>. Ainda não temos essa distribuição para a prova de 2026.</p>
+{% set trazer_ano = request.values.get('ano') %}
+{% set trazer_serie = request.values.get('serie') %}
+<p>Só tem o total de acertos? <a href="{{ url_for('analises.painel', ano=trazer_ano if trazer_ano in ('2023','2024','2025') else none, serie=trazer_serie if trazer_serie in ('EM-1ª série','EM-2ª série','EM-3ª série') else none, _anchor='comparar') }}">Veja as comparações de 2023 a 2025</a>. Ainda não temos essa distribuição para a prova de 2026.</p>
 </div><div class="calculo-trabalho">
 <section class="regras-nota" id="regras">
   <h2>Veja quais regras se aplicam a você</h2>
@@ -50,11 +52,11 @@
   <div id="resposta-regras" tabindex="-1">
   {% if oficial.soma is not none %}<p class="result">Total objetivo: <strong>{{ oficial.soma }} acertos de 90</strong>. Isso não é a nota oficial.</p>{% endif %}
   {% if oficial.erro %}<p role="alert" class="aviso">{{ oficial.erro }}</p>{% endif %}
-  {% if oficial.minimo == 'atinge' %}<p class="result"><strong>{{ 'Sua expectativa atinge o mínimo de 22 acertos.' if request.form.get("origem3") == "expectativa" else 'Você atingiu o mínimo de 22 acertos.' }}</strong> Isso não garante classificação.</p>
-  {% elif oficial.minimo == 'abaixo' %}<p class="aviso"><strong>{{ "Sua expectativa" if request.form.get("origem3") == "expectativa" else "Seu total" }} fica abaixo do mínimo de 22 acertos</strong> exigido para essa instituição.</p>
+  {% if oficial.minimo == 'atinge' %}<p class="result"><strong>{{ 'Sua expectativa atinge' if request.form.get("origem3") == "expectativa" else 'Você atingiu' }} o mínimo de {{ oficial.piso }} acertos.</strong> Isso não garante classificação.</p>
+  {% elif oficial.minimo == 'abaixo' %}<p class="aviso"><strong>{{ "Sua expectativa" if request.form.get("origem3") == "expectativa" else "Seu total" }} fica abaixo do mínimo de {{ oficial.piso }} acertos</strong> exigido para essa instituição.</p>
   {% elif oficial.minimo == 'sem_piso' %}<p class="result"><strong>O edital não fixa mínimo de acertos para essa instituição.</strong> A classificação continua dependendo das outras regras.</p>{% endif %}
   {% if not oficial.minimo and not oficial.erro and oficial.instituicao %}
-  <p class="nota">{% if oficial.instituicao in ('usp','unesp','unicamp') %}O mínimo desta instituição é de 22 acertos no Seriado III.{% elif oficial.instituicao in ('fatec','univesp') %}O edital não fixa mínimo de acertos para esta instituição.{% endif %}</p>
+  <p class="nota">{% if oficial.instituicao in ('usp','unesp','unicamp') %}O mínimo desta instituição é de {{ oficial.piso }} acertos no Seriado III.{% elif oficial.instituicao in ('fatec','univesp') %}O edital não fixa mínimo de acertos para esta instituição.{% endif %}</p>
   {% endif %}
   {% if oficial.minimo %}<p class="nota">Use o gabarito definitivo. Se ainda estiver usando o preliminar, esta conferência também é preliminar.</p>{% endif %}
   {% if oficial.composicao %}
@@ -69,7 +71,7 @@
   <dl class="pesos-edital">{% for nome, peso in oficial.pesos_area %}<div><dt>{{ nome }}</dt><dd>{{ peso }}</dd></div>{% endfor %}</dl>
   <p class="nota">São os pesos do quadro por área, não percentuais para multiplicar de novo. O edital não publica aqui a transformação dos acertos em pontuação padronizada.</p>
   {% endif %}
-  <div class="nota">Mínimo não é nota de corte. {{ info('O que o mínimo de 22 significa?', 'USP, Unesp e Unicamp exigem 22 acertos no Seriado III. Fatecs e Univesp não fixam esse piso no edital.') }}</div>
+  <div class="nota">Mínimo não é nota de corte. {{ info('O que o mínimo de ' ~ oficial.piso ~ ' significa?', 'USP, Unesp e Unicamp exigem ' ~ oficial.piso ~ ' acertos no Seriado III. Fatecs e Univesp não fixam esse piso no edital.') }}</div>
 </div></section>
 <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver datas da edição 2026</a><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a><a href="{{ edital }}#page=22">Ler a seção 13 e o Anexo V do edital</a></p>
 {% else %}
@@ -85,11 +87,11 @@
 {% if oferta_origem %}<input type="hidden" name="oferta_preferida" value="{{ oferta_origem }}">{% endif %}
 <input type="hidden" name="modo" value="{{ modo }}"><input type="hidden" name="calcular" value="1">
 {% if modo=='final' %}
-{% for k,n in [('p1','1ª série'),('p2','2ª série'),('p3','3ª série')] %}<label>Acertos na {{ n }}<input required type="number" inputmode="numeric" min="0" max="90" name="{{ k }}" value="{{ request.values.get(k,'')[:8] }}"></label>{% endfor %}
-<label>Redação (0 a 20)<input required inputmode="decimal" maxlength="8" name="red" placeholder="Ex.: 16,5" value="{{ request.values.get('red','')[:8] }}"></label>
+{% for k,n in [('p1','1ª série'),('p2','2ª série'),('p3','3ª série')] %}<label>Acertos na {{ n }}<input required type="number" inputmode="numeric" min="0" max="90" name="{{ k }}" value="{{ request.form.get(k,'')[:8] }}"></label>{% endfor %}
+<label>Redação (0 a 20)<input required inputmode="decimal" maxlength="8" name="red" placeholder="Ex.: 16,5" value="{{ request.form.get('red','')[:8] }}"></label>
 {% else %}
 <label>Prova que você já fez<select name="serie"><option value="1">1ª série</option><option value="2" {{ 'selected' if serie=='2' }}>2ª série</option></select></label>
-<label>Acertos de 0 a 90<input required type="number" inputmode="numeric" min="0" max="90" name="acertos" value="{{ request.values.get('acertos','')[:8] }}"></label>
+<label>Acertos de 0 a 90<input required type="number" inputmode="numeric" min="0" max="90" name="acertos" value="{{ request.form.get('acertos','')[:8] }}"></label>
 {% endif %}
 <button>{{ 'Calcular estimativa de 2025' if modo=='final' else 'Ver o que aconteceu' }}</button>
 </form>
@@ -99,6 +101,7 @@
 <section class="nota-sua" aria-labelledby="titulo-estimada">
   <p>Sua estimativa de 2025</p>
   <h2 id="titulo-estimada">{{ resultado.total|br(1) }} de 100</h2>
+  {% if resultado.faixa_antes_de_arredondar %}<p class="nota">A nota exibida foi arredondada. A faixa abaixo usa a nota antes de arredondar.</p>{% endif %}
   <div class="nota-regua" aria-hidden="true"><span style="--parte:{{ resultado.total }}%"></span></div>
   <div class="nota-escala" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
   <p>Calculamos a mesma estimativa para {{ faixas.calculo_estimativas.n }} relatos completos de aprovados. Veja onde o seu cálculo caiu entre eles.</p>
@@ -117,9 +120,8 @@
 <p>Testamos essa faixa em 2025 com quem fez exatamente {{ resultado.acertos }} acertos na prova anterior. Cerca de <strong>{{ f.cobertura|round|int }} em cada 100</strong> ficaram dentro dela. Os demais ficaram acima ou abaixo.</p>
 <details><summary>Quem entrou nessa comparação?</summary><p>Usamos {{ f.n_treino|br }} pares de provas de 2023 e 2024 para montar a faixa entre os percentis 10 e 90. Depois conferimos {{ f.n_teste|br }} pares de 2024 e 2025. Incluímos quem apareceu uma única vez por edição após os filtros e avançou uma série. A dificuldade muda entre anos, por isso a faixa de 2024 pode não cobrir a mesma proporção em outra edição.</p></details>
 {% endif %}
-<form method="post" action="{{ url_for('analises.painel', _anchor='resultado-acertos') }}">
-<input type="hidden" name="ano" value="2025"><input type="hidden" name="serie" value="EM-{{ serie if modo=='proxima' else '3' }}ª série">
-<input type="hidden" name="acertos" value="{{ resultado.acertos }}"><button>Comparar meus acertos com a prova de 2025</button></form>
+<p class="fontes"><a href="{{ url_for('analises.painel', ano='2025', serie='EM-' ~ (serie if modo=='proxima' else '3') ~ 'ª série', _anchor='resultado-acertos') }}">Ver a distribuição dessa série em 2025</a></p>
+<p class="nota">A simulação não informa se o seu total é comparável com essa prova. Você pode consultar a distribuição sem transferir os acertos.</p>
 {% endif %}
 </div>
 {% endif %}

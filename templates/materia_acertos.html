@@ -1,5 +1,5 @@
 {% extends "base_pesquisa.html" %}
-{% from "pesquisa_macros.html" import grafico, posicoes %}
+{% from "pesquisa_macros.html" import grafico, posicoes, explicar_mediana %}
 {% from "caderno_macros.html" import recorte_lapis %}
 {% block titulo %}Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?{% endblock %}
 {% block descricao %}Na 3ª série do Provão Paulista 2025, veja quantas provas ficaram acima de 30 acertos, abaixo ou empatadas. Baixe a distribuição agregada.{% endblock %}
@@ -13,25 +13,27 @@
             {{ recorte_lapis() }}
             <h1>Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</h1>
             {% if mediana == 30 %}
-            <p class="abertura"><strong>Nos microdados oficiais, 30 acertos foi a mediana.</strong> A análise reúne {{ total|br }} provas em uma escala de 88 itens comparáveis. Um total de 30 no simulado de 90 questões não indica essa posição.</p>
-            {% else %}
+            <p class="abertura"><strong>30 acertos foi a mediana de {{ total|br }} provas.</strong>{% if visual_distribuicao.limite < 90 %} O caderno tem 90 questões, mas os dados usam {{ visual_distribuicao.limite }} itens. Não compare com a soma bruta do simulado.{% endif %}</p>
+            {% elif mediana is not none %}
             <p class="abertura">A pontuação mediana foi <strong>{{ mediana }} acertos</strong> entre as {{ total|br }} provas analisadas.</p>
-            {% endif %}
+            {% else %}<p class="abertura">A distribuição dessa edição não está disponível agora.</p>{% endif %}
         </header>
+        {% if posicao %}
         {{ posicoes(posicao) }}
-        <form class="materia-acao" method="post" action="{{ url_for('analises.painel', _anchor='comparar') }}">
-            <input type="hidden" name="ano" value="2025"><input type="hidden" name="serie" value="{{ serie }}"><input type="hidden" name="acertos" value="30">
-            <button class="botao">Comparar meus acertos</button>
-        </form>
-        {{ grafico(chart, 'Distribuição dos acertos na 3ª série de 2025, com destaque para 30. Os valores exatos estão no CSV.') }}
-        <p>Quando muita gente tem a mesma pontuação, esse grupo fica na faixa de empate. Por isso, mesmo no meio da distribuição, não precisam existir exatamente 50% abaixo e 50% acima.</p>
+        {{ explicar_mediana() }}
+        {% endif %}
+        <p class="materia-acao"><a class="botao" href="{{ url_for('analises.painel', ano=ano, serie=serie, _anchor='comparar') }}">Comparar meus acertos</a></p>
+        {% if posicao %}{{ grafico(visual_distribuicao, ano, serie, total) }}{% endif %}
+        {% if total %}
         <p class="nota">{{ (g.registros-total)|br }} registros ficaram fora da comparação.</p>
         <details><summary>De onde vieram os números?</summary>
             <p>O arquivo da 3ª série tem {{ g.registros|br }} registros. Entraram os registros com participação nos dois dias, nota considerada para o cálculo das médias da Seduc e campos de acertos preenchidos para a comparação.</p>
-            <p>A base de 2025 para a 3ª série conta até 88 acertos na prova objetiva; o caderno tinha 90 questões. O cálculo não inclui a redação, os pesos de ingresso ou as provas de outras séries. A posição aqui não é sua posição na seleção nem indica sua chance de entrar em um curso.</p>
+            <p>A base de {{ ano }} para a 3ª série conta até {{ visual_distribuicao.limite }} acertos na prova objetiva; o caderno tinha 90 questões. O cálculo não inclui a redação, os pesos de ingresso ou as provas de outras séries. A posição aqui não é sua posição na seleção nem indica sua chance de entrar em um curso.</p>
             <p><a href="{{ sed }}">Microdados e dicionário da Seduc-SP</a></p>
         </details>
-        <p><a href="{{ url_for('analises.csv_30') }}">Baixar distribuição de acertos (CSV)</a></p>
+        <p class="fontes"><a href="{{ url_for('analises.csv_30') }}">Baixar distribuição de acertos (CSV)</a></p>
+        {% if visual_distribuicao.limite < 90 %}<p class="nota">O CSV mantém o formato até 90. As pontuações acima de {{ visual_distribuicao.limite }} aparecem com zero registros porque estão fora da escala usada.</p>{% endif %}
+        {% endif %}
     </article>
 </main>
 {% endblock %}

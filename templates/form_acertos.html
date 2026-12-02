@@ -1,6 +1,10 @@
 <form method="post" action="{{ url_for('analises.resultado_estudante') }}#resultado-acertos">
     <label>Ano<select name="ano">{% for a in anos|reverse %}<option {{ 'selected' if a == ano_escolhido }}>{{ a }}</option>{% endfor %}</select></label>
     <label>Série<select name="serie">{% for serie in series|reverse %}<option value="{{ serie }}" {{ 'selected' if serie == serie_escolhida }}>{{ serie|replace('EM-', '') }}</option>{% endfor %}</select></label>
+    <label>De onde vem o total?<select name="origem_acertos">
+        <option value="prova">Resultado na escala da Seduc</option>
+        <option value="simulado" {% if origem_acertos == 'simulado' %}selected{% endif %}>Simulado com 90 questões</option>
+    </select></label>
     <label class="home-acertos">Total de acertos<input type="number" name="acertos" inputmode="numeric" min="0" max="90" value="{{ acertos|default('') }}" required placeholder="Ex.: 30"></label>
     <label class="home-acertos">Expectativa para a próxima prova (opcional)<input name="expectativa" type="number" min="0" max="90" inputmode="numeric" value="{{ expectativa|default('') }}" placeholder="Quantos acertos você espera?"></label>
     <button>Comparar acertos</button>

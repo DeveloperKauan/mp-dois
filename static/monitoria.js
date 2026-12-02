@@ -21,7 +21,7 @@
             }
         });
     });
-    if (convite && 'IntersectionObserver' in window) {
+    if (convite?.querySelector('[data-grupo-monitoria]') && 'IntersectionObserver' in window) {
         const observar = new IntersectionObserver((itens) => {
             if (itens.some((item) => item.isIntersecting)) {
                 registrar('convite_visto');

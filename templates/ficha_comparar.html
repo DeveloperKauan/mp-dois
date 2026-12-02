@@ -1,0 +1,59 @@
+{% macro escolha(campo, rotulo, opcoes) -%}
+<div class="b10-campo"><label for="sel-{{ campo }}">{{ rotulo }}</label><select id="sel-{{ campo }}" name="{{ campo }}"><option value="=">Igual à primeira oferta</option>
+    {% for valor, nome in opcoes %}<option value="{{ valor }}"{% if comparar.estado.get(campo) == valor %} selected{% endif %}>{{ nome }}</option>{% endfor %}</select></div>
+{%- endmacro %}
+<details class="b10-comparar" id="comparar-ofertas"{% if comparar.aberta %} open{% endif %}>
+    <summary>Comparar com outra oferta</summary>
+    <div id="resultado-comparacao" tabindex="-1">
+    {% if comparar.erro %}<p class="aviso" role="alert">{{ comparar.erro }}</p>{% endif %}
+    {% if comparar.quadros %}
+    <table class="b10-espelho" role="table">
+        <caption>As duas ofertas, lado a lado</caption>
+        <thead role="rowgroup"><tr role="row"><th scope="col" class="b10-cabecalho-linha">O que comparar</th>{% for q in comparar.quadros %}<th scope="col" id="coluna-oferta-{{ loop.index }}">{{ q.o.local }}<small>{{ q.o.curso }} · {{ q.o.campus }} · {{ q.o.turno }}</small></th>{% endfor %}</tr></thead>
+        <tbody role="rowgroup">
+        <tr role="row"><th scope="row">Vagas iniciais do grupo<small>Prova 2026 · ingresso 2027/1</small></th>{% for q in comparar.quadros %}<td>
+            {% if q.grupo %}<b>Grupo {{ q.grupo }}</b><br>{% endif %}
+            {% if not q.grupo %}Grupo não escolhido{% elif not q.vagas.conhecido %}Divisão não confirmada{% else %}
+            {% for r,n in q.vagas.celulas %}{{ r }}: <b>{{ n }}</b>{% if not loop.last %}<br>{% endif %}{% endfor %}
+            {% if q.vagas.fatec %}<small>Sem PPI separada na Fatec.</small>{% endif %}{% endif %}</td>{% endfor %}</tr>
+        <tr role="row"><th scope="row">Notas da oferta<small>Prova {{ recorte.ingresso-1 }} · ingresso {{ recorte.ingresso }}/{{ recorte.semestre }}</small></th>{% for q in comparar.quadros %}<td>
+            {% if q.recorte.grupo %}<b>Grupo {{ q.recorte.grupo }}</b><br>{% endif %}
+            {% if q.referencia %}{% with referencia=q.referencia %}{% include 'referencia_oferta.html' %}{% endwith %}{% else %}Sem referência neste recorte{% endif %}</td>{% endfor %}</tr>
+        <tr role="row"><th scope="row">Primeiras opções por vaga<small>Toda a oferta · ingresso 2027/1</small></th>{% for q in comparar.quadros %}<td>{% if q.o.vagas %}<b>{{ (q.o.opcoes[0]/q.o.vagas)|br(1) }}</b><small>{{ q.o.opcoes[0]|br }} primeiras opções / {{ q.o.vagas }} vagas</small>{% else %}Sem denominador{% endif %}</td>{% endfor %}</tr>
+        <tr role="row"><th scope="row">Todas as escolhas por vaga<small>Toda a oferta · ingresso 2027/1</small></th>{% for q in comparar.quadros %}<td>{% if q.o.vagas %}<b>{{ (q.o.opcoes|sum/q.o.vagas)|br(1) }}</b><small>{{ q.o.opcoes|sum|br }} escolhas / {{ q.o.vagas }} vagas</small>{% else %}Sem denominador{% endif %}</td>{% endfor %}</tr>
+        <tr role="row"><th scope="row">Última aparição nas listas<small>Prova 2025 · ingresso 2026</small></th>{% for q in comparar.quadros %}<td>{% if q.ultima %}<b>{{ q.ultima }}ª lista</b><small>{{ q.historico.semestre }}º semestre de 2026 · {{ q.historico.instituicao }} {{ q.historico.codigo }}</small>{% else %}Sem histórico confirmado{% endif %}</td>{% endfor %}</tr>
+        </tbody>
+    </table>
+    <p class="nota">Vagas: <a href="{{ retificacao_provao }}">edital retificado</a>. Procura: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, {{ retrato }}. Listas: <a href="https://provaopaulistaseriado.vunesp.com.br/">Vunesp</a> e <a href="https://www.fuvest.br/acervo-provao-paulista/">Fuvest</a> (USP, listas 4–6 do 1º semestre). As escolhas não são pessoas únicas. As listas não são matrículas.</p>
+    {% endif %}
+    </div>
+    {% if comparar.quadros %}<details class="b10-editar-comp" id="escolha-comparacao"{% if comparar.editando %} open{% endif %}><summary>Trocar segunda oferta ou grupo</summary>{% else %}<div id="escolha-comparacao" tabindex="-1">{% endif %}
+    <p>A primeira fica aqui. Escolha outro campus, turno ou curso para ver o que muda.</p>
+    <form method="post" action="{{ acao_ficha('escolha-comparacao') }}" class="b10-busca">
+        {{ memoria_ficha(comparacao=false) }}
+        {{ persistir(comparar.estado, ('comparar_busca',)) }}
+        <label>Buscar outra oferta<input type="search" name="comparar_busca" value="{{ comparar.busca }}" maxlength="100" placeholder="Curso ou cidade"></label>
+        <button name="acao_comparacao" value="buscar">Buscar segunda oferta</button>
+    </form>
+    {% if comparar.busca and not comparar.total %}<p>Não encontramos outra oferta com esse nome. Tente só o curso ou a cidade.</p>{% endif %}
+    {% if comparar.opcoes %}
+    <form method="post" action="{{ acao_ficha('resultado-comparacao') }}" class="b10-escolha">
+        {{ memoria_ficha(comparacao=false) }}{{ persistir(comparar.estado, ('comparar_grupo','comparar_reserva','comparar_grupo_hist','comparar_reserva_hist')) }}
+        <div class="b10-campo"><label for="segunda-oferta">Segunda oferta</label><select id="segunda-oferta" name="comparar_id" required><option value="">Escolha o campus e o turno</option>{% for id, outra in comparar.opcoes %}
+            <option value="{{ id }}"{% if id == comparar.selecionada %} selected{% endif %}>{{ outra.local }} · {{ outra.curso }} · {{ outra.campus }} · {{ outra.turno }}</option>{% endfor %}</select></div>
+        {% if comparar.total > 10 %}<p class="nota">Mostramos as primeiras 10 de {{ comparar.total }} alternativas. Use a busca para encontrar outras.</p>{% endif %}
+        <div class="b10-dupla">
+            {{ escolha('comparar_grupo', 'Grupo das vagas na segunda oferta', [('','Não escolher'),('A','Grupo A'),('B','Grupo B'),('C','Grupo C')]) }}
+            {{ escolha('comparar_reserva', 'Reserva das vagas na segunda oferta', [('','Ver as duas'),('EP','EP'),('PPI','PPI')]) }}
+        </div>
+        {% if modalidades %}<details><summary>Alterar o recorte das notas históricas da segunda oferta</summary><div class="b10-dupla">
+            {{ escolha('comparar_grupo_hist', 'Grupo histórico na segunda oferta', [('','Não informado'),('A','A'),('B','B'),('C','C')]) }}
+            {{ escolha('comparar_reserva_hist', 'Reserva histórica na segunda oferta', modalidades.items()) }}
+        </div></details>{% endif %}
+        <button name="acao_comparacao" value="aplicar">{{ 'Atualizar comparação' if comparar.quadros else 'Comparar ofertas' }}</button>
+    </form>
+    {% elif not comparar.busca %}<p>Não encontramos outra oferta do mesmo curso. Busque uma área ou cidade acima.</p>{% endif %}
+    {% if comparar.quadros %}</details>
+    <form method="post" action="{{ acao_ficha('comparar-ofertas') }}">{{ memoria_ficha(comparacao=false) }}<button name="acao_comparacao" value="remover" class="b10-secundario">Remover segunda oferta</button></form>
+    {% else %}</div>{% endif %}
+</details>

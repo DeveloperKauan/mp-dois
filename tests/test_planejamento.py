@@ -21,6 +21,61 @@ class PlanejamentoTest(unittest.TestCase):
         self.codigo = next(k for k, o in catalogo().items() if o["turno"] == "Integral · FMBRU")
         self.rota = f"/ofertas/2026/{self.codigo}"
 
+    def test_entrada_sem_coorte_nao_presume_o_ano_de_conclusao(self):
+        for caminho in ("/planejar", "/planejar?coorte=inexistente"):
+            pagina = self.c.get(caminho).text
+            self.assertIn('value="" selected>Escolher trajetória e ano', pagina)
+            self.assertNotIn('id="p1"', pagina)
+        self.assertIn('id="p1"', self.c.get("/planejar?coorte=regular_2027").text)
+
+    def test_trocar_trajetoria_preserva_oferta_e_objetivos_mas_nao_acertos_de_outra_prova(self):
+        campos = dict(coorte="regular_2027", p1="55", p2="56", meta_pessoal_iii="62",
+                      pratica_redacao="argumento", oferta_preferida=self.codigo, q="Bauru", trocar_trajetoria="1")
+        mesma = self.c.post("/planejar", data=dict(campos, nova_coorte="regular_2027")).text
+        self.assertIn("55 acertos · resultado informado", mesma)
+        outra = self.c.post("/planejar", data=dict(campos, nova_coorte="eja_2026")).text
+        self.assertNotIn('name="p1"', outra)
+        self.assertIn('name="meta_pessoal_iii" value="62"', outra)
+        self.assertIn('name="oferta_preferida" value="'+self.codigo+'"', outra)
+        self.assertIn('name="pratica_redacao" value="argumento"', outra)
+        self.assertNotIn("55 acertos · resultado informado", outra)
+
+    def test_objetivo_pessoal_nao_imputa_etapa_redacao_ou_nota(self):
+        base = dict(coorte="regular_2027", p1="55", p2="56", pratica_redacao="reescrita")
+        for meta in ("0", "62", "90"):
+            pagina = self.c.post("/planejar", data=dict(base, meta_pessoal_iii=meta)).text
+            self.assertIn(f'Meta que você escolheu: <strong>{meta} acertos</strong>', pagina)
+            self.assertIn('name="p3" type="number"', pagina)
+            self.assertNotIn("Nota estimada no exercício:", pagina)
+            self.assertNotIn("Combinações para sua meta", pagina)
+            ficha = self.c.post(self.rota, data=dict(base, meta_pessoal_iii=meta)).text
+            self.assertIn(f'Sua meta pessoal no Seriado III: <strong>{meta} acertos</strong>', ficha)
+        for invalida in ("90,1", "-1", "abc"):
+            campos = dict(base, meta_pessoal_iii=invalida)
+            self.assertIn('id="erro-meta_pessoal_iii"', self.c.post("/planejar", data=campos).text)
+            self.assertNotIn("Sua meta pessoal no Seriado III:", self.c.post(self.rota, data=campos).text)
+        historico = self.c.post("/planejar", data=dict(base, coorte="historico_2025", meta_pessoal_iii="62")).text
+        self.assertNotIn('name="meta_pessoal_iii"', historico)
+        self.assertNotIn('name="pratica_redacao"', historico)
+
+    def test_oficina_aceita_apenas_navegacao_do_cenario_e_devolve_por_post(self):
+        campos = dict(coorte="regular_2027", p1="55", p2="56", meta_pessoal_iii="62",
+                      pratica_redacao="reescrita", oferta_preferida=self.codigo)
+        self.assertEqual(self.c.post("/estudar/redacao", data=campos).status_code, 405)
+        self.assertEqual(self.c.post("/estudar/redacao", data={"origem_oficina":"planejamento"}).status_code, 400)
+        campos.update(origem_oficina="planejamento", rascunho="EXEMPLO_NAO_PERSISTIR")
+        oficina = self.c.post("/estudar/redacao", data=campos)
+        self.assertEqual(oficina.status_code, 200)
+        self.assertEqual(oficina.headers["Cache-Control"], "private, no-store")
+        self.assertEqual(oficina.headers["Referrer-Policy"], "no-referrer")
+        self.assertIn('id="foco-da-oficina">Reescrever um trecho', oficina.text)
+        self.assertIn('name="meta_pessoal_iii" value="62"', oficina.text)
+        self.assertIn('name="oferta_preferida" value="'+self.codigo+'"', oficina.text)
+        self.assertNotIn("EXEMPLO_NAO_PERSISTIR", oficina.text)
+        self.assertNotIn("FOCO_INVALIDO", self.c.post("/estudar/redacao",
+                         data=dict(campos, pratica_redacao="FOCO_INVALIDO")).text)
+        self.assertNotIn("Voltar ao meu cenário", self.c.get("/estudar/redacao").text)
+
     def test_meta_com_duas_etapas_e_precisao(self):
         pares = cenarios_meta(55, 56, Decimal("75"), 69)
         self.assertEqual([(a, r) for a, r, _ in pares], [(65, Decimal(20)), (73, Decimal("17.6"))])
@@ -63,9 +118,9 @@ class PlanejamentoTest(unittest.TestCase):
                         grupo="B", q="Medicina Bauru", oferta=self.codigo, acao="acompanhar"))
         self.assertEqual(r.headers["Cache-Control"], "private, no-store")
         self.assertEqual(r.text.count('id="acompanhamento"'), 1)
-        self.assertIn('value="101" id="acompanhamento" autofocus aria-invalid="true" aria-describedby="erro-boletim"', r.text)
+        self.assertIn('value="101" autofocus aria-invalid="true" aria-describedby="erro-boletim"', r.text)
         self.assertIn('id="erro-boletim" role="alert"', r.text)
-        self.assertIn(f'name="oferta" value="{self.codigo}" checked', r.text)
+        self.assertIn(f'id="opcao-{self.codigo}"', r.text)
 
     def test_contexto_e_nota_final(self):
         r = self.c.post("/cursos-e-vagas", data=dict(self.campos, q="Medicina Bauru"))

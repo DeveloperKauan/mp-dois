@@ -4,12 +4,18 @@ from flask_cors import CORS
 import json
 import os
 from supabase import create_client, Client
+from canais_editoriais import canais_do_projeto
+from recursos_editoriais import CADASTRO_EDITORIAL
 
 app = Flask(__name__)
 app.config["MONITORIA_WHATSAPP_URL"] = os.environ.get(
-    "MONITORIA_WHATSAPP_URL", "https://chat.whatsapp.com/DKwd9hgYNHGKSSyKP9tJhS")
+    "MONITORIA_WHATSAPP_URL", CADASTRO_EDITORIAL["whatsapp"].destino_publico)
 app.config["MONITORIA_CONTATO_URL"] = os.environ.get("MONITORIA_CONTATO_URL")
 app.config["PROVAO_LOTE_PUBLICO"] = os.environ.get("PROVAO_LOTE_PUBLICO")
+# Desligado por padrão. Para laboratório/release autorizado, configure também
+# a captura INFO deste logger; não habilitar access log com query strings.
+app.config["PROVAO_CONTAGENS_ATIVAS"] = os.environ.get("PROVAO_CONTAGENS_ATIVAS") == "1"
+app.config["PROVAO_VERSAO_CONTAGENS"] = os.environ.get("PROVAO_VERSAO_CONTAGENS", "sem-versao")
 CORS(app, origins=[
     "https://provao.onrender.com",
     "https://provao-1.onrender.com",
@@ -47,7 +53,7 @@ except Exception as e:
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_ANON_KEY")
 supabase_client: Client | None = create_client(SUPABASE_URL, SUPABASE_KEY) if SUPABASE_URL and SUPABASE_KEY else None
-app.config["PROVAO_RELATOS_DISPONIVEIS"] = supabase_client is not None
+app.config["PROVAO_RELATOS_DISPONIVEIS"] = False
 
 # ── Páginas ───────────────────────────────────────────────────────────────────
 from analises import ANOS as analises_anos, analises, ler
@@ -57,8 +63,13 @@ import jornada
 import planejamento
 from edicao import MESES, proxima_data
 from relatos import configurar, CHAMADAS
-configurar(app, lambda: supabase_client, json_data_for_suggestions)
+configurar(app)
 app.register_blueprint(analises)
+
+@app.context_processor
+def contexto_canais():
+    return {"canais_projeto": canais_do_projeto(app.config)}
+
 
 @app.route('/')
 def index_page():
@@ -115,6 +126,8 @@ def get_filter_options():
     Retorna os valores únicos disponíveis no banco para popular
     os selects de Ano, Semestre e Chamada dinamicamente.
     """
+    if supabase_client is None:
+        return jsonify(error="Filtros de relatos indisponíveis."), 503
     try:
         resp_anos = (
             supabase_client.table("dados_formulario")
@@ -151,9 +164,9 @@ def get_filter_options():
             "semestres": semestres,
             "chamadas": chamadas,
         })
-    except Exception as e:
-        app.logger.error(f"Erro em /get_filter_options: {e}", exc_info=True)
-        return jsonify({"error": str(e)}), 500
+    except Exception:
+        app.logger.warning("evento=filtros_relato_indisponiveis")
+        return jsonify(error="Filtros de relatos indisponíveis."), 503
 
 # ── Rota principal de busca no Supabase (atualizada) ─────────────────────────
 @app.route('/search_supabase', methods=['POST'])

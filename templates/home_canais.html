@@ -1,0 +1,53 @@
+{% set canal = canais_projeto.estudo %}
+<section class="lp-monitoria" id="monitoria" tabindex="-1" aria-labelledby="titulo-monitoria">
+    <div class="lp-largura lp-monitoria-miolo">
+        <div>
+            <p class="lp-secao-nome">Monitorias gratuitas</p>
+            <h2 id="titulo-monitoria">Travou em uma questão?</h2>
+            <p>Converse com estudantes e monitores sobre a sua dúvida. As respostas dependem de quem estiver disponível; não há horário de plantão confirmado aqui.</p>
+            {% if canal %}
+            <div class="lp-acoes">
+                <a class="lp-botao lp-primario" href="{{ canal.url }}" rel="noreferrer"{% if canal.id in ('whatsapp','discord') %} data-grupo-monitoria{% endif %}>{{ canal.rotulo }}</a>
+            </div>
+            {% endif %}
+        </div>
+        <aside class="lp-monitoria-passos" aria-labelledby="titulo-pergunta">
+            <h3 id="titulo-pergunta">Leve uma dúvida concreta</h3>
+            <p>Diga a série, o ano e o número da questão. Conte onde seu raciocínio parou. Não precisa mandar seu boletim.</p>
+            {% if not canal or canal.id != 'duvida' %}<p class="lp-fonte">O formulário de dúvidas não está disponível sem login.
+            {% if canais_projeto.discord and (not canal or canal.id != 'discord') %}Se o convite do WhatsApp não abrir, <a href="{{ canais_projeto.discord.url }}" rel="noreferrer">tente o Discord</a>.
+            {% else %}<a href="#comunidade">Veja os outros canais</a>.{% endif %}</p>{% endif %}
+            <div class="lp-monitoria-impacto">
+                <p>Em 2026, mais de 200 alunos que passaram pela nossa monitoria foram aprovados.</p>
+                <small>Segundo o balanço informado pelo Meu Provão.</small>
+            </div>
+        </aside>
+    </div>
+</section>
+<section id="comunidade" tabindex="-1" class="lp-comunidade lp-largura" aria-labelledby="titulo-comunidade">
+    <header>
+        <p class="lp-chamada">Comunidade Meu Provão</p>
+        <h2 id="titulo-comunidade">Com quem você quer <em>falar?</em></h2>
+        <p>Escolha o assunto. O grupo ajuda nos estudos; a banca cuida do resultado oficial.</p>
+    </header>
+    <div class="lp-destinos">
+        <details name="canal-comunidade" open>
+            <summary>Estudar junto e acompanhar os avisos</summary>
+            <p><a href="#monitoria">Pedir ajuda nos estudos</a>{% if canais_projeto.discord %} · <a href="{{ canais_projeto.discord.url }}" rel="noreferrer">Conversar no Discord</a>{% endif %}</p>
+            {% if canais_projeto.instagram or canais_projeto.threads %}<p>Publicações da equipe:
+                {% if canais_projeto.instagram %}<a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Instagram</a>{% endif %}
+                {% if canais_projeto.threads and canais_projeto.threads.id == 'threads' %}{% if canais_projeto.instagram %} ou {% endif %}<a href="{{ canais_projeto.threads.url }}" rel="noreferrer">Threads</a>{% endif %}.
+            </p>{% endif %}
+        </details>
+        <details name="canal-comunidade">
+            <summary>Já passei e quero contribuir</summary>
+            <p><a href="{{ url_for('formulario_page') }}">Consultar o formulário para enviar minha nota</a>. Não envie notas ou documentos pelo grupo.</p>
+            {% if canais_projeto.colaboracao %}<p>Quer ajudar na monitoria? <a href="{{ canais_projeto.colaboracao.url }}" rel="noreferrer">{{ 'Fale com a equipe no Instagram' if canais_projeto.colaboracao.id == 'instagram' else canais_projeto.colaboracao.rotulo }}</a>. Não há inscrição para o próximo ciclo confirmada aqui.</p>{% endif %}
+        </details>
+        <details name="canal-comunidade">
+            <summary>Minha família precisa consultar o resultado</summary>
+            <p><a href="{{ canais_projeto.area_estudante }}" rel="noreferrer">Abrir Área do Estudante da Vunesp</a> para consultar o boletim ou recurso. A matrícula segue as instruções da instituição que convocou.</p>
+            <p><a href="{{ url_for('analises.nota_final') }}">Acompanhar as opções e as datas sem informar nota</a></p>
+        </details>
+    </div>
+</section>

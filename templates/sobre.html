@@ -41,11 +41,15 @@
       <a href="https://provaopaulistaseriado.vunesp.com.br/aluno" class="sb-portal">Consultar meu resultado na Vunesp <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
     </header>
     <div class="sb-fichario">
-      <section aria-labelledby="sb-ingresso" class="sb-pasta"><h3 id="sb-ingresso">Cursos e ingresso</h3>
+      <section aria-labelledby="sb-ingresso" class="sb-pasta" id="vagas-por-grupo" tabindex="-1"><h3 id="sb-ingresso">Cursos e ingresso</h3>
         {% call ficha('Oficial · Seduc-SP e Vunesp', 'Regras, vagas e datas') %}
-          <p>Para a <strong>prova de 2026, ingresso em 2027</strong>, o edital define os grupos, os pesos e o cronograma. A retificação altera os anexos de vagas.</p>
+          <p>Para a <strong>prova de 2026, ingresso em 2027</strong>, o edital define os grupos, os pesos e o cronograma. A retificação substitui os anexos de vagas.</p>
+          {% set cobertura = cobertura_vagas_por_grupo() %}
+          {% if cobertura %}
+          <p>Nesta base, ligamos <strong>{{ cobertura.ofertas_com_vinculo }} de {{ cobertura.ofertas_oficiais }} ofertas</strong> do primeiro semestre de {{ cobertura.ano_ingresso }} ao quadro oficial por grupo e reserva. Onde não confirmamos o vínculo, a divisão por grupo fica em branco. Isso não quer dizer que não haja vagas.</p>
+          {% endif %}
           <p>Data prevista não confirma que o resultado já saiu. Acertos brutos não substituem as pontuações padronizadas do boletim.</p>
-          <div class="sb-origens"><a href="{{ edital_provao }}">Ler o edital de 2026 (PDF)</a><a href="{{ retificacao_provao }}">Ver retificação das vagas (PDF)</a></div>
+          <div class="sb-origens"><a href="{{ edital_provao }}">Ler o edital de 2026 (PDF)</a><a href="{{ retificacao_provao }}">Ver retificação das vagas (PDF)</a><a href="{{ url_for('static', filename='pesquisa/p2/catalogo.json') }}">Conferir a cobertura do cruzamento (JSON)</a></div>
           <a class="sb-aplicar" href="{{ url_for('analises.edicao_atual') }}">Abrir calendário da edição</a>
         {% endcall %}
         {% call ficha('Fonte secundária · Alunoon', 'Escolhas por vaga') %}
@@ -88,7 +92,9 @@
     <div><h2 id="sb-titulo-equipe">Fale com quem faz o projeto</h2><p>Kauan Yuri e a equipe de voluntários do Meu Provão cuidam dos materiais e das ferramentas. O atendimento na monitoria depende da disponibilidade dos monitores.</p></div>
     <div class="sb-atender">
       <a href="{{ url_for('index_page', _anchor='monitoria') }}"><strong>Tenho uma dúvida de estudo</strong><span>Conhecer a monitoria gratuita</span></a>
-      <a href="{{ config.MONITORIA_CONTATO_URL or 'https://www.instagram.com/meuprovao/' }}" rel="noreferrer"><strong>Quero ser monitor ou colaborar</strong><span>Conversar com a equipe</span></a>
+      {% if canais_projeto.colaboracao and canais_projeto.colaboracao.id != 'sobre' %}
+      <a href="{{ canais_projeto.colaboracao.url }}" rel="noreferrer"><strong>Quero ser monitor ou colaborar</strong><span>{{ 'Conversar com a equipe no Instagram' if canais_projeto.colaboracao.id == 'instagram' else canais_projeto.colaboracao.rotulo }}</span></a>
+      {% endif %}
       <a href="{{ url_for('analises.estudar_material', material='apoio', _anchor='or-projeto') }}"><strong>Encontrei um erro no site</strong><span>Ver como pedir uma correção</span></a>
     </div>
   </section>

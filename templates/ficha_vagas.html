@@ -1,0 +1,27 @@
+<div class="b10-vagas" id="meu-grupo" tabindex="-1">
+    <h2>{{ 'Vagas iniciais do grupo ' ~ grupo_vagas if grupo_vagas else 'Quantas vagas tem no meu grupo?' }}</h2>
+    {% if vagas_recorte and vagas_recorte.conhecido %}
+    <dl class="b10-celulas" aria-label="Vagas iniciais por reserva no grupo {{ grupo_vagas }}">
+        {% for r, n in vagas_recorte.celulas %}<div><dt>{{ r }} <span>{{ 'escola pública' if r=='EP' else 'reserva PPI' }}</span></dt><dd>{{ n }} <small>{{ 'vaga' if n == 1 else 'vagas' }}</small></dd></div>{% endfor %}
+    </dl>
+    {% if vagas_recorte.fatec %}<p class="nota">Sem reserva PPI separada na Fatec. A quantidade acima é a do quadro de escola pública.</p>{% endif %}
+    {% if 0 in vagas_recorte.celulas|map(attribute=1)|list %}<p class="b10-ressalva">Zero significa que não há vaga inicial nessa célula. O edital prevê remanejamento de sobras, sem garantia de convocação.</p>{% endif %}
+    {% elif not vagas_grupo or vagas_recorte and not vagas_recorte.conhecido %}
+    <p class="b10-ressalva">Divisão por grupo ainda não confirmada. O total geral não informa quantas vagas são do seu grupo. <a href="{{ retificacao_provao }}">Consultar os anexos do edital</a>.</p>
+    {% else %}<p>Selecione seu grupo para ver as vagas de escola pública (EP) e a reserva PPI.</p>{% endif %}
+    <details class="b10-seletor"{% if not grupo_vagas and vagas_grupo %} open{% endif %}>
+        <summary>{{ 'Trocar grupo ou reserva' if grupo_vagas else 'Escolher grupo e reserva' }}</summary>
+        <form method="post" action="{{ acao_ficha('meu-grupo', ('grupo_vagas','reserva_vagas')) }}">
+            {{ memoria_ficha() }}
+            <div class="b10-campo"><label for="grupo-primeira">Grupo das vagas</label><select id="grupo-primeira" name="grupo_vagas"><option value="">Não escolher</option>{% for g in ('A','B','C') %}<option value="{{ g }}"{% if g==grupo_vagas %} selected{% endif %}>Grupo {{ g }}</option>{% endfor %}</select></div>
+            <div class="b10-campo"><label for="reserva-primeira">Reserva das vagas</label><select id="reserva-primeira" name="reserva_vagas"><option value="">Ver as duas</option>{% for r in ('EP','PPI') %}<option{% if r==reserva_vagas %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+            <button>Ver vagas do grupo</button>
+        </form>
+        <p class="nota"><b>A:</b> rede estadual da Seduc-SP. <b>B:</b> outras redes públicas elegíveis e EJA. <b>C:</b> Etecs. PPI é a reserva para pessoas pretas, pardas ou indígenas. <a href="{{ url_for('analises.estudar_material',material='edital',_anchor='grupos') }}">Conferir meu grupo no edital</a>.</p>
+    </details>
+    {% if vagas_grupo %}<details class="b10-quadro"><summary>Vagas por grupo e reserva · 2027</summary>
+        <table><caption>Vagas iniciais · ingresso 2027/1</caption><thead><tr><th scope="col">Reserva</th>{% for g in ('A','B','C') %}<th scope="col">Grupo {{ g }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for r, gs in vagas_grupo.por_reserva.items() if vagas_grupo.instituicao_id != 'FATEC' or r == 'EP' %}<tr><th scope="row">{{ r }}</th>{% for g in ('A','B','C') %}<td>{{ gs[g] if gs[g] is number else 'N/A' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+        <p class="nota">Fonte: <a href="{{ retificacao_provao }}">retificação do edital</a>, {{ vagas_grupo.referencia_documental }}. Código {{ vagas_grupo.codigo_oficial }}.</p>
+    </details>{% endif %}
+</div>

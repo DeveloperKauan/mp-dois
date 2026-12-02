@@ -1,11 +1,11 @@
 {% extends "base_pesquisa.html" %}
 {% from 'caderno_macros.html' import colagem_tema, estado_cartaz %}
 {% from 'info_macros.html' import grupo_info with context %}
-{% from 'pesquisa_macros.html' import persistir, grafico, posicoes, navegar %}
-{% block titulo %}{{ {'desempenho':'Compare seus acertos','ofertas':'Cursos e vagas','chamadas':'Chamadas anteriores'}[aba] }}{% endblock %}
-{% block descricao %}{{ {'desempenho':'Compare seus acertos no Provão Paulista de 2023 a 2025. Veja quantas provas ficaram abaixo, acima ou empataram.', 'ofertas':'Veja vagas e escolhas por curso, campus e turno no Provão Paulista 2026, para ingresso em 2027.', 'chamadas':'Consulte convocações anteriores por curso, instituição, semestre e grupo. Prova de 2025, ingresso em 2026.'}[aba] }}{% endblock %}
+{% from 'pesquisa_macros.html' import persistir, grafico, posicoes, navegar, explicar_mediana %}
+{% block titulo %}{{ {'desempenho':'Compare seus acertos','ofertas':'Cursos e notas','chamadas':'Chamadas anteriores'}[aba] }}{% endblock %}
+{% block descricao %}{{ {'desempenho':'Compare seus acertos no Provão Paulista de 2023 a 2025. Veja quantas provas ficaram abaixo, acima ou empataram.', 'ofertas':'Encontre cursos do Provão Paulista por campus e turno. Consulte as vagas do grupo para ingresso em 2027 e as referências históricas de cada oferta.', 'chamadas':'Consulte convocações anteriores por curso, instituição, semestre e grupo. Prova de 2025, ingresso em 2026.'}[aba] }}{% endblock %}
 {% block canonica %}{{ url_publica(pagina_canonica) }}{% endblock %}
-{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='consulta-desktop.css') }}" media="(min-width: 64rem)">{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='consulta-desktop.css') }}" media="(min-width: 64rem)">{% if aba == 'ofertas' %}<link rel="stylesheet" href="{{ url_for('static', filename='catalogo.css') }}">{% endif %}{% endblock %}
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main consulta-ampla">
 {% if aba in ('ofertas', 'chamadas') %}
@@ -17,49 +17,69 @@
 {% if aba == 'desempenho' %}
 <section class="painel painel-principal" id="desempenho">
     <div class="pergunta">
-    <header class="painel-capa folha-caderno">{{ colagem_tema("estudo") }}<h1 id="comparar">Compare seus acertos</h1>
-    <p class="abertura">Use os acertos oficiais comparáveis da edição e série escolhidas. Para a 2ª e a 3ª séries de 2025, o total bruto do simulado de 90 questões não permite calcular sua posição.</p></header>
-    <form method="post" action="{{ url_for('analises.painel') }}#resultado-acertos">
+    <header class="painel-capa folha-caderno">{{ colagem_tema("estudo") }}
+        <h1 tabindex="-1" id="comparar">Compare seus acertos</h1>
+        <p class="abertura">Veja como foi a prova da sua série. Se você tiver o total de acertos, confira quantas provas ficaram abaixo, empataram ou ficaram acima.</p>
+    </header>
+    <form class="acertos-filtros" method="post" action="{{ url_for('analises.painel') }}#resultado-acertos">
         <input type="hidden" name="aba" value="desempenho">
-        {{ persistir(estado, ('ano','serie','acertos','materia','pontos')) }}
-        <label>Ano da prova<select name="ano">{% for a in anos %}<option {{ 'selected' if a==ano }}>{{ a }}</option>{% endfor %}</select></label>
-        <label>Série<select name="serie">{% for s in series %}<option value="{{ s }}" {{ 'selected' if s==serie }}>{{ s|replace('EM-', '') }}</option>{% endfor %}</select></label>
-        <label>Seus acertos (opcional)<input type="number" inputmode="numeric" min="0" max="90" name="acertos" value="{{ nota_raw }}"></label>
+        {{ persistir(campos_painel, ()) }}
+        <label>Ano da prova<select id="ano-acertos" name="ano" {% if campo_erro == 'ano-acertos' %}aria-invalid="true" aria-describedby="erro-acertos"{% endif %}>{% for a in anos %}<option {{ 'selected' if a==ano }}>{{ a }}</option>{% endfor %}</select></label>
+        <label>Série<select id="serie-acertos" name="serie" {% if campo_erro == 'serie-acertos' %}aria-invalid="true" aria-describedby="erro-acertos"{% endif %}>{% for s in series %}<option value="{{ s }}" {{ 'selected' if s==serie }}>{{ s|replace('EM-', '') }}</option>{% endfor %}</select></label>
+        <label class="acertos-origem">De onde vem o total?
+            <select id="origem-acertos" name="origem_acertos" {% if campo_erro == 'origem-acertos' %}aria-invalid="true" aria-describedby="erro-acertos"{% endif %}>
+                <option value="prova" {% if origem=='prova' %}selected{% endif %}>Resultado na escala da Seduc</option>
+                <option value="simulado" {% if origem=='simulado' %}selected{% endif %}>Simulado com 90 questões</option>
+            </select>
+        </label>
+        <label>Seus acertos (opcional)<input id="acertos-entrada" type="number" inputmode="numeric" min="0" max="90" step="1" name="acertos" value="{{ nota_raw if recorte_valido else '' }}" aria-describedby="acertos-ajuda{{ ' erro-acertos' if campo_erro == 'acertos-entrada' }}" {% if campo_erro == 'acertos-entrada' %}aria-invalid="true"{% endif %}></label>
+        <p class="nota acertos-ajuda" id="acertos-ajuda">Use só os acertos da edição e da série escolhidas. Sem um total, você ainda vê a distribuição da prova.</p>
         <button>Comparar acertos</button>
     </form>
     </div>
-    {% if nota_raw and not posicao or quartis %}
-    <div class="resultado-analise" id="resultado-acertos" {% if quartis %}aria-labelledby="titulo-resultado"{% endif %}>
-    {% if nota_raw and not posicao %}<p class="aviso" role="alert">Informe um número inteiro de 0 a {{ max_base }} acertos {% if max_base < 90 %}para esta série. O caderno tinha 90 questões, mas nem todas entram no total dos microdados.{% else %}para esta série.{% endif %}</p>{% endif %}
-    {% if quartis %}
+    <section class="resultado-analise" id="resultado-acertos" tabindex="-1" aria-labelledby="titulo-resultado">
+    {% if recorte_valido and quartis %}
         {% if posicao %}
-        <h2 id="titulo-resultado">Com {{ nota }} {{ 'acerto' if nota == 1 else 'acertos' }} na {{ serie|replace('EM-', '') }} de {{ ano }}</h2>
-        {{ posicoes(posicao) }}
+        <h2 id="titulo-resultado">Com {{ nota }} {{ 'acerto' if nota == 1 else 'acertos' }} na {{ serie|replace('EM-', '') }} de {{ ano }}{% if origem == 'simulado' %} · simulado{% endif %}</h2>
         {% else %}<h2 id="titulo-resultado">Como foi a {{ serie|replace('EM-', '') }} de {{ ano }}?</h2>{% endif %}
-        <p>Na {{ serie|replace('EM-', '') }} de {{ ano }}, o resultado do meio foi <strong>{{ quartis[1] }} acertos</strong>. Ao todo, comparamos {{ g.completos|br }} provas.</p>
-        {{ grafico(chart, 'Distribuição dos acertos. Os valores exatos estão no download da base agregada.') }}
-        <p class="nota">O gráfico mostra a prova objetiva. Essa comparação não é sua classificação para entrar na faculdade.{% if itens_reduzidos %} Nesta série, os microdados usam um total de até {{ max_base }} acertos, diferente das 90 questões do caderno.{% endif %}</p>
+    {% else %}<h2 id="titulo-resultado">A comparação ainda não está disponível</h2>{% endif %}
+    {% if erro_acertos %}<div class="aviso" id="erro-acertos"><p role="alert">{{ erro_acertos }}</p><a href="#{{ campo_erro }}">Corrigir dados da comparação</a></div>{% endif %}
+    {% if aviso_escala %}<p class="aviso" role="status">{{ aviso_escala }} Veja a turma como referência de estudo.</p>{% endif %}
+    {% if recorte_valido and quartis %}
+        {% if posicao %}{{ posicoes(posicao) }}{% endif %}
+        <p>Mediana de <strong>{{ quartis[1] }} acertos</strong> em {{ total|br }} provas comparáveis.</p>
+        {% if itens_reduzidos %}<p class="nota" id="limite-escala">O caderno tinha 90 questões. Os percentuais publicados indicam {{ max_base }} itens nesta base. Se não souber a escala do seu total, veja só a distribuição da turma.</p>{% endif %}
+        {{ grafico(visual_distribuicao, ano, serie, total) }}
+        {% if posicao %}{{ explicar_mediana() }}{% endif %}
+        <p class="nota">A posição usa só a prova objetiva, sem redação ou pesos de ingresso. Não é classificação nem chance de passar.</p>
     {% endif %}
-    {% if posicao %}
-    <form method="post" action="{{ url_for('analises.cursos') }}">
-        {{ persistir(contexto_prova(), ()) }}<button>Ver cursos e vagas</button>
-    </form><p class="fontes"><a href="{{ url_for('analises.calculadora', ano=ano, serie=serie) }}">Entender a nota oficial</a></p>
+    {% if cenario_analise %}
+        {{ navegar(url_for('analises.planejar', _anchor='resultado'), 'Voltar ao meu cenário', cenario_analise, 'botao') }}
+    {% elif posicao %}
+        <form method="post" action="{{ url_for('analises.cursos') }}">
+            {{ persistir(contexto_prova(), ()) }}<button>Ver cursos e vagas</button>
+        </form>
+        <p class="fontes"><a href="{{ url_for('analises.calculadora', ano=ano, serie=serie) }}">Entender a nota oficial</a></p>
     {% endif %}
-    </div>{% endif %}
+    </section>
     <div class="apoio-analise">
     <p class="proximo"><a href="{{ url_for('analises.materia_30') }}">Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</a></p>
-    <details {% if leitura %}open{% endif %} id="disciplinas">
+    {% if recorte_valido %}
+    <details {% if leitura %}open{% endif %} id="disciplinas" tabindex="-1">
         <summary>Comparar uma disciplina</summary>
         <form method="post" action="{{ url_for('analises.painel') }}#disciplinas">
             <input type="hidden" name="aba" value="desempenho">
             <input type="hidden" name="ano" value="{{ ano }}"><input type="hidden" name="serie" value="{{ serie }}">
-            {{ persistir(estado, ('ano','serie','materia','pontos')) }}
-            <label>Disciplina<select name="materia">{% for k,n in disciplinas.items() if itens[k] %}<option value="{{ k }}" {{ 'selected' if k==materia }}>{{ n }} (até {{ itens[k] }})</option>{% endfor %}</select></label>
-            <label>Acertos na disciplina<input name="pontos" type="number" inputmode="numeric" min="0" max="20" required value="{{ pontos_raw }}"></label>
+            <input type="hidden" name="origem_acertos" value="{{ origem }}">
+            {% if nota_raw %}<input type="hidden" name="acertos" value="{{ nota_raw }}">{% endif %}
+            {{ persistir(campos_painel, ()) }}
+            <label>Disciplina<select name="materia">{% for k,n in disciplinas.items() %}<option value="{{ k }}" {{ 'selected' if k==materia }}>{{ n }} ({{ 'até ' ~ itens[k] if itens[k] else 'não aplicada' }})</option>{% endfor %}</select></label>
+            <label>Acertos na disciplina<input name="pontos" type="number" inputmode="numeric" min="0" max="20" step="1" required value="{{ pontos_raw }}"></label>
             <button>Comparar disciplina</button>
         </form>
         {% if leitura %}<p class="aviso" role="status">{{ leitura }}</p>{% endif %}
         <table>
+            <caption>{{ serie|replace('EM-', '') }} de {{ ano }} · acertos por disciplina</caption>
             <thead><tr><th scope="col">Disciplina</th><th scope="col">Média</th><th scope="col">Provas usadas</th></tr></thead>
             <tbody>{% for d, n_itens, media, n in medias %}
             <tr><th scope="row">{{ disciplinas[d] }}</th><td>{{ 'Não aplicada' if not n_itens else 'Sem dados' if media is none else (media|br(1) ~ '%') }}</td><td>{{ n|br if n else '—' }}</td></tr>
@@ -73,107 +93,30 @@
         <table><thead><tr><th scope="col">Etapa</th><th scope="col">Registros</th></tr></thead><tbody>
         {% for nome,n in [('Na base da série',g.registros),('Presentes nos dois dias',g.dias),('Com nota considerada',g.elegiveis),('Com todos os acertos preenchidos',g.completos)] %}
         <tr><th scope="row">{{ nome }}</th><td>{{ n|br }}</td></tr>{% endfor %}</tbody></table>
-        <p>{{ (g.registros-g.completos)|br }} registros ficaram de fora. As provas e a cobertura variam por ano.</p>
+        <p>{{ (g.registros-g.completos)|br }} registros ficaram de fora. As provas e a cobertura variam por ano; não compare percentuais de edições diferentes como se fossem a mesma prova.</p>
         <ul>{% for rede,n in g.redes.items() %}<li>{{ rede }}: {{ g.redes_incluidas.get(rede,0)|br }} de {{ n|br }} registros incluídos.</li>{% endfor %}</ul>
     </details>
     <p class="fontes"><a href="{{ url_for('static',filename='pesquisa/'+ano+'.json') }}">Baixar base agregada (JSON)</a><a href="{{ sed }}">Microdados e dicionário da Seduc-SP</a></p>
+    {% endif %}
     </div>
 </section>
 {% elif aba == 'ofertas' %}
 {% set ingresso_futuro = ingresso_futuro_do_cenario(privado) %}
-<section class="painel painel-principal" id="ofertas">
-    <div class="pergunta">
-    <header class="painel-capa folha-caderno">{{ colagem_tema("curso") }}<h1>Cursos e vagas</h1>
-    <p class="abertura">Ingresso 2027 · 1º semestre. Busque um curso ou uma cidade para conferir campus, turno e vagas.</p></header>
-    {% if ingresso_futuro %}<p class="nota">Você está planejando o ingresso em <strong>{{ ingresso_futuro }}</strong>. As ofertas abaixo são de outro processo: use para conhecer cursos e campi, não para estimar aprovação ou vagas do seu ano.</p>{% endif %}
-    <form method="{{ 'post' if privado else 'get' }}" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
-        <input type="hidden" name="aba" value="ofertas">
-        {{ persistir(estado, ('q','ordem','pagina','acertos','pontos','faixa_simulada','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro')) }}
-        {{ persistir(privado, ('ano','serie','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro')) }}
-        <label>Curso, cidade ou instituição<input id="busca-cursos" type="search" name="q" maxlength="160" value="{{ busca }}" placeholder="Ex.: Estatística São Carlos"></label>
-        <label>Ordenar por<select name="ordem"><option value="todas">Escolhas por vaga</option><option value="primeira" {{ 'selected' if ordem=='primeira' }}>Primeiras opções por vaga</option></select></label>
-        <details {% if filtros or estado.grupo_filtro or estado.reserva_filtro %}open{% endif %}>
-            <summary>Filtrar ofertas e referências</summary>
-            {% for campo, rotulo in [('instituicao', 'Instituição'), ('campus','Campus'), ('turno','Turno')] %}
-            <label>{{ rotulo }}<input name="{{ campo }}_filtro" value="{{ filtros.get('local' if campo == 'instituicao' else campo, '') }}" maxlength="100" list="sugestoes-{{ campo }}"></label>
-            <datalist id="sugestoes-{{ campo }}">{% for opcao in sugestoes_filtro[campo] %}<option value="{{ opcao }}"></option>{% endfor %}</datalist>
-            {% endfor %}
-            <label>Grupo da referência<select name="grupo_filtro"><option value="">Todos</option>{% for g in ('A','B','C') %}<option {% if estado.grupo_filtro == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
-            {% if modalidades %}<label>Modalidade de reserva<select name="reserva_filtro"><option value="">Todas</option>{% for id, rotulo in modalidades.items() %}<option value="{{ id }}"{% if estado.reserva_filtro == id %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>{% endif %}
-            <p class="nota">Grupo e modalidade definem a referência histórica na ficha. Os totais de escolhas abrangem toda a oferta.</p>
-        </details>
-        <button>Buscar cursos</button>
-    </form>
-    {% if privado.coorte %}
-    {{ navegar(url_for('analises.planejar', _anchor='resultado'), 'Voltar ao meu cenário', dict(privado, q=busca, ordem=ordem), 'botao') }}
-    {% endif %}
-    <p><a href="{{ painel_url('chamadas', oferta=busca or none) }}#resultado-chamadas">{{ 'Procurar esse nome nas chamadas de 2026' if busca else 'Buscar nas chamadas de 2026' }}</a></p>
-    </div>
-    <div class="resultado-analise" id="resultado-ofertas" aria-labelledby="titulo-ofertas">
-    {% if ofertas %}<h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade==1 else 'ofertas encontradas' }}</h2>
-    <ul class="ofertas" id="consulta-cursos">
-    {% set tem_iii = privado.get('coorte') in ('regular_2026','eja_2026') and privado.get('p3') %}
-    {% for o in ofertas %}
-        <li>
-            <div>{{ navegar(ficha_url(o|id_oferta), o.curso, privado, 'nome-oferta') }}
-            <p>{{ o.local }} · {{ o.turno }}<br>{{ o.campus }}</p></div>
-            <dl class="metricas"><div><dt>Vagas · ingresso 2027</dt><dd>{{ o.vagas }}</dd></div>
-            {% if ordem == 'primeira' %}
-            <div><dt>1ª opção/vaga · 2027</dt><dd>{{ (o.opcoes[0]/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
-            {% else %}
-            <div><dt>Escolhas/vaga · 2027</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
-            {% endif %}
-            {% set historico = historicos.get(o|id_oferta) %}
-            <div><dt>Última lista consultada ({{ (historico[0] ~ 'º sem. ') if historico else '' }}2026)</dt><dd>{{ historico[1] ~ 'ª chamada' if historico else 'Sem vínculo' }}</dd></div></dl>
-            {% if not ingresso_futuro %}<details class="curso-conferir" name="consulta-curso">
-                <summary>Conferir meu resultado<span class="mp-sr">: {{ o.curso }}, {{ o.turno }}</span></summary>
-                <form class="curso-form" method="post" action="{{ ficha_url(o|id_oferta) }}#meu-resultado">
-                    {{ persistir(privado, ()) }}
-                    <label>Qual resultado?
-                        <select name="tipo_resultado">
-                            <option value="acertos">Acertos na 3ª prova (2026)</option>
-                            <option value="acertos_2025" {{ 'selected' if not tem_iii and estado.get('ano')=='2025' and estado.get('serie')=='EM-3ª série' else '' }}>Acertos na 3ª prova (2025)</option>
-                            <option value="boletim">Nota final do boletim de 2025</option>
-                        </select>
-                    </label>
-                    <label>Meu resultado<input name="valor_resultado" inputmode="decimal" required maxlength="12" placeholder="Ex.: 32" value="{{ privado.p3 if tem_iii else privado.get('acertos','') if privado.get('ano')=='2025' and privado.get('serie')=='EM-3ª série' else '' }}"></label>
-                    <button>Comparar</button>
-                </form>
-                <p class="mp-feedback curso-mensagem" role="status"></p>
-                <div class="curso-devolutiva"></div>
-            </details>{% endif %}
-        </li>
-    {% endfor %}
-    </ul>
-    {% if not ingresso_futuro %}<script src="{{ url_for('static', filename='consulta-curso.js') }}" defer></script>{% endif %}
-    {% if ultima > 1 %}
-    <nav class="pags" aria-label="Páginas de cursos">
-        {% if pagina > 1 %}{{ navegar(painel_url('ofertas', pagina=pagina-1) ~ '#resultado-ofertas', 'Anterior', privado) }}{% endif %}
-        <span>Página {{ pagina }} de {{ ultima }}</span>
-        {% if pagina < ultima %}{{ navegar(painel_url('ofertas', pagina=pagina+1) ~ '#resultado-ofertas', 'Próxima', privado) }}{% endif %}
-    </nav>
-    {% endif %}
-    {% else %}
-    {% call estado_cartaz('Nenhuma oferta encontrada', 'Tente buscar só pelo curso ou só pela cidade.', 'titulo-ofertas') %}
-        <p><a href="#busca-cursos">Editar minha busca</a></p>
-        {% if privado %}
-        <form method="post" action="{{ url_for('analises.cursos', _anchor='ofertas') }}">
-            {{ persistir(privado, ('q','pagina','ordem','instituicao_filtro','campus_filtro','turno_filtro','grupo_filtro','reserva_filtro','ingresso_filtro','semestre_filtro')) }}
-            <button>Limpar busca</button>
-        </form>
-        {% else %}<a class="botao" href="{{ url_for('analises.cursos', _anchor='ofertas') }}">Limpar busca</a>{% endif %}
-    {% endcall %}
-    {% endif %}
-    </div>
+<section class="painel painel-principal catalogo" id="ofertas">
+    {% include 'catalogo_busca.html' %}
     <div class="apoio-analise">
+    <details>
+        <summary>Fontes e critérios das vagas</summary>
+        <p>A <a href="{{ retificacao_provao }}">retificação do edital da Vunesp</a> distribui as vagas iniciais do 1º semestre de 2027 por grupo. A divisão está confirmada em {{ vagas_confirmadas|br }} de {{ base.totais[0]|br }} ofertas. Só mostramos números quando curso, campus, turno e total conferem. Zero é um valor do edital, não uma previsão: ainda pode haver remanejamento (itens 5.6 e 5.7).</p>
+    </details>
     <details>
         <summary>O que significa “por vaga”?</summary>
         <p>Dividimos as escolhas pelo número de vagas daquela oferta. Na coluna de 1ª opção, só entram as escolhas de quem colocou o curso no topo. Na outra, contamos as quatro opções. A mesma pessoa pode ter escolhido cursos diferentes. Nenhuma dessas razões é a chance de passar.</p>
-        <p>{{ base.totais[0]|br }} ofertas, {{ base.totais[1]|br }} vagas e {{ base.totais[2]|br }} escolhas na base.</p>
+        <p>{{ base.totais[0]|br }} ofertas, {{ base.totais[1]|br }} vagas e {{ base.totais[2]|br }} escolhas na base. Retrato via <a href="https://alunoon.com.br/provao/">Alunoon</a>, atribuído à Vunesp. Sem exportação oficial idêntica confirmada. {{ base.fonte }}</p>
     </details>
     <details id="ranking-escolhas" {% if request.args.get("leitura") == "ranking" %}open{% endif %}>
         <summary>Quais cursos mais mudam de posição?</summary>
-        <p>Reordenamos as {{ mudancas.n|br }} ofertas com vaga usando apenas primeiras opções. A posição 1 é a maior razão. Empates ficam na mesma posição.</p>
+        <p>Reordenamos as {{ mudancas.n|br }} ofertas com vaga usando apenas primeiras opções. A posição 1 é a maior razão. Empates ficam na mesma posição. Retrato do <a href="https://alunoon.com.br/provao/">Alunoon</a>{% if data_procura %}: {{ data_procura }}{% endif %}.</p>
         {% for titulo, linhas in [('Todas as ofertas', mudancas.extremas), ('Só ofertas com 5 vagas ou mais', mudancas.robustas)] %}
         <h2 class="sub">{{ titulo }}</h2>
         {% if loop.last %}<p>Retiramos {{ mudancas.poucas|br }} ofertas menores e recalculamos as posições entre {{ mudancas.n5|br }}. Poucas vagas podem elevar uma razão mesmo sem muitas escolhas.</p>{% endif %}
@@ -182,7 +125,7 @@
         {% endfor %}</ul>
         {% endfor %}
     </details>
-    <p class="nota">Retrato de escolhas via <a href="https://alunoon.com.br/provao/">Alunoon</a>, atribuído à Vunesp. Sem exportação oficial idêntica confirmada. {{ base.fonte }}</p>
+    <p><a href="{{ painel_url('chamadas', oferta=busca or none) }}#resultado-chamadas">{{ 'Procurar esse nome nas chamadas de 2026' if busca else 'Buscar nas chamadas de 2026' }}</a></p>
     <p class="fontes"><a href="{{ url_for('static',filename='pesquisa/ofertas.json') }}">Baixar ofertas (JSON)</a></p>
     </div>
 </section>

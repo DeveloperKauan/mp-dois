@@ -1,0 +1,41 @@
+{# Valores brutos, objetivo escolhido e prática. Nenhum deles é uma nota do boletim. #}
+{% set tem_etapa = resultado.etapas|selectattr("valor", "ne", none)|list %}
+{% if tem_etapa %}
+<dl class="plan-marcador" aria-label="Acertos por etapa">
+    {% for etapa in resultado.etapas if etapa.ano or estado.coorte == "manual" %}
+    <div>
+        <dt>Seriado {{ ['I','II','III'][etapa.indice-1] }} {% if etapa.ano %}<span>{{ etapa.ano }}</span>{% endif %}</dt>
+        {% if etapa.valor is not none %}
+        <dd><strong>{{ etapa.valor }}</strong> acertos</dd>
+        <dd>{{ 'Sua expectativa' if etapa.origem == 'expectativa' else 'Informados' }}</dd>
+        {% elif etapa.indice == 3 and resultado.meta_pessoal_iii is not none %}
+        <dd><strong>{{ resultado.meta_pessoal_iii }}</strong> acertos</dd><dd>Meta pessoal</dd>
+        {% else %}
+        <dd>Sem resultado</dd><dd>{{ 'Etapa futura' if etapa.futura else 'Não informado' }}</dd>
+        {% endif %}
+    </div>
+    {% endfor %}
+</dl>
+{% endif %}
+<p class="plan-limite">Não é nota do boletim. {% if resultado.ingresso %}Os acertos, sozinhos, não dão a nota oficial de ingresso em {{ resultado.ingresso }}.{% else %}O plano sem edição definida guarda seus objetivos sem projetar nota ou ano de ingresso.{% endif %}</p>
+<section class="plan-treino" aria-labelledby="titulo-treino">
+    <h3 id="titulo-treino">O que você quer <em>treinar?</em></h3>
+    <p>Combine uma meta de acertos com um foco para sua escrita.</p>
+    <div class="plan-treino-campos">
+        <label for="meta_pessoal_iii">Minha meta no Seriado III <small>(0 a 90 acertos)</small>
+            <input form="cenario" id="meta_pessoal_iii" name="meta_pessoal_iii" type="number" inputmode="numeric" min="0" max="90" step="1" placeholder="Ex.: 60" value="{{ estado.get('meta_pessoal_iii','') }}"{% if erros.get('meta_pessoal_iii') %} aria-invalid="true" aria-describedby="erro-meta_pessoal_iii"{% endif %}>
+        </label>
+        {% if erros.get('meta_pessoal_iii') %}<span class="plan-erro" id="erro-meta_pessoal_iii">{{ erros.meta_pessoal_iii }}</span>{% endif %}
+        <label for="pratica_redacao">Na redação, quero
+            <select form="cenario" id="pratica_redacao" name="pratica_redacao">
+                <option value="">Escolher um foco de prática</option>
+                {% for chave, pratica in praticas_redacao.items() %}<option value="{{ chave }}"{% if estado.get('pratica_redacao') == chave %} selected{% endif %}>{{ pratica[0] }}</option>{% endfor %}
+            </select>
+        </label>
+    </div>
+    <div class="plan-acoes">
+        <button form="cenario">Atualizar minha meta</button>
+        <button class="plan-secundario" form="cenario" name="origem_oficina" value="planejamento" formaction="{{ url_for('analises.estudar_material', material='redacao', _anchor='pratica-do-plano') }}">Praticar redação na oficina</button>
+    </div>
+    {% if resultado.meta_pessoal_iii is not none and not erros %}<p class="plan-nota">Meta que você escolheu: <strong>{{ resultado.meta_pessoal_iii }} acertos</strong>. Não é projeção nem resultado da prova.</p>{% endif %}
+</section>

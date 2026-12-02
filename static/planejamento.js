@@ -25,9 +25,12 @@
             return;
         }
         if (form.dataset.submetido === 'sim') {
+            if (form.dataset.valido === 'nao') return;
             const valores = Object.entries(JSON.parse(form.dataset.estado)).filter(([campo]) => campo !== "voltou_catalogo");
-            if (valores.some(([campo, valor]) => ['p1', 'p2', 'p3', 'red', 'meta', 'q'].includes(campo) && valor)) {
+            if (valores.some(([campo, valor]) => ['p1', 'p2', 'p3', 'red', 'meta', 'meta_pessoal_iii', 'pratica_redacao', 'q'].includes(campo) && valor)) {
                 localStorage.setItem(key, JSON.stringify({versao: form.dataset.versao, valores}));
+                status.textContent = 'Cenário salvo neste navegador. Use “Limpar cenário” se o aparelho for compartilhado.';
+                status.hidden = false;
             } else {
                 localStorage.removeItem(key);
             }
@@ -36,21 +39,21 @@
         const salvo = JSON.parse(localStorage.getItem(key) || 'null');
         if (!salvo || !Array.isArray(salvo.valores)) return;
 
-        const mesmaCoorte = salvo.valores.some(([campo, valor]) => campo === 'coorte' && valor === form.elements.coorte.value);
-        if (mesmaCoorte) {
-            for (const [campo, valor] of salvo.valores) {
-                const input = form.elements.namedItem(campo);
-                if (input && input.type !== 'hidden') input.value = valor;
+        // Uma meta vinculada à referência antiga não se transforma em meta pessoal.
+        const referenciaAntiga = salvo.versao !== form.dataset.versao && salvo.valores.some(([campo]) => campo === 'referencia');
+        const valores = salvo.valores.filter(([campo]) =>
+            !(referenciaAntiga && (campo === 'referencia' || campo === 'meta')));
+        // A retomada é explícita: não exibir nem inserir acertos salvos no
+        // formulário em uma visita nova ou na troca de trajetória.
+        retomar.addEventListener('submit', () => {
+            for (const [campo, valor] of valores) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = campo;
+                input.value = valor;
+                retomar.append(input);
             }
-        }
-        for (const [campo, valor] of salvo.valores) {
-            if (campo === 'referencia' && salvo.versao !== form.dataset.versao) continue;
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = campo;
-            input.value = valor;
-            retomar.append(input);
-        }
+        }, { once: true });
         const botao = document.createElement('button');
         botao.type = 'submit';
         botao.className = 'plan-secundario';

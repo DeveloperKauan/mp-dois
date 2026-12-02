@@ -24,7 +24,8 @@ class CartazTest(unittest.TestCase):
         self.assertTrue(erro_api.is_json)
 
     def test_relato_indisponivel_nao_coleta_dados(self):
-        with patch.dict(app.config, {"PROVAO_RELATOS_DISPONIVEIS": False}):
+        with patch.dict(app.config, {"PROVAO_RELATOS_DISPONIVEIS": True}):
+            # A flag antiga não reativa o insert via Supabase.
             get = self.client.get("/formulario?enviado=1")
             self.assertEqual(get.status_code, 200)
             self.assertIn("Envio indisponível", get.text)
@@ -32,15 +33,6 @@ class CartazTest(unittest.TestCase):
             self.assertNotIn("Relato enviado", get.text)
             self.assertIn("no-store", get.headers["Cache-Control"])
             self.assertEqual(self.client.post("/formulario").status_code, 503)
-
-    def test_relato_ativo_preserva_formulario_e_mostra_validacao(self):
-        with patch.dict(app.config, {"PROVAO_RELATOS_DISPONIVEIS": True}):
-            get = self.client.get("/formulario")
-            self.assertIn('id="dataForm"', get.text)
-            resposta = self.client.post("/formulario", data={"nota": "999", "nome": "Aluna de teste"})
-            self.assertEqual(resposta.status_code, 400)
-            self.assertIn("Confira a oferta", resposta.text)
-            self.assertIn("no-store", resposta.headers["Cache-Control"])
 
     def test_resultado_junto_do_curso_sem_nova_url(self):
         codigo = next(c for c, o in catalogo().items() if "Estatística e Ciência de Dados" in o["curso"])

@@ -100,3 +100,44 @@
   .plan-ingresso > .plan-painel[aria-labelledby="titulo-datas"] { border-top:4px solid #971e22; }
   .plan-ingresso > .plan-painel[aria-labelledby="titulo-datas"] .plan-eventos { padding-inline-start:1.25rem; }
 }
+
+/* O marcador distingue o que já aconteceu do objetivo, sem simular uma nota. */
+.plan-marcador{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.6rem),1fr));margin:.65rem 0 0;border-block:1px solid #d8c0b6}
+.plan-marcador>div{min-width:0;padding:.65rem .4rem}.plan-marcador>div+div{border-left:1px solid #e3cfc6}
+.plan-marcador dt{font-weight:750;color:#8a0b0b;font-size:.92rem}
+.plan-marcador dt span,.plan-marcador dd:last-child{display:block;font:500 .82rem/1.35 var(--mp-fonte);color:#58453f}
+.plan-marcador dd{margin:.4rem 0 0;line-height:1.15}
+.plan-marcador strong{font:800 clamp(1.55rem,6vw,2.75rem)/1 var(--mp-display);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.plan-limite{font-size:.91rem;color:#58453f;margin:.65rem 0 1.3rem}
+.plan-treino{padding:clamp(.85rem,2.3vw,1.4rem);border:1px solid #d8bcb0;border-radius:.25rem 1rem 1rem 1rem;background:linear-gradient(#d90a0a,#d90a0a) 0 0/3.6rem .2rem no-repeat,#fffaf4}
+.plan-treino h3{margin:0;font:800 clamp(1.35rem,3.2vw,1.75rem)/1.14 var(--mp-display);letter-spacing:-.04em;color:#1a1210}
+.plan-treino h3 em{font-family:Georgia,serif;color:#8a0b0b}
+.plan-treino p{margin:.42rem 0 .8rem}.plan-treino .plan-nota{margin:.7rem 0 0}
+.plan-treino small{font-weight:500}.plan-treino-campos{display:grid;gap:.65rem}
+.plan-treino .plan-acoes{align-items:center;margin-top:.85rem}
+.plan-inicio{min-height:52vh}.plan-inicio-alternativas p{margin:.2rem 0}
+.plan-inicio-alternativas a{display:inline-flex;align-items:center;min-height:44px}
+.plan-inicio-alternativas [data-retomar] button{min-height:44px;padding:.55rem .8rem;font:inherit;font-weight:700;color:#8a0b0b;background:white;border:1px solid currentColor;border-radius:.5rem;cursor:pointer}
+@media(min-width:42rem) and (max-width:67.99rem){.plan-treino-campos{grid-template-columns:1fr 1fr}}
+@media(min-width:68rem){
+  .plan-inicio>.plan-coorte,.plan-inicio>.plan-inicio-alternativas{grid-column:1/-1}
+  .plan-mesa:has(> #resultado) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+    grid-template-areas:"passos passos" "capa capa" "trajetoria trajetoria" "entradas resultado" "curso resultado";
+  }
+  .plan-mesa:has(> #resultado)>.caminho-etapas{grid-area:passos}
+  .plan-mesa:has(> #resultado)>.planejamento-capa{grid-area:capa}
+  .plan-mesa:has(> #resultado)>.plan-coorte{grid-area:trajetoria}
+  .plan-mesa:has(> #resultado)>[aria-labelledby="titulo-entradas"]{grid-area:entradas}
+  .plan-mesa:has(> #resultado)>#resultado{grid-area:resultado}
+  .plan-mesa:has(> #resultado)>.plan-painel[aria-labelledby="titulo-curso"]{grid-area:curso}
+  .plan-mesa:has(> #resultado) .plan-etapas{grid-template-columns:minmax(0,1fr)}
+  .plan-mesa:has(> #resultado) .plan-etapas fieldset:has(input){
+    display:grid;grid-template-columns:1fr 1.6fr;gap:0 .7rem;align-items:end;
+  }
+  .plan-mesa:has(> #resultado) .plan-etapas label:nth-of-type(2){grid-column:2;grid-row:1;margin:0}
+  .plan-mesa:has(> #resultado) .plan-etapas :is(input,select){grid-row:2}
+  .plan-mesa:has(> #resultado) .plan-etapas :is(.plan-erro,.plan-nota){grid-column:1/-1}
+}
+@media(prefers-reduced-motion:no-preference){.plan-marcador{animation:aparecer-marcador .18s ease-out}}
+@keyframes aparecer-marcador{from{transform:translateY(2px);opacity:.8}}

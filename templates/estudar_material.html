@@ -9,8 +9,19 @@
 {% block painel %}
 <main tabindex="-1" id="conteudo" class="research-main estudo guia mesa-material mesa-material--{{ material }}">
     <header class="mesa-material-cabeca">
-        <a class="mesa-link" href="{{ url_for('analises.jornada') }}"><span aria-hidden="true">←</span> Estudar</a>
+        <a class="mesa-link" href="{{ voltar_revisao or url_for('analises.jornada') }}"><span aria-hidden="true">←</span> {{ 'Voltar à minha revisão' if voltar_revisao else 'Estudar' }}</a>
         <h1>{{ item[1] }}</h1>
+        {% if cenario_oficina %}
+        {% from "pesquisa_macros.html" import persistir %}
+        <section class="oficina-plano" id="pratica-do-plano" tabindex="-1" aria-labelledby="foco-da-oficina">
+            <div><h2 id="foco-da-oficina">{{ foco_oficina[0] if foco_oficina else 'Pratique a redação do seu plano' }}</h2>
+            <p>{{ foco_oficina[1] if foco_oficina else 'Use o tema abaixo e depois revise um trecho do seu rascunho.' }}</p></div>
+            <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
+                {{ persistir(cenario_oficina, ()) }}
+                <button type="submit" name="voltou_oficina" value="1">Voltar ao meu cenário</button>
+            </form>
+        </section>
+        {% endif %}
     </header>
     <div class="mesa-material-miolo">
         <div class="mesa-material-conteudo" id="{{ item[0] }}">

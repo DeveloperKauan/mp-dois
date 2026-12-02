@@ -12,11 +12,11 @@ def verificar(browser, base, largura, javascript):
                             java_script_enabled=javascript, reduced_motion="reduce")
     page.goto(base)
     hero = page.locator(".lp-hero")
-    iniciar = hero.get_by_role("link", name="Planejar minha prova")
-    monitoria = hero.get_by_role("link", name="Participar da monitoria gratuita")
+    iniciar = hero.get_by_role("link", name="Abrir calculadora")
+    boletim = hero.get_by_role("link", name="Já tenho minha nota final")
     assert page.evaluate("document.documentElement.scrollWidth") == largura
     assert iniciar.bounding_box()["y"] < 820
-    assert monitoria.bounding_box()["y"] < 820
+    assert boletim.bounding_box()["y"] < 820
     iniciar.click()
     page.get_by_label("Qual é sua trajetória?").select_option("historico_2025")
     page.get_by_role("button", name="Aplicar trajetória").click()
@@ -53,14 +53,14 @@ def verificar(browser, base, largura, javascript):
         assert page.get_by_role("button", name="Retomar cenário salvo neste aparelho").count() == 0
 
     page.goto(base + "/nota-final")
-    page.get_by_label("Nota do boletim").fill("75")
+    page.locator("#boletim summary").click()
+    page.get_by_role("textbox", name="Nota do boletim (0 a 100)").fill("75")
     page.get_by_label("Buscar uma opção").fill("Medicina Bauru")
     page.get_by_role("button", name="Buscar opções").click()
-    page.get_by_role("checkbox", name="Medicina (Bacharelado)", exact=False).check()
-    page.get_by_role("button", name="Atualizar acompanhamento").click()
+    page.get_by_role("button", name="Adicionar Medicina (Bacharelado)", exact=False).click()
     assert "USP Bauru" in page.locator(".plan-opcao").inner_text()
     assert "75" not in urlsplit(page.url).query
-    assert page.get_by_role("link", name="Consultar convocação e matrícula na Vunesp").is_visible()
+    assert page.get_by_role("link", name="Abrir Área do Estudante na Vunesp").is_visible()
     page.close()
 
 

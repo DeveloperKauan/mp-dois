@@ -2,8 +2,9 @@
 from flask import abort, current_app, redirect, render_template, request, url_for
 
 from edicao import AREA_ESTUDANTE, eventos_ingresso
+from estudo_editorial import estante, ler_filtros, origem_revisao
 
-from analises import ANOS, analises, comparacao, distribuicao, itens_comparaveis
+from analises import ANOS, ORIGENS_ACERTOS, analises, comparacao, distribuicao, itens_comparaveis
 
 SERIES = tuple(f"EM-{n}ª série" for n in (1, 2, 3))
 MATERIAIS_ESTUDO = {
@@ -20,6 +21,8 @@ SECOES_LEGADAS = {"estudos": "provas", **{s: s for s in MATERIAIS_ESTUDO if s !=
 @analises.app_template_global()
 def contexto_prova():
     """Leva os acertos da consulta, não uma nota oficial nem dados de boletim."""
+    if request.values.get("origem_acertos", "prova") != "prova":
+        return {}
     ano = request.values.get("ano", "")
     serie = request.values.get("serie", "")
     acertos = request.values.get("acertos", type=int)
@@ -75,7 +78,7 @@ def guia_legado():
 @analises.get("/estudar")
 def jornada():
     datas, meses = eventos_ingresso(2027, 1)
-    return render_template("jornada.html", area_estudante=AREA_ESTUDANTE,
+    return render_template("jornada.html", area_estudante=AREA_ESTUDANTE, estante=estante(request.args),
                            proximo_ingresso=datas[0] if datas else None,
                            mes_ingresso=meses[0] if not datas and meses else None)
 
@@ -84,11 +87,16 @@ def jornada():
 def estudar_material(material):
     if material not in MATERIAIS_ESTUDO:
         abort(404)
-    if request.method == "POST" and material != "provas":
+    oficina_do_cenario = material == "redacao" and request.form.get("origem_oficina") == "planejamento"
+    if request.method == "POST" and material != "provas" and not oficina_do_cenario:
         abort(405)
     dados = {}
     status = 200
     if material == "provas":
+        if request.args.get("de") == "revisao":
+            filtros, _ = ler_filtros(request.args, prefixo="r_")
+            dados.update(voltar_revisao=url_for("analises.jornada", **filtros, _anchor="resultado-temas"),
+                         origem_revisao=origem_revisao(filtros))
         if request.method == "GET" and "acertos" in request.args:
             return redirect(url_for("analises.estudar_material", material=material, serie=serie_do_simulado() or 3))
         limites = {i: sum(itens_comparaveis("2025", serie).values()) for i, serie in enumerate(SERIES, 1)}
@@ -142,6 +150,12 @@ def estudar_material(material):
         dados.update(referencias=referencias, serie_provas=selecionada, limites_simulado=limites, simulado_acertos=entrada[:12],
                      simulado_erro=erro, simulado_posicao=posicao, simulado_mediana=mediana, simulado_total=total,
                      simulado_dias=dias, simulado_placar=placar, simulado_dia_erro=dia_erro)
+    elif oficina_do_cenario:
+        from planejamento import TRAJETORIAS, PRATICAS_REDACAO, estado_cenario
+        if request.form.get("coorte") not in TRAJETORIAS:
+            abort(400)
+        cenario = estado_cenario(request.form)
+        dados.update(cenario_oficina=cenario, foco_oficina=PRATICAS_REDACAO.get(cenario.get("pratica_redacao")))
     elif material == "apoio":
         from ofertas import catalogo
         codigo = request.args.get("correcao", "")
@@ -151,8 +165,9 @@ def estudar_material(material):
             relatos_disponiveis=current_app.config.get("PROVAO_RELATOS_DISPONIVEIS", False),
         )
     elif material == "edital":
-        from calculadora import PESOS_2026
-        dados["pesos_edital"] = PESOS_2026
+        from regras_provao import regra_informativa_2026
+        pesos, _, piso = regra_informativa_2026()
+        dados.update(pesos_edital=pesos, piso_edital=piso["minimo"])
     return render_template("estudar_material.html", material=material,
                            materiais=MATERIAIS_ESTUDO, item=MATERIAIS_ESTUDO[material], **dados), status
 
@@ -168,11 +183,14 @@ def resultado_estudante():
     ano = request.form.get("ano")
     serie = request.form.get("serie")
     pontos = request.form.get("acertos", type=int)
+    origem = request.form.get("origem_acertos", "prova")
     expectativa_raw = request.form.get("expectativa", "").strip()
     expectativa = request.form.get("expectativa", type=int)
     erro = None
     if ano not in ANOS_JORNADA or serie not in SERIES:
         erro = "Escolha o ano e a série da prova."
+    elif origem not in ORIGENS_ACERTOS:
+        erro = "Informe se os acertos vieram da prova ou de um simulado."
     elif pontos is None or not 0 <= pontos <= 90:
         erro = "Informe um total inteiro entre 0 e 90 acertos."
     elif expectativa_raw and (expectativa is None or not 0 <= expectativa <= 90):
@@ -183,18 +201,18 @@ def resultado_estudante():
     if erro:
         return render_template("resultado_estudante.html", erro=erro, anos=ANOS_JORNADA,
                                series=SERIES, ano_escolhido=ano, serie_escolhida=serie,
-                               acertos=request.form.get("acertos"), expectativa=expectativa_raw), 400
+                               acertos=request.form.get("acertos"), origem_acertos=origem, expectativa=expectativa_raw), 400
 
     posicao = projecao = None
     limite = None
     if ano in ANOS:
         _, hist, acumulada, total, _ = distribuicao(ano, serie)
         limite = sum(itens_comparaveis(ano, serie).values())
-        if pontos <= limite:
+        if pontos <= limite and (origem == "prova" or limite == 90):
             posicao = comparacao(pontos, hist, acumulada, total)
     if expectativa is None and serie != SERIES[-1]:
         projecao = projecao_historica(str(SERIES.index(serie) + 1), pontos)
 
-    return render_template("resultado_estudante.html", ano=ano, serie=serie, acertos=pontos,
+    return render_template("resultado_estudante.html", ano=ano, serie=serie, acertos=pontos, origem_acertos=origem,
                            expectativa=expectativa, posicao=posicao, projecao=projecao, limite=limite,
                            ultima_serie=serie == SERIES[-1])

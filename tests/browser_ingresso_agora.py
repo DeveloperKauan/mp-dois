@@ -16,22 +16,22 @@ def verificar(browser, base, largura, js):
     expect(destaque.get_by_role("link", name="Abrir Área do Estudante na Vunesp")).to_be_in_viewport()
     expect(p.get_by_role("heading", name="Acompanhe seu ingresso")).to_be_visible()
     assert p.evaluate("document.documentElement.scrollWidth") == largura
-    if p.get_by_role("link", name="Ver todas as datas deste ingresso").count():
-        p.get_by_role("link", name="Ver todas as datas deste ingresso").click()
+    if p.get_by_role("link", name="Ver as próximas datas deste ingresso").count():
+        p.get_by_role("link", name="Ver as próximas datas deste ingresso").click()
         expect(p.get_by_role("heading", name="Chamadas e datas · ingresso 2027")).to_be_in_viewport()
 
-    p.get_by_label("Nota do boletim").fill("75")
+    p.locator("#boletim summary").click()
+    p.get_by_role("textbox", name="Nota do boletim (0 a 100)").fill("75")
     p.get_by_label("Buscar uma opção").fill("Medicina Bauru")
     p.get_by_role("button", name="Buscar opções").click()
-    p.get_by_role("checkbox", name="Medicina (Bacharelado)", exact=False).check()
-    p.get_by_role("button", name="Atualizar acompanhamento").click()
+    p.get_by_role("button", name="Adicionar Medicina (Bacharelado)", exact=False).click()
     with p.expect_response(lambda r: "/ofertas/2026/" in r.url) as historico:
         p.get_by_role("button", name="Ver histórico do ingresso 2026").click()
     assert historico.value.headers["cache-control"] == "private, no-store"
     assert "75" not in urlsplit(p.url).query
     p.get_by_role("button", name="Voltar às minhas opções").click()
-    expect(p.get_by_label("Nota do boletim")).to_have_value("75")
-    expect(p.get_by_role("checkbox", name="Medicina (Bacharelado)", exact=False)).to_be_checked()
+    expect(p.get_by_role("textbox", name="Nota do boletim (0 a 100)")).to_have_value("75")
+    expect(p.locator(".plan-opcao h3", has_text="Medicina (Bacharelado)")).to_be_visible()
 
     p.goto(base + "/planejar?coorte=regular_2027")
     p.locator("#p1").fill("55")

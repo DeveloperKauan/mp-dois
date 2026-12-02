@@ -37,15 +37,10 @@ continua no portal da banca. `/nota-final` acompanha boletim, opções escolhida
 e calendário aplicável. Rode `tests/browser_planejamento.py` contra o servidor
 local para conferir o percurso com e sem JavaScript.
 
-O catálogo, os comparativos Seduc e as regras informativas continuam disponíveis
-sem dados privados. Para disponibilizar referências adicionais, aponte
-`PROVAO_LOTE_PUBLICO` para uma pasta imutável de agregados liberados,
-fora da raiz estática. Troque a pasta e reinicie o processo para ativar outra versão.
-A pasta atual aceita `manifesto.json` com `schema_version: 1`, `dataset_version`,
-`arquivos` (nome → SHA-256) e `fontes` (ID, rótulo, publicabilidade e URL pública
-opcional). Os dois arquivos lidos são `trajetorias.json` e
-`referencias_oferta.json`, ambos listas de objetos. O teste `tests/test_planejamento.py` contém um lote sintético completo
-como exemplo de consumo.
+O catálogo, os comparativos Seduc e o estudo não dependem de um lote opcional.
+O P2 validado acompanha a aplicação. Para ensaiar a promoção ou a reversão de
+agregados opcionais, veja [o contrato e os comandos de prévia](pesquisa/CONTRATO-LOTES.md).
+O site não escreve nesses arquivos e não consulta planilhas ao atender o aluno.
 
 A home usa o convite atual de WhatsApp. Ele pode ser configurado com
 `MONITORIA_WHATSAPP_URL`. Preencha `MONITORIA_CONTATO_URL` quando a equipe

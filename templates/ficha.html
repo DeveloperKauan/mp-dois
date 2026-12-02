@@ -1,8 +1,9 @@
 {% extends "base_pesquisa.html" %}
 {% from "info_macros.html" import info, grupo_info with context %}
-{% from "caderno_macros.html" import recorte_lapis %}
+{% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
 {% block titulo %}{{ o.curso }} — {{ o.local }}, {{ o.turno }}{% endblock %}
-{% block descricao %}{{ o.curso }} no Provão Paulista 2026: {{ o.vagas }} vagas, {{ o.opcoes[0] }} primeiras opções, campus {{ o.campus }} e {{ o.turno }}.{% endblock %}
+{% block descricao %}{{ o.curso }} em {{ o.local }}: consulte as vagas iniciais por grupo para 2027, as notas relatadas deste campus e as chamadas de 2026.{% endblock %}
+{% block seo %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static',filename='ficha-oferta.css') }}">{% endblock %}
 {% block canonica %}{{ url_publica('analises.ficha',codigo=codigo) }}{% endblock %}
 {% block dados_estruturados %}
 <script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
@@ -13,13 +14,21 @@
 {% endblock %}
 {% block painel %}
 {% from 'pesquisa_macros.html' import navegar, persistir %}
+{% macro memoria_ficha(comparacao=true, resultado=true) -%}
+{{ persistir(privado, filtros_lista + campos_segunda) }}
+{% if comparacao %}{{ persistir(comparar.estado, ()) }}{% endif %}
+{% if resultado and devolutiva and not devolutiva.expectativa and request.form.get('tipo_resultado') %}
+<input type="hidden" name="tipo_resultado" value="{{ devolutiva.tipo }}"><input type="hidden" name="valor_resultado" value="{{ devolutiva.valor }}">
+{% endif %}
+{% if acompanhar %}{% for campo, valor in acompanhar.items() %}<input type="hidden" name="acompanhar_{{ campo }}" value="{{ valor }}">{% endfor %}{% for id in acompanhar_ids %}<input type="hidden" name="acompanhar_oferta" value="{{ id }}">{% endfor %}{% endif %}
+{%- endmacro %}
 {% set prova = contexto_prova() %}
 {% set compativel = prova and prova.ano == '2025' and prova.serie == 'EM-3ª série' %}
 {% set ingresso_futuro = ingresso_futuro_do_cenario(cenario) %}
+{% set manual = cenario.coorte == "manual" %}
 {% set tipo = devolutiva.tipo if devolutiva else 'acertos_2025' if compativel else 'acertos' %}
 <main tabindex="-1" id="conteudo" class="research-main ficha-decisao">
-    {% set inicio_cenario = dict(oferta_preferida=codigo, q=estado.get('q', ''), ordem=estado.get('ordem', '')) %}
-    {% with etapa='curso', volta_prova=cenario or inicio_cenario, primeira_simulacao=not cenario, oferta_da_etapa=codigo if not ingresso_futuro and not acompanhar else none, acompanhamento_etapa=acompanhar, ofertas_etapa=acompanhar_ids, caminho_futuro=ingresso_futuro %}{% include 'caminho_etapas.html' %}{% endwith %}
+    {% with etapa='curso', volta_prova=cenario or inicio_cenario, primeira_simulacao=not cenario, oferta_da_etapa=codigo if not ingresso_futuro and not manual and not acompanhar else none, acompanhamento_etapa=acompanhar, ofertas_etapa=acompanhar_ids, caminho_futuro=ingresso_futuro, caminho_manual=manual %}{% include 'caminho_etapas.html' %}{% endwith %}
     <nav aria-label="Caminho até este curso" class="ficha-voltar">
         {% if acompanhar %}
         <form class="passagem" method="post" action="{{ url_for('analises.nota_final', _anchor='acompanhamento') }}">
@@ -27,44 +36,32 @@
             {% for id in acompanhar_ids %}<input type="hidden" name="oferta" value="{{ id }}">{% endfor %}
             <button name="acao" value="acompanhar">‹ Voltar às minhas opções</button>
         </form>
-        {% else %}{{ navegar(painel_url('ofertas') ~ '#resultado-ofertas', '‹ Voltar aos cursos', privado) }}{% endif %}
+        {% else %}{{ navegar(volta_catalogo_url(codigo), '‹ Voltar aos cursos', privado) }}{% endif %}
     </nav>
     <section id="vagas" class="ficha-cartao" aria-labelledby="titulo-curso">
         <header class="ficha-capa">
+            {{ colagem_tema('curso') }}
             <p class="ficha-campus">{{ o.local }} <span>·</span> {{ o.turno }}</p>
             <h1 id="titulo-curso">{{ o.curso }}</h1>
             <p>{{ o.campus }}</p>
-            <p class="ficha-edicao">{{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} · 1º semestre de 2027</p>
+            <p class="ficha-edicao">Prova 2026 · ingresso no 1º semestre de 2027</p>
         </header>
-        {% if vagas_grupo %}
-        <details>
-            <summary>Vagas por grupo e reserva · {{ vagas_grupo.ano_ingresso }}</summary>
-            <ul>
-            {% for reserva, grupos in vagas_grupo.por_reserva.items() %}
-                <li>{{ reserva }}: {% for grupo, n in grupos.items() %}grupo {{ grupo }}, {{ n }}{% if not loop.last %}; {% endif %}{% endfor %}</li>
-            {% endfor %}
-            </ul>
-            <p class="nota">Fonte: retificação do edital, {{ vagas_grupo.referencia_documental }}.</p>
-        </details>
-        {% endif %}
-        {% if not devolutiva %}
-        <dl class="retorno-resumo">
-            <div><dt>Escolhas por vaga {{ info('Como contar escolhas por vaga?', 'Cada pessoa podia fazer até quatro escolhas. A razão não indica chance de passar.') }}</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
-            <div><dt>Primeiras opções por vaga {{ info('O que conta como primeira opção?', 'Só entram as escolhas que colocaram esta oferta em primeiro lugar. O total é dividido pelas vagas desta mesma oferta.') }}</dt><dd>{{ (o.opcoes[0]/o.vagas)|br(1) if o.vagas else '—' }}</dd></div>
-        </dl>
-        {% endif %}
-    </section>
-
-    {% if ingresso_futuro %}
-    <section class="ficha-historico" aria-labelledby="titulo-recorte-cenario">
-        <h2 id="titulo-recorte-cenario">Referência para escolher onde estudar</h2>
-        <p>Seu cenário é para ingresso em <strong>{{ ingresso_futuro }}</strong>. Esta ficha traz as vagas de 2027, não as do seu ingresso. A conferência de resultado de 2026 não se aplica ao seu cenário.</p>
+    {% if ingresso_futuro or manual %}
+    <section class="ficha-plano" aria-labelledby="titulo-recorte-cenario">
+        <h2 id="titulo-recorte-cenario" tabindex="-1">Referência para escolher onde estudar</h2>
+        {% set meta_iii = meta_pessoal_do_cenario(cenario) %}
+        {% if meta_iii is not none %}<p>Sua meta pessoal no Seriado III: <strong>{{ meta_iii }} acertos</strong>. É um objetivo de estudo, não uma nota de aprovação.</p>{% endif %}
+        {% if manual %}<p>Você não definiu a edição da sua prova. Explore a oferta sem comparar seus acertos com notas de outro ingresso.</p>{% else %}<p>Seu cenário é para ingresso em <strong>{{ ingresso_futuro }}</strong>. Esta ficha traz as vagas de 2027, não as do seu ingresso. A conferência de resultado de 2026 não se aplica ao seu cenário.</p>{% endif %}
         {{ navegar(url_for('analises.planejar', _anchor='resultado'), 'Voltar ao meu cenário', cenario, 'botao') }}
     </section>
     {% endif %}
+        {% include 'ficha_vagas.html' %}
+    </section>
+
     <nav class="mp-indice" aria-label="Nesta oferta">
-        {% if not ingresso_futuro %}<a href="#notas">Conferir meu resultado</a>{% endif %}
-        <a href="#referencia-oferta">Referência da oferta</a>
+        {% if not ingresso_futuro and not manual %}<a href="#notas">Conferir meu resultado</a>{% endif %}
+        <a href="#referencia-oferta">Notas da oferta</a>
+        <a href="#{{ 'resultado-comparacao' if comparar.quadros else 'escolha-comparacao' }}">Comparar ofertas</a>
         <a href="#historico">Ver chamadas</a>
     </nav>
     {% if not cenario and not acompanhar %}
@@ -74,15 +71,50 @@
         <button>Simular mantendo esta oferta</button>
     </form>
     {% endif %}
-    {% if not ingresso_futuro %}<section id="notas" class="ficha-notas retorno-curso" aria-labelledby="titulo-notas">
+    <section class="ficha-historico" id="referencia-oferta" aria-labelledby="titulo-referencia">
+        <h2 id="titulo-referencia">Notas relatadas desta oferta</h2>
+        <p class="b10-periodo">Prova {{ recorte.ingresso-1 }} · ingresso {{ recorte.ingresso }}/{{ recorte.semestre }}{% if recorte.grupo %} · grupo {{ recorte.grupo }}{% endif %}{% if modalidades.get(recorte.reserva) %} · {{ modalidades[recorte.reserva] }}{% endif %}</p>
+        <details class="b10-hist-filtros"{% if modalidades or estado.grupo_filtro or estado.reserva_filtro %} open{% endif %}><summary>Escolher período, grupo e reserva das notas</summary>
+        <form method="post" action="{{ acao_referencia }}">
+            {{ memoria_ficha() }}
+            <label>Ingresso<select name="ingresso_filtro">{% for ano in (2025,2026,2027) %}<option {% if ano == recorte.ingresso %}selected{% endif %}>{{ ano }}</option>{% endfor %}</select></label>
+            <label>Semestre<select name="semestre_filtro">{% for s in (1,2) %}<option value="{{ s }}"{% if s == recorte.semestre %} selected{% endif %}>{{ s }}º</option>{% endfor %}</select></label>
+            <label>Grupo<select name="grupo_filtro"><option value="">Não informado</option>{% for g in ('A','B','C') %}<option {% if recorte.grupo == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+            {% if modalidades %}<label>Modalidade de reserva<select name="reserva_filtro"><option value="">Não informada</option>{% for id, rotulo in modalidades.items() %}<option value="{{ id }}"{% if recorte.reserva == id %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>{% endif %}
+            <button>Consultar referência</button>
+        </form></details>
+        {% if referencia %}
+            {% include 'referencia_oferta.html' %}
+            {% if usar_meta %}
+            <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
+                {{ persistir(cenario or inicio_cenario, ('oferta_preferida',)) }}
+                {% if not cenario %}<input type="hidden" name="coorte" value="historico_2025">{% endif %}
+                <input type="hidden" name="oferta_preferida" value="{{ codigo }}">
+                <button name="usar_referencia" value="{{ referencia.referencia_id }}">Usar como meta</button>
+            </form>
+            {% endif %}
+        {% else %}
+            <p class="b10-referencia-vazia"><strong>Ainda não temos uma nota publicável para esta oferta neste recorte.</strong> Referência indisponível (N/A).</p>
+            <p class="nota">A referência vem de <a href="{{ url_for('sobre_page', _anchor='fontes') }}">relatos voluntários de aprovados</a>, não de um corte oficial.</p>
+            {% if alternativas %}
+            <ul>{% for id, outra in alternativas %}
+                <li>{{ navegar(ficha_url(id) ~ '#referencia-oferta', outra.local ~ ' · ' ~ outra.curso ~ ' · ' ~ outra.campus ~ ' · ' ~ outra.turno, privado) }}<p>Mesmo curso, outra oferta com referência.</p></li>
+            {% endfor %}</ul>
+            {% endif %}
+        {% endif %}
+        {% if config.get("PROVAO_RELATOS_DISPONIVEIS") %}<p class="nota"><a href="{{ url_for('formulario_page', oferta=codigo, ano=2027, semestre=1) }}">Enviar minha nota desta oferta para o ingresso 2027/1</a></p>{% endif %}
+        {% if cenario and not ingresso_futuro and not manual %}{{ navegar(url_for('analises.planejar', _anchor='resultado'), 'Voltar ao meu cenário', cenario, 'botao') }}{% endif %}
+    </section>
+
+    {% include 'ficha_comparar.html' %}
+    {% if not ingresso_futuro and not manual %}<section id="notas" class="ficha-notas retorno-curso" aria-labelledby="titulo-notas">
         <div class="retorno-abertura folha-caderno">
             {{ recorte_lapis() }}
             <h2 id="titulo-notas">E com meu resultado?</h2>
             <p>Confira o mínimo deste curso ou situe sua nota nas faixas de 2025.</p>
         </div>
         <form method="post" action="{{ acao_retorno }}">
-            {{ persistir(privado, ()) }}
-            {% if acompanhar %}{% for campo, valor in acompanhar.items() %}<input type="hidden" name="acompanhar_{{ campo }}" value="{{ valor }}">{% endfor %}{% for id in acompanhar_ids %}<input type="hidden" name="acompanhar_oferta" value="{{ id }}">{% endfor %}{% endif %}
+            {{ memoria_ficha(resultado=false) }}
             <label>Qual resultado você tem?
                 <select name="tipo_resultado">
                     <option value="acertos" {% if tipo == 'acertos' %}selected{% endif %}>Acertos na 3ª prova (2026)</option>
@@ -102,45 +134,21 @@
         {% if prova %}<p class="ficha-link ficha-rodape-links">{{ navegar(url_for('analises.painel', _anchor='resultado-acertos'), 'Voltar à minha comparação de acertos', prova) }}</p>{% endif %}
     </section>{% endif %}
 
-    <section class="ficha-historico" id="referencia-oferta" aria-labelledby="titulo-referencia">
-        <h2 id="titulo-referencia">Referência histórica da oferta</h2>
-        <form method="post" action="{{ acao_referencia }}">
-            {{ persistir(privado, ('ingresso_filtro','semestre_filtro','grupo_filtro','reserva_filtro')) }}
-            {% if devolutiva and not devolutiva.expectativa and not devolutiva.erro %}
-            <input type="hidden" name="tipo_resultado" value="{{ devolutiva.tipo }}"><input type="hidden" name="valor_resultado" value="{{ devolutiva.valor }}">
-            {% endif %}
-            {% if acompanhar %}{% for campo, valor in acompanhar.items() %}<input type="hidden" name="acompanhar_{{ campo }}" value="{{ valor }}">{% endfor %}{% for id in acompanhar_ids %}<input type="hidden" name="acompanhar_oferta" value="{{ id }}">{% endfor %}{% endif %}
-            <label>Ingresso<select name="ingresso_filtro">{% for ano in (2025,2026,2027) %}<option {% if ano == recorte.ingresso %}selected{% endif %}>{{ ano }}</option>{% endfor %}</select></label>
-            <label>Semestre<select name="semestre_filtro">{% for s in (1,2) %}<option value="{{ s }}"{% if s == recorte.semestre %} selected{% endif %}>{{ s }}º</option>{% endfor %}</select></label>
-            <label>Grupo<select name="grupo_filtro"><option value="">Não informado</option>{% for g in ('A','B','C') %}<option {% if recorte.grupo == g %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
-            {% if modalidades %}<label>Modalidade de reserva<select name="reserva_filtro"><option value="">Não informada</option>{% for id, rotulo in modalidades.items() %}<option value="{{ id }}"{% if recorte.reserva == id %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>{% endif %}
-            <button>Consultar referência</button>
-        </form>
-        {% if referencia %}
-            {% include 'referencia_oferta.html' %}
-            {% if usar_meta %}
-            <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
-                {{ persistir(cenario, ('oferta_preferida',)) }}
-                {% if not cenario %}<input type="hidden" name="coorte" value="historico_2025">{% endif %}
-                <input type="hidden" name="oferta_preferida" value="{{ codigo }}">
-                <button name="usar_referencia" value="{{ referencia.referencia_id }}">Usar como meta</button>
-            </form>
-            {% endif %}
-        {% else %}
-            <p>Nota de referência para este recorte: indisponível (N/A).</p>
-            {% if alternativas %}
-            <ul>{% for id, outra in alternativas %}
-                <li>{{ navegar(ficha_url(id) ~ '#referencia-oferta', outra.curso ~ ' · ' ~ outra.campus ~ ' · ' ~ outra.turno, privado) }}<p>Mesmo curso, outra oferta com referência.</p></li>
-            {% endfor %}</ul>
-            {% else %}<p>Você pode ampliar a busca e comparar vagas e chamadas de outras ofertas.</p>{% endif %}
-        {% endif %}
-        {% if cenario and not ingresso_futuro %}{{ navegar(url_for('analises.planejar', _anchor='resultado'), 'Voltar ao meu cenário', cenario, 'botao') }}{% endif %}
-    </section>
+    <details class="b10-procura" id="procura">
+        <summary>Qual foi a procura pela oferta inteira?</summary>
+        <p class="b10-periodo">Prova 2026 · ingresso 2027/1 · todos os grupos</p>
+        <dl class="b10-demanda">
+            <div><dt>Primeiras opções por vaga</dt><dd>{{ (o.opcoes[0]/o.vagas)|br(1) if o.vagas else 'Sem denominador' }}</dd><dd class="b10-base">{{ o.opcoes[0]|br }} primeiras opções / {{ o.vagas|br }} vagas totais</dd></div>
+            <div><dt>Todas as escolhas por vaga</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else 'Sem denominador' }}</dd><dd class="b10-base">{{ o.opcoes|sum|br }} escolhas / {{ o.vagas|br }} vagas totais</dd></div>
+        </dl>
+        <p>Uma pessoa podia registrar até quatro opções. Sem contagem de escolhas por grupo, não há como calcular a procura do seu grupo.</p>
+        <p class="nota">Fonte: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui a tabela à Vunesp. Retrato de {{ retrato }}.</p>
+    </details>
 
         <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">
-            <h2 id="titulo-historico">Até onde chegou a chamada?</h2>
+            <h2 id="titulo-historico">Em quais listas a oferta apareceu?</h2>
             {% if linhas %}
-            <p class="ficha-ultima"><strong>{{ linhas[-1][0][0] }}ª chamada</strong><span>Última nas listas consultadas · prova de 2025, ingresso no {{ vinculo.semestre }}º semestre de 2026</span></p>
+            <p class="ficha-ultima"><strong>{{ linhas[-1][0][0] }}ª chamada</strong><span>Última aparição da oferta nas listas oficiais consultadas · prova de 2025, ingresso no {{ vinculo.semestre }}º semestre de 2026</span></p>
             <details class="ficha-rodadas">
                 <summary>Quantas convocações em cada chamada?</summary>
                 {% set maior = por_chamada.values()|max %}
@@ -151,7 +159,7 @@
                 </ol>
                 <p class="nota">Cada número conta aparições na lista, não pessoas distintas, matrículas ou nota de corte.</p>
             </details>
-            {% if vinculo.instituicao == 'USP' %}<p class="nota">Listas 1–3: Vunesp. Listas 4–6: Fuvest, sem grupo na fonte. <a href="https://www.fuvest.br/acervo-provao-paulista/">Acervo da Fuvest</a>.</p>{% endif %}
+            <p class="nota">{% if cobertura_usp %}Listas 1–3: <a href="https://provaopaulistaseriado.vunesp.com.br/">Vunesp</a>. Listas 4–6: <a href="https://www.fuvest.br/acervo-provao-paulista/">Fuvest</a>, sem grupo na fonte.{% else %}Fonte: <a href="https://provaopaulistaseriado.vunesp.com.br/">listas da Vunesp</a>.{% endif %}</p>
             <div class="nota">Oferta {{ vinculo.instituicao }} {{ vinculo.codigo }} · Por grupo {{ grupo_info() }}</div>
             <p class="ficha-link"><a href="{{ painel_url('chamadas',oferta='',instituicao=vinculo.instituicao,codigo=vinculo.codigo,semestre=vinculo.semestre,grupo='') }}#resultado-chamadas">Abrir listas desta oferta por grupo</a></p>
             {% else %}
@@ -160,7 +168,7 @@
             {% endif %}
         </section>
 
-    {% if not ingresso_futuro %}<section class="ficha-proximo" aria-labelledby="titulo-proximo">
+    {% if not ingresso_futuro and not manual %}<section class="ficha-proximo" aria-labelledby="titulo-proximo">
         <div><h2 id="titulo-proximo">Acompanhe o ingresso de 2027</h2>
         {% if proximo_ingresso %}<p><strong>{{ proximo_ingresso.titulo }}</strong> · <time datetime="{{ proximo_ingresso.inicio.isoformat() }}">{{ proximo_ingresso.data_inicial }}</time>{% if proximo_ingresso.fim %} a {{ proximo_ingresso.data_final }}{% endif %} <span class="nota">(cronograma previsto)</span></p>
         {% else %}<p>Confirme o resultado e as orientações de matrícula no portal oficial.</p>{% endif %}

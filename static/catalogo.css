@@ -1,0 +1,72 @@
+/* Folha do catálogo: o lápis marca a busca; os números só entram no recorte pedido. */
+#ofertas.catalogo { --tinta-catalogo:#1a1210; --vinho-catalogo:#8a0b0b; --linha-catalogo:#e9d7cf; }
+#ofertas .catalogo-consulta .painel-capa { margin-bottom:.75rem; padding-inline-start:1.15rem; }
+#ofertas .catalogo-edicao { margin:.1rem 0 .45rem; font:.75rem/1.4 var(--mp-fonte); color:#674c46; font-weight:700; }
+#ofertas .catalogo-edicao span { color:var(--vinho-catalogo); padding-inline:.1rem; }
+#ofertas .painel-capa .abertura { max-width:33ch; line-height:1.45; font-size:1rem; }
+#ofertas .pergunta .catalogo-busca { margin:.7rem 0 1rem; border:0; padding:0; background:transparent; display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:.55rem; }
+#ofertas .catalogo-busca :is(select,input) { width:100%; min-width:0; min-height:46px; margin:0; background:#fffcf9; border:1px solid #9f8980; border-radius:.56rem; font-size:1rem; }
+#ofertas .catalogo-busca-termo input { padding-left:2.32rem; background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='23' height='23' fill='none' stroke='%238a0b0b' stroke-width='1.8' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='10.3' cy='10.3' r='6.5'/%3E%3Cpath d='m15.3 15.3 5.3 5.3'/%3E%3C/svg%3E") no-repeat .64rem center; }
+#ofertas .catalogo-par { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
+#ofertas .catalogo-par > div { display:grid; gap:.3rem; }
+#ofertas .catalogo-busca details { margin:0; padding:0; border:0; }
+#ofertas .catalogo-busca details summary { min-height:44px; align-content:center; padding:.4rem 0; font-size:.89rem; }
+#ofertas .catalogo-busca .catalogo-ajuda summary { color:#593f39; font-weight:550; }
+#ofertas .catalogo-busca .catalogo-ajuda p { margin:.1rem 0 .55rem; font-size:.88rem; }
+#ofertas .catalogo-busca .catalogo-filtros { border-block:1px solid var(--linha-catalogo); }
+#ofertas .catalogo-filtros[open] { padding-bottom:.75rem; }
+#ofertas .catalogo-busca .catalogo-aplicar { width:100%; min-height:46px; background:#d90a0a; border-color:#d90a0a; }
+#ofertas .catalogo-busca .catalogo-aplicar:hover { background:var(--vinho-catalogo); }
+#resultado-ofertas #bagagem-catalogo { display:none; }
+#ofertas .catalogo-aplicados { display:flex; flex-wrap:wrap; gap:.2rem .45rem; margin:0 0 .5rem; }
+#ofertas .catalogo-filtro { display:inline-flex; align-items:center; justify-content:flex-start; min-height:44px; border:0; border-bottom:1px solid #ddbeb8; border-radius:0; padding:0 .28rem; text-decoration:none; font:650 .83rem/1.25 var(--mp-fonte); white-space:normal; overflow-wrap:anywhere; color:var(--vinho-catalogo); background:white; }
+#ofertas .catalogo-filtro::after { content:"×" / ""; margin-left:.4rem; color:#78564e; font-size:1.15rem; }
+#resultado-ofertas:focus-visible { outline:0; }
+#resultado-ofertas:focus-visible #titulo-ofertas { text-decoration:underline; text-decoration-color:#a8777a; text-underline-offset:.16em; text-decoration-thickness:2px; }
+#ofertas .catalogo-limpar { display:inline-flex; align-items:center; padding:.2rem; min-height:44px; border:0; border-radius:0; color:var(--vinho-catalogo); background:transparent; text-decoration:underline; font:600 .82rem/1.3 var(--mp-fonte); }
+#ofertas .catalogo-filtro:hover { background:#fff2f0; }
+#ofertas #titulo-ofertas { margin:.25rem 0 .27rem; color:var(--tinta-catalogo); }
+#ofertas .catalogo-instrucao { font-size:.94rem; color:#5b4943; margin:0 0 .8rem; line-height:1.45; }
+#ofertas .catalogo-legenda { color:#674c46; font-size:.85rem; margin:.5rem 0; }
+#ofertas #consulta-cursos { grid-template-columns:minmax(0,1fr); gap:0; border-top:2px solid var(--vinho-catalogo); margin:.75rem 0 .3rem; }
+#ofertas #consulta-cursos > li { display:grid; position:relative; grid-template-columns:minmax(0,1fr); gap:.35rem; align-content:start; padding:.75rem 1.9rem .8rem .25rem; border:0; border-bottom:1px solid var(--linha-catalogo); border-radius:0; background:#fff; scroll-margin:1rem; }
+#ofertas #consulta-cursos > li::after { content:""; width:.46rem; height:.46rem; border:solid var(--vinho-catalogo); border-width:1.6px 1.6px 0 0; transform:rotate(45deg); position:absolute; right:.56rem; top:1.8rem; pointer-events:none; }
+#ofertas #consulta-cursos > li:is(:target,:hover,:focus-within) { background:#fff7f3; box-shadow:none; }
+#ofertas .catalogo-identidade h3 { font-size:1rem; margin:0; }
+#ofertas #consulta-cursos :is(button,a).nome-oferta { min-height:44px; height:auto; max-width:100%; padding:.2rem 0; margin:0; text-align:start; color:var(--tinta-catalogo); border:0; border-radius:0; background:transparent; text-decoration:none; font:800 clamp(1.06rem,2.3vw,1.31rem)/1.23 var(--mp-display); letter-spacing:-.035em; }
+#ofertas #consulta-cursos .nome-oferta::after { content:""; position:absolute; inset:0; }
+#ofertas #consulta-cursos .nome-oferta:is(:hover,:focus-visible) { color:var(--vinho-catalogo); text-decoration:underline; }
+#ofertas #consulta-cursos .catalogo-local { margin:0; font:700 .81rem/1.35 var(--mp-fonte); color:var(--vinho-catalogo); }
+#ofertas #consulta-cursos .catalogo-campus { margin:0; font-size:.87rem; line-height:1.43; color:#55413a; overflow-wrap:anywhere; }
+#ofertas .catalogo-vagas { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin:.1rem 0 0; font-variant-numeric:tabular-nums; }
+#ofertas .catalogo-vagas div { display:flex; gap:.35rem; align-items:baseline; }
+#ofertas .catalogo-vagas dt { color:#674c46; font-size:.81rem; font-weight:700; }
+#ofertas .catalogo-vagas dd { margin:0; color:var(--vinho-catalogo); font:800 1.06rem/1.2 var(--mp-display); }
+#ofertas .catalogo-vagas dd span { font:500 .82rem/1.2 var(--mp-fonte); }
+#ofertas #consulta-cursos :is(.catalogo-sem-dado,.catalogo-observacao) { margin:0; font-size:.85rem; color:#674c46; }
+#ofertas .pags { border:0; justify-content:space-between; font-size:.94rem; }
+#ofertas .pags :is(a,button) { display:inline-flex; align-items:center; min-height:44px; padding:0 .6rem; border:0; border-radius:.5rem; color:var(--vinho-catalogo); background:white; text-decoration:underline; font:650 .94rem/1.3 var(--mp-fonte); }
+/* Quando a busca identifica uma oferta, ela ganha sua própria ficha de bolso.
+   O selo e o convite visual não acrescentam outro destino ao teclado. */
+#ofertas #consulta-cursos:has(> li:only-child) { border:0; }
+#ofertas #consulta-cursos > li:only-child { grid-column:1/-1; display:block; position:relative; isolation:isolate; border:1px solid #dfc9bf; border-inline-start:.28rem solid var(--vinho-catalogo); border-radius:.7rem 1rem 1.65rem .7rem; padding:clamp(1rem,3vw,2rem); background:linear-gradient(130deg,#fffbf5 0%,white 82%); }
+#ofertas #consulta-cursos > li:only-child::after { display:none; }
+#ofertas #consulta-cursos > li:only-child .mp-recorte { z-index:-1; width:clamp(2.8rem,6vw,5.5rem); right:.5rem; top:.5rem; }
+#ofertas #consulta-cursos > li:only-child .catalogo-identidade { padding-right:clamp(2.6rem,5vw,5.2rem); }
+#ofertas #consulta-cursos > li:only-child .nome-oferta { font-size:clamp(1.42rem,3.7vw,2.25rem); line-height:1.13; padding-block:.4rem; }
+#ofertas #consulta-cursos > li:only-child .catalogo-vagas { display:flex; margin-top:.8rem; gap:.5rem; }
+#ofertas #consulta-cursos > li:only-child .catalogo-vagas div { display:grid; gap:.06rem; min-width:5.1rem; background:#f6e8e2; border-radius:.55rem; padding:.35rem .8rem .42rem; }
+#ofertas #consulta-cursos > li:only-child .catalogo-vagas dd { font-size:1.3rem; }
+#ofertas #consulta-cursos > li:only-child :is(.catalogo-sem-dado,.catalogo-observacao) { margin-top:.7rem; }
+#ofertas .catalogo-abrir { display:inline-flex; align-items:center; gap:.8rem; min-height:44px; margin-top:.8rem; padding-inline:.9rem; border:1px solid var(--vinho-catalogo); color:var(--vinho-catalogo); border-radius:999px; font:700 .88rem/1.3 var(--mp-fonte); pointer-events:none; }
+#ofertas .catalogo-abrir span { font-size:1.1rem; }
+@media (min-width:64rem) {
+  .consulta-ampla #ofertas.catalogo { grid-template-columns:minmax(17rem,.78fr) minmax(0,1.55fr); gap:1rem clamp(2rem,4vw,4.5rem); }
+  .consulta-ampla #ofertas.catalogo:has(.catalogo-abrir),.consulta-ampla #ofertas.catalogo:has(.mp-estado) { grid-template-areas:"pergunta resposta" "pergunta apoio"; grid-template-rows:auto 1fr; }
+  #ofertas .resultado-analise#resultado-ofertas { padding:.6rem 0 0; }
+  #ofertas #consulta-cursos > li { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.28rem .85rem; padding-block:.87rem; }
+  #ofertas .catalogo-vagas { display:grid; }
+  #ofertas .catalogo-sem-dado,#ofertas .catalogo-observacao { grid-column:1/-1; }
+  #ofertas .catalogo-observacao + .catalogo-vagas { display:flex; grid-column:1/-1; }
+}
+@media (prefers-reduced-motion:no-preference) { #ofertas #consulta-cursos > li { transition:background-color .15s; } }

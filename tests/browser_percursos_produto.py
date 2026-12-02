@@ -105,7 +105,8 @@ def conferir(browser, base, largura, js):
     pagina.get_by_role("button", name="Acompanhar esta oferta").click()
     expect(pagina.locator(".plan-opcao")).to_contain_text("Medicina")
     assert urlsplit(pagina.url).path == "/nota-final"
-    nota = pagina.get_by_label("Nota do boletim")
+    pagina.locator("#boletim summary").click()
+    nota = pagina.get_by_role("textbox", name="Nota do boletim (0 a 100)")
     nota.fill("64,75")
     nota.press("Enter")
     expect(pagina.locator("section#acompanhamento")).to_be_in_viewport()
@@ -114,7 +115,7 @@ def conferir(browser, base, largura, js):
     assert urlsplit(pagina.url).path == ficha and urlsplit(pagina.url).fragment == "historico"
     assert "64" not in urlsplit(pagina.url).query
     pagina.get_by_role("navigation", name="Etapas de Meu caminho").get_by_role("button", name="Acompanhar").click()
-    expect(pagina.get_by_label("Nota do boletim")).to_have_value("64,75")
+    expect(pagina.get_by_role("textbox", name="Nota do boletim (0 a 100)")).to_have_value("64,75")
     pagina.get_by_role("button", name="Ver histórico do ingresso 2026").click()
     pagina.get_by_role("link", name="Comunicar um erro").click()
     expect(pagina.get_by_label("Copie este modelo e complete antes de enviar")).to_have_value(
@@ -130,7 +131,7 @@ def conferir(browser, base, largura, js):
         buscar.press("Enter")
     else:
         pagina.get_by_role("button", name="Buscar opções").click()
-    expect(pagina.get_by_role("checkbox", name=re.compile("Medicina"))).to_be_visible()
+    expect(pagina.get_by_role("button", name=re.compile("Adicionar Medicina"))).to_be_visible()
 
     assert not falhas, falhas
     pagina.close()

@@ -1,0 +1,77 @@
+{% set e = estante %}{% set f = e.filtros %}
+<section class="estante" id="revisar" tabindex="-1" aria-labelledby="titulo-estante">
+    <header>
+        <h2 id="titulo-estante">O que revisar na sua disciplina?</h2>
+        <p>Escolha a série e a edição dos exemplos que quer estudar. Os guias analisam provas anteriores; não são o programa da próxima prova.</p>
+    </header>
+    <div class="estante-miolo">
+        <div class="estante-consulta">
+            <form method="get" action="{{ url_for('analises.jornada', _anchor='resultado-temas') }}">
+                {% if f.mes %}<input type="hidden" name="mes" value="{{ f.mes }}">{% endif %}
+                <div class="estante-campo"><label for="revisao-disciplina">Disciplina</label>
+                    <select id="revisao-disciplina" name="disciplina" required{% if 'disciplina' in e.erros %} aria-invalid="true" aria-describedby="aviso-recorte"{% endif %}>
+                        <option value="">Escolha uma disciplina</option>
+                        {% for id, nome in e.materias.items() %}<option value="{{ id }}"{% if f.disciplina == id %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="estante-campo"><label for="revisao-serie">Série</label>
+                    <select id="revisao-serie" name="serie"{% if 'serie' in e.erros %} aria-invalid="true" aria-describedby="aviso-recorte"{% endif %}>
+                        <option value="">Qualquer série</option>
+                        {% for s in e.series %}<option value="{{ s }}"{% if f.serie == s %} selected{% endif %}>{{ s }}ª série</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="estante-campo"><label for="revisao-edicao">Edição da prova</label>
+                    <select id="revisao-edicao" name="edicao"{% if 'edicao' in e.erros %} aria-invalid="true" aria-describedby="aviso-recorte"{% endif %}>
+                        <option value="">Qualquer edição</option>
+                        {% for ano in e.edicoes|reverse %}<option value="{{ ano }}"{% if f.edicao == ano %} selected{% endif %}>{{ ano }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="estante-acoes"><button>Ver temas da disciplina</button>
+                {% if e.pesquisou %}<a href="{{ url_for('analises.jornada', mes=f.mes or none, _anchor='revisar') }}">Limpar filtros</a>{% endif %}</div>
+            </form>
+            <div id="resultado-temas" class="estante-resultado" tabindex="-1">
+                {% if e.tema %}
+                    <h3>{{ e.tema.titulo }}</h3>
+                    {% if e.exemplo %}{% set serie, ano, numero, assunto = e.exemplo %}
+                    <p>Na <strong>{{ serie }}ª série de {{ ano }}</strong>, a equipe destacou a questão {{ numero }} da prova regular como exemplo de <strong>{{ assunto }}</strong>.</p>
+                    {% endif %}
+                    <p class="estante-fonte">{{ e.tema.autoria|join(', ') }} · {{ e.tema.periodo }}.</p>
+                    <a class="mesa-link" href="{{ e.tema.destino_publico }}" rel="noreferrer">Abrir temas de {{ e.materias[f.disciplina] }} no Google Docs <span aria-hidden="true">↗</span></a>
+                {% elif e.pesquisou %}
+                    {% if e.erros|reject('equalto','mes')|list %}
+                    <h3>Não reconhecemos esse filtro</h3>
+                    <p id="aviso-recorte">Escolha uma disciplina, uma série de 1 a 3 e uma edição da lista. Não mostramos material de outra prova no lugar.</p>
+                    {% elif not f.disciplina %}
+                    <h3>Qual disciplina você quer revisar?</h3><p>Selecione uma disciplina acima para ver os temas.</p>
+                    {% else %}
+                    <h3>Ainda não temos temas para este recorte</h3>
+                    <p>Não há um guia com exemplos de <strong>{{ e.materias[f.disciplina] }}</strong>{% if f.serie %} para a {{ f.serie }}ª série{% endif %}{% if f.edicao %} na edição de {{ f.edicao }}{% endif %}. Isso não quer dizer que a matéria não caiu.</p>
+                    {% endif %}
+                    <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='provas', serie=f.serie or none, _anchor='provas', **e.origem) }}">Treinar com as provas de 2025{% if f.serie %} da {{ f.serie }}ª série{% endif %}</a>
+                {% else %}
+                    <p class="estante-primeira">Quer ver como funciona? <a href="{{ url_for('analises.jornada', disciplina='matematica', mes=f.mes or none, _anchor='resultado-temas') }}">Comece por Matemática</a>.</p>
+                {% endif %}
+            </div>
+        </div>
+        <aside class="estante-roteiro" id="roteiro-mensal" tabindex="-1" aria-labelledby="titulo-roteiro">
+            <h3 id="titulo-roteiro">Meu checklist de estudos</h3>
+            <p>São roteiros mensais de 2026, separados dos temas por disciplina. Faça uma cópia se quiser marcar o que já estudou.</p>
+            {% if e.roteiros %}
+            <form method="get" action="{{ url_for('analises.jornada', _anchor='roteiro-mensal') }}">
+                {% for k,v in f.items() if k != 'mes' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+                <div class="estante-campo"><label for="roteiro-mes">Roteiro de 2026</label>
+                    <select id="roteiro-mes" name="mes"{% if 'mes' in e.erros %} aria-invalid="true" aria-describedby="erro-roteiro"{% endif %}>
+                        {% if not e.roteiro %}<option value="">Escolha um mês</option>{% endif %}
+                        {% for r in e.roteiros|reverse %}<option value="{{ r.periodo }}"{% if e.roteiro == r %} selected{% endif %}>{{ r.titulo }}</option>{% endfor %}
+                    </select>
+                </div>
+                <button class="estante-secundario">Ver roteiro</button>
+            </form>
+            {% endif %}
+            {% if e.roteiro %}
+            <p class="estante-fonte">{{ e.roteiro.titulo }} · {{ e.roteiro.autoria|join(', ') }}.</p>
+            <a class="mesa-link" href="{{ e.roteiro.destino_publico }}" rel="noreferrer">Abrir {{ e.roteiro.titulo|lower }} no Google Docs <span aria-hidden="true">↗</span></a>
+            {% else %}<p id="erro-roteiro">Não há checklist publicado para esse mês. Escolha outro roteiro ou pratique com uma prova da sua série.</p>{% endif %}
+        </aside>
+    </div>
+</section>

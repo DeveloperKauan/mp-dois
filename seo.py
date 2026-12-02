@@ -18,7 +18,7 @@ PARAMETROS_DE_USO = {"acertos", "pontos", "ano", "serie", "q", "oferta", "pagina
                     "regime", "area", "instituicao_minimo", "acertos_iii",
                     "ling_iii", "mat_iii", "hum_iii", "nat_iii", "faixa_simulada", "coorte", "limpar",
                     "instituicao_filtro", "campus_filtro", "turno_filtro", "grupo_filtro", "reserva_filtro",
-                    "ingresso_filtro", "semestre_filtro"}
+                    "ingresso_filtro", "semestre_filtro", "grupo_vagas", "reserva_vagas", "item_lista"}
 
 
 def origem_publica(url):

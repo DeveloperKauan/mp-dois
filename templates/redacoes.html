@@ -28,7 +28,7 @@
       <span id="oficina-contagem" hidden></span>
     </div>
     <p id="rascunho-ajuda">O texto não é enviado nem salvo pelo site. Copie antes de sair.</p>
-    <details class="oficina-emenda" id="mesa-reescrita">
+    <details class="oficina-emenda" id="mesa-reescrita"{% if cenario_oficina and cenario_oficina.get("pratica_redacao") == "reescrita" %} open{% endif %}>
       <summary>Reescrever um trecho</summary>
       <p>Escolha uma frase vaga. Experimente trocar “isso é importante” por uma explicação: <em>quem faz o quê e por que isso ajuda?</em></p>
       <div class="oficina-versoes">
