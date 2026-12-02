@@ -83,7 +83,8 @@
         <div class="lp-largura lp-recursos">
             <section class="home-agenda" aria-labelledby="titulo-agenda">
                 {% if evento %}
-                <time datetime="{{ evento.inicio.isoformat() }}" class="home-data"><span>{{ evento.inicio.day }}</span> {{ meses[evento.inicio.month-1][:3] }}</time>
+                {% set data_agenda = evento.fim if evento.ancora == 'recurso-gabarito' else evento.inicio %}
+                {% if data_agenda %}<time datetime="{{ data_agenda.isoformat() }}" class="home-data"><span>{{ data_agenda.day }}</span> {{ meses[data_agenda.month-1][:3] }}</time>{% endif %}
                 <div>
                     <h2 id="titulo-agenda">{{ evento.titulo }}</h2>
                     <p>{{ evento.texto }}</p>
