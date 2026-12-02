@@ -1,6 +1,6 @@
 # B04 • Vagas iniciais por grupo, seleção de 2026
 
-**Dados integrados apenas ao candidato local, sem publicação.** 925 ofertas oficiais, 10.675 vagas de **ingresso em 2027/1**. Em 904 ofertas do catálogo, o vínculo é unívoco nos dois sentidos e o total confere (10.407 vagas); 21 ficam sem desdobramento público (268 vagas). Não preencher desconhecido com zero. Não confundir esta seleção com a prova de 2025 e as chamadas para 2026.
+**Histórico b04.1 (publicado no PR #29).** Para o candidato atualizado, veja a revisão b04.2 abaixo. 925 ofertas oficiais, 10.675 vagas de **ingresso em 2027/1**. Em 904 ofertas do catálogo, o vínculo é unívoco nos dois sentidos e o total confere (10.407 vagas); 21 ficam sem desdobramento público (268 vagas). Não preencher desconhecido com zero. Não confundir esta seleção com a prova de 2025 e as chamadas para 2026.
 
 ## Reproduzir
 
@@ -13,7 +13,7 @@ python pesquisa/vagas_grupo.py retificacao.pdf static/pesquisa/ofertas.json /tmp
 MP_VAGAS_PDF="$PWD/retificacao.pdf" python -m unittest discover -s tests -p test_vagas_grupo.py -v
 ```
 
-Gerador `b04.1`, saída esperada SHA-256 `6e5e0eb991873c616405d672bb8cbea7d36d8eb65c0c113bc1a2d75330bb2205`. Usar saída inexistente; não substituir lote ativo. O programa recusa outro hash de entrada, código repetido, célula ou subtotal inválido e totais divergentes. As linhas são reconstruídas pelas células físicas (inclusive quebras), não por proximidade do texto ao código. Código é **texto**, inclusive zeros iniciais. Os campos originais da retificação e a página física ficam em `oficiais`. O ID público existente continua sendo o hash de local/campus/curso/turno, **sem normalizar**; o catálogo de escolhas conserva os rótulos originais.
+Na revisão histórica `b04.1`, a saída tinha SHA-256 `6e5e0eb991873c616405d672bb8cbea7d36d8eb65c0c113bc1a2d75330bb2205`. Usar saída inexistente; não substituir lote ativo. O programa recusa outro hash de entrada, código repetido, célula ou subtotal inválido e totais divergentes. As linhas são reconstruídas pelas células físicas (inclusive quebras), não por proximidade do texto ao código. Código é **texto**, inclusive zeros iniciais. Os campos originais da retificação e a página física ficam em `oficiais`. O ID público existente continua sendo o hash de local/campus/curso/turno, **sem normalizar**; o catálogo de escolhas conserva os rótulos originais.
 
 ## Cobertura e decisão por oferta
 
@@ -78,5 +78,39 @@ os vínculos unívocos; o total oficial/conciliado e os ausentes são publicados
 como metadados de cobertura. EP e PPI são os nomes das colunas da retificação,
 inclusive quando todos os seus valores são zero; não definem elegibilidade.
 
-**Pendente:** próxima revisão editorial dos 21 casos, mostrar a ressalva de
-cobertura e priorizar o grupo/reserva do aluno na interface. Sem alteração em produção.
+## Revisão b04.2: 20 vínculos adicionais
+
+Mesmo PDF, mesmo retrato, mesmos critérios de relação 1:1 e mesmo total oficial.
+Os comandos acima, no código atualizado para `b04.2`, reproduzem a ponte SHA-256
+`a5606bab9f55f241d1165d06d42ecb1fdaa193c99a1e7a6ef8470483adb13171` e,
+a partir do mesmo P2 anterior à integração B04, o lote candidato
+`p2-2026-12-01-3aedc2f71435e61d`. SHA-256 do catálogo:
+`63f29b61825c4557c5823b3a6fa2adeedd16a0f86636d99128605f27eb13b5fd`.
+São **924 de 925 ofertas, 10.671 de 10.675 vagas**. Nenhuma das 904
+alocações previamente publicadas foi alterada.
+
+- **USP, São Paulo (10):** [Júpiter Web da Faculdade de Medicina](https://uspdigital.usp.br/jupiterweb/jupCursoLista?codcg=5&tipo=N)
+  identifica Fisioterapia, Fonoaudiologia, Terapia Ocupacional e Medicina
+  no Quadrilátero da Saúde. A [USP explica a denominação administrativa
+  Quadrilátero da Saúde/Direito](https://www5.usp.br/institucional/a-usp/historia/linha-do-tempo/campi/sao-paulo/);
+  o [guia oficial](https://fm.usp.br/fmusp/conteudo/guia_localizacao_FMUSP_web_21_12_2020.pdf#page=11)
+  e a [Faculdade de Direito](https://www.direito.usp.br/) distinguem FM, FSP,
+  EE e o Largo São Francisco. Compara-se turno completo e sigla da unidade;
+  não se equiparam todos os campi da capital.
+- **USP, ESALQ (1):** a célula oficial do código `11070/4` omite apenas o
+  parêntese final. A [página do curso da ESALQ](https://www.esalq.usp.br/graduacao/cursos/ciencias-biologicas/)
+  confirma a denominação e o período noturno. Ajuste restrito a esse código.
+- **Fatec Mogi Mirim (7):** o retrato informa “Moji Mirim” para a cidade,
+  mas já traz “Fatec Mogi Mirim” como campus. O
+  [Centro Paula Souza](https://www.cps.sp.gov.br/fatecs/fatec-mogi-mirim-arthur-de-azevedo/)
+  confirma a unidade e os cursos. Turnos distintos de ADS seguem distintos.
+- **Fatec Barueri (2):** os dois cursos noturnos dos códigos `3191733`
+  e `3191823` pertencem à [InovaSaúde](https://www.cps.sp.gov.br/fatecs/fatec-barueri-inovasaude/),
+  não à [outra unidade de Barueri](https://www.cps.sp.gov.br/municipios/barueri/).
+  O vínculo é restrito a curso, turno e códigos, sem equiparar os campi.
+
+**Mantido sem vínculo:** Física Médica, USP São Paulo (`f145917b66498242`,
+4 vagas totais). O [curso é conjunto IF/FM](https://portal.if.usp.br/cg/fisica-medica),
+o edital indica campus composto e o catálogo rotula apenas Butantã. A ficha
+continua sem divisão confirmada, não mostra zero como substituto. Não foi
+alterada nenhuma nota, chamada, escolha por vaga ou configuração de coleta.

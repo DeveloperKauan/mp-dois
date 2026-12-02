@@ -11,13 +11,13 @@
     "../previsao.json": "3e7724b595ab69352da2a9c753e3a3f8e9ede95384dc7b572ae96ebde633b069",
     "../projecao_conjunta.json": "5edab8c3188288c8403b3cf085feb47d6c1e2b2a1aed8bbc8c9f7a5643bcc93d",
     "../vinculos.json": "200cc155b0b1ebc80a06a5d5db2456f66e78405713db2675ac41d511d290b69f",
-    "catalogo.json": "316cf46a61d709c03b765e5637d911295f1c429c9284772d0bb9ee81713bf087",
+    "catalogo.json": "63f29b61825c4557c5823b3a6fa2adeedd16a0f86636d99128605f27eb13b5fd",
     "eventos.json": "b6b2ccf071d202a58a8a3dae4c17b6bb4d17d263b5fbc77f54fc3a5c1103129f",
     "referencias_oferta.json": "59dbb6350c7569ecd9b4464e7f10259e72579af9ed2f66cef205fd41f1176d9d",
     "regras.json": "ff579b1c1af3bf657131b6f20e230cef1b470b02f88db32b7bb1e52231f5984b",
     "trajetorias.json": "75f7344ec3b4b4b95f9d616c2153b336700c3e46eb8f4d54e549f808308c7765"
   },
-  "dataset_version": "p2-2026-12-01-e112ac0ee7a4b635",
+  "dataset_version": "p2-2026-12-01-3aedc2f71435e61d",
   "fontes": {
     "alunoon_2026": {
       "atribuicao": "Alunoon atribui a Vunesp",
@@ -85,10 +85,10 @@
   "revisao_gerador": {
     "b04_vagas_grupo": {
       "dataset_version_base": "p2-2026-12-01-bd0d9321a143d135",
-      "metodo": "b04.1",
-      "sha256": "26e1ce6d4a5415e92bc558d5336e9a8df60722efc58dd6180b2c568072a8d7a1",
+      "metodo": "b04.2",
+      "sha256": "0988118e05ab0ef53bed281457f77c33607471ace1510df025800aa5fb388c0b",
       "sha256_catalogo_base": "a8a0c83be09854a3565abfe5a18d1c677a1eba700accad544929247b5ac25f50",
-      "sha256_ponte_offline": "6e5e0eb991873c616405d672bb8cbea7d36d8eb65c0c113bc1a2d75330bb2205"
+      "sha256_ponte_offline": "a5606bab9f55f241d1165d06d42ecb1fdaa193c99a1e7a6ef8470483adb13171"
     },
     "metodo_relatos": "bandas-I-v1",
     "sha256": "11ec7b868d8c82681ffad788097ebaadd26c953539d6cb23353a806570cdbfa3"

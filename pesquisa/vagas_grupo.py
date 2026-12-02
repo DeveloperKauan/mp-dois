@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-VERSAO = "b04.1"
+VERSAO = "b04.2"
 PDF_SHA = "639a62596c5b91f952f0360688e0b9ab9f5c019cc26c14c4645ed06d6c4f3b66"
 CAT_SHA = "4d1e5584f9986b8ba403e3fbc82fd163afe440c21c0faa17c06d667bcf245adb"
 FONTE_PDF = ("https://stcdndev.blob.core.windows.net/lib/SEED2602/"
@@ -77,15 +77,33 @@ def publico(r):
     return ies, n(r["curso"]), n(cidade), n(r["campus"]), n(unidade), n(turno)
 
 
+def curso_oficial(r):
+    curso = n(r["curso"])
+    # A célula específica de Ciências Biológicas da ESALQ tem apenas o
+    # parêntese final ausente. Não corrigir pontuação em outras ofertas.
+    if (r["instituicao"], r["codigo"], r["unidade"], curso) == (
+        "USP", "11070/4", "ESALQ", "ciencias biologicas(bacharelado/licenciatura"
+    ):
+        return curso + ")"
+    return curso
+
+
 def compativel(r, chave):
     ies, curso, cidade, campus, unidade, turno = chave
-    if (ies,curso,turno) != (r["instituicao"],n(r["curso"]),n(r["turno"])):
+    if (ies,curso,turno) != (r["instituicao"],curso_oficial(r),n(r["turno"])):
         return False
     mun, u = n(r["municipio"]), n(r["unidade"])
     if ies == "USP":
         if u != unidade:
             return False
-        # Campus composto ou inconsistente: não adivinhar a unidade de aplicação.
+        # As exceções documentadas em VAGAS-GRUPO.md são por unidade
+        # acadêmica, não uma equivalência geral entre campi da capital.
+        if mun == "sao paulo-quadrilatero saude/direito":
+            alvo = {"fm": "usp quadrilatero da saude", "fsp": "usp quadrilatero da saude",
+                    "ee": "usp quadrilatero da saude", "fd": "usp largo sao francisco"}.get(u)
+            return cidade == "sao paulo" and alvo is not None and campus == alvo
+        if mun == "sao paulo/butanta/quadrilater o saude" and u == "fm":
+            return (cidade, campus) == ("sao paulo", "usp quadrilatero da saude")
         locais = {
             "sao paulo/butanta": ("sao paulo", "usp butanta"),
             "sao paulo/leste": ("sao paulo", "usp leste(each)"),
@@ -101,6 +119,8 @@ def compativel(r, chave):
             mun = "sao paulo"
         if mun == "sumare(regiao de campinas)":
             mun = "sumare"
+        if mun == "mogi mirim" and (cidade, campus) == ("moji mirim", "fatec mogi mirim"):
+            cidade = "mogi mirim"
     if mun != cidade:
         return False
     if ies == "UNICAMP":
@@ -108,6 +128,13 @@ def compativel(r, chave):
     if unidade:
         return False
     if ies == "FATEC":
+        # O CPS atribui esses dois cursos à InovaSaúde, não à outra Fatec
+        # de Barueri. A exceção não altera a etiqueta original do catálogo.
+        if (cidade, u, campus) == ("barueri", "fatec barueri-inovasaude", "fatec barueri"):
+            return (r["codigo"], curso) in {
+                ("3191733", "ciencia de dados e inteligencia em saude"),
+                ("3191823", "gestao estrategica de saude e hospitais"),
+            }
         # Só retira o patrono entre aspas, não retira um nome de unidade/bairro.
         if u == n('Fatec Baixada Santista – “Rubens Lara” – Santos') and cidade == "santos":
             u = "fatec baixada santista"
@@ -134,7 +161,7 @@ def regra_exata(r, o):
 def vincular(publicas, oficiais):
     por_curso = defaultdict(list)
     for o in oficiais:
-        por_curso[o["instituicao"], n(o["curso"])].append(o)
+        por_curso[o["instituicao"], curso_oficial(o)].append(o)
     itens, usos = [], Counter()
     for r in publicas:
         chave = publico(r)

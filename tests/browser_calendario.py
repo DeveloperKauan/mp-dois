@@ -73,7 +73,7 @@ def testar(browser, base, largura, js):
     assert urlsplit(page.url).fragment == "vagas-por-grupo"
     grupo = page.locator("#vagas-por-grupo")
     grupo.get_by_text("Regras, vagas e datas").click()
-    expect(grupo).to_contain_text("904 de 925 ofertas")
+    expect(grupo).to_contain_text("924 de 925 ofertas")
     expect(grupo.get_by_role("link", name="Ver retificação das vagas (PDF)")).to_be_visible()
     dados = grupo.get_by_role("link", name="Conferir a cobertura do cruzamento (JSON)")
     expect(dados).to_have_attribute("href", "/static/pesquisa/p2/catalogo.json")

@@ -13,7 +13,7 @@ from ofertas import buscar_ofertas
 BAURU = "6a1ee0bdb1bc744f"
 ENFERMAGEM = "c74ea7fefe2a31a2"
 AMERICANA = "c4eb0d6fad3253cb"
-BARUERI = "9c22090c6a869f08"
+FISICA_MEDICA = "f145917b66498242"
 
 
 def exemplo(codigo, instituicao, ep, ppi):
@@ -50,7 +50,7 @@ class CatalogoGruposTest(unittest.TestCase):
         for q, codigo, valores, termos in [
             ("medicina bauru", BAURU, ["1", "1"], ["EP", "PPI"]),
             ("enfermagem botucatu", ENFERMAGEM, ["0", "0"], ["EP", "PPI"]),
-            ("inteligencia em saude barueri", BARUERI, [], ["Divisão por grupo ainda não confirmada."]),
+            ("fisica medica sao paulo", FISICA_MEDICA, [], ["Divisão por grupo ainda não confirmada."]),
         ]:
             with self.subTest(codigo=codigo):
                 r = self.c.get("/cursos-e-vagas", query_string={"q": q, "grupo_vagas":"B"})

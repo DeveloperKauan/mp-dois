@@ -13,7 +13,7 @@ from test_lote_atomico import BASE, escrever
 
 BAURU = "6a1ee0bdb1bc744f"
 RIBEIRAO = "b5f089b5f840a5e8"
-BARUERI = "9c22090c6a869f08"
+FISICA_MEDICA = "f145917b66498242"
 BOTUCATU = "c74ea7fefe2a31a2"
 AMERICANA = "c4eb0d6fad3253cb"
 PAGINA = "/ofertas/2026/" + BAURU
@@ -39,13 +39,13 @@ class FichaComparar(unittest.TestCase):
 
     def test_grupo_no_topo_zero_nao_e_nulo_nem_numerador_geral(self):
         for id_, grupo, reserva, ns in [(BAURU, "B", "", ["1","1"]), (BOTUCATU, "B", "EP", ["0"]),
-                                       (BARUERI, "B", "EP", []), (AMERICANA, "B", "PPI", ["2"])]:
+                                       (FISICA_MEDICA, "B", "EP", []), (AMERICANA, "B", "PPI", ["2"])]:
             with self.subTest(oferta=id_):
                 h = self.c.get("/ofertas/2026/"+id_, query_string={"grupo_vagas": grupo, "reserva_vagas": reserva}).text
                 vagas = bloco(h, 'id="meu-grupo"', '<details class="b10-seletor"')
                 self.assertEqual(re.findall(r"<dd>([0-9]+) ", vagas), ns)
                 self.assertNotIn("opções por vaga", vagas)
-                if id_ == BARUERI:
+                if id_ == FISICA_MEDICA:
                     self.assertIn("Divisão por grupo ainda não confirmada", vagas)
                 elif id_ == BOTUCATU:
                     self.assertIn("remanejamento", vagas)
