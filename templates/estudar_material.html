@@ -1,5 +1,5 @@
 {% extends "base_pesquisa.html" %}
-{% block titulo %}{{ item[1] }} para o Provão Paulista{% endblock %}
+{% block titulo %}{{ titulo_estudo }}{% endblock %}
 {% block descricao %}{{ item[2] }}{% endblock %}
 {% block canonica %}{{ url_publica('analises.estudar_material', material=material) }}{% endblock %}
 {% block dados_estruturados %}
