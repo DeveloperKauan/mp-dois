@@ -1,7 +1,7 @@
 """Passagens públicas entre as ferramentas, sem login nem envio de notas."""
 from flask import abort, current_app, redirect, render_template, request, url_for
 
-from edicao import AREA_ESTUDANTE, eventos_ingresso
+from edicao import AREA_ESTUDANTE, agenda_edicao, eventos_ingresso
 from estudo_editorial import estante, ler_filtros, origem_revisao
 
 from analises import ANOS, ORIGENS_ACERTOS, analises, comparacao, distribuicao, itens_comparaveis
@@ -93,6 +93,7 @@ def estudar_material(material):
     dados = {}
     status = 200
     if material == "provas":
+        dados["gabarito_atual"] = next((e for e in agenda_edicao()[0] if e.ancora == "gabarito"), None)
         if request.args.get("de") == "revisao":
             filtros, _ = ler_filtros(request.args, prefixo="r_")
             dados.update(voltar_revisao=url_for("analises.jornada", **filtros, _anchor="resultado-temas"),

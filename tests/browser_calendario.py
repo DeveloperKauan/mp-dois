@@ -77,6 +77,18 @@ def testar(browser, base, largura, js):
     expect(grupo.get_by_role("link", name="Ver retificação das vagas (PDF)")).to_be_visible()
     dados = grupo.get_by_role("link", name="Conferir a cobertura do cruzamento (JSON)")
     expect(dados).to_have_attribute("href", "/static/pesquisa/p2/catalogo.json")
+    page.goto(base + "/estudar/provas")
+    treino = page.locator("#provas")
+    expect(treino.get_by_role("heading", name="Treine com as provas de 2025")).to_be_visible()
+    gabarito = treino.locator("#gabarito-2026")
+    expect(gabarito).to_contain_text("Previsão: a partir de")
+    expect(gabarito.locator("time")).to_have_text("7/12 às 20h")
+    gabarito.get_by_role("link").click()
+    assert urlsplit(page.url).fragment == "gabarito"
+    expect(page.locator("#gabarito")).to_be_focused()
+    page.get_by_role("link", name="Treinar com provas de 2025").click()
+    assert urlsplit(page.url).fragment == "provas"
+    expect(treino.get_by_role("heading", name="Treine com as provas de 2025")).to_be_visible()
     page.goto(base + "/visualizador_pdf#grupos")
     assert urlsplit(page.url).path == "/estudar/edital" and urlsplit(page.url).fragment == "grupos"
     expect(page.locator("#grupos")).to_be_visible()

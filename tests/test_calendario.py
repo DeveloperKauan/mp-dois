@@ -56,6 +56,26 @@ class CalendarioTest(unittest.TestCase):
         self.assertIn('href="#aplicacao-extra"', recurso)
         self.assertIn('Prazo até 09/12 às 20h00', recurso)
 
+    def test_provas_2025_separam_gabarito_2026_e_usam_a_mesma_agenda(self):
+        client = app.test_client()
+        def aviso():
+            html = client.get("/estudar/provas").text
+            self.assertIn("Treine com as provas de 2025", html)
+            return html.split('id="gabarito-2026"', 1)[1].split("</p>", 1)[0]
+        previsto = aviso()
+        self.assertIn("Previsão: a partir de", previsto)
+        self.assertIn("7/12 às 20h", previsto)
+        self.assertIn('href="/provao-2026#gabarito"', previsto)
+
+        pacote = deepcopy(pacote_p2())
+        gabarito = next(r for r in pacote["eventos.json"]["eventos"] if r["evento_id"] == "gabarito")
+        gabarito["publicacao_efetiva"] = "2026-12-08T20:05:00-03:00"
+        with patch("edicao.pacote_p2", return_value=pacote):
+            publicado = aviso()
+        self.assertIn("Publicação confirmada em", publicado)
+        self.assertIn("8/12 às 20h05", publicado)
+        self.assertNotIn("Previsão", publicado)
+
     def test_alteracao_no_lote_atualiza_grade_e_orientacao(self):
         pacote = deepcopy(pacote_p2())
         registros = pacote["eventos.json"]["eventos"]
