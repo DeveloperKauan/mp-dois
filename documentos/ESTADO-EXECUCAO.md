@@ -1,5 +1,23 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 02/12/2026: lote b17.1 · prazo de recurso
+
+Base: `26d717e5b13d386434561608faf70b8ac303d8b0` (PR #42).
+O resumo do Início e do Calendário mantém o acesso à Vunesp no dia 08/12
+se não houver hora confirmada, sem prometer um horário de encerramento.
+Com a hora oficial, destaca a janela de 24 horas a partir da publicação
+e deixa de destacá-la no instante do vencimento em Brasília. A ficha do
+evento continua no calendário. Fonte: [Edital nº 10/2026, §15.2 e Anexo I](https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=23).
+
+Validação local por horário sintético: antes da abertura, durante, no
+instante do vencimento e em 08/12 sem confirmação, inclusive relógio
+em UTC. Chromium: navegação da Home ao calendário, 320/390/1280 px,
+com e sem JavaScript; evento e endereço oficial preservados. O pacote
+`p2-2026-12-01-548528f19d8b7d3e` continua intacto. Retorno seguro:
+reverter apenas este commit e manter a origem dos dados. Próximo passo:
+confirmar a publicação efetiva do gabarito na Vunesp, sem inferir hora
+pelo edital e sem alterar a coleta de notas.
+
 ## Complemento de 02/12/2026: lote b11.1 (candidato, sem publicação)
 
 Base: `5a2e10af02e0482a63c94e769aabc77a0b1da965`. Destino: branch

@@ -15,6 +15,8 @@ AREA_ESTUDANTE = PORTAL + "aluno"
 RETIFICACAO_2026 = ("https://stcdndev.blob.core.windows.net/lib/SEED2602/"
                     "SEED2602---RETIFICAO-DO-EDITAL-N-10_2026-de-04-de-agosto-0f622681333c4cacaafe443228b87469.pdf")
 
+BRASILIA = ZoneInfo("America/Sao_Paulo")
+
 MESES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho",
          "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
 SEMANA = (("Seg", "segunda-feira"), ("Ter", "terça-feira"), ("Qua", "quarta-feira"),
@@ -42,6 +44,9 @@ class Evento:
     url: str
     divulgacao: datetime | None = None
     publicado: bool = False
+    prazo_abre: datetime | None = None
+    prazo_vence: datetime | None = None
+    consulta_ate: date | None = None
 
     @property
     def horario_divulgacao(self):
@@ -129,6 +134,7 @@ def agenda_edicao():
             texto = f"{titulo} {situacao} {inicio.day}/{inicio.month} às {hora}, horário de Brasília."
         fim = date.fromisoformat(r["fim"]) if r["fim"] else None
         prazo = r.get("prazo_relativo")
+        abre = vence = consulta_ate = None
         if prazo:
             base = registros[prazo["evento"]]
             publicacao = base.get("publicacao_efetiva")
@@ -138,15 +144,20 @@ def agenda_edicao():
                     raise ValueError("A publicação efetiva precisa indicar o fuso.")
                 horario = momento.astimezone(ZoneInfo(base["fuso"]))
                 inicio = horario.date()
-                vencimento = horario + timedelta(hours=prazo["horas"])
-                fim = vencimento.date()
-                texto = f"Prazo até {vencimento:%d/%m às %Hh%M}, horário de Brasília."
+                abre = horario
+                vence = abre + timedelta(hours=prazo["horas"])
+                fim = vence.date()
+                texto = f"Prazo até {vence:%d/%m às %Hh%M}, horário de Brasília."
             else:
-                texto = "A data final depende da publicação efetiva do gabarito."
+                # Mantém a consulta no resumo nos dias previstos, sem transformar
+                # esse intervalo editorial em prazo ou horário de encerramento.
+                previsto = datetime.fromisoformat(base["inicio"]).astimezone(ZoneInfo(base["fuso"]))
+                consulta_ate = (previsto + timedelta(hours=prazo["horas"])).date()
+                texto = "Confirme o prazo na Vunesp."
         orientacao = prazo or prazos.get(chave)
         datas.append(Evento(chave, inicio, titulo, texto, fim,
                             r["ano_ingresso"], r["semestre"],
-                            orientacao["horas"] if orientacao else None, r["url"], divulgacao, publicado))
+                            orientacao["horas"] if orientacao else None, r["url"], divulgacao, publicado, abre, vence, consulta_ate))
     return sorted(datas, key=lambda e: (e.inicio, e.ancora.startswith("recurso-"), e.ancora)), sorted(mensais, key=lambda e: e.mes)
 
 
@@ -164,10 +175,30 @@ def eventos_ingresso(ingresso, semestre, hoje=None):
                       and evento.mes >= hoje.strftime("%Y-%m")]
 
 
-def proxima_data(hoje=None):
-    hoje = hoje if hoje is not None else datetime.now(ZoneInfo("America/Sao_Paulo")).date()
-    datas, _ = agenda_edicao()
-    return next((evento for evento in datas if evento.ultimo_dia_na_grade >= hoje), None)
+def relogio_brasilia():
+    return datetime.now(BRASILIA)
+
+
+def proxima_data(agora=None, *, datas=None):
+    """Prioriza um recurso em curso sem remover seu evento da grade histórica."""
+    agora = relogio_brasilia() if agora is None else agora
+    agora = (agora.astimezone(BRASILIA) if isinstance(agora, datetime)
+             else datetime.combine(agora, datetime.min.time(), tzinfo=BRASILIA))
+    hoje = agora.date()
+    if datas is None:
+        datas, _ = agenda_edicao()
+    for evento in datas:
+        if evento.prazo_vence and evento.prazo_abre <= agora < evento.prazo_vence:
+            return evento
+    for evento in datas:
+        if evento.prazo_vence:
+            # A abertura confirmada é coberta pelo cartão do gabarito até a hora.
+            continue
+        if evento.consulta_ate and evento.inicio < hoje <= evento.consulta_ate:
+            return evento
+        if evento.ultimo_dia_na_grade >= hoje:
+            return evento
+    return None
 
 
 # Aviso editorial restrito à grade. A agenda P2 alimenta também o ingresso e a home.
@@ -252,7 +283,7 @@ def edicao_atual():
     rotulos = {"gabarito": "Gabarito", "resultado-vunesp": "Desempenho III", "listas-vunesp": "1ª chamada prevista"}
     return render_template(
         "edicao_atual.html", meses=calendario_mensal(datas), semana=SEMANA, sem_dia=mensais,
-        proximo=proxima_data(), destaques=[(e, rotulos[e.ancora]) for e in datas if e.ancora in rotulos], edital=EDITAL_2026,
+        proximo=proxima_data(datas=datas), destaques=[(e, rotulos[e.ancora]) for e in datas if e.ancora in rotulos], edital=EDITAL_2026,
         portal=PORTAL, retificacao=RETIFICACAO_2026, area=AREA_ESTUDANTE,
         extra_portoes=EXTRA_PORTOES, extra_inicio=EXTRA_INICIO, extra_quem=EXTRA_QUEM, extra_aviso=EXTRA_AVISO,
     )

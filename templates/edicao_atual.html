@@ -34,7 +34,7 @@
 
     <article class="research-main cal-corpo">
         <div class="cal-resumo">
-        {% if proximo %}<p class="mp-proxima-data">Próxima etapa geral prevista · {{ proximo.data_inicial }}<br><a href="#{{ proximo.ancora }}">{{ proximo.titulo }} ↓</a></p>{% endif %}
+        {% if proximo %}<p class="mp-proxima-data">{% if proximo.ancora == 'recurso-gabarito' %}{{ proximo.texto }}{% else %}Próxima etapa geral prevista · {{ proximo.data_inicial }}{% endif %}<br><a href="#{{ proximo.ancora }}">{{ proximo.titulo }} ↓</a></p>{% endif %}
         <nav class="cal-destaques" aria-label="Nesta edição">
             {% for evento, rotulo in destaques %}
             <a href="#{{ evento.ancora }}"><span>{{ rotulo }}</span><time datetime="{{ evento.inicio.isoformat() }}">{{ evento.data_inicial }}</time></a>
@@ -107,7 +107,7 @@
                                 </details>
                                 <a class="cal-acao" href="{{ url_for('analises.edicao_atual', baixar='aplicacao-extra.ics') }}" download>Salvar os dois dias na minha agenda</a>
                             {% elif evento.ancora == "recurso-gabarito" and evento.horas_recurso %}
-                                {% if evento.fim %}<p>{{ evento.texto }}</p>{% endif %}
+                                <p>{{ evento.texto }}</p>
                                 <p>Após a divulgação efetiva do gabarito, você tem <strong>até {{ evento.horas_recurso }} horas</strong> para recorrer.</p>
                                 <details class="cal-dobra"><summary>Como enviar meu recurso?</summary>
                                     <p>Envie um recurso justificado por questão em <strong>Área do Estudante → Recurso</strong> (itens 15.2 e 15.4 do edital).</p>

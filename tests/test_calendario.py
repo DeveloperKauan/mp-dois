@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from datetime import date
+from datetime import date, datetime
 from unittest.mock import patch
 
 from app import app
@@ -137,13 +137,13 @@ class CalendarioTest(unittest.TestCase):
 
     def test_orientacao_no_card_da_proxima_etapa(self):
         for dia, ancora in ((6, "gabarito"), (7, "gabarito"),
-                            (8, "resposta-gabarito"), (9, "resposta-gabarito")):
+                            (8, "recurso-gabarito"), (9, "resposta-gabarito")):
             with self.subTest(dia=dia), patch("app.proxima_data", return_value=proxima_data(date(2026, 12, dia))):
                 resposta = app.test_client().get("/")
                 self.assertEqual(resposta.status_code, 200)
                 card = resposta.text.split('<section class="home-agenda"', 1)[1].split("</section>", 1)[0]
                 self.assertIn(f'/provao-2026#{ancora}"', card)
-                if dia <= 7:
+                if dia <= 8:
                     self.assert_orientacao_recurso(card)
                     self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/aluno"', card)
                 else:
@@ -151,6 +151,38 @@ class CalendarioTest(unittest.TestCase):
                     self.assertNotIn("24 horas", card)
                 if dia <= 7:
                     self.assertIn("previsto para 7/12 às 20h, horário de Brasília", card)
+
+    def test_resumos_seguem_publicacao_e_corte_exato_sem_javascript(self):
+        pacote = deepcopy(pacote_p2())
+        gabarito = next(r for r in pacote["eventos.json"]["eventos"] if r["evento_id"] == "gabarito")
+        cliente = app.test_client()
+        # Horário sintético, não atesta publicação. A janela atravessa a meia-noite.
+        for publicado, agora, destino, texto in (
+            (False, "2026-12-08T22:05:00-03:00", "recurso-gabarito", "Confirme o prazo na Vunesp"),
+            (True, "2026-12-07T23:54:59-03:00", "gabarito", "Gabarito"),
+            (True, "2026-12-07T23:55:00-03:00", "recurso-gabarito", "Prazo até 08/12 às 23h55"),
+            (True, "2026-12-09T02:54:59+00:00", "recurso-gabarito", "Prazo até 08/12 às 23h55"),
+            (True, "2026-12-09T02:55:00+00:00", "resposta-gabarito", "Resultado dos recursos"),
+        ):
+            if publicado:
+                gabarito["publicacao_efetiva"] = "2026-12-07T23:55:00-03:00"
+            momento = datetime.fromisoformat(agora)
+            with self.subTest(agora=agora, publicado=publicado), \
+                    patch("edicao.pacote_p2", return_value=pacote), \
+                    patch("edicao.relogio_brasilia", return_value=momento):
+                home = cliente.get("/").text.split('<section class="home-agenda"', 1)[1].split("</section>", 1)[0]
+                pagina = cliente.get("/provao-2026").text
+                resumo = pagina.split('<div class="cal-resumo">', 1)[1].split("</div>", 1)[0]
+                self.assertIn(f'href="/provao-2026#{destino}"', home)
+                self.assertIn(f'href="#{destino}"', resumo)
+                self.assertIn(texto, home)
+                self.assertIn(texto, resumo)
+                self.assertIn('id="recurso-gabarito"', pagina)
+                if destino == "recurso-gabarito":
+                    self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/aluno"', home)
+                if not publicado:
+                    self.assertNotIn("Prazo até", home)
+                    self.assertNotIn("<time", home)
 
     def test_orientacao_no_evento_de_recurso(self):
         resposta = app.test_client().get("/provao-2026")
