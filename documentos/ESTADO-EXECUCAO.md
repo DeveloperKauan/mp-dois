@@ -2,12 +2,26 @@
 
 ## Retomada de 02/12/2026
 
-- O [PR #29](https://github.com/DeveloperKauan/mp-dois/pull/29) publicou a árvore do candidato em `965d112`. A produção foi verificada por respostas e hashes públicos, não por metadado do Render.
-- Branch `ampliar-vagas-por-grupo` (base `965d112`): B04 b04.2 candidato, `p2-2026-12-01-3aedc2f71435e61d`. 924 de 925 ofertas vinculadas (20 novas, 264 vagas). A nota de pesquisa registra a evidência por instituição e a única ausência remanescente.
-- A pedido de Kauan, a próxima rodada de homologação da coleta foi adiada. Coleta real permanece desativada; esta branch não inclui o adaptador candidato de homologação.
-- Próxima ação de release: conferir a prévia/candidato e só depois publicar esse novo lote com autorização específica.
+- **Base da manhã:** `965d112` ([PR #29](https://github.com/DeveloperKauan/mp-dois/pull/29)).
+- **Última mudança de produto verificada:** `c58a9a8a13a5ad5159096ac0ab88c4277a2199c6` ([PR #37](https://github.com/DeveloperKauan/mp-dois/pull/37)). Destino: [produção](https://mp-dois.onrender.com/); conferida por conteúdo servido, não por metadados privados do Render.
+- **Dados:** `p2-2026-12-01-3aedc2f71435e61d`. Catálogo SHA256 `63f29b61825c4557c5823b3a6fa2adeedd16a0f86636d99128605f27eb13b5fd`. São 924 de 925 ofertas com vagas por grupo vinculadas; não inferir as quatro vagas da oferta de Física Médica/USP sem confirmar o vínculo.
+- **Coleta:** real e homologação hospedada continuam pausadas a pedido de Kauan. O teste local usa um banco temporário com valores sintéticos, não acessa boletins nem comprova gravação hospedada.
+- **Release:** a aprovação temporária para integrar e publicar lotes testados termina em 02/12 às 10h de Brasília. Depois disso, por padrão, inspeção e candidato sem publicação até nova autorização. Não altera os limites para dados de alunos, custo, Drive e contato externo.
+- **Próximo passo:** conferir a publicação efetiva do gabarito da edição 2026. O edital prevê 07/12 a partir das 20h de Brasília; só anotar hora de publicação e prazo de recurso com evidência oficial. A janela é de 24 horas após a publicação efetiva, não após a previsão.
 
-## Registro original de 01/12/2026
+| Lote | Estado e evidência |
+|---|---|
+| B04, [#30](https://github.com/DeveloperKauan/mp-dois/pull/30) | Publicado: +20 ofertas e +264 vagas vinculadas por grupo para ingresso 2027/1. |
+| B09, [#31](https://github.com/DeveloperKauan/mp-dois/pull/31) | Publicado: InovaSaúde e Inova Saúde encontram as duas ofertas de saúde de Barueri. |
+| B07, [#32](https://github.com/DeveloperKauan/mp-dois/pull/32) e [#36](https://github.com/DeveloperKauan/mp-dois/pull/36) | Publicado: treino de 2025 separado da previsão de 2026; 12 cadernos/gabaritos de 2025 responderam como PDF sem login; atalhos do Anexo VII conferidos para cada série. |
+| B16, [#33](https://github.com/DeveloperKauan/mp-dois/pull/33) | Publicado: destinos de ajuda por WhatsApp e Discord; formulário individual permanece indisponível sem login. |
+| B18, [#34](https://github.com/DeveloperKauan/mp-dois/pull/34) | Teste e documentação: Estudar não baixa PDFs na abertura. Metodologia em [DESEMPENHO](../tests/DESEMPENHO.md). Não muda o site. |
+| B17, [#35](https://github.com/DeveloperKauan/mp-dois/pull/35) | Publicado: títulos de Estudar distinguem edição e finalidade; sete páginas canônicas mantidas, filtros fora do índice. |
+| Calendário e início, [#37](https://github.com/DeveloperKauan/mp-dois/pull/37) | Publicado: ação de recurso vai à Área do Estudante, testada até a tela pública de RA/CPF. Consulta de gabarito segue na fonte pública. |
+
+**Conferência de 02/12:** 173 testes, incluindo as duas retificações oficiais fora do Git. Em produção, oito páginas responderam 200, incluindo Planejar, Ingresso, a busca e a ficha de Medicina/Bauru, a prova da 2ª série e o calendário; a pausa da coleta e o texto de mais de 200 aprovados permanecem visíveis. O manifesto e o catálogo público coincidem byte a byte com os arquivos da revisão verificada. Não houve POST em produção. Os cinco percursos em 360 px, rede lenta e com/sem JavaScript passaram em laboratório (10 combinações, `python tests/cinco_percursos_rede.py`).
+
+## Registro original de 01/12/2026 (histórico, não representa o release acima)
 
 - **Início:** 01/12/2026, horário de Brasília. Plano de Kauan aprovado para implementação em branch.
 - **Base fixada:** `DeveloperKauan/mp-dois`, `main` em `b1719787e278dfd1d9c610d67b8a4955d9538d15` (#28, só testes). `Meu-Provao` não é o serviço atual: HEAD `6bef28e23eacbe22895b06986c43cffc8e3bc552`, só README. #27 é a última alteração de produto nessa base.
