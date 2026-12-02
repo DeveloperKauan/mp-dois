@@ -82,6 +82,9 @@ def verificar(browser, base, largura, js):
             indice = p.locator(".mesa-material-indice").bounding_box()
             assert miolo["x"] + miolo["width"] < indice["x"], slug
     assert not [r for r in rede if urlsplit(r).netloc != urlsplit(base).netloc], rede
+    # Nenhum caderno, gabarito ou edital deve baixar antes de o aluno abrir o link.
+    pdfs = [r for r in rede if urlsplit(r).path.lower().endswith(".pdf")]
+    assert not pdfs, pdfs
     assert not erros, erros
     p.close()
 
