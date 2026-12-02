@@ -65,11 +65,12 @@ class ContratoVagas(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("MP_VAGAS_PDF"),"informe MP_VAGAS_PDF para a reconciliação com o documento")
     def test_reconciliacao_documental(self):
         d = vg.gerar(Path(os.environ["MP_VAGAS_PDF"]),CAT)
-        self.assertEqual(d["cobertura"],{"USP":{"exato":172,"ambiguo":1},"UNESP":{"exato":166},
+        self.assertEqual(d["cobertura"],{"USP":{"exato":173},"UNESP":{"exato":166},
                          "UNICAMP":{"exato":58},"FATEC":{"exato":528}})
         index = {(r["instituicao"],r["codigo"]):r for r in d["oficiais"]}
         for i,c,p,ep,ppi in [
             ("6a1ee0bdb1bc744f","24010/0",6,[3,1,1],[2,1,1]),
+            ("f145917b66498242","66001/4",5,[1,0,1],[1,0,1]),
             ("c74ea7fefe2a31a2","51",10,[1,0,1],[1,0,0]),
             ("7c1c337656427d04","135",10,[2,1,1],[1,0,1]),
             ("daab1868ad2fbf70","0040482",97,[10,2,3],[0,0,0]),
@@ -86,7 +87,13 @@ class ContratoVagas(unittest.TestCase):
             "6b5cff63265a3c56": "2014/102",
         }.items():
             self.assertEqual(d["vinculos"][i]["codigo"], c)
-        self.assertIsNone(d["vinculos"]["f145917b66498242"]["codigo"])
+        fisica = index["USP", "66001/4"]
+        rp = index["USP", "59041/0"]
+        catalogo = json.loads(CAT.read_bytes())["ofertas"]
+        conjunta = next(r for r in catalogo if vg.id_publico(r) == "f145917b66498242")
+        self.assertFalse(vg.compativel(rp, vg.publico(conjunta)))
+        self.assertFalse(vg.compativel(fisica, vg.publico({**conjunta, "campus": "USP Ribeirão Preto"})))
+        self.assertFalse(vg.compativel({**fisica, "codigo": "66002/4"}, vg.publico(conjunta)))
         barueri = index["FATEC", "3191733"]
         catalogo = json.loads(CAT.read_bytes())["ofertas"]
         original = next(r for r in catalogo if vg.id_publico(r) == "9c22090c6a869f08")

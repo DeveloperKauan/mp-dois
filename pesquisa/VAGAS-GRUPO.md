@@ -114,3 +114,23 @@ alocações previamente publicadas foi alterada.
 o edital indica campus composto e o catálogo rotula apenas Butantã. A ficha
 continua sem divisão confirmada, não mostra zero como substituto. Não foi
 alterada nenhuma nota, chamada, escolha por vaga ou configuração de coleta.
+
+## Revisão b04.3: Física Médica, USP IF/FM
+
+A exceção vale apenas para o código USP `66001/4`, noturno, São Paulo,
+curso conjunto IF/FM. O [Júpiter Web](https://uspdigital.usp.br/jupiterweb/listarGradeCurricular?codcg=66&codcur=66001&codhab=4&tipo=N)
+registra o curso na Cidade Universitária e a [FMUSP](https://www.fm.usp.br/graduacao/curso-de-graduacao-em-fisica-medica---if-e-fm-da-universidade-de-sao-paulo/curso-de-graduacao-em-fisica-medica)
+explica que há aulas na Cidade Universitária e em Pinheiros. Isso sustenta
+a correspondência específica entre “USP Butantã” no retrato do Aluno ON
+e “Butantã/Quadrilátero Saúde” no Anexo VIII (p. 5). Ribeirão Preto tem
+outra oferta, integral, código `59041/0`. Nenhuma equivalência geral de campi.
+
+São quatro vagas iniciais: EP A/B/C = 1/0/1 e PPI A/B/C = 1/0/1.
+As contagens gerais de 49 primeiras opções e 213 escolhas não mudam e
+não são divididas por vagas de um grupo. Todas as 924 alocações anteriores
+permanecem idênticas. O novo vínculo fecha **925 de 925 ofertas e 10.675 de 10.675 vagas**.
+
+Os mesmos comandos reproduzem a ponte
+`7912305b8984d20be3b8f49e17d99588ba080132b1f8ea4a907960050664c3e6`
+e o lote `p2-2026-12-01-548528f19d8b7d3e` (catálogo SHA-256
+`73b26d80ddce58e08eb4630fad5ce6da343a7075b529437de17815385869d07c`).

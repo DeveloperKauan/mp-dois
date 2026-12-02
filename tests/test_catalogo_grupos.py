@@ -46,11 +46,11 @@ class CatalogoGruposTest(unittest.TestCase):
                      dict(boa, por_reserva={"EP": {"B": False}})]:
             self.assertEqual(recorte_vagas(ruim, "B", "EP"), {"conhecido": False})
 
-    def test_duas_reservas_zero_edital_e_ausencia(self):
+    def test_duas_reservas_e_zero_do_edital(self):
         for q, codigo, valores, termos in [
             ("medicina bauru", BAURU, ["1", "1"], ["EP", "PPI"]),
             ("enfermagem botucatu", ENFERMAGEM, ["0", "0"], ["EP", "PPI"]),
-            ("fisica medica sao paulo", FISICA_MEDICA, [], ["Divisão por grupo ainda não confirmada."]),
+            ("fisica medica sao paulo", FISICA_MEDICA, ["0", "0"], ["EP", "PPI"]),
         ]:
             with self.subTest(codigo=codigo):
                 r = self.c.get("/cursos-e-vagas", query_string={"q": q, "grupo_vagas":"B"})

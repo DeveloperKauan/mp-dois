@@ -39,19 +39,23 @@ class FichaComparar(unittest.TestCase):
 
     def test_grupo_no_topo_zero_nao_e_nulo_nem_numerador_geral(self):
         for id_, grupo, reserva, ns in [(BAURU, "B", "", ["1","1"]), (BOTUCATU, "B", "EP", ["0"]),
-                                       (FISICA_MEDICA, "B", "EP", []), (AMERICANA, "B", "PPI", ["2"])]:
+                                       (FISICA_MEDICA, "B", "EP", ["0"]), (AMERICANA, "B", "PPI", ["2"])]:
             with self.subTest(oferta=id_):
                 h = self.c.get("/ofertas/2026/"+id_, query_string={"grupo_vagas": grupo, "reserva_vagas": reserva}).text
                 vagas = bloco(h, 'id="meu-grupo"', '<details class="b10-seletor"')
                 self.assertEqual(re.findall(r"<dd>([0-9]+) ", vagas), ns)
                 self.assertNotIn("opções por vaga", vagas)
-                if id_ == FISICA_MEDICA:
-                    self.assertIn("Divisão por grupo ainda não confirmada", vagas)
-                elif id_ == BOTUCATU:
+                if id_ in (FISICA_MEDICA, BOTUCATU):
                     self.assertIn("remanejamento", vagas)
                 elif id_ == AMERICANA:
                     self.assertIn("Sem reserva PPI separada", vagas)
                     self.assertNotIn("<dt>PPI", vagas)
+        for grupo in ("A", "C"):
+            fisica = self.c.get("/ofertas/2026/" + FISICA_MEDICA, query_string={"grupo_vagas": grupo}).text
+            vagas_fisica = bloco(fisica, 'id="meu-grupo"', '<details class="b10-seletor"')
+            self.assertEqual(re.findall(r"<dd>([0-9]+) ", vagas_fisica), ["1", "1"])
+            self.assertIn("49 primeiras opções / 4 vagas totais", texto(fisica))
+            self.assertIn("213 escolhas / 4 vagas totais", texto(fisica))
         h = self.c.get(PAGINA + "?grupo_vagas=A").text
         self.assertLess(h.index('id="meu-grupo"'), h.index('id="referencia-oferta"'))
         self.assertLess(h.index('id="referencia-oferta"'), h.index('id="procura"'))
