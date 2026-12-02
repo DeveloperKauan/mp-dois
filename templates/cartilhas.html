@@ -37,6 +37,11 @@
                         <a class="botao" aria-describedby="tamanho-cad-{{ serie }}-{{ dia }}" href="{{ cadernos.arquivo(serie,cod,cad) }}" type="application/pdf" aria-label="Abrir caderno (PDF): {{ serie }}ª série, {{ dia }}º dia">Abrir caderno <small id="tamanho-cad-{{ serie }}-{{ dia }}">PDF · {{ caderno_tam }}</small></a>
                         <a class="simulado-gabarito" aria-describedby="tamanho-gab-{{ serie }}-{{ dia }}" href="{{ cadernos.arquivo(serie,cod,"Gabarito") }}" type="application/pdf" aria-label="Abrir gabarito (PDF): {{ serie }}ª série, {{ dia }}º dia">Gabarito <small id="tamanho-gab-{{ serie }}-{{ dia }}">PDF · {{ gabarito_tam }}</small></a>
                     </div>
+                    {% if serie == 2 and dia == 2 %}
+                    <p class="nota"><strong>Recursos de 2025:</strong> a banca deferiu os pedidos de anulação das questões 5 e 34 da versão 1. As letras do PDF não refletem essas decisões.</p>
+                    {% elif serie == 3 and dia == 1 %}
+                    <p class="nota"><strong>Recursos de 2025:</strong> houve recursos deferidos nas questões 42 e 47 da versão 1. O PDF de letras não informa a correção final desses itens.</p>
+                    {% endif %}
                 </article>
                 {% endfor %}
                 {% set limite = limites_simulado[serie] %}
