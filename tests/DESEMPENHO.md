@@ -35,3 +35,33 @@ Na revisão integrada, as três rotas abaixo também foram medidas no servidor l
 O painel agora só consulta o conjunto de dados da aba ativa. As chamadas são indexadas por semestre, instituição e código; a página inicial desta entrega não busca nem publica notas individuais.
 
 A página de apoio deixou de carregar os ícones antigos (mais de 1,6 MB no total). O PDF legado de 9.602.213 B continua disponível sob ação explícita; o visualizador já não o solicita na abertura.
+
+## Estudar no celular — 02/12/2026
+
+Referência: `3bd6edf`. Cinco visitas frias por rota, Chromium a 360 × 800,
+latência emulada de 150 ms, 1,6 Mb/s, CPU 4× e Gunicorn local sem compressão.
+Não inclui o tempo de rede ou a partida a frio do provedor em produção.
+
+| Entrada | HTML (B) | Transferência da origem com cabeçalhos (B) | LCP mediano |
+|---|---:|---:|---:|
+| Estudar | 20.215 | 114.561 | 0,820 s |
+| Provas e gabaritos | 29.313 | 133.267 | 0,880 s |
+| Onde tirar dúvidas | 8.140 | 108.421 | 0,820 s |
+| Redação | 11.654 | 121.140 | 0,836 s |
+
+CLS mediano zero nas quatro rotas. `browser_estudar.py` também verifica que
+entrar em Estudar e percorrer os materiais não carrega PDFs nem dispara
+requisições externas, com e sem JavaScript.
+
+```sh
+python tests/medir_jornadas.py http://127.0.0.1:8000 \
+  --rota /estudar --rota /estudar/provas --rota /estudar/apoio --rota /estudar/redacao
+python tests/browser_estudar.py http://127.0.0.1:8000
+```
+
+Conferência HTTP em produção (200 nas quatro páginas, corpo HTML, sem
+recursos ou cabeçalhos): o Render serviu Brotli a clientes compatíveis,
+com 5.289 B em Estudar, 5.422 B em Provas, 2.514 B em Apoio e 3.813 B em
+Redação. A resposta sem compressão coincidiu em tamanho com os HTMLs
+locais. O navegador automatizado não conseguiu medir tempo no Render
+(`ERR_EMPTY_RESPONSE`); os tempos da tabela não são de produção.
