@@ -61,7 +61,7 @@ from ofertas import catalogo, curso_completo
 import calculadora
 import jornada
 import planejamento
-from edicao import MESES, proxima_data
+from edicao import AREA_ESTUDANTE, MESES, proxima_data
 from relatos import configurar, CHAMADAS
 configurar(app)
 app.register_blueprint(analises)
@@ -73,7 +73,9 @@ def contexto_canais():
 
 @app.route('/')
 def index_page():
-    return render_template('index.html', evento=proxima_data(), meses=MESES, anos=jornada.ANOS_JORNADA, ano_escolhido=analises_anos[-1], series=jornada.SERIES)
+    return render_template('index.html', evento=proxima_data(), meses=MESES,
+                           area_estudante=AREA_ESTUDANTE, anos=jornada.ANOS_JORNADA,
+                           ano_escolhido=analises_anos[-1], series=jornada.SERIES)
 
 
 @app.route('/links')
