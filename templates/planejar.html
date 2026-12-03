@@ -14,7 +14,7 @@
     <header class="planejamento-capa">
         <p class="plan-contexto">Calculadora{% if not escolher %} · {% if estado.coorte == "manual" %}Plano sem edição definida{% else %}{{ cenarios[estado.coorte][0] }} · ingresso {{ cenarios[estado.coorte][2] }}{% endif %}{% endif %}</p>
         <h1>O que mirar na <em>próxima prova?</em></h1>
-        <p>{% if escolher %}Em que ano você termina o ensino médio? A sua trajetória define quais provas entram no planejamento.{% elif estado.coorte == "manual" %}Anote apenas as etapas que quiser. Sem a edição, você pode treinar, mas não comparar provas nem calcular uma nota de ingresso.{% elif estado.coorte == "eja_2026" %}Na EJA, o planejamento começa no Seriado III. Os Seriados I e II não se aplicam.{% else %}Comece pelos acertos das etapas que já fez. Deixe em branco as que faltam.{% endif %}</p>
+        <p>{% if escolher %}Escolha pelo ano em que você termina e pelos anos das suas provas.{% elif estado.coorte == "manual" %}Anote apenas as etapas que quiser. Sem a edição, você pode treinar, mas não comparar provas nem calcular uma nota de ingresso.{% elif estado.coorte == "eja_2026" %}Na EJA, o planejamento começa no Seriado III. Os Seriados I e II não se aplicam.{% else %}Comece pelos acertos das etapas que já fez. Deixe em branco as que faltam.{% endif %}</p>
     </header>
 
     {% if escolher %}
@@ -22,16 +22,17 @@
         {% if oferta_preferida %}{{ persistir(estado, ('coorte',)) }}{% endif %}
     {% else %}<div class="plan-coorte" id="trajetoria">{% endif %}
         <label{% if escolher %} id="titulo-entradas" tabindex="-1"{% endif %}>Qual é sua trajetória?
-            <select {% if escolher %}name="coorte"{% else %}name="nova_coorte" form="cenario"{% endif %} required>
+            <select aria-describedby="trajetoria-ajuda" {% if escolher %}name="coorte"{% else %}name="nova_coorte" form="cenario"{% endif %} required>
                 {% if escolher %}<option value="" selected>Escolher trajetória e ano</option>{% endif %}
                 {% for id, (rotulo, anos, ingresso) in cenarios.items() %}
-                <option value="{{ id }}" {% if not escolher and estado.coorte == id %}selected{% endif %}>{{ rotulo }}</option>
+                <option value="{{ id }}" {% if not escolher and estado.coorte == id %}selected{% endif %}>{% if id == "manual" %}Outros anos ou não sei{% elif id == "eja_2026" %}EJA 2026 · só III: {{ anos[2] }}{% elif id == "historico_2025" %}Exercício histórico · {{ anos|join("/") }}{% else %}Conclusão {{ anos[2] }} · {{ anos|join("/") }}{% endif %}</option>
                 {% endfor %}
             </select>
         </label>
         <button class="{{ 'plan-primario' if escolher else 'plan-secundario' }}"
                 {% if not escolher %}form="cenario" formaction="{{ url_for('analises.planejar', _anchor='titulo-entradas') }}" formnovalidate{% endif %}
                 {% if not escolher or oferta_preferida %}name="trocar_trajetoria" value="1"{% endif %}>Aplicar trajetória</button>
+        <p class="plan-nota" id="trajetoria-ajuda">Os anos seguem a ordem das provas I, II e III. Se não baterem com os seus, escolha “Outros anos ou não sei” para planejar sem comparar edições. <a href="{{ edital }}#page=2">Regra no edital (itens 1.6.1 e 1.6.2)</a>.</p>
         {% if trocou %}<p class="plan-nota" role="status">Os acertos da trajetória anterior eram de outras provas. Informe os desta trajetória; sua busca e os objetivos de treino compatíveis continuam aqui.</p>
         {% elif oferta_preferida %}<p class="plan-nota">A oferta continua selecionada ao trocar de trajetória.</p>{% endif %}
     {% if escolher %}</form>{% else %}</div>{% endif %}

@@ -6,6 +6,18 @@ from planejamento import dados_cenario, estado_cenario
 
 
 class CenarioSemEdicao(unittest.TestCase):
+    def test_seletor_distingue_anos_e_orienta_modo_manual(self):
+        c = app.test_client()
+        for url in ("/planejar", "/planejar?coorte=regular_2027"):
+            with self.subTest(url=url):
+                resposta = c.get(url)
+                self.assertEqual(resposta.status_code, 200)
+                self.assertIn("Conclusão 2027 · 2025/2026/2027", resposta.text)
+                self.assertIn("EJA 2026 · só III: 2026", resposta.text)
+                self.assertIn("Outros anos ou não sei</option>", resposta.text)
+                self.assertIn('aria-describedby="trajetoria-ajuda"', resposta.text)
+                self.assertIn("itens 1.6.1 e 1.6.2", resposta.text)
+
     def test_sem_regra_independe_de_lote_e_nao_projeta(self):
         estado = estado_cenario(dict(coorte="manual", p1="0", p3="12", origem3="expectativa",
                                      meta_pessoal_iii="65", pratica_redacao="tese",
