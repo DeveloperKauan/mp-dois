@@ -404,7 +404,11 @@ def retorno_lista_historica(ies, codigo, semestre):
     filtros = {k: v for k, v in estado_publico().items() if k in FILTROS_LISTA}
     permitidos = (set(CAMPOS_CENARIO) | set(CAMPOS_SEGUNDA) |
                   {"tipo_resultado", "valor_resultado", "ano", "serie", "acertos", "faixa_simulada", "comparar_busca"})
-    campos = [(k, v[:160]) for k, v in request.form.items() if k in permitidos and k not in FILTROS_LISTA and v]
+    # Uma opção da comparação deixada em branco é diferente de herdar a
+    # seleção da primeira oferta. Preserve essa decisão no POST de volta.
+    vazios_explicitos = set(CAMPOS_SEGUNDA) - {"segunda"}
+    campos = [(k, v[:160]) for k, v in request.form.items()
+              if k in permitidos and k not in FILTROS_LISTA and (v or k in vazios_explicitos)]
     acompanhar, ids = origem_acompanhamento(request.form, origem)
     if acompanhar:
         campos += [("acompanhar_" + k, v) for k, v in acompanhar.items()]

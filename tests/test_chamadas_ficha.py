@@ -18,3 +18,13 @@ class ChamadasFichaTest(unittest.TestCase):
                 self.assertEqual(pagina.status_code, 200)
                 self.assertNotIn("Voltar à ficha:", pagina.text)
                 self.assertIn("Voltar aos cursos", pagina.text)
+
+    def test_retorno_preserva_campos_da_segunda_oferta_explicitamente_vazios(self):
+        filtros = dict(aba="chamadas", codigo="24010/0", instituicao="USP", semestre="1",
+                       origem_ficha="6a1ee0bdb1bc744f", grupo_vagas="B", grupo="B")
+        opcoes = dict(comparar_grupo="", comparar_reserva="", comparar_grupo_hist="",
+                      comparar_reserva_hist="")
+        resposta = app.test_client().post("/cursos-e-vagas", query_string=filtros, data=opcoes)
+        self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+        for campo in opcoes:
+            self.assertEqual(resposta.text.count(f'name="{campo}" value=""'), 2)
