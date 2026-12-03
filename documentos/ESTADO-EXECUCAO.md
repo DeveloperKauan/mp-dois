@@ -1,5 +1,21 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: próximos passos de recurso
+
+Base: `0843960b3c4aad0bb01821c213fdc38b4585f57b` (PR #44).
+Dados: `p2-2026-12-01-548528f19d8b7d3e`, sem alteração. A ficha de
+14/12 leva ao portal público da Vunesp para consultar as decisões; a
+ficha de 7–8/01 leva à Área do Estudante para contestar o desempenho do
+Seriado III. A ajuda sobre recurso de gabarito informa o que acontece
+quando uma questão é anulada. Nenhuma data ou publicação foi inferida.
+Fonte: [Edital nº 10/2026, itens 15.2.3 a 15.5](https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=24).
+
+Passaram 175 testes e o calendário a 320, 390 e 1.280 px, com e sem
+JavaScript, com checagem de âncora, foco, datas e destinos distintos.
+Reversão: reverter só este commit. Próximo passo: no dia do gabarito,
+confirmar ano, série, aplicação, caderno e horário na fonte oficial;
+o cabeçalho de 2026 também lista materiais históricos de 2025.
+
 ## Complemento de 03/12/2026: busca por teclado na calculadora
 
 Base: `d5bdcb7c3843a79b58846ed3edd8e03a5ccde3e8` (PR #43).

@@ -28,6 +28,24 @@ def testar(browser, base, largura, js):
     recurso = page.locator("#recurso-gabarito").get_by_role("link", name="Abrir Área do Estudante na Vunesp")
     expect(recurso).to_be_visible()
     expect(recurso).to_have_attribute("href", "https://provaopaulistaseriado.vunesp.com.br/aluno")
+    expect(page.locator("#recurso-gabarito")).to_contain_text("quem esteve presente na prova recebe os pontos")
+    for ancora, calendario, datas, link, destino in (
+        ("resposta-gabarito", "Dezembro de 2026", ["2026-12-14"],
+         "Consultar as decisões na Vunesp", "https://provaopaulistaseriado.vunesp.com.br/"),
+        ("recurso-desempenho", "Janeiro de 2027", ["2027-01-07", "2027-01-08"],
+         "Abrir Área do Estudante na Vunesp", "https://provaopaulistaseriado.vunesp.com.br/aluno"),
+    ):
+        page.goto(base + "/provao-2026#" + ancora)
+        expect(page.get_by_role("table", name=calendario)).to_be_visible()
+        evento = page.locator("#" + ancora)
+        expect(evento).to_be_focused()
+        expect(evento.get_by_role("link", name=link)).to_have_attribute("href", destino)
+        assert evento.locator("time").evaluate_all("(els) => els.map(el => el.dateTime)") == datas
+        if ancora == "resposta-gabarito":
+            expect(evento).to_contain_text("Data prevista no edital")
+        else:
+            expect(evento).to_contain_text("redação do Seriado III")
+    page.goto(base + "/provao-2026")
     page.get_by_role("link", name="9 de dezembro de 2026: Aplicação extra", exact=False).click()
     expect(page.locator("#aplicacao-extra")).to_be_focused()
     expect(page.locator("#aplicacao-extra dd").first).to_have_text("7h45")

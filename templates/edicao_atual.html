@@ -111,8 +111,15 @@
                                 <p>Após a divulgação efetiva do gabarito, você tem <strong>até {{ evento.horas_recurso }} horas</strong> para recorrer.</p>
                                 <details class="cal-dobra"><summary>Como enviar meu recurso?</summary>
                                     <p>Envie um recurso justificado por questão em <strong>Área do Estudante → Recurso</strong> (itens 15.2 e 15.4 do edital).</p>
+                                    <p>Se uma questão for anulada, quem esteve presente na prova recebe os pontos, mesmo sem enviar recurso.</p>
                                     <a class="cal-acao" href="{{ area }}">Abrir Área do Estudante na Vunesp</a>
                                 </details>
+                            {% elif evento.ancora == "resposta-gabarito" %}
+                                <p>Data prevista no edital. A Vunesp divulga as decisões no portal do Provão.</p>
+                                <a class="cal-acao" href="{{ portal }}">Consultar as decisões na Vunesp</a>
+                            {% elif evento.ancora == "recurso-desempenho" %}
+                                <p>Para contestar sua nota da prova objetiva ou da redação do Seriado III, abra <strong>Área do Estudante → Recurso</strong>.</p>
+                                <a class="cal-acao" href="{{ area }}">Abrir Área do Estudante na Vunesp</a>
                             {% elif evento.ancora == "gabarito" %}
                                 {% if evento.divulgacao %}
                                 <p>{{ 'Publicado em' if evento.publicado else 'A partir de' }} <time class="cal-hora" datetime="{{ evento.divulgacao.isoformat() }}">{{ evento.inicio.day }}/{{ evento.inicio.month }} às {{ evento.horario_divulgacao }}</time> · horário de Brasília</p>
