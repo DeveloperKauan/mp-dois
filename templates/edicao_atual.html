@@ -110,10 +110,12 @@
                             {% elif evento.ancora == "recurso-gabarito" and evento.horas_recurso %}
                                 <p>{{ evento.texto }}</p>
                                 <p>Na aplicação regular, após a divulgação efetiva do gabarito, você tem <strong>até {{ evento.horas_recurso }} horas</strong> para recorrer.</p>
+                                <p>Confira seu acesso antes do prazo. Rede estadual ou municipal de SP e Centro Paula Souza: use o RA com dígito, sem pontuação. Inscritos das demais redes públicas: use o CPF.</p>
+                                <p>Não sabe o RA? <a href="https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-06609/pt-br">Peça ajuda à secretaria da sua escola</a>.</p>
+                                <a class="cal-acao" href="{{ area }}">Abrir Área do Estudante na Vunesp</a>
                                 <details class="cal-dobra"><summary>Como enviar meu recurso?</summary>
                                     <p>Envie um recurso justificado por questão em <strong>Área do Estudante → Recurso</strong> (itens 15.2 e 15.4 do edital).</p>
                                     <p>Se uma questão for anulada, quem esteve presente na prova recebe os pontos, mesmo sem enviar recurso.</p>
-                                    <a class="cal-acao" href="{{ area }}">Abrir Área do Estudante na Vunesp</a>
                                 </details>
                             {% elif evento.ancora == "resposta-gabarito" %}
                                 <p>Data prevista no edital. A Vunesp divulga as decisões no portal do Provão.</p>
@@ -164,6 +166,7 @@
 
         <section aria-labelledby="matricula-2027">
             <h2 id="matricula-2027" tabindex="-1">Matrícula por instituição</h2>
+            <p>Não precisa esperar a nota: peça o histórico escolar e o certificado de conclusão do ensino médio à secretaria da sua escola. Se ainda não estiverem prontos, pergunte quando poderá retirar. <a href="https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-13870/pt-br">Veja a orientação da Seduc</a>.</p>
             <nav aria-label="Guias de matrícula do Provão 2026">
                 <a class="cal-acao" href="#matricula-usp-2027">Vou para a USP</a>
                 <a class="cal-acao" href="#matricula-fatec-2027">Vou para uma Fatec</a>

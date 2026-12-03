@@ -1,5 +1,25 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: acesso ao recurso e documentos escolares
+
+Base: `5d0ef381f52377b68940ef7d20dc8782efb94dbe` (PR #48).
+Calendário: acesso oficial visível no cartão de recurso, RA com dígito
+para redes de SP indicadas pela Vunesp, CPF para demais inscritos e
+alternativa com a secretaria escolar. A consulta de RA redirecionou
+para Erro 404 em ambas as formas públicas verificadas; a orientação
+não depende do atalho e não recolhe credenciais. Para recorrer, o campo
+é Área do Estudante → Recurso; a janela não mudou.
+[Login 2026](https://provaopaulistaseriado.vunesp.com.br/aluno) ·
+[Seduc: consulta do RA](https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-06609/pt-br).
+
+Nota Final: orientação de histórico e certificado antes da nota. Regra
+excepcional de declaração provisória somente no guia da USP 2027/1,
+sem estendê-la às Fatecs. [Seduc: emissão dos documentos](https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-13870/pt-br) ·
+[Resolução CoG 9084, art. 30](https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=10).
+Sem alteração da agenda geral, dos dados ou da coleta. Reversão: reverter
+apenas este lote. Próximo passo: confirmar a versão servida e revisar as
+próximas datas oficiais, sem antecipar a publicação do gabarito.
+
 ## Complemento de 03/12/2026: matrícula Fatecs pelo Provão
 
 Base: `38771d75a6327769b890a61cd00cc944f0358e57` (PR #47).
