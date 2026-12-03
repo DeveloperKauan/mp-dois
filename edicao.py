@@ -214,7 +214,7 @@ APLICACAO_EXTRA = Evento(
     titulo="Aplicação extra · convocados da 1ª e 2ª séries",
     texto=f"Portões: {EXTRA_PORTOES}. Prova: {EXTRA_INICIO} (Brasília). {EXTRA_QUEM} {EXTRA_AVISO}",
     ingresso=None, semestre=None, horas_recurso=None,
-    url="https://saladofuturo.educacao.sp.gov.br/s/provao-paulista-declaracao-de-presenca.pdf#page=1",
+    url="https://stcdndev.blob.core.windows.net/lib/SEED2602/Resoluo-Seduc-n-58-de-27-de-Maio-de-2026-d434a9b03d9c44f694635a8979286a2d.pdf#page=21",
 )
 
 

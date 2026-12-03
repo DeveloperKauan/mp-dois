@@ -1,5 +1,19 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: aplicação extra, recursos e comprovante
+
+Base: `a6f18d106f02134b10303153b9e8607972ba51e4` (PR #49).
+O cartão de 9–10/12 separa problema de aplicação (descumprimento do
+edital com comprovação; até um dia útil da data da prova) de recurso
+contra questões, que segue a divulgação própria. Fonte: Edital 10/2026,
+itens 15.1, 15.4 e 17.1.1. As 24 horas do gabarito regular não mudaram.
+O detalhe do cartão explica como pedir comprovante para o trabalho
+(Resolução Seduc 58/2026, art. 37 III). A carta da Seduc retornou 403
+no teste direto; o segundo link oficial agora vai ao Anexo IV da Resolução,
+que traz as datas e turnos da extra. Continua possível salvar os dias
+na agenda. Sem mudança de datas ou dados. Próximo passo: revisar produção,
+links oficiais e jornadas antes de segunda. Reversão: reverter este lote.
+
 ## Complemento de 03/12/2026: acesso ao recurso e documentos escolares
 
 Base: `5d0ef381f52377b68940ef7d20dc8782efb94dbe` (PR #48).

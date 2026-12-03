@@ -55,7 +55,16 @@ def testar(browser, base, largura, js):
     page.get_by_role("link", name="9 de dezembro de 2026: Aplicação extra", exact=False).click()
     expect(page.locator("#aplicacao-extra")).to_be_focused()
     expect(page.locator("#aplicacao-extra dd").first).to_have_text("7h45")
-    page.locator("#aplicacao-extra summary").click()
+    extra = page.locator("#aplicacao-extra")
+    expect(extra.get_by_text("um dia útil a partir da data da prova", exact=True)).to_be_visible()
+    expect(extra.get_by_role("link", name="Área do Estudante → Recurso")).to_have_attribute(
+        "href", "https://provaopaulistaseriado.vunesp.com.br/aluno")
+    comprovante = extra.get_by_text("comprovante de comparecimento", exact=False)
+    expect(comprovante).to_be_hidden()
+    extra.locator("summary").press("Enter")
+    expect(comprovante).to_be_visible()
+    expect(extra.get_by_role("link", name="Cronograma da Seduc (PDF)")).to_have_attribute(
+        "href", "https://stcdndev.blob.core.windows.net/lib/SEED2602/Resoluo-Seduc-n-58-de-27-de-Maio-de-2026-d434a9b03d9c44f694635a8979286a2d.pdf#page=21")
     expect(page.get_by_text("Atende a convocados", exact=False)).to_be_visible()
     with page.expect_download() as d:
         page.get_by_role("link", name="Salvar os dois dias na minha agenda").click()

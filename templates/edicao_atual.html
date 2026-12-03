@@ -101,10 +101,12 @@
                                     <div><dt>Início da prova</dt><dd>{{ extra_inicio }}</dd></div>
                                 </dl>
                                 <small class="cal-fuso">Horário de Brasília nos dois dias.</small>
-                                <p>Para gabarito e recurso da aplicação extra, confirme as datas no <a href="{{ portal }}">portal da Vunesp</a>. Não use o calendário da prova regular.</p>
+                                <p><strong>Problema no dia da prova?</strong> Se uma regra do edital não foi cumprida, envie o recurso com a comprovação na <a href="{{ area }}">Área do Estudante → Recurso</a> em até <strong>um dia útil a partir da data da prova</strong> (<a href="{{ edital }}#page=23">item 15.1 do edital</a>).</p>
+                                <p><strong>Quer contestar uma questão?</strong> Confira as datas do gabarito e do recurso da aplicação extra no <a href="{{ portal }}">portal da Vunesp</a>. Não use o calendário da prova regular.</p>
                                 <details class="cal-dobra"><summary>Quem deve ir e onde fazer a prova?</summary>
                                     <p>{{ extra_quem }} {{ extra_aviso }} Confira o local na convocação ou com sua escola.</p>
-                                    <p><a href="{{ edital }}#page=30">Datas no edital (PDF)</a> · <a href="{{ evento.url }}">Horários na Seduc (PDF)</a></p>
+                                    <p><strong>Vai apresentar comprovante no trabalho?</strong> Confirme com a direção da sua escola como obter o comprovante de comparecimento nos dias da prova.</p>
+                                    <p><a href="{{ edital }}#page=30">Datas no edital (PDF)</a> · <a href="{{ evento.url }}">Cronograma da Seduc (PDF)</a></p>
                                 </details>
                                 <a class="cal-acao" href="{{ url_for('analises.edicao_atual', baixar='aplicacao-extra.ics') }}" download>Salvar os dois dias na minha agenda</a>
                             {% elif evento.ancora == "recurso-gabarito" and evento.horas_recurso %}
