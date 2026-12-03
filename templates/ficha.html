@@ -145,7 +145,7 @@
         <p class="nota">Fonte: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui a tabela à Vunesp. Retrato de {{ retrato }}.</p>
     </details>
 
-        <section id="historico" class="ficha-historico" aria-labelledby="titulo-historico">
+        <section id="historico" tabindex="-1" class="ficha-historico" aria-labelledby="titulo-historico">
             <h2 id="titulo-historico">Em quais listas a oferta apareceu?</h2>
             {% if linhas %}
             <p class="ficha-ultima"><strong>{{ linhas[-1][0][0] }}ª chamada</strong><span>Última aparição da oferta nas listas oficiais consultadas · prova de 2025, ingresso no {{ vinculo.semestre }}º semestre de 2026</span></p>
@@ -161,7 +161,15 @@
             </details>
             <p class="nota">{% if cobertura_usp %}Listas 1–3: <a href="https://provaopaulistaseriado.vunesp.com.br/">Vunesp</a>. Listas 4–6: <a href="https://www.fuvest.br/acervo-provao-paulista/">Fuvest</a>, sem grupo na fonte.{% else %}Fonte: <a href="https://provaopaulistaseriado.vunesp.com.br/">listas da Vunesp</a>.{% endif %}</p>
             <div class="nota">Oferta {{ vinculo.instituicao }} {{ vinculo.codigo }} · Por grupo {{ grupo_info() }}</div>
-            <p class="ficha-link"><a href="{{ painel_url('chamadas',oferta='',instituicao=vinculo.instituicao,codigo=vinculo.codigo,semestre=vinculo.semestre,grupo='') }}#resultado-chamadas">Abrir listas desta oferta por grupo</a></p>
+            {% set rotulo_listas = 'Abrir listas desta oferta' ~ (' para o grupo ' ~ grupo_vagas if grupo_vagas else ' por grupo') %}
+            {% if privado or acompanhar or comparar.estado or request.form.get('tipo_resultado') %}
+            <form class="passagem ficha-link" method="post" action="{{ destino_listas }}">
+                {{ memoria_ficha() }}
+                <button>{{ rotulo_listas }}</button>
+            </form>
+            {% else %}
+            <p class="ficha-link"><a href="{{ destino_listas }}">{{ rotulo_listas }}</a></p>
+            {% endif %}
             {% else %}
             <p>Ainda falta confirmar se os registros antigos são do mesmo campus e turno. Isso não quer dizer que o curso não convocou.</p>
             <p class="ficha-link"><a href="{{ painel_url('chamadas',instituicao='',codigo='',semestre='',grupo='',oferta=o.local.split(' · ')[0]+' '+o.curso.split(' (')[0]) }}#resultado-chamadas">Pesquisar nas listas por nome</a></p>

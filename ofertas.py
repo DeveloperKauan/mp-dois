@@ -238,6 +238,14 @@ def ficha(codigo):
         return url_for("analises.ficha", codigo=codigo, _anchor=ancora,
                        **{k: v for k, v in acao_estado.items() if k not in sem})
 
+    destino_listas = None
+    if vinculo:
+        filtros_catalogo = {k: v for k, v in estado.items() if k in FILTROS_LISTA}
+        destino_listas = url_for("analises.cursos", aba="chamadas", origem_ficha=codigo,
+                                 instituicao=vinculo["instituicao"], codigo=vinculo["codigo"],
+                                 semestre=vinculo["semestre"], grupo=op("grupo_vagas", GRUPOS_VAGAS) or None,
+                                 _anchor="resultado-chamadas", **filtros_catalogo)
+
     acao_retorno = acao_ficha("meu-resultado")
     acao_referencia = acao_ficha("referencia-oferta", FILTROS_NOTA)
     por_chamada = {}
@@ -272,7 +280,7 @@ def ficha(codigo):
     retrato = datetime.fromisoformat(p2["ofertas"]["atualizado_em"]).strftime("%d/%m/%Y às %Hh%M")
     proximos, _ = eventos_ingresso(2027, 1) if not parcial else ((), ())
     pagina = render_template("retorno_curso.html" if parcial else "ficha.html",
-                             o=o, codigo=codigo, privado=privado, vinculo=vinculo, faixa_simulada=faixa_simulada,
+                             o=o, codigo=codigo, privado=privado, vinculo=vinculo, destino_listas=destino_listas, faixa_simulada=faixa_simulada,
                              linhas=linhas, por_chamada=por_chamada, vagas_grupo=vagas_grupo,
                              referencias=referencias_boletim(notas["boletim_relatos"]),
                              n_boletins=notas["boletim_relatos"]["n"], rotulo_simulacao=texto_faixa(faixa_simulada) if faixa_simulada else None,

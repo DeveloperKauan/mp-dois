@@ -12,7 +12,8 @@
 {% with etapa='curso', volta_prova=dict(privado, q=busca, ordem=ordem) if aba == 'ofertas' and privado.coorte else none, caminho_futuro=ingresso_futuro_do_cenario(privado) if aba == 'ofertas' else none %}{% include 'caminho_etapas.html' %}{% endwith %}
 {% endif %}
 {% if aba == 'chamadas' %}
-<nav class="ficha-voltar" aria-label="Voltar à consulta de curso"><a href="{{ painel_url('ofertas') }}">‹ Voltar aos cursos</a></nav>
+{% macro campos_retorno() %}{% for nome, valor in retorno_ficha.campos %}<input type="hidden" name="{{ nome }}" value="{{ valor }}">{% endfor %}{% endmacro %}
+{% if not retorno_ficha %}<nav class="ficha-voltar" aria-label="Voltar à consulta de curso"><a href="{{ painel_url('ofertas') }}">‹ Voltar aos cursos</a></nav>{% endif %}
 {% endif %}
 {% if aba == 'desempenho' %}
 <section class="painel painel-principal" id="desempenho">
@@ -134,7 +135,8 @@
     <div class="pergunta">
     <header class="painel-capa folha-caderno">{{ colagem_tema("estudo") }}<h1>Chamadas anteriores</h1>
     <p class="abertura">Prova de 2025, para ingresso em 2026. As listas USP 4–6 da Fuvest entram no total geral. Nessas três listas, grupo indisponível.</p></header>
-    <form method="get" action="{{ url_for('analises.cursos') }}#resultado-chamadas">
+    <form method="{{ 'post' if retorno_ficha and retorno_ficha.campos else 'get' }}" action="{{ url_for('analises.cursos') }}#resultado-chamadas">
+        {% if retorno_ficha %}<input type="hidden" name="origem_ficha" value="{{ retorno_ficha.id }}">{{ campos_retorno() }}{% endif %}
         <input type="hidden" name="aba" value="chamadas">
         {{ persistir(estado, ('oferta','grupo','semestre','instituicao','codigo','acertos','pontos','faixa_simulada')) }}
         {% if codigo and ies %}
@@ -143,12 +145,16 @@
         {% else %}
         <label class="query-principal">Curso, instituição ou código<input type="search" id="busca-chamada" name="oferta" maxlength="160" value="{{ consulta }}" placeholder="Ex.: USP 55071/4"></label>
         {% endif %}
-        <label>Semestre de ingresso<select name="semestre"><option value="">Todos</option>{% for s in ['1','2'] %}<option value="{{ s }}" {{ 'selected' if s==semestre }}>{{ s }}º semestre</option>{% endfor %}</select></label>
+        {% if retorno_ficha %}<input type="hidden" name="semestre" value="{{ semestre }}"><p>Ingresso no {{ semestre }}º semestre de 2026</p>{% else %}
+        <label>Semestre de ingresso<select name="semestre"><option value="">Todos</option>{% for s in ['1','2'] %}<option value="{{ s }}" {{ 'selected' if s==semestre }}>{{ s }}º semestre</option>{% endfor %}</select></label>{% endif %}
         <div class="filtro-grupo"><label>Grupo<select name="grupo"><option value="">Todos</option>{% for g in ['A','B','C'] %}<option {{ 'selected' if g==grupo_chamada }}>{{ g }}</option>{% endfor %}</select></label>{{ grupo_info() }}</div>
         <button>Buscar nas listas</button>
     </form>
     </div>
-    <div class="resultado-analise" id="resultado-chamadas">
+    <div class="resultado-analise" id="resultado-chamadas" tabindex="-1">
+    {% if grupo_chamada and ies == 'USP' and semestre == '1' %}
+    <p class="nota">As listas 4 a 6 da Fuvest não informam o grupo. Escolha “Todos” para incluí-las na consulta.</p>
+    {% endif %}
     {% if not consulta and not codigo and not ies and not grupo_chamada and not semestre %}
         <h2>Até que chamada chegou seu curso?</h2>
         <p>Busque pelo nome ou pelo código da oferta. O mesmo curso pode ter listas diferentes em cada campus, turno e semestre.</p>
@@ -180,6 +186,13 @@
         </details>
     {% endif %}
     </div>
+    {% if retorno_ficha %}
+    <nav class="ficha-voltar" aria-label="Voltar à oferta">
+    {% set voltar = '‹ Voltar à ficha: ' ~ retorno_ficha.curso ~ ' · ' ~ retorno_ficha.campus %}
+    {% if retorno_ficha.campos %}<form class="passagem" method="post" action="{{ retorno_ficha.destino }}">{{ campos_retorno() }}<button>{{ voltar }}</button></form>
+    {% else %}<a href="{{ retorno_ficha.destino }}">{{ voltar }}</a>{% endif %}
+    </nav>
+    {% endif %}
     <div class="apoio-analise">
     <p class="nota">Consultamos seis listas do 1º semestre e três do 2º. A mesma pessoa pode aparecer mais de uma vez. A lista mostra convocações, não matrículas nem nota de corte.</p>
     <p class="fontes"><a href="{{ url_for('static',filename='pesquisa/chamadas.csv') }}">Contagens Vunesp (CSV)</a><a href="{{ url_for('static',filename='pesquisa/chamadas_fuvest.json') }}">Listas USP 4–6 (JSON)</a><a href="https://provaopaulistaseriado.vunesp.com.br/">Listas da Vunesp</a></p>

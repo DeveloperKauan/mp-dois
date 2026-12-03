@@ -389,6 +389,30 @@ def dados_ofertas():
                 pagina=pagina, ultima=ultima, mudancas=mudancas_preferencia())
 
 
+def retorno_lista_historica(ies, codigo, semestre):
+    """Só associe a ficha do catálogo ao código/documento efetivamente conferido."""
+    from ofertas import CAMPOS_SEGUNDA, FILTROS_LISTA, catalogo, historico_da_oferta
+    from planejamento import CAMPOS_CENARIO, origem_acompanhamento
+
+    origem = texto("origem_ficha", 32)
+    oferta = catalogo().get(origem)
+    if not oferta:
+        return None
+    vinculo, _ = historico_da_oferta(oferta)
+    if not vinculo or (vinculo["instituicao"], vinculo["codigo"], str(vinculo["semestre"])) != (ies, codigo, semestre):
+        return None
+    filtros = {k: v for k, v in estado_publico().items() if k in FILTROS_LISTA}
+    permitidos = (set(CAMPOS_CENARIO) | set(CAMPOS_SEGUNDA) |
+                  {"tipo_resultado", "valor_resultado", "ano", "serie", "acertos", "faixa_simulada", "comparar_busca"})
+    campos = [(k, v[:160]) for k, v in request.form.items() if k in permitidos and k not in FILTROS_LISTA and v]
+    acompanhar, ids = origem_acompanhamento(request.form, origem)
+    if acompanhar:
+        campos += [("acompanhar_" + k, v) for k, v in acompanhar.items()]
+        campos += [("acompanhar_oferta", id_) for id_ in ids]
+    return dict(id=origem, curso=oferta["curso"], campus=oferta["campus"], campos=campos,
+                destino=url_for("analises.ficha", codigo=origem, _anchor="historico", **filtros))
+
+
 def dados_chamadas():
     consulta = texto("oferta")
     grupo = op("grupo", ("A","B","C"))
@@ -412,6 +436,7 @@ def dados_chamadas():
     n = sum(contagens.values())
     return dict(contagens=sorted(contagens.items()), convocacoes=n, posteriores=n-primeira, consulta=consulta,
                 grupo_chamada=grupo, semestre=semestre, ies=ies, codigo=codigo,
+                retorno_ficha=retorno_lista_historica(ies, codigo, semestre),
                 n_ofertas=len(identificadas), identificadas=sorted(identificadas)[:15])
 
 
