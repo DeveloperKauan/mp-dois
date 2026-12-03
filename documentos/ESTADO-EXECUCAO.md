@@ -1,5 +1,28 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: busca por teclado na calculadora
+
+Base: `d5bdcb7c3843a79b58846ed3edd8e03a5ccde3e8` (PR #43).
+Destino: `main` e produção atual, com autorização até sexta-feira (04/12,
+Brasília). Nenhuma mudança no site antigo ou na coleta de notas. Dados:
+`p2-2026-12-01-548528f19d8b7d3e`, sem alteração.
+
+Em `templates/planejar.html` e `static/planejamento.js`, o campo de curso
+e os acertos têm envios nativos separados. Enter nos acertos calcula;
+Enter no campo de curso e o botão de busca abrem o catálogo por POST,
+sem acertos na URL. Sem JavaScript a busca usa o cenário já calculado,
+e a tela orienta a atualizar antes de buscar. Com o script, a busca
+também leva as edições pendentes nos campos de acertos, com validação.
+A ficha e o retorno preservam as etapas, meta de treino e oferta.
+
+Prova: `tests/browser_cenario_oficina.py` percorre 55/56, meta de 62,
+oficina, Enter na busca de Medicina/Bauru e retorno à mesma ficha após
+editar a meta para 64. Os testes de ingresso e planejamento também
+exercitam navegação, busca por botão e Enter para atualizar acertos.
+Reversão: reverter só o commit deste complemento. Próximo passo:
+revisar os destinos oficiais das duas etapas seguintes de recurso no
+calendário, sem antecipar publicação de gabarito ou decisão.
+
 ## Complemento de 02/12/2026: lote b17.1 · prazo de recurso
 
 Base: `26d717e5b13d386434561608faf70b8ac303d8b0` (PR #42).

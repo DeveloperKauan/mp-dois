@@ -8,8 +8,7 @@
 {% endblock %}
 {% block painel %}
 <main id="conteudo" tabindex="-1" class="planejamento plan-mesa{% if escolher %} plan-inicio{% endif %}">
-    {# O primeiro submit associado é o padrão do Enter. O botão no passo 2
-       precisa manter o envio explícito ao catálogo sem virar o padrão. #}
+    {# No formulário de acertos, o Enter atualiza o cenário, não troca a trajetória. #}
     {% if not escolher %}<button type="submit" form="cenario" hidden>Atualizar meu cenário</button>{% endif %}
     {% if not escolher %}{% with etapa='prova', caminho_futuro=ingresso_futuro_do_cenario(estado), caminho_manual=estado.coorte == 'manual' %}{% include 'caminho_etapas.html' %}{% endwith %}{% endif %}
     <header class="planejamento-capa">
@@ -52,7 +51,7 @@
         {% endif %}
         <form id="cenario" method="post" action="{{ url_for('analises.planejar') }}#resultado" data-planejamento
               data-submetido="{{ 'sim' if submetido else 'nao' }}" data-valido="{{ 'nao' if erros else 'sim' }}" data-versao="{{ versao_dados }}" data-estado="{{ estado|tojson|forceescape }}">
-            {{ persistir(estado, ('p1','p2','p3','red','meta','origem1','origem2','origem3','origem_red','voltou_catalogo','q','meta_pessoal_iii','pratica_redacao')) }}
+            {{ persistir(estado, ('p1','p2','p3','red','meta','origem1','origem2','origem3','origem_red','voltou_catalogo','meta_pessoal_iii','pratica_redacao')) }}
             {% if not submetido %}
             {% for campo in ('meta_pessoal_iii','pratica_redacao') if estado.get(campo) %}<input type="hidden" name="{{ campo }}" value="{{ estado[campo] }}">{% endfor %}
             {% endif %}
@@ -199,10 +198,12 @@
         {% endif %}
         {% if oferta_preferida %}<p>Oferta selecionada: <strong>{{ oferta_preferida.curso }}</strong> · {{ oferta_preferida.campus }} · {{ oferta_preferida.turno }}.</p>
         <button form="cenario" formaction="{{ url_for('analises.ficha', codigo=estado.oferta_preferida, _anchor="titulo-recorte-cenario" if ingresso_futuro_do_cenario(estado) or estado.coorte == "manual" else "referencia-oferta") }}">Voltar à oferta selecionada</button>{% endif %}
-        <div class="plan-busca">
-            <label>Curso, cidade ou instituição<input type="search" form="cenario" name="q" data-busca-enter enterkeyhint="search"{% if ingresso_futuro_do_cenario(estado) %} aria-describedby="catalogo-contexto"{% endif %} value="{{ estado.get('q','') }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
-            <button class="plan-secundario" form="cenario" formaction="{{ url_for('analises.cursos', pagina=1 if estado.pagina else none) }}#resultado-ofertas" data-busca-acao>Buscar cursos com este cenário</button>
-        </div>
+        <noscript><p class="plan-nota" id="busca-cenario-sem-js">A busca usa o último cenário calculado. Se mudou algum acerto, selecione “Atualizar meu cenário” antes de buscar.</p></noscript>
+        <form class="plan-busca" id="busca-cenario" method="post" action="{{ url_for('analises.cursos', pagina=1 if estado.pagina else none, _anchor='resultado-ofertas') }}">
+            {{ persistir(estado, ('q','voltou_catalogo')) }}
+            <label>Curso, cidade ou instituição<input type="search" name="q" enterkeyhint="search"{% if ingresso_futuro_do_cenario(estado) %} aria-describedby="catalogo-contexto"{% endif %} value="{{ estado.get('q','') }}" maxlength="120" placeholder="Ex.: Medicina Bauru"></label>
+            <button type="submit" class="plan-secundario">Buscar cursos com este cenário</button>
+        </form>
         <p><a class="plan-link" href="{{ url_for('index_page', _anchor='monitoria') }}" data-origem-monitoria="resultado">Estudar com a monitoria gratuita</a></p>
     </section>
     {% endif %}
