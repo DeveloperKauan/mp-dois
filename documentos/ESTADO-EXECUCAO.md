@@ -1,5 +1,16 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: lista de espera no calendário
+
+Base: `f9a85e9110f9f8191890b23135461fb1799aaac2` (PR #54).
+O cartão de 10–14/02/2027 explica que a lista de espera exige uma opção
+já registrada na seleção e diferencia não aceitar a oferta de efetivar
+a matrícula. As três chamadas e a Nota Final de 2027/1 dão acesso ao
+cartão. A regra do [Edital Seduc 10/2026, itens 14.4–14.7](https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=23)
+é do Provão; o caso de processos simultâneos da USP permanece separado.
+Sem novas datas, envio, coleta ou alteração de dados. Reversão: reverter
+apenas este lote. Testes: `test_calendario` e `browser_calendario`.
+
 ## Complemento de 03/12/2026: grupo da ficha no acompanhamento
 
 Base: `e0b175513c3f2e765c2c980e54ede5ff02fb93ef` (PR #53).

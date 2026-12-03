@@ -192,6 +192,7 @@
     <div class="ingresso-apoio">
         <p>O resultado e a convocação são da banca. As orientações de matrícula são da instituição.</p>
         {% if ingresso == 2027 and semestre == 1 %}
+        <p><a class="ingresso-link" href="{{ url_for('analises.edicao_atual', _anchor='lista-de-chamada') }}">Lista de espera: o que muda se eu me matricular?</a></p>
         <p><a class="ingresso-link" href="{{ url_for('analises.edicao_atual', _anchor='pre-matricula-usp-2027') }}">Pré-matrícula na USP por mais de uma seleção</a></p>
         {% endif %}
         <a class="ingresso-link" href="{{ url_for('analises.estudar_material', material='apoio', _anchor='or-projeto') }}">Pedir ajuda sobre o Meu Provão</a>

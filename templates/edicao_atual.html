@@ -136,7 +136,16 @@
                                 {% if evento.horas_recurso %}<a class="cal-texto-acao" href="#recurso-gabarito">Quero contestar uma questão</a>{% endif %}
                             {% elif evento.ancora in ('resultado-vunesp', 'listas-vunesp', 'segunda-chamada', 'terceira-chamada') %}
                                 <a class="cal-acao" href="{{ area if evento.ancora == 'resultado-vunesp' else portal }}">{{ 'Consultar meu boletim' if evento.ancora == 'resultado-vunesp' else 'Conferir a convocação na Vunesp' }}</a>
-                                {% if evento.ancora != 'resultado-vunesp' %}<a class="cal-texto-acao" href="#matricula-2027">Prazos de matrícula por instituição</a>{% endif %}
+                                {% if evento.ancora != 'resultado-vunesp' %}<a class="cal-texto-acao" href="#matricula-2027">Prazos de matrícula por instituição</a>
+                                <a class="cal-texto-acao" href="#lista-de-chamada">Entender a lista de espera</a>{% endif %}
+                            {% elif evento.ancora == "lista-de-chamada" %}
+                                <p>Depois da 3ª chamada, indique <strong>uma das opções que você já escolheu</strong> para concorrer à lista de espera. Faça isso no Portal de Escolhas do Provão, não aqui.</p>
+                                <a class="cal-acao" href="{{ portal }}">Abrir portal oficial do Provão</a>
+                                <details class="cal-dobra"><summary>Já fui chamado. Ainda posso esperar outra opção?</summary>
+                                    <p>Se não aceitar a vaga, você continua concorrendo nas próximas listas, sem garantia de outra convocação.</p>
+                                    <p><strong>Se efetivar a matrícula, você sai das chamadas posteriores e da lista de espera das suas outras opções do Provão.</strong></p>
+                                    <p><a href="{{ edital }}#page=23">Ler a regra no edital (itens 14.4 a 14.7)</a>.</p>
+                                </details>
                             {% else %}
                                 <p>{{ evento.texto }}</p>
                             {% endif %}
@@ -190,7 +199,7 @@
                 <p>O grupo depende da sua rede de ensino e da sua trajetória escolar. Confira a seção 4 do edital e veja o <a href="{{ url_for('analises.estudar_material', material='edital', _anchor='grupos') }}">resumo dos grupos A, B e C</a>.</p>
             </details>
             <details><summary>Não fui chamado na primeira lista. O que faço?</summary>
-                <p>Continue conferindo as listas oficiais nas datas acima e veja as regras de matrícula e de espera. As <a href="{{ url_for('analises.cursos', aba='chamadas') }}">chamadas anteriores</a> mostram o que aconteceu no passado, não se uma vaga vai abrir agora.</p>
+                <p>Continue conferindo as listas oficiais nas datas acima. Veja <a href="#lista-de-chamada">como funciona a lista de espera e o que muda se você se matricular</a>. As <a href="{{ url_for('analises.cursos', aba='chamadas') }}">chamadas anteriores</a> mostram o que aconteceu no passado, não se uma vaga vai abrir agora.</p>
             </details>
             <details>
                 <summary id="pre-matricula-usp-2027">Passei na USP por mais de uma seleção. Qual vaga vale?</summary>
