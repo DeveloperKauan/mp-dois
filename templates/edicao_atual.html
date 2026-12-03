@@ -161,6 +161,8 @@
         <details class="cal-documentos"><summary>Consultar o edital e as fontes</summary><p class="nota">Pelo cronograma do edital, a escolha dos cursos para o 1º semestre de 2027 encerrou em 27 de novembro de 2026. O catálogo é para consulta, não para registrar escolhas. As próximas datas são previstas e podem mudar.</p>
         <p class="fontes"><a href="{{ edital }}#page=27">Cronograma no Edital nº 10/2026</a><a href="{{ retificacao }}">Retificação do edital</a><a href="{{ url_for('sobre_page', _anchor='vagas-por-grupo') }}">Como conferimos as vagas por grupo</a><a href="{{ url_for('analises.cursos') }}">Consultar ofertas do 1º semestre de 2027</a></p></details>
 
+        {% include "matricula_usp.html" %}
+
         <section id="perguntas" class="perguntas">
             <h2>Dúvidas de quem fez a prova</h2>
             <details><summary>Com meus acertos, dá para saber se eu passei?</summary>
@@ -181,7 +183,7 @@
                 <p><strong>Só para ingresso na USP no 1º semestre de 2027.</strong></p>
                 <p><strong>Cursos e períodos diferentes:</strong> se você já fez uma pré-matrícula e enviar outra por um processo seletivo da USP, <strong>a vaga anterior é perdida no envio, sem volta</strong>. Não espere a validação dos documentos para decidir: é a hora do envio da nova pré-matrícula que conta.</p>
                 <p><strong>Mesmo curso e período:</strong> se as datas de convocação ou de pré-matrícula coincidirem, você só será chamado por um processo. A chamada regular do Provão Paulista tem prioridade sobre Fuvest, ENEM-USP e Olimpíadas do Conhecimento. Se a chamada do Provão for da lista de espera, vale o outro processo.</p>
-                <p><a href="https://leginf.usp.br/resolucoes/resolucao-cog-no-9008-de-30-de-julho-de-2026/">Ler a regra oficial da USP (arts. 18 a 20)</a></p>
+                <p><a href="https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=13">Ler a regra oficial da USP (arts. 46 a 48)</a></p>
             </details>
             <details><summary>Fiz a prova, mas não escolhi curso a tempo. E agora?</summary>
                 <p>Fazer a prova não substitui registrar suas escolhas. Sem registro dentro do prazo, você não concorre às vagas do 1º semestre de 2027. Consulte o edital e a Vunesp antes de contar com uma etapa posterior.</p>

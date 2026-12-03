@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from app import app
 from dados_planejamento import pacote_p2
-from edicao import calendario_mensal, proxima_data
+from edicao import agenda_edicao, calendario_mensal, proxima_data
 
 
 class CalendarioTest(unittest.TestCase):
@@ -127,6 +127,22 @@ class CalendarioTest(unittest.TestCase):
             self.assertIn(f'datetime="2027-{mes}"', r.text)
             self.assertNotIn(f'datetime="2027-{mes}-01"', r.text)
         self.assertIn("Previsões sem dia definido", r.text)
+
+    def test_prazos_usp_nao_alteram_a_agenda_geral(self):
+        html = app.test_client().get("/provao-2026").text
+        usp = html.split('aria-labelledby="matricula-usp-2027"', 1)[1].split("</section>", 1)[0]
+        for data in ("2027-01-18", "2027-01-26", "2027-02-02",
+                     "2027-02-10", "2027-02-14", "2027-03-08", "2027-03-15", "2027-03-22"):
+            self.assertIn(f'datetime="{data}"', usp)
+        for data in ("2027-01-20", "2027-01-28", "2027-02-04", "2027-02-26",
+                     "2027-03-10", "2027-03-17", "2027-03-24", "2027-03-30"):
+            self.assertIn(f'datetime="{data}T08:00:00-03:00"', usp)
+        for data in ("2027-01-21", "2027-01-29", "2027-02-05", "2027-03-03",
+                     "2027-03-11", "2027-03-18", "2027-03-25", "2027-04-01"):
+            self.assertIn(f'datetime="{data}T12:00:00-03:00"', usp)
+        gerais, gerais_sem_dia = agenda_edicao()
+        self.assertNotIn(date(2027, 1, 20), {e.inicio for e in gerais})
+        self.assertTrue(gerais_sem_dia)
 
     def assert_orientacao_recurso(self, html):
         self.assertIn("Na aplicação regular, após a divulgação efetiva do gabarito", html)

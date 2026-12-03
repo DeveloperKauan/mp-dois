@@ -98,7 +98,24 @@ def testar(browser, base, largura, js):
     page.keyboard.press("Enter")
     expect(page.get_by_text("a vaga anterior é perdida no envio, sem volta")).to_be_visible()
     expect(page.get_by_text("Se a chamada do Provão for da lista de espera", exact=False)).to_be_visible()
-    expect(fonte).to_have_attribute("href", "https://leginf.usp.br/resolucoes/resolucao-cog-no-9008-de-30-de-julho-de-2026/")
+    expect(fonte).to_have_attribute("href", "https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=13")
+    page.goto(base + "/nota-final")
+    expect(page.locator('input[name="acompanhar_nota"]')).to_have_value("")
+    atalho = page.get_by_role("link", name="Prazos de matrícula na USP")
+    atalho.press("Enter")
+    bloco = page.get_by_role("region", name="Passei na USP pelo Provão. Como faço a matrícula?")
+    expect(bloco.get_by_role("heading", level=2)).to_be_focused()
+    expect(bloco.get_by_role("link", name="Fazer a pré-matrícula no JúpiterWeb")).to_have_attribute(
+        "href", "https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressante")
+    expect(bloco.get_by_role("link", name="Efetivar a matrícula no JúpiterWeb")).to_have_attribute(
+        "href", "https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressanteConfirm")
+    expect(bloco).to_contain_text("26/02 às 8h a 03/03 às 12h")
+    espera = bloco.locator("#lista-espera-usp-2027")
+    expect(espera.get_by_role("link", name="site da Fuvest")).to_be_hidden()
+    espera.locator("summary").press("Enter")
+    expect(espera.get_by_role("link", name="site da Fuvest")).to_have_attribute("href", "https://www.fuvest.br/")
+    expect(espera).to_contain_text("30/03 às 8h a 01/04 às 12h")
+    assert page.evaluate("document.documentElement.scrollWidth") <= largura
 
     page.goto(base + "/provao-2026")
     page.locator(".cal-documentos summary").click()
