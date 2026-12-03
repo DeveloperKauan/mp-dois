@@ -20,6 +20,12 @@ def percurso(browser, base, js):
     p.get_by_role("button", name="Buscar cursos", exact=True).click()
     codigo = "6a1ee0bdb1bc744f"
     p.locator("#oferta-" + codigo + " .nome-oferta").click()
+    p.get_by_role("link", name="Comparar ofertas", exact=True).click()
+    comparar = p.locator("#comparar-ofertas")
+    comparar.get_by_label("Segunda oferta", exact=True).select_option("b5f089b5f840a5e8")
+    comparar.get_by_label("Grupo das vagas na segunda oferta").select_option("")
+    comparar.get_by_label("Reserva das vagas na segunda oferta").select_option("")
+    comparar.get_by_role("button", name="Comparar ofertas", exact=True).click()
     p.get_by_role("button", name="Abrir listas desta oferta para o grupo B").click()
     expect(p.locator("#resultado-chamadas")).to_be_focused()
     expect(p.get_by_role("combobox", name="Grupo", exact=True)).to_have_value("B")
@@ -38,6 +44,8 @@ def percurso(browser, base, js):
     assert urlsplit(p.url).path == "/ofertas/2026/" + codigo
     expect(p.locator("#historico")).to_be_focused()
     expect(p.locator("#meu-grupo h2")).to_have_text("Vagas iniciais do grupo B")
+    expect(p.locator("#comparar-ofertas [name=comparar_grupo]:is(select)")).to_have_value("")
+    expect(p.locator("#comparar-ofertas [name=comparar_reserva]:is(select)")).to_have_value("")
     p.get_by_role("button", name="Voltar ao meu cenário").click()
     expect(p.locator("#p1")).to_have_value("55")
     expect(p.locator("#p2")).to_have_value("56")

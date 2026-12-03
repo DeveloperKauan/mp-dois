@@ -21,6 +21,7 @@
             {% else %}
             <input type="hidden" name="ingresso" value="2027"><input type="hidden" name="semestre" value="1">
             <input type="hidden" name="oferta" value="{{ oferta_da_etapa }}">
+            {% if grupo_da_etapa %}<input type="hidden" name="grupo" value="{{ grupo_da_etapa }}">{% endif %}
             {% endif %}
             <button class="caminho-passo" name="acao" value="acompanhar"><b aria-hidden="true">3</b> Acompanhar</button>
         </form>

@@ -108,8 +108,8 @@
                     {% if item.comparativo %}<p class="ingresso-compara"><strong>{{ item.comparativo }}.</strong> A comparação não indica convocação.</p>{% endif %}
                     {% else %}<p class="ingresso-sem-nota">Sem nota relatada publicada neste recorte.</p>{% endif %}
                     <div class="plan-opcao-acoes">
-                        <button class="ingresso-contorno" form="consulta-ingresso" formaction="{{ url_for('analises.ficha', codigo=item.codigo) }}" aria-label="Abrir ficha de {{ identidade(item.oferta) }}">Abrir ficha</button>
-                        {% if item.chamadas %}<button class="ingresso-texto ingresso-historico" form="consulta-ingresso" formaction="{{ url_for('analises.ficha', codigo=item.codigo, _anchor='historico') }}">Ver histórico do ingresso {{ item.vinculo.ingresso }}</button>{% endif %}
+                        <button class="ingresso-contorno" form="consulta-ingresso" formaction="{{ url_for('analises.ficha', codigo=item.codigo) }}" aria-label="Abrir ficha de {{ identidade(item.oferta) }}" name="abrir_do_acompanhamento" value="1">Abrir ficha</button>
+                        {% if item.chamadas %}<button class="ingresso-texto ingresso-historico" form="consulta-ingresso" formaction="{{ url_for('analises.ficha', codigo=item.codigo, _anchor='historico') }}" name="abrir_do_acompanhamento" value="1">Ver histórico do ingresso {{ item.vinculo.ingresso }}</button>{% endif %}
                     </div>
                     <button class="ingresso-texto ingresso-remover" type="submit" form="consulta-ingresso" name="remover" value="{{ item.codigo }}" aria-label="Remover {{ identidade(item.oferta) }}">Remover opção</button>
                 </article>

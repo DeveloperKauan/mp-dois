@@ -64,7 +64,7 @@ class IngressoAgoraTest(unittest.TestCase):
         r = self.cliente.post("/nota-final", data={"ingresso": 2027, "nota": "75",
                                                   "oferta": "6a1ee0bdb1bc744f"})
         self.assertIn('formaction="/ofertas/2026/6a1ee0bdb1bc744f" aria-label="Abrir ficha', r.text)
-        self.assertIn('formaction="/ofertas/2026/6a1ee0bdb1bc744f#historico">Ver histórico do ingresso 2026', r.text)
+        self.assertIn('formaction="/ofertas/2026/6a1ee0bdb1bc744f#historico" name="abrir_do_acompanhamento" value="1">Ver histórico do ingresso 2026', r.text)
         self.assertIn('name="acompanhar_nota" id="nota-boletim"', r.text)
         self.assertIn('maxlength="16" value="75"', r.text)
         self.assertEqual(r.headers["Cache-Control"], "private, no-store")
@@ -207,3 +207,24 @@ class IngressoAgoraTest(unittest.TestCase):
         self.assertIn("A base comparável de 2026 ainda não está disponível aqui.", r.text)
         r = self.cliente.post("/planejar", data={"coorte":"regular_2027"})
         self.assertIn("Informe pelo menos um total de acertos", r.text)
+
+    def test_grupo_das_vagas_vai_da_ficha_ao_acompanhamento_e_volta(self):
+        codigo = "6a1ee0bdb1bc744f"
+        rota = f"/ofertas/2026/{codigo}"
+        ficha = self.cliente.get(rota, query_string={"grupo_vagas": "B"})
+        self.assertEqual(ficha.text.count('name="grupo" value="B"'), 2)
+        nota = self.cliente.post("/nota-final", data=dict(ingresso="2027", semestre="1", oferta=codigo, grupo="B"))
+        self.assertIn('<option value="B" selected>Grupo B', nota.text)
+        opcao = dict(acompanhar_ingresso="2027", acompanhar_semestre="1",
+                     acompanhar_oferta=codigo, acompanhar_grupo="B", abrir_do_acompanhamento="1")
+        volta = self.cliente.post(rota, data=opcao)
+        self.assertIn("Vagas iniciais do grupo B", volta.text)
+        self.assertIn("Abrir listas desta oferta para o grupo B", volta.text)
+        for selecao, trecho in (("C", "Vagas iniciais do grupo C"), ("", "Quantas vagas tem no meu grupo?")):
+            with self.subTest(selecao=selecao):
+                resposta = self.cliente.post(rota, data=dict(opcao, grupo_vagas=selecao))
+                self.assertIn(trecho, resposta.text)
+        sem_origem = self.cliente.post(rota, data=dict(opcao, abrir_do_acompanhamento=""))
+        self.assertIn("Quantas vagas tem no meu grupo?", sem_origem.text)
+        invalido = self.cliente.post(rota, data=dict(opcao, acompanhar_grupo="Z"))
+        self.assertIn("Quantas vagas tem no meu grupo?", invalido.text)

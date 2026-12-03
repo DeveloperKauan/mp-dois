@@ -178,6 +178,12 @@ def ficha(codigo):
     estado = estado_view(codigo=texto("codigo_chamada", 24))
     from planejamento import ESCALA_HISTORICA, estado_cenario, origem_acompanhamento
     acompanhar, acompanhar_ids = origem_acompanhamento(request.form, codigo)
+    grupo = op("grupo_vagas", GRUPOS_VAGAS)
+    # Só a entrada pelo Acompanhar herda seu grupo. Filtros já escolhidos
+    # na ficha, inclusive "Não escolher", não devem ser sobrescritos.
+    if (acompanhar and request.form.get("abrir_do_acompanhamento") == "1"
+            and "grupo_vagas" not in request.values and acompanhar["grupo"] in GRUPOS_VAGAS):
+        grupo = estado["grupo_vagas"] = acompanhar["grupo"]
     lote = lote_ativo()
     cenario = estado_cenario(request.form) if request.form.get("coorte") else {}
     if cenario:
@@ -243,7 +249,7 @@ def ficha(codigo):
         filtros_catalogo = {k: v for k, v in estado.items() if k in FILTROS_LISTA}
         destino_listas = url_for("analises.cursos", aba="chamadas", origem_ficha=codigo,
                                  instituicao=vinculo["instituicao"], codigo=vinculo["codigo"],
-                                 semestre=vinculo["semestre"], grupo=op("grupo_vagas", GRUPOS_VAGAS) or None,
+                                 semestre=vinculo["semestre"], grupo=grupo or None,
                                  _anchor="resultado-chamadas", **filtros_catalogo)
 
     acao_retorno = acao_ficha("meu-resultado")
@@ -253,7 +259,7 @@ def ficha(codigo):
         por_chamada[chamada] = por_chamada.get(chamada, 0) + quantidade
     p2 = pacote_p2()["catalogo.json"]
     grupos = {v["oferta_id"]: v for v in p2["vagas_por_grupo_verificadas"]}
-    grupo, reserva = op("grupo_vagas", GRUPOS_VAGAS), op("reserva_vagas", RESERVAS_VAGAS)
+    reserva = op("reserva_vagas", RESERVAS_VAGAS)
     vagas_grupo = grupos.get(codigo)
     vagas_recorte = recorte_vagas(vagas_grupo, grupo, reserva)
     comparar = comparacao_na_ficha(codigo, o, grupos, grupo, reserva, recorte, lote) if not parcial else None

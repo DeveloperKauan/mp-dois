@@ -22,6 +22,7 @@ def verificar(browser, base, largura, js):
 
     p.locator("#boletim summary").click()
     p.get_by_role("textbox", name="Nota do boletim (0 a 100)").fill("75")
+    p.get_by_label("Grupo, se souber").select_option("B")
     p.get_by_label("Buscar uma opção").fill("Medicina Bauru")
     p.get_by_role("button", name="Buscar opções").click()
     p.get_by_role("button", name="Adicionar Medicina (Bacharelado)", exact=False).click()
@@ -29,9 +30,19 @@ def verificar(browser, base, largura, js):
         p.get_by_role("button", name="Ver histórico do ingresso 2026").click()
     assert historico.value.headers["cache-control"] == "private, no-store"
     assert "75" not in urlsplit(p.url).query
+    expect(p.locator("#meu-grupo h2")).to_have_text("Vagas iniciais do grupo B")
     p.get_by_role("button", name="Voltar às minhas opções").click()
     expect(p.get_by_role("textbox", name="Nota do boletim (0 a 100)")).to_have_value("75")
     expect(p.locator(".plan-opcao h3", has_text="Medicina (Bacharelado)")).to_be_visible()
+
+    oferta = base + "/ofertas/2026/6a1ee0bdb1bc744f?grupo_vagas=C"
+    for controle in ("Acompanhar esta oferta", "Acompanhar"):
+        p.goto(oferta)
+        p.get_by_role("button", name=controle, exact=True).click()
+        expect(p.get_by_label("Grupo, se souber")).to_have_value("C")
+        expect(p.get_by_role("textbox", name="Nota do boletim (0 a 100)")).to_have_value("")
+        p.get_by_role("button", name="Abrir ficha de Medicina", exact=False).click()
+        expect(p.locator("#meu-grupo h2")).to_have_text("Vagas iniciais do grupo C")
 
     p.goto(base + "/planejar?coorte=regular_2027")
     p.locator("#p1").fill("55")
