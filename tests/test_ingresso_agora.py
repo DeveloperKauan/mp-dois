@@ -35,7 +35,7 @@ class IngressoAgoraTest(unittest.TestCase):
 
     def test_faq_usp_restrito_ao_primeiro_semestre_de_2027(self):
         faq = 'href="/provao-2026#pre-matricula-usp-2027"'
-        matricula = 'href="/provao-2026#matricula-usp-2027"'
+        matricula = 'href="/provao-2026#matricula-2027"'
         atual = self.cliente.get("/nota-final").text
         self.assertIn(faq, atual)
         self.assertLess(atual.index(matricula), atual.index('id="titulo-boletim"'))

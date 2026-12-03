@@ -1,5 +1,22 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: matrícula Fatecs pelo Provão
+
+Base: `38771d75a6327769b890a61cd00cc944f0358e57` (PR #47).
+A Nota Final e a ficha de cada chamada dão acesso às orientações de
+matrícula por instituição, preservando o endereço da USP. A Fatec tem
+três chamadas na Vunesp a partir das 14h de Brasília; a matrícula
+ocorre em dias separados, no SIGA. Não foi inventado horário de
+matrícula. Vagas remanescentes vão ao Vestibular Fatec em 12/02.
+A unidade disponibiliza computador e internet para convocados.
+Fonte: [Portaria CEETEPS nº 5477, arts. 7, 10 e 11](https://do-api-publication-pdf.doe.sp.gov.br/v1/publications/f8da1348-612c-4a66-be2c-08df2483973a#page=2),
+SHA-256 `dd61041d08d99afa27110273d819c53547dddedae03e34ac7ebd848b9b4d4572`.
+O SIGA consta também nas orientações oficiais do CPS e devolveu 403
+na verificação externa; o guia orienta procurar a unidade se não abrir.
+Agenda geral, dados e coleta inalterados. Reversão: reverter apenas
+o merge deste complemento. Próximo passo: conferir os canais das
+demais instituições sem publicar cronogramas de outros processos.
+
 ## Complemento de 03/12/2026: matrícula USP no Provão de 2026
 
 Base: `f56e116ae0dfccc6a6eb9a36e668bec2388531cf` (PR #46).

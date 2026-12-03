@@ -101,10 +101,21 @@ def testar(browser, base, largura, js):
     expect(fonte).to_have_attribute("href", "https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=13")
     page.goto(base + "/nota-final")
     expect(page.locator('input[name="acompanhar_nota"]')).to_have_value("")
-    atalho = page.get_by_role("link", name="Prazos de matrícula na USP")
+    atalho = page.get_by_role("link", name="Prazos de matrícula por instituição")
     atalho.press("Enter")
+    expect(page.locator("#matricula-2027")).to_be_focused()
+    page.get_by_role("link", name="Vou para uma Fatec").press("Enter")
+    fatec = page.get_by_role("region", name="Fatecs · do resultado à matrícula")
+    expect(fatec.get_by_role("heading", level=3)).to_be_focused()
+    expect(fatec.get_by_role("link", name="portal da Vunesp")).to_have_attribute("href", "https://provaopaulistaseriado.vunesp.com.br/")
+    expect(fatec.get_by_role("link", name="Abrir Matrícula Remota no SIGA")).to_have_attribute(
+        "href", "https://siga.cps.sp.gov.br/matricula/matricularemota.aspx")
+    expect(fatec).to_contain_text("pode usar computador e internet na unidade")
+    fatec.get_by_text("E se sobrarem vagas?").press("Enter")
+    expect(fatec.get_by_text("Isso não é uma nova chamada do Provão.", exact=False)).to_be_visible()
+    page.get_by_role("link", name="Vou para a USP").press("Enter")
     bloco = page.get_by_role("region", name="Passei na USP pelo Provão. Como faço a matrícula?")
-    expect(bloco.get_by_role("heading", level=2)).to_be_focused()
+    expect(bloco.get_by_role("heading", level=3)).to_be_focused()
     expect(bloco.get_by_role("link", name="Fazer a pré-matrícula no JúpiterWeb")).to_have_attribute(
         "href", "https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressante")
     expect(bloco.get_by_role("link", name="Efetivar a matrícula no JúpiterWeb")).to_have_attribute(

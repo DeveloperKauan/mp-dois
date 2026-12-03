@@ -128,6 +128,18 @@ class CalendarioTest(unittest.TestCase):
             self.assertNotIn(f'datetime="2027-{mes}-01"', r.text)
         self.assertIn("Previsões sem dia definido", r.text)
 
+    def test_fatec_distingue_hora_da_chamada_e_dias_de_matricula(self):
+        html = app.test_client().get("/provao-2026").text
+        fatec = html.split('aria-labelledby="matricula-fatec-2027"', 1)[1].split("</section>", 1)[0]
+        for chamada in ("2027-01-18", "2027-01-26", "2027-02-02"):
+            self.assertIn(f'datetime="{chamada}T14:00:00-03:00"', fatec)
+        for data in ("2027-01-19", "2027-01-21", "2027-01-27", "2027-01-29",
+                     "2027-02-03", "2027-02-05", "2027-02-12"):
+            self.assertIn(f'datetime="{data}"', fatec)
+            self.assertNotIn(f'datetime="{data}T', fatec)
+        self.assertNotIn("JúpiterWeb", fatec)
+        self.assertIn("O Vestibular Fatec tem outro calendário.", fatec)
+
     def test_prazos_usp_nao_alteram_a_agenda_geral(self):
         html = app.test_client().get("/provao-2026").text
         usp = html.split('aria-labelledby="matricula-usp-2027"', 1)[1].split("</section>", 1)[0]

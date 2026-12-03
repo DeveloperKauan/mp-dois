@@ -1,0 +1,22 @@
+<section class="cal-matricula" aria-labelledby="matricula-fatec-2027">
+    <h3 id="matricula-fatec-2027" tabindex="-1">Fatecs · do resultado à matrícula</h3>
+    <p>Para quem fez o Provão 2026 e concorre a uma Fatec no 1º semestre de 2027. O Vestibular Fatec tem outro calendário.</p>
+    <p>Consulte sua chamada no <a href="{{ portal }}">portal da Vunesp</a>. As listas do Provão para as Fatecs estão previstas a partir das <strong>14h de Brasília</strong> nestas datas:</p>
+    <dl class="agenda">
+    {% for n, chamada, inicio, fim in [(1,"2027-01-18","2027-01-19","2027-01-21"),
+                                       (2,"2027-01-26","2027-01-27","2027-01-29"),
+                                       (3,"2027-02-02","2027-02-03","2027-02-05")] %}
+        <div><dt>{{ n }}ª chamada · <time datetime="{{ chamada }}T14:00:00-03:00">{{ chamada[-2:] }}/{{ chamada[5:7] }}</time></dt>
+            <dd>Matrícula: <time datetime="{{ inicio }}">{{ inicio[-2:] }}/{{ inicio[5:7] }}</time> a <time datetime="{{ fim }}">{{ fim[-2:] }}/{{ fim[5:7] }}</time>.</dd>
+        </div>
+    {% endfor %}
+    </dl>
+    <p>Se for convocado, envie os documentos e confirme o envio no SIGA. A portaria não informa o horário de início ou fim da matrícula.</p>
+    <a class="cal-acao" href="https://siga.cps.sp.gov.br/matricula/matricularemota.aspx">Abrir Matrícula Remota no SIGA</a>
+    <p class="nota"><strong>Sem computador ou internet?</strong> Se você foi convocado, pode usar computador e internet na unidade da Fatec para fazer a matrícula. Se o SIGA não abrir, procure a secretaria dessa unidade.</p>
+    <details class="cal-dobra">
+        <summary>E se sobrarem vagas?</summary>
+        <p>Após as três chamadas, as vagas não preenchidas passam para o Vestibular Fatec em <time datetime="2027-02-12">12/02</time>. Isso não é uma nova chamada do Provão.</p>
+    </details>
+    <p class="fontes"><a href="https://do-api-publication-pdf.doe.sp.gov.br/v1/publications/f8da1348-612c-4a66-be2c-08df2483973a#page=2">Conferir portaria, prazos e documentos (PDF)</a></p>
+</section>
