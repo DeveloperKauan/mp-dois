@@ -117,9 +117,18 @@ def testar(browser, base, largura, js):
     gabarito = treino.locator("#gabarito-2026")
     expect(gabarito).to_contain_text("Previsão: a partir de")
     expect(gabarito.locator("time")).to_have_text("7/12 às 20h")
-    gabarito.get_by_role("link").click()
+    gabarito.get_by_role("link", name="Fiz a aplicação extra").click()
+    expect(page.locator("#aplicacao-extra")).to_be_focused()
+    expect(page.locator("#aplicacao-extra")).to_contain_text("Não use o calendário da prova regular")
+    expect(page.locator("#aplicacao-extra").get_by_role("link", name="portal da Vunesp")).to_have_attribute(
+        "href", "https://provaopaulistaseriado.vunesp.com.br/")
+    page.goto(base + "/estudar/provas")
+    gabarito.get_by_role("link", name="Ver gabarito da prova regular e prazo de recurso").click()
     assert urlsplit(page.url).fragment == "gabarito"
     expect(page.locator("#gabarito")).to_be_focused()
+    expect(page.locator("#gabarito")).to_contain_text("ano, série, dia e versão do seu caderno")
+    expect(page.get_by_role("link", name="Fui convocado para a aplicação extra")).to_have_attribute(
+        "href", "#aplicacao-extra")
     page.get_by_role("link", name="Treinar com provas de 2025").click()
     assert urlsplit(page.url).fragment == "provas"
     expect(treino.get_by_role("heading", name="Treine com as provas de 2025")).to_be_visible()

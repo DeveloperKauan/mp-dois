@@ -129,7 +129,7 @@ class CalendarioTest(unittest.TestCase):
         self.assertIn("Previsões sem dia definido", r.text)
 
     def assert_orientacao_recurso(self, html):
-        self.assertIn("Após a divulgação efetiva do gabarito", html)
+        self.assertIn("Na aplicação regular, após a divulgação efetiva do gabarito", html)
         self.assertIn("até 24 horas", html)
         self.assertIn("um recurso justificado por questão", html)
         self.assertIn("15.2 e 15.4", html)

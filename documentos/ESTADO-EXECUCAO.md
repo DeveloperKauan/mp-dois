@@ -1,5 +1,20 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: gabarito da prova regular e aplicação extra
+
+Base: `9f7d8334a9f02d6cf6748eda300cd61c388071a6` (PR #45).
+Dados: `p2-2026-12-01-548528f19d8b7d3e`, sem alteração. O Início,
+Provas e Calendário distinguem o gabarito da aplicação regular da
+reposição de 9 e 10/12. As instruções indicam conferir ano, série, dia
+e versão do caderno. Não transferem a previsão de 07/12 ou o prazo de
+recurso da prova regular para a extra, nem declaram publicação.
+Fonte: [Edital nº 10/2026, Anexos I e III](https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=27).
+
+Validação: Provas → evento da aplicação escolhida por teclado, com
+e sem JavaScript. Reversão: reverter o merge deste complemento.
+Próximo passo: aguardar publicação identificada na Vunesp, sem usar
+o acervo de 2025 como prova de divulgação em 2026.
+
 ## Complemento de 03/12/2026: próximos passos de recurso
 
 Base: `0843960b3c4aad0bb01821c213fdc38b4585f57b` (PR #44).
