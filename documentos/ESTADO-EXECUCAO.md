@@ -1,5 +1,16 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: anos das provas na calculadora
+
+Base: `8808c74a361379d3c196f7033a02ce4074b517b0` (PR #50).
+O seletor mostra os anos de I, II e III, além do ano de conclusão.
+O [Edital 10/2026, itens 1.6.1 e 1.6.2](https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=2)
+prevê que parte dos alunos do ensino médio de quatro anos faça III em 2026
+ou 2027, um ano após a sequência padrão da respectiva turma de I e II.
+Se os anos não coincidirem, “Outros anos ou não sei” mantém treino e busca
+sem aplicar uma edição ou fórmula incorreta. Não houve mudança de cálculo,
+dados, coleta ou rotas. Reversão: reverter apenas este lote.
+
 ## Complemento de 03/12/2026: aplicação extra, recursos e comprovante
 
 Base: `a6f18d106f02134b10303153b9e8607972ba51e4` (PR #49).
