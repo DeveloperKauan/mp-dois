@@ -28,6 +28,16 @@ class PlanejamentoTest(unittest.TestCase):
             self.assertNotIn('id="p1"', pagina)
         self.assertIn('id="p1"', self.c.get("/planejar?coorte=regular_2027").text)
 
+    def test_faixa_secundaria_nao_usa_seriado_ii_2025_de_88_itens(self):
+        campos = dict(coorte="regular_2026", p1="55", p2="56")
+        with patch("planejamento.projecao_historica", side_effect=AssertionError):
+            pagina = self.c.post("/planejar", data=campos)
+        self.assertEqual(pagina.status_code, 200)
+        self.assertIn("A projeção conjunta da terceira etapa ainda está indisponível", pagina.text)
+        self.assertNotIn("Ver a faixa de acertos na etapa seguinte", pagina.text)
+        compativel = self.c.post("/planejar", data=self.campos)
+        self.assertIn("Ver a faixa de acertos na etapa seguinte", compativel.text)
+
     def test_trocar_trajetoria_preserva_oferta_e_objetivos_mas_nao_acertos_de_outra_prova(self):
         campos = dict(coorte="regular_2027", p1="55", p2="56", meta_pessoal_iii="62",
                       pratica_redacao="argumento", oferta_preferida=self.codigo, q="Bauru", trocar_trajetoria="1")

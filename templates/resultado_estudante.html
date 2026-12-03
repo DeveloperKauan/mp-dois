@@ -31,6 +31,10 @@
       {% if projecao %}
         <p class="result"><strong>{{ projecao.faixa.p10 }}–{{ projecao.faixa.p90 }} acertos</strong></p>
         <p>Essa foi a faixa entre os percentis 10 e 90 na prova de 2024 entre estudantes que avançaram uma série após fazer {{ projecao.inicio }} a {{ projecao.fim }} acertos em 2023. A dificuldade varia a cada edição.</p>
+      {% elif motivo_sem_faixa == "simulado" %}
+        <p>O simulado ajuda a escolher o que revisar, mas não usamos seus acertos para estimar o resultado na próxima prova.</p>
+      {% elif motivo_sem_faixa == "escala" %}
+        <p>Esta base conta {{ limite }} itens e a faixa histórica foi construída com provas de 90. Não usamos esse total para estimar seu próximo resultado.</p>
       {% else %}<p>Há poucos pares de provas com esse total para estimar uma faixa histórica.</p>{% endif %}
     {% endif %}
   </section>

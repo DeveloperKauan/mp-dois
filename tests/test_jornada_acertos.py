@@ -1,5 +1,7 @@
 import unittest
 
+from unittest.mock import patch
+
 from app import app
 
 
@@ -11,9 +13,23 @@ class ResultadoEstudanteTest(unittest.TestCase):
     def test_projecao_e_comparacao(self):
         resposta = self.consultar()
         self.assertEqual(resposta.status_code, 200)
-        self.assertIn("46–66 acertos", resposta.text)
+        self.assertNotIn("46–66 acertos", resposta.text)
         self.assertIn("93%", resposta.text)
+        self.assertIn("Esta base conta 88 itens", resposta.text)
+        compativel = self.consultar(ano="2024")
+        self.assertIn("46–66 acertos", compativel.text)
         self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+
+    def test_simulado_nao_alimenta_a_faixa_historica(self):
+        with patch("calculadora.projecao_historica", side_effect=AssertionError):
+            for ano in ("2024", "2025", "2026"):
+                with self.subTest(ano=ano):
+                    resposta = self.consultar(ano=ano, origem_acertos="simulado")
+                    self.assertEqual(resposta.status_code, 200)
+                    self.assertIn("não usamos seus acertos para estimar", resposta.text)
+                    self.assertNotIn("46–66 acertos", resposta.text)
+        self.assertIn("microdados desta série usam 88 itens",
+                      self.consultar(origem_acertos="simulado").text)
 
     def test_expectativa_substitui_projecao(self):
         resposta = self.consultar(expectativa="62")

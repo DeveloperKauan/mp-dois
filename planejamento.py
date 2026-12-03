@@ -106,6 +106,10 @@ def simular(coorte, valores, origens, lote):
     secundaria = None
     for i in (1, 0):
         if observado[i] is not None and valores[i + 1] is None and anos[i + 1]:
+            # Use o dado mais recente, mas só se sua escala conhecida for
+            # compatível com o treino de 2023/2024. Não volte à etapa anterior.
+            if str(anos[i]) in ANOS and sum(itens_comparaveis(str(anos[i]), SERIES[i]).values()) != 90:
+                break
             secundaria = projecao_historica(str(i + 1), observado[i])
             if secundaria:
                 secundaria["etapa"] = i + 2
