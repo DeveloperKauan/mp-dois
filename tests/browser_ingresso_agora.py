@@ -36,6 +36,8 @@ def verificar(browser, base, largura, js):
     p.goto(base + "/planejar?coorte=regular_2027")
     p.locator("#p1").fill("55")
     p.locator("#p2").fill("56")
+    if not js:
+        p.get_by_role("button", name="Atualizar meu cenário").click()
     p.get_by_label("Curso, cidade ou instituição").fill("Medicina Bauru")
     p.get_by_role("button", name="Buscar cursos com este cenário").click()
     expect(p.get_by_text("Você está planejando o ingresso em", exact=False)).to_contain_text("2028")

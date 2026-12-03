@@ -46,7 +46,10 @@ def percurso(browser, base, largura, js, bloquear_storage=False):
     expect(p.get_by_label("Minha meta no Seriado III")).to_have_value("62")
     expect(p.get_by_label("Na redação, quero")).to_have_value("reescrita")
     p.get_by_label("Curso, cidade ou instituição").fill("Medicina Bauru")
-    p.get_by_role("button", name="Buscar cursos com este cenário").click()
+    with p.expect_response(lambda r: urlsplit(r.url).path == "/cursos-e-vagas") as busca:
+        p.get_by_label("Curso, cidade ou instituição").press("Enter")
+    assert busca.value.request.method == "POST"
+    assert busca.value.headers["cache-control"] == "private, no-store"
     p.get_by_role("button", name="Medicina (Bacharelado)", exact=True).click()
     oferta = "/ofertas/2026/6a1ee0bdb1bc744f"
     assert urlsplit(p.url).path == oferta

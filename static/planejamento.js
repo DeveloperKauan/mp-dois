@@ -1,16 +1,21 @@
 (() => {
-    const busca = document.querySelector('[data-busca-enter]');
-    const buscarCursos = document.querySelector('[data-busca-acao]');
-    if (busca?.form && buscarCursos?.form === busca.form) {
-        busca.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && !event.isComposing) {
-                event.preventDefault();
-                busca.form.requestSubmit(buscarCursos);
+    const form = document.querySelector('[data-planejamento]');
+    const busca = document.getElementById('busca-cenario');
+    if (busca && form?.id === 'cenario') {
+        // O POST nativo funciona sem script; com script, inclui edições ainda não calculadas.
+        busca.addEventListener('submit', (event) => {
+            if (!form.reportValidity()) event.preventDefault();
+        });
+        busca.addEventListener('formdata', (event) => {
+            for (const [campo, valor] of new FormData(form)) {
+                if (campo !== 'q' && campo !== 'nova_coorte') event.formData.set(campo, valor);
             }
+        });
+        form.addEventListener('formdata', (event) => {
+            event.formData.set('q', busca.elements.namedItem('q').value);
         });
     }
 
-    const form = document.querySelector('[data-planejamento]');
     const retomar = document.querySelector('[data-retomar]');
     const status = document.querySelector('[data-storage-status]');
     if (!form || !retomar) return;
