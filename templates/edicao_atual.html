@@ -109,7 +109,7 @@
                                 <a class="cal-acao" href="{{ url_for('analises.edicao_atual', baixar='aplicacao-extra.ics') }}" download>Salvar os dois dias na minha agenda</a>
                             {% elif evento.ancora == "recurso-gabarito" and evento.horas_recurso %}
                                 <p>{{ evento.texto }}</p>
-                                <p>Após a divulgação efetiva do gabarito, você tem <strong>até {{ evento.horas_recurso }} horas</strong> para recorrer.</p>
+                                <p>Na aplicação regular, após a divulgação efetiva do gabarito, você tem <strong>até {{ evento.horas_recurso }} horas</strong> para recorrer.</p>
                                 <details class="cal-dobra"><summary>Como enviar meu recurso?</summary>
                                     <p>Envie um recurso justificado por questão em <strong>Área do Estudante → Recurso</strong> (itens 15.2 e 15.4 do edital).</p>
                                     <p>Se uma questão for anulada, quem esteve presente na prova recebe os pontos, mesmo sem enviar recurso.</p>

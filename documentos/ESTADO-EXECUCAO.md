@@ -11,7 +11,7 @@ recurso da prova regular para a extra, nem declaram publicação.
 Fonte: [Edital nº 10/2026, Anexos I e III](https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=27).
 
 Validação: Provas → evento da aplicação escolhida por teclado, com
-e sem JavaScript. Reversão: reverter só o commit deste complemento.
+e sem JavaScript. Reversão: reverter o merge deste complemento.
 Próximo passo: aguardar publicação identificada na Vunesp, sem usar
 o acervo de 2025 como prova de divulgação em 2026.
 
