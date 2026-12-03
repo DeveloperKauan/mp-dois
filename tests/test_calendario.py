@@ -235,3 +235,14 @@ class CalendarioTest(unittest.TestCase):
         self.assertNotIn("www.vunesp.com.br/SEED2602", evento)
         gabarito = resposta.text.split('<li id="gabarito"', 1)[1].split("</li>", 1)[0]
         self.assertIn('href="https://www.vunesp.com.br/SEED2602">Conferir o gabarito', gabarito)
+
+    def test_lista_de_espera_usa_uma_opcao_anterior_e_diferencia_matricula(self):
+        resposta = app.test_client().get("/provao-2026")
+        evento = resposta.text.split('<li id="lista-de-chamada"', 1)[1].split("</li>", 1)[0]
+        for marcador in ('datetime="2027-02-10"', 'datetime="2027-02-14"',
+                         "uma das opções que você já escolheu",
+                         "sem garantia de outra convocação",
+                         "sai das chamadas posteriores e da lista de espera",
+                         'href="https://provaopaulistaseriado.vunesp.com.br/"'):
+            self.assertIn(marcador, evento)
+        self.assertIn("itens 14.4 a 14.7", evento)

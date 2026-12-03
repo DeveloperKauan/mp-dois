@@ -35,15 +35,18 @@ class IngressoAgoraTest(unittest.TestCase):
 
     def test_faq_usp_restrito_ao_primeiro_semestre_de_2027(self):
         faq = 'href="/provao-2026#pre-matricula-usp-2027"'
+        espera = 'href="/provao-2026#lista-de-chamada"'
         matricula = 'href="/provao-2026#matricula-2027"'
         atual = self.cliente.get("/nota-final").text
         self.assertIn(faq, atual)
+        self.assertIn(espera, atual)
         self.assertLess(atual.index(matricula), atual.index('id="titulo-boletim"'))
         for ingresso, semestre in ((2027, 2), (2026, 1), (2026, 2)):
             with self.subTest(ingresso=ingresso, semestre=semestre):
                 resposta = self.cliente.post("/nota-final", data={"ingresso": ingresso, "semestre": semestre})
                 self.assertEqual(resposta.status_code, 200)
                 self.assertNotIn(faq, resposta.text)
+                self.assertNotIn(espera, resposta.text)
                 self.assertNotIn(matricula, resposta.text)
 
     def test_depois_do_boletim_proxima_chamada_sem_inventar_data_no_semestre_2(self):

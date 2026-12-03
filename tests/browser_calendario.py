@@ -102,6 +102,16 @@ def testar(browser, base, largura, js):
     expect(nota).to_be_hidden()
     expect(nota).to_have_value("")
     expect(page.locator(".ingresso-nota-confirmada")).to_have_count(0)
+    page.get_by_role("link", name="Lista de espera: o que muda se eu me matricular?").click()
+    espera = page.locator("#lista-de-chamada")
+    expect(espera).to_be_focused()
+    expect(espera).to_contain_text("uma das opções que você já escolheu")
+    assert espera.locator("time").evaluate_all("(els) => els.map(el => el.dateTime)") == ["2027-02-10", "2027-02-14"]
+    expect(espera.get_by_role("link", name="Abrir portal oficial do Provão")).to_have_attribute(
+        "href", "https://provaopaulistaseriado.vunesp.com.br/")
+    espera.locator("summary").press("Enter")
+    expect(espera.get_by_text("Se efetivar a matrícula, você sai", exact=False)).to_be_visible()
+    page.go_back()
     page.get_by_role("link", name="Pré-matrícula na USP por mais de uma seleção").click()
     assert urlsplit(page.url).path == "/provao-2026"
     assert urlsplit(page.url).fragment == "pre-matricula-usp-2027"
