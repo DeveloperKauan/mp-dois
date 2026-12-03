@@ -132,6 +132,7 @@
                                 {% if evento.horas_recurso %}<a class="cal-texto-acao" href="#recurso-gabarito">Quero contestar uma questão</a>{% endif %}
                             {% elif evento.ancora in ('resultado-vunesp', 'listas-vunesp', 'segunda-chamada', 'terceira-chamada') %}
                                 <a class="cal-acao" href="{{ area if evento.ancora == 'resultado-vunesp' else portal }}">{{ 'Consultar meu boletim' if evento.ancora == 'resultado-vunesp' else 'Conferir a convocação na Vunesp' }}</a>
+                                {% if evento.ancora != 'resultado-vunesp' %}<a class="cal-texto-acao" href="#matricula-2027">Prazos de matrícula por instituição</a>{% endif %}
                             {% else %}
                                 <p>{{ evento.texto }}</p>
                             {% endif %}
@@ -161,7 +162,15 @@
         <details class="cal-documentos"><summary>Consultar o edital e as fontes</summary><p class="nota">Pelo cronograma do edital, a escolha dos cursos para o 1º semestre de 2027 encerrou em 27 de novembro de 2026. O catálogo é para consulta, não para registrar escolhas. As próximas datas são previstas e podem mudar.</p>
         <p class="fontes"><a href="{{ edital }}#page=27">Cronograma no Edital nº 10/2026</a><a href="{{ retificacao }}">Retificação do edital</a><a href="{{ url_for('sobre_page', _anchor='vagas-por-grupo') }}">Como conferimos as vagas por grupo</a><a href="{{ url_for('analises.cursos') }}">Consultar ofertas do 1º semestre de 2027</a></p></details>
 
-        {% include "matricula_usp.html" %}
+        <section aria-labelledby="matricula-2027">
+            <h2 id="matricula-2027" tabindex="-1">Matrícula por instituição</h2>
+            <nav aria-label="Guias de matrícula do Provão 2026">
+                <a class="cal-acao" href="#matricula-usp-2027">Vou para a USP</a>
+                <a class="cal-acao" href="#matricula-fatec-2027">Vou para uma Fatec</a>
+            </nav>
+            {% include "matricula_usp.html" %}
+            {% include "matricula_fatec.html" %}
+        </section>
 
         <section id="perguntas" class="perguntas">
             <h2>Dúvidas de quem fez a prova</h2>

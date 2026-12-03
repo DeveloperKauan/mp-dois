@@ -62,7 +62,7 @@
         <div class="plan-agora-acoes">
             <a class="ingresso-cta plan-agora-oficial" href="{{ portal }}" rel="noreferrer">Abrir Área do Estudante na Vunesp <svg viewBox="0 0 16 16" width="16" height="16" focusable="false" aria-hidden="true"><path d="M4 12 12 4m-6 0h6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             {% if proximos or eventos_sem_dia %}<a href="#titulo-datas">Ver as próximas datas deste ingresso</a>{% endif %}
-            {% if ingresso == 2027 and semestre == 1 %}<a href="{{ url_for('analises.edicao_atual', _anchor='matricula-usp-2027') }}">Prazos de matrícula na USP</a>{% endif %}
+            {% if ingresso == 2027 and semestre == 1 %}<a href="{{ url_for('analises.edicao_atual', _anchor='matricula-2027') }}">Prazos de matrícula por instituição</a>{% endif %}
             {% if catalogo_compativel %}<a href="#titulo-opcoes">Acompanhar minhas opções</a>{% endif %}
         </div>
     </section>
