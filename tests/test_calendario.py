@@ -35,12 +35,26 @@ class CalendarioTest(unittest.TestCase):
         html = client.get("/provao-2026").text
         evento = html.split('<li id="aplicacao-extra"', 1)[1].split("</li>", 1)[0]
         for detalhe in ("convocados da 1ª e 2ª séries", "7h45", "8h", "Brasília",
-                        "convocação ou com sua escola", "#page=30", "presenca.pdf#page=1"):
+                        "convocação ou com sua escola", "#page=30",
+                        "Resoluo-Seduc-n-58-de-27-de-Maio-de-2026-", ".pdf#page=21"):
             self.assertIn(detalhe, evento)
         for dia in (8, 9, 10, 11):
             self.assertNotEqual(proxima_data(date(2026, 12, dia)).ancora, "aplicacao-extra")
         self.assertNotIn("aplicacao-extra", client.get("/nota-final").text)
         self.assertNotIn("aplicacao-extra", client.get("/").text)
+
+    def test_extra_distingue_procedimento_e_gabarito(self):
+        html = app.test_client().get("/provao-2026").text
+        card = html.split('<li id="aplicacao-extra"', 1)[1].split("</li>", 1)[0]
+        self.assertIn("um dia útil a partir da data da prova", card)
+        self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/aluno">Área do Estudante → Recurso', card)
+        self.assertIn("comprovante de comparecimento nos dias da prova", card)
+        self.assertIn("Não use o calendário da prova regular.", card)
+        self.assertNotIn("até 24 horas", card)
+        self.assertNotIn("presenca.pdf", card)
+        regular = html.split('<li id="recurso-gabarito"', 1)[1].split("</li>", 1)[0]
+        self.assertIn("até 24 horas", regular)
+        self.assertNotIn("um dia útil", regular)
 
     def test_recurso_e_prova_extra_no_mesmo_dia(self):
         pacote = deepcopy(pacote_p2())
