@@ -1,5 +1,18 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: chamadas históricas sem perder a oferta
+
+Base: `39c60402ce1a81a37aa2425aa7967578c28bb3db` (PR #52).
+Ao abrir as listas históricas na ficha, o site começa no grupo selecionado
+e oferece volta ao histórico da mesma ficha. O grupo das chamadas pode ser
+mudado sem substituir o filtro de vagas da oferta atual. A ligação exige
+instituição, código e semestre conferidos; as listas 4–6 da Fuvest ainda
+não distinguem grupo. Sem mudar listas, vagas ou métricas de aprovação.
+Sem acertos na URL; o cenário privado só viaja por POST. Vale também sem
+JavaScript. As listas abertas diretamente ainda voltam ao catálogo.
+Reversão: reverter apenas este lote. Testes: `test_chamadas_ficha` e
+`browser_chamadas_ficha` (Bauru, grupo B; cenário com dados sintéticos).
+
 ## Complemento de 03/12/2026: referência histórica e escala das provas
 
 Base: `8afc160af488fe01ddda13dfc9fdab39932d0ee4` (PR #51).

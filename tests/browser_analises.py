@@ -105,7 +105,7 @@ def testar(browser, url, largura):
     expect(p.locator("h1")).to_contain_text("Estatística e Ciência de Dados")
     expect(p.locator("#historico")).to_contain_text("55071/4")
     tela()
-    p.get_by_role("link", name="Abrir listas desta oferta").click()
+    p.get_by_role("button", name="Abrir listas desta oferta").click()
     expect(p.locator("#resultado-chamadas")).to_contain_text("55071/4")
     tela()
     p.get_by_role("link", name="Limpar seleção").click()
