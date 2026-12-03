@@ -220,9 +220,18 @@ def resultado_estudante():
         limite = sum(itens_comparaveis(ano, serie).values())
         if pontos <= limite and (origem == "prova" or limite == 90):
             posicao = comparacao(pontos, hist, acumulada, total)
+    # A faixa foi treinada com provas de 2023/24 de 90 itens. Não trate
+    # uma escala reduzida conhecida como equivalente, nem projete simulados.
+    motivo_sem_faixa = None
     if expectativa is None and serie != SERIES[-1]:
+        if origem == "simulado":
+            motivo_sem_faixa = "simulado"
+        elif limite is not None and limite != 90:
+            motivo_sem_faixa = "escala"
+    if expectativa is None and serie != SERIES[-1] and motivo_sem_faixa is None:
         projecao = projecao_historica(str(SERIES.index(serie) + 1), pontos)
 
     return render_template("resultado_estudante.html", ano=ano, serie=serie, acertos=pontos, origem_acertos=origem,
                            expectativa=expectativa, posicao=posicao, projecao=projecao, limite=limite,
+                           motivo_sem_faixa=motivo_sem_faixa,
                            ultima_serie=serie == SERIES[-1])

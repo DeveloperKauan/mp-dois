@@ -1,5 +1,17 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: referência histórica e escala das provas
+
+Base: `8afc160af488fe01ddda13dfc9fdab39932d0ee4` (PR #51).
+A régua de progressão histórica foi treinada com os totais das provas da
+Seduc de 2023 e 2024 (90 itens nas etapas I e II). Acertos do Seriado II
+de 2025 não entram nessa referência quando a base da edição conta 88
+itens. Simulado de 90 questões não alimenta a faixa de progressão.
+Mantemos a distribuição da mesma edição quando a entrada é compatível e
+a expectativa informada pelo aluno continua independente. Sem alterar
+microdados, agregados, fórmula comunitária ou coleta. Reversão: reverter
+apenas este lote. Evidência: `test_jornada_acertos` e `test_planejamento`.
+
 ## Complemento de 03/12/2026: anos das provas na calculadora
 
 Base: `8808c74a361379d3c196f7033a02ce4074b517b0` (PR #50).
