@@ -154,3 +154,16 @@
 .pagina-calendario .cal-marcado[aria-current] { background:#86171c; color:white; box-shadow:none; }
 
 .pagina-calendario .cal-hora { font-weight:750; }
+
+.pagina-calendario .cal-usp {
+  margin-block:1.75rem;
+  padding:clamp(.9rem,3vw,1.65rem);
+  border:1px solid #dfc8c1;
+  border-inline-start:4px solid #a3232b;
+  border-radius:.55rem 1rem 1rem .55rem;
+  background:#fffaf4;
+}
+.pagina-calendario .cal-usp h2 { scroll-margin-top:1.25rem; }
+.pagina-calendario .cal-usp h3 { margin-block:1.2rem .35rem; }
+.pagina-calendario .cal-usp > .cal-dobra { margin-top:1rem; }
+.pagina-calendario .cal-usp .agenda time { font-variant-numeric:tabular-nums; }

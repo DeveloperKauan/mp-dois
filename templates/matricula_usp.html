@@ -1,0 +1,39 @@
+{% macro instante(data, hora, rotulo) -%}
+<time datetime="{{ data }}T{{ hora }}:00-03:00">{{ rotulo }}</time>
+{%- endmacro %}
+{% macro janela(inicio, fim, mi, mf) -%}
+{{ instante(inicio, "08:00", inicio[-2:] ~ "/" ~ mi ~ " às 8h") }} a {{ instante(fim, "12:00", fim[-2:] ~ "/" ~ mf ~ " às 12h") }}
+{%- endmacro %}
+{% macro chamadas(janelas) -%}
+<dl class="agenda">
+    {% for n, chamada, inicio, fim, mes in janelas %}
+    <div><dt>{{ n }}ª chamada · <time datetime="{{ chamada }}">{{ chamada[-2:] }}/{{ chamada[5:7] }}</time></dt>
+        <dd>Pré-matrícula: {{ janela(inicio, fim, mes, mes) }}.</dd>
+    </div>
+    {% endfor %}
+</dl>
+{%- endmacro %}
+<section class="cal-sem-dia cal-usp" aria-labelledby="matricula-usp-2027">
+    <h2 id="matricula-usp-2027" tabindex="-1">Passei na USP pelo Provão. Como faço a matrícula?</h2>
+    <p>Provão 2026, ingresso na USP no 1º semestre de 2027. A matrícula tem duas etapas obrigatórias. Todos os horários são de Brasília.</p>
+    <h3>1. Faça a pré-matrícula no prazo da sua chamada</h3>
+    <p>Veja as três chamadas regulares no <a href="{{ portal }}">portal da Vunesp</a>. Se for convocado, envie os documentos pelo JúpiterWeb.</p>
+    {{ chamadas([(1, "2027-01-18", "2027-01-20", "2027-01-21", "01"),
+                 (2, "2027-01-26", "2027-01-28", "2027-01-29", "01"),
+                 (3, "2027-02-02", "2027-02-04", "2027-02-05", "02")]) }}
+    <a class="cal-acao" href="https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressante">Fazer a pré-matrícula no JúpiterWeb</a>
+    <h3>2. Volte para efetivar a matrícula</h3>
+    <p>Para as três chamadas regulares: de {{ janela("2027-02-26", "2027-03-03", "02", "03") }}. Se você não efetivar no prazo, perde a vaga.</p>
+    <a class="cal-acao" href="https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressanteConfirm">Efetivar a matrícula no JúpiterWeb</a>
+    <p class="nota">Confirmar a pré-matrícula pelo Provão já tira você das próximas chamadas e listas de espera para as outras opções do Provão. <a href="#pre-matricula-usp-2027">Passei em mais de uma seleção da USP</a>.</p>
+    <details class="cal-dobra" id="lista-espera-usp-2027">
+        <summary>Como participar da lista de espera da USP?</summary>
+        <p>Se estiver apto, manifeste interesse de <time datetime="2027-02-10">10/02</time> a <time datetime="2027-02-14">14/02</time> no <a href="{{ portal }}">portal da Vunesp</a>. Escolha um curso da USP que você já tinha indicado.</p>
+        <p>As chamadas da espera saem no <a href="https://www.fuvest.br/">site da Fuvest</a>. Se for convocado, faça a pré-matrícula no prazo abaixo.</p>
+        {{ chamadas([(1, "2027-03-08", "2027-03-10", "2027-03-11", "03"),
+                     (2, "2027-03-15", "2027-03-17", "2027-03-18", "03"),
+                     (3, "2027-03-22", "2027-03-24", "2027-03-25", "03")]) }}
+        <p>Quem faz a pré-matrícula pela lista de espera deve efetivar de {{ janela("2027-03-30", "2027-04-01", "03", "04") }}. Use os dois links do JúpiterWeb acima.</p>
+    </details>
+    <p class="fontes"><a href="https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=20">Ver a Resolução CoG nº 9084 e o calendário oficial (PDF)</a></p>
+</section>

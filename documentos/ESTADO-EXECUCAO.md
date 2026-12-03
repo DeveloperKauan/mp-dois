@@ -1,5 +1,21 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: matrícula USP no Provão de 2026
+
+Base: `f56e116ae0dfccc6a6eb9a36e668bec2388531cf` (PR #46).
+A Nota Final aponta, antes da nota, para as duas etapas obrigatórias
+no JúpiterWeb, apenas no ingresso USP 2027/1. O Calendário separa três
+chamadas regulares, a lista de espera e seus diferentes prazos de
+efetivação. A FAQ mantém o endereço anterior e cita a norma específica.
+Fonte: [Resolução CoG nº 9084, arts. 5, 14–15, 22–23, 35, 46–48 e Anexo II](https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=20),
+PDF SHA-256 `978ff4a712e00cc9f312e760d4f866eb530916bf1dfc306e355c1946659784bb`.
+Os dois endereços oficiais do JúpiterWeb retornaram HTTP 200 em 03/12.
+Lote `p2-2026-12-01-548528f19d8b7d3e`, agenda geral e coleta inalterados.
+Validação: horários com fuso de Brasília, visibilidade por período,
+retorno e acesso por teclado no fluxo Nota Final → Calendário. Reversão:
+reverter o merge deste complemento. Próximo passo: conferir novas
+publicações oficiais, separando vagas, chamadas e matrícula por período.
+
 ## Complemento de 03/12/2026: gabarito da prova regular e aplicação extra
 
 Base: `9f7d8334a9f02d6cf6748eda300cd61c388071a6` (PR #45).
