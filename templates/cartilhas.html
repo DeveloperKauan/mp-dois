@@ -14,7 +14,8 @@
     <p class="nota" id="gabarito-2026"><strong>Fez a prova de 2026?</strong>
         {% if gabarito_atual.divulgacao %}{{ 'Publicação confirmada em' if gabarito_atual.publicado else 'Previsão: a partir de' }}
         <time datetime="{{ gabarito_atual.divulgacao.isoformat() }}">{{ gabarito_atual.inicio.day }}/{{ gabarito_atual.inicio.month }} às {{ gabarito_atual.horario_divulgacao }}</time>, horário de Brasília.{% endif %}
-        <a href="{{ url_for('analises.edicao_atual', _anchor='gabarito') }}">Ver gabarito de 2026 e prazo de recurso</a>
+        <a href="{{ url_for('analises.edicao_atual', _anchor='gabarito') }}">Ver gabarito da prova regular e prazo de recurso</a>.
+        <a href="{{ url_for('analises.edicao_atual', _anchor='aplicacao-extra') }}">Fiz a aplicação extra</a>.
     </p>
     {% endif %}
     {# Tamanhos arredondados (MB/kB decimais), verificados por HEAD nos PDFs oficiais de 2025. #}

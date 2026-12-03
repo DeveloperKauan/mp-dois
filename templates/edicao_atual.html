@@ -101,6 +101,7 @@
                                     <div><dt>Início da prova</dt><dd>{{ extra_inicio }}</dd></div>
                                 </dl>
                                 <small class="cal-fuso">Horário de Brasília nos dois dias.</small>
+                                <p>Para gabarito e recurso da aplicação extra, confirme as datas no <a href="{{ portal }}">portal da Vunesp</a>. Não use o calendário da prova regular.</p>
                                 <details class="cal-dobra"><summary>Quem deve ir e onde fazer a prova?</summary>
                                     <p>{{ extra_quem }} {{ extra_aviso }} Confira o local na convocação ou com sua escola.</p>
                                     <p><a href="{{ edital }}#page=30">Datas no edital (PDF)</a> · <a href="{{ evento.url }}">Horários na Seduc (PDF)</a></p>
@@ -124,7 +125,9 @@
                                 {% if evento.divulgacao %}
                                 <p>{{ 'Publicado em' if evento.publicado else 'A partir de' }} <time class="cal-hora" datetime="{{ evento.divulgacao.isoformat() }}">{{ evento.inicio.day }}/{{ evento.inicio.month }} às {{ evento.horario_divulgacao }}</time> · horário de Brasília</p>
                                 {% else %}<p>{{ evento.texto }}</p>{% endif %}
+                                <p>Aplicação regular de 2026. No portal, confira ano, série, dia e versão do seu caderno antes de usar o gabarito.</p>
                                 <a class="cal-acao" href="{{ evento.url }}">Conferir o gabarito na Vunesp</a>
+                                <a class="cal-texto-acao" href="#aplicacao-extra">Fui convocado para a aplicação extra</a>
                                 <a class="cal-texto-acao" href="{{ url_for('analises.estudar_material', material='provas', _anchor='provas') }}">Treinar com provas de 2025</a>
                                 {% if evento.horas_recurso %}<a class="cal-texto-acao" href="#recurso-gabarito">Quero contestar uma questão</a>{% endif %}
                             {% elif evento.ancora in ('resultado-vunesp', 'listas-vunesp', 'segunda-chamada', 'terceira-chamada') %}
