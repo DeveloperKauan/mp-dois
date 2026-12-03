@@ -1,5 +1,16 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: grupo da ficha no acompanhamento
+
+Base: `e0b175513c3f2e765c2c980e54ede5ff02fb93ef` (PR #53).
+As duas entradas de Acompanhar na ficha levam o grupo escolhido para
+o ingresso 2027/1, sem pedir nota. Da tela Acompanhar, abrir a ficha ou seu
+histórico volta com esse grupo, sem copiar modalidade de nota para a
+reserva de vagas nem sobrescrever uma escolha feita na própria ficha.
+A opção de limpar o grupo continua funcionando. Sem mudança de dados,
+prazos ou coleta. Reversão: reverter apenas este lote. Testes:
+`test_ingresso_agora` e `browser_ingresso_agora`.
+
 ## Complemento de 03/12/2026: chamadas históricas sem perder a oferta
 
 Base: `39c60402ce1a81a37aa2425aa7967578c28bb3db` (PR #52).

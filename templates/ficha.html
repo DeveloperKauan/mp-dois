@@ -28,7 +28,7 @@
 {% set manual = cenario.coorte == "manual" %}
 {% set tipo = devolutiva.tipo if devolutiva else 'acertos_2025' if compativel else 'acertos' %}
 <main tabindex="-1" id="conteudo" class="research-main ficha-decisao">
-    {% with etapa='curso', volta_prova=cenario or inicio_cenario, primeira_simulacao=not cenario, oferta_da_etapa=codigo if not ingresso_futuro and not manual and not acompanhar else none, acompanhamento_etapa=acompanhar, ofertas_etapa=acompanhar_ids, caminho_futuro=ingresso_futuro, caminho_manual=manual %}{% include 'caminho_etapas.html' %}{% endwith %}
+    {% with etapa='curso', volta_prova=cenario or inicio_cenario, primeira_simulacao=not cenario, oferta_da_etapa=codigo if not ingresso_futuro and not manual and not acompanhar else none, acompanhamento_etapa=acompanhar, ofertas_etapa=acompanhar_ids, grupo_da_etapa=grupo_vagas, caminho_futuro=ingresso_futuro, caminho_manual=manual %}{% include 'caminho_etapas.html' %}{% endwith %}
     <nav aria-label="Caminho até este curso" class="ficha-voltar">
         {% if acompanhar %}
         <form class="passagem" method="post" action="{{ url_for('analises.nota_final', _anchor='acompanhamento') }}">
@@ -186,6 +186,7 @@
             <input type="hidden" name="ingresso" value="2027">
             <input type="hidden" name="semestre" value="1">
             <input type="hidden" name="oferta" value="{{ codigo }}">
+            {% if grupo_vagas %}<input type="hidden" name="grupo" value="{{ grupo_vagas }}">{% endif %}
             <button name="acao" value="acompanhar">Acompanhar esta oferta</button>
         </form>
         {% endif %}
