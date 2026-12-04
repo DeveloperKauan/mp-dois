@@ -20,6 +20,13 @@ def testar(browser, base, largura, js):
     page.keyboard.press("Enter")
     assert urlsplit(page.url).fragment == "gabarito"
     expect(page.locator("#gabarito")).to_be_focused()
+    card = page.locator("#gabarito")
+    expect(card.get_by_text("O edital prevê a imagem da folha de respostas", exact=False)).to_be_hidden()
+    card.get_by_text("Onde vejo o que marquei na prova?", exact=True).press("Enter")
+    expect(card.get_by_text("O edital prevê a imagem da folha de respostas", exact=False)).to_be_visible()
+    expect(card.get_by_text("o prazo começa quando sai o gabarito", exact=False)).to_be_visible()
+    fonte = card.get_by_role("link", name="Ler a regra no edital (item 15.12)")
+    assert urlsplit(fonte.get_attribute("href")).fragment == "page=24"
     page.get_by_role("link", name="Quero contestar uma questão").click()
     expect(page.locator("#recurso-gabarito")).to_be_focused()
     expect(page.locator("#recurso-gabarito .cal-data")).to_have_text("Após a publicação")

@@ -1,5 +1,14 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 03/12/2026: gabarito e folha de respostas
+
+Base: `ed0432d6f93428c7c36abe69b81d6d4d02a70db6` (PR #55).
+No calendário, o cartão da prova regular diferencia o gabarito da imagem
+da folha individual, prevista junto do resultado no item 15.12 do edital.
+O recurso contra questão continua a contar da divulgação do gabarito.
+Sem mudar datas, coleta ou fontes. Reversão: reverter apenas este lote.
+Teste: `browser_calendario`, por teclado com e sem JavaScript.
+
 ## Complemento de 03/12/2026: lista de espera no calendário
 
 Base: `f9a85e9110f9f8191890b23135461fb1799aaac2` (PR #54).
