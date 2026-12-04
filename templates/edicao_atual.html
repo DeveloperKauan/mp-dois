@@ -131,6 +131,11 @@
                                 {% else %}<p>{{ evento.texto }}</p>{% endif %}
                                 <p>Aplicação regular de 2026. No portal, confira ano, série, dia e versão do seu caderno antes de usar o gabarito.</p>
                                 <a class="cal-acao" href="{{ evento.url }}">Conferir o gabarito na Vunesp</a>
+                                <details class="cal-dobra"><summary>Onde vejo o que marquei na prova?</summary>
+                                    <p>O gabarito mostra as alternativas corretas. Para ver o que você marcou, aguarde o resultado da sua série. O edital prevê a imagem da folha de respostas junto com o resultado.</p>
+                                    {% if evento.horas_recurso %}<p>Quer contestar uma questão? Não espere seu resultado: o prazo começa quando sai o gabarito.</p>{% endif %}
+                                    <p><a href="{{ edital }}#page=24">Ler a regra no edital (item 15.12)</a>.</p>
+                                </details>
                                 <a class="cal-texto-acao" href="#aplicacao-extra">Fui convocado para a aplicação extra</a>
                                 <a class="cal-texto-acao" href="{{ url_for('analises.estudar_material', material='provas', _anchor='provas') }}">Treinar com provas de 2025</a>
                                 {% if evento.horas_recurso %}<a class="cal-texto-acao" href="#recurso-gabarito">Quero contestar uma questão</a>{% endif %}
