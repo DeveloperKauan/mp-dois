@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from edicao import BRASILIA, PORTAL
+from edicao import APLICACAO_EXTRA, BRASILIA, EXTRA_PORTOES, PORTAL
 
 
 @dataclass(frozen=True)
@@ -22,13 +22,18 @@ class Aviso:
 # Use fontes oficiais e retire a chamada no encerramento das inscrições.
 # Para gabaritos, o fim é editorial, não um prazo de recurso.
 AVISOS = (
+    Aviso("provao", "Aplicação extra · 1ª e 2ª séries",
+          f"Só para convocados, em 9 e 10 de dezembro. Os portões fecham às {EXTRA_PORTOES} (Brasília).",
+          "Conferir aplicação extra", f"/provao-2026#{APLICACAO_EXTRA.ancora}",
+          datetime(2026, 12, 8, tzinfo=BRASILIA),
+          datetime(2026, 12, 10, 7, 45, tzinfo=BRASILIA)),
     Aviso("provao", "Gabaritos da 3ª série · 2026",
           "Prova principal e extra de novembro. Confira o código e a versão do seu caderno.",
           "Ver gabaritos na Vunesp", PORTAL,
           datetime(2026, 12, 7, 20, 15, tzinfo=BRASILIA),
           datetime(2027, 1, 7, tzinfo=BRASILIA)),
     Aviso("enem", "ENEM-USP 2027",
-          "Enem 2026. Inscreva-se até 8 de janeiro, ao meio-dia. A isenção da Fuvest 2027 também vale aqui.",
+          "Enem 2026. Inscreva-se até 8 de janeiro, ao meio-dia. Confira se tem isenção antes de pagar.",
           "Ver inscrição na Fuvest", "https://www.fuvest.br/enem-usp/",
           datetime(2026, 12, 8, 12, tzinfo=BRASILIA),
           datetime(2027, 1, 8, 12, tzinfo=BRASILIA)),
