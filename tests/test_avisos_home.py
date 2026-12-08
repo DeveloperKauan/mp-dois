@@ -36,6 +36,15 @@ class AvisosHomeTest(unittest.TestCase):
         self.assertNotIn("ENEM-USP 2027", html)
         self.assertIn("Unesp-Enem 2027", html)
 
+    def test_extra_so_para_convocados_e_some_no_ultimo_fechamento(self):
+        antes = self.home_em("2026-12-10T10:44").split('id="avisos"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('href="/provao-2026#aplicacao-extra"', antes)
+        self.assertIn("Só para convocados", antes)
+        self.assertIn("7h45", antes)
+        self.assertNotIn("Conferir aplicação extra", self.home_em("2026-12-10T10:45"))
+        calendario = app.test_client().get("/provao-2026").text
+        self.assertIn('id="aplicacao-extra"', calendario)
+
     def test_sem_painel_vazio_antes_ou_depois(self):
         self.assertNotIn('id="avisos"', self.home_em("2026-12-07T23:14"))
         self.assertNotIn('id="avisos"', self.home_em("2027-01-15T03:00"))

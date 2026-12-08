@@ -30,7 +30,7 @@ class CalendarioTest(unittest.TestCase):
         self.assertFalse(dias[date(2027, 2, 9)])
         self.assertFalse(dias[date(2027, 2, 15)])
 
-    def test_extra_somente_no_calendario(self):
+    def test_extra_na_grade_sem_entrar_na_agenda_regular(self):
         client = app.test_client()
         html = client.get("/provao-2026").text
         evento = html.split('<li id="aplicacao-extra"', 1)[1].split("</li>", 1)[0]
@@ -41,7 +41,6 @@ class CalendarioTest(unittest.TestCase):
         for dia in (8, 9, 10, 11):
             self.assertNotEqual(proxima_data(date(2026, 12, dia)).ancora, "aplicacao-extra")
         self.assertNotIn("aplicacao-extra", client.get("/nota-final").text)
-        self.assertNotIn("aplicacao-extra", client.get("/").text)
 
     def test_extra_distingue_procedimento_e_gabarito(self):
         html = app.test_client().get("/provao-2026").text
