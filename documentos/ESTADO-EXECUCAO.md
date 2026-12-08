@@ -1,5 +1,18 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 08/12/2026: avisos oficiais na home
+
+Base: `98086037a4d6d7cf4aeebd7a18086643231fb448`.
+A home mostra avisos depois das ações da calculadora. Neste lote: gabaritos
+da 3ª série (principal e extra de novembro), ENEM-USP e Unesp-Enem. As
+inscrições pelo Enem não fazem parte do Provão. Cada aviso tem fonte e
+vigência editorial em `avisos_home.py`, no fuso de Brasília. Um aviso vencido
+sai da home sem JavaScript nem novo deploy. A remoção editorial do gabarito
+não é prazo de recurso. Sem alterar coleta, dados ou outras páginas.
+Testes: suíte local (188), com reconciliação documental e horários-limite.
+Para o próximo aviso, confirmar fonte, edição e prazo; reverter só este
+lote se necessário.
+
 ## Complemento de 03/12/2026: gabarito e folha de respostas
 
 Base: `ed0432d6f93428c7c36abe69b81d6d4d02a70db6` (PR #55).

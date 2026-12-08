@@ -62,6 +62,7 @@ import calculadora
 import jornada
 import planejamento
 from edicao import AREA_ESTUDANTE, MESES, proxima_data
+from avisos_home import avisos_ativos
 from relatos import configurar, CHAMADAS
 configurar(app)
 app.register_blueprint(analises)
@@ -74,6 +75,7 @@ def contexto_canais():
 @app.route('/')
 def index_page():
     return render_template('index.html', evento=proxima_data(), meses=MESES,
+                           avisos=avisos_ativos(),
                            area_estudante=AREA_ESTUDANTE, anos=jornada.ANOS_JORNADA,
                            ano_escolhido=analises_anos[-1], series=jornada.SERIES)
 
