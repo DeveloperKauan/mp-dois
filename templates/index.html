@@ -34,6 +34,23 @@
         </section>
 
         <div class="lp-largura">
+            {% if avisos %}
+            <section class="lp-avisos" id="avisos" aria-labelledby="titulo-avisos">
+                <h2 id="titulo-avisos">O que você já pode fazer</h2>
+                {% if avisos|selectattr("tipo", "equalto", "enem")|first %}
+                <p class="lp-avisos-intro">Vai usar o Enem 2026? Inscreva-se antes da nota sair em 18 de janeiro. Essas inscrições são separadas do Provão Paulista.</p>
+                {% endif %}
+                <div class="lp-avisos-grade">
+                    {% for aviso in avisos %}
+                    <article>
+                        <h3>{{ aviso.titulo }}</h3>
+                        <p>{{ aviso.texto }}</p>
+                        <a href="{{ aviso.url }}">{{ aviso.acao }} <span aria-hidden="true">→</span></a>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
             <section class="lp-busca" aria-labelledby="titulo-busca">
                 <h2 id="titulo-busca">Já tem um curso em mente?</h2>
                 <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
