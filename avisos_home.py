@@ -42,6 +42,16 @@ AVISOS = (
           "Ver inscrição da Unesp", "https://www.vunesp.com.br/VNSP2604",
           datetime(2026, 12, 8, tzinfo=BRASILIA),
           datetime(2027, 1, 15, tzinfo=BRASILIA)),
+    # Prazo do Apolo para a edição 26001, turma 1 (a nota do ICMC diverge).
+    Aviso("estudo", "Curso gratuito de programação · USP",
+          "120 vagas online. Para meninas, mulheres e pessoas não binárias que cursam ou já concluíram "
+          "o ensino médio ou a EJA, com prioridade para a 3ª série. É preciso ter computador e celular com "
+          "internet. Inscrições até 18 de dezembro, às 23h59 (Brasília).",
+          "Inscrever-se no Apolo",
+          "https://portalservicos.usp.br/apolo/inscricaoPublicaFormTurmaListar"
+          "?codcurceu=550400627&codedicurceu=26001&codund=55&numseqofeedi=1&oriins=W",
+          datetime(2026, 12, 10, 7, 45, tzinfo=BRASILIA),
+          datetime(2026, 12, 19, tzinfo=BRASILIA)),
 )
 
 

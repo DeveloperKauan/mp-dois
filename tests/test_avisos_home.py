@@ -45,6 +45,22 @@ class AvisosHomeTest(unittest.TestCase):
         calendario = app.test_client().get("/provao-2026").text
         self.assertIn('id="aplicacao-extra"', calendario)
 
+    def test_curso_usp_sem_sobrepor_aviso_extra_e_expira_no_fuso(self):
+        titulo = "Curso gratuito de programação · USP"
+        self.assertNotIn(titulo, self.home_em("2026-12-10T10:44"))
+        html = self.home_em("2026-12-10T10:45")
+        self.assertLess(html.index("Abrir calculadora"), html.index(titulo))
+        self.assertNotIn("Conferir aplicação extra", html)
+        self.assertIn("Inscrever-se no Apolo", html)
+        self.assertIn("até 18 de dezembro, às 23h59", html)
+        self.assertIn(
+            'href="https://portalservicos.usp.br/apolo/inscricaoPublicaFormTurmaListar'
+            '?codcurceu=550400627&amp;codedicurceu=26001&amp;codund=55&amp;numseqofeedi=1&amp;oriins=W"',
+            html,
+        )
+        self.assertIn(titulo, self.home_em("2026-12-19T02:59"))
+        self.assertNotIn(titulo, self.home_em("2026-12-19T03:00"))
+
     def test_sem_painel_vazio_antes_ou_depois(self):
         self.assertNotIn('id="avisos"', self.home_em("2026-12-07T23:14"))
         self.assertNotIn('id="avisos"', self.home_em("2027-01-15T03:00"))
