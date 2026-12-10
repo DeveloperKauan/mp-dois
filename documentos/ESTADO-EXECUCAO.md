@@ -1,5 +1,14 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 10/12/2026: curso gratuito de programação na home
+
+Base: `4c2c5107c8cc923b166c6a2c167c09952e6eff97`.
+Aviso da turma de férias Meninas Programadoras (ICMC-USP), após o último
+fechamento dos portões da aplicação extra. O [Apolo, edição 26001](https://uspdigital.usp.br/apolo/apoObterCurso?cod_curso=550400627&cod_edicao=26001&numseqofeedi=1)
+confirma o prazo de 18/12 às 23h59 em Brasília; o fim do aviso é
+19/12 à meia-noite. Link direto para o formulário oficial. Sem mudança
+de layout, coleta ou calendário. Se necessário, reverter apenas este lote.
+
 ## Complemento de 08/12/2026: avisos oficiais na home
 
 Base: `98086037a4d6d7cf4aeebd7a18086643231fb448`.
