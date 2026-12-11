@@ -61,6 +61,23 @@ class AvisosHomeTest(unittest.TestCase):
         self.assertIn(titulo, self.home_em("2026-12-19T02:59"))
         self.assertNotIn(titulo, self.home_em("2026-12-19T03:00"))
 
+    def test_unesp_recurso_so_na_janela_e_sem_duplicar_cartao(self):
+        linha = "Se o pedido foi negado, use Recursos em 11 ou 12 de dezembro."
+        self.assertNotIn(linha, self.home_em("2026-12-11T12:59"))
+        for instante in ("2026-12-11T13:00", "2026-12-13T02:59"):
+            with self.subTest(instante=instante):
+                html = self.home_em(instante)
+                self.assertLess(html.index("Abrir calculadora"), html.index('id="avisos"'))
+                self.assertEqual(html.count("Unesp-Enem 2027"), 1)
+                self.assertIn("Pediu isenção ou desconto em novembro?", html)
+                self.assertIn(linha, html)
+                self.assertIn("Confira o horário na Vunesp", html)
+                self.assertIn('href="https://www.vunesp.com.br/VNSP2604"', html)
+        html = self.home_em("2026-12-13T03:00")
+        self.assertNotIn(linha, html)
+        self.assertIn("Ver inscrição da Unesp", html)
+        self.assertIn("Enem 2025 ou 2026. Inscreva-se até 14 de janeiro.", html)
+
     def test_sem_painel_vazio_antes_ou_depois(self):
         self.assertNotIn('id="avisos"', self.home_em("2026-12-07T23:14"))
         self.assertNotIn('id="avisos"', self.home_em("2027-01-15T03:00"))

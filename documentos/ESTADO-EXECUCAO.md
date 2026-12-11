@@ -1,5 +1,18 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 11/12/2026: recurso de taxa do Unesp-Enem na home
+
+Base: `83b7b88b7156946bc7e7cdb703bd1fa02469debe`.
+Em [VNSP2604](https://www.vunesp.com.br/VNSP2604), os dois resultados
+aparecem datados de 11/12 em Editais e Documentos; o atalho Recursos leva
+à Área do Candidato. O [comunicado Unesp/Vunesp](https://vestibular.unesp.br/sharer.php?post=270)
+informa a publicação às 10h. O [Manual, p. 3](https://documento.vunesp.com.br/documento/stream/ODA1MjIwMA%3d%3d#page=3)
+e as regras dos benefícios indicam 11 e 12/12 para o recurso de pedidos negados,
+sem horário final publicado. A linha só aparece nessa janela editorial,
+e sai em 13/12 à meia-noite em Brasília; o cartão de inscrição permanece.
+Sem login, dados nominais, mudanças de calendário ou coleta.
+Reversão: reverter só este lote; a linha também expira sem deploy.
+
 ## Complemento de 10/12/2026: curso gratuito de programação na home
 
 Base: `4c2c5107c8cc923b166c6a2c167c09952e6eff97`.
