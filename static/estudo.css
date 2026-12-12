@@ -182,7 +182,7 @@
 }
 
 .mesa-sessao { max-width:32rem; }
-.mesa-sessao > input { width:1px; min-height:0; }
+.mesa-estudo .mesa-sessao > input.mp-sr { width:1px; min-height:0; }
 .mesa-dias { grid-column:1/-1; margin:.42rem 0 0; }
 .mesa-dias > div { display:none; }
 #mesa-serie-1:checked ~ .mesa-dias .mesa-dia-1,
@@ -249,3 +249,19 @@
 .mp-treino>a{display:inline-flex;align-items:center;margin:.25rem;min-height:44px}
 @media(min-width:52rem){.mesa-estudo .mp-treino form{grid-template-columns:repeat(2,minmax(0,1fr))}.mp-treino button{justify-self:start}}
 @media(max-width:26rem){.mesa-abertura .mesa-atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Texto ampliado: reorganizar a mesa conforme a largura disponível. */
+.research-main.mesa-estudo { container-type:inline-size; overflow-wrap:anywhere; }
+@container (max-width:17.75rem) {
+  .mesa-abertura,.mesa-abertura .mesa-atalhos,.mesa-diferencas > div,.mesa-grupos > div,
+  .estante .estante-consulta form,.estante .estante-roteiro form { grid-template-columns:minmax(0,1fr); }
+  .mesa-abertura .mp-recorte { display:none; }
+  .mesa-abertura,.mesa-prova,.mesa-redacao,.mesa-orientacao,.estante-roteiro { padding-inline:.5rem; }
+  .mesa-atalhos a { padding-block:.2rem; }
+  .mesa-series { grid-template-columns:minmax(0,1fr); }
+  .mesa-cadernos .mesa-pergunta { grid-template-columns:minmax(0,1fr) 1rem; gap:.25rem; padding-inline:.35rem; }
+  .mesa-pergunta > svg { display:none; }
+  .mesa-resposta,.mesa-estudo .mesa-treinar .botao { padding-inline:.35rem; }
+  .mesa-grupos dt { justify-self:start; min-inline-size:1.65rem; }
+  .estante-roteiro .estante-secundario { max-width:100%; }
+}

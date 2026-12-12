@@ -1,3 +1,4 @@
+.pagina-calendario { container-type:inline-size; overflow-wrap:anywhere; }
 .pagina-calendario .cal-capa {
   background: linear-gradient(180deg,var(--mp-vermelho),var(--mp-acao-hover));
   color: white;
@@ -168,3 +169,15 @@
 .pagina-calendario .cal-matricula h4 { margin-block:1.2rem .35rem; }
 .pagina-calendario .cal-matricula > .cal-dobra { margin-top:1rem; }
 .pagina-calendario .cal-matricula .agenda time { font-variant-numeric:tabular-nums; }
+
+/* Com texto ampliado, preserve as sete colunas e dê uma linha a cada horário. */
+@container (width < 18rem) {
+  .pagina-calendario .cal-abertura,
+  .pagina-calendario .cal-destaques,
+  .pagina-calendario .cal-relogio { grid-template-columns:minmax(0,1fr); }
+  .pagina-calendario .cal-capa h1 { padding-inline-end:0; }
+  .pagina-calendario .cal-colagem { display:none; }
+  .pagina-calendario .cal-corpo { width:95%; }
+  .pagina-calendario .cal-mes { padding-inline:2vw; }
+  .pagina-calendario .cal-grade th { padding-inline:0; font-size:min(.77rem,5.5vw); letter-spacing:-.02em; }
+}

@@ -63,3 +63,13 @@
 @media(prefers-reduced-motion:no-preference) {
   .sb-ficha summary i::before { transition:transform .15s ease; }
 }
+
+/* Preservar a área de leitura e a seta de cada ficha no celular. */
+.sb-miolo { container-type:inline-size; overflow-wrap:anywhere; }
+@container (max-width:17.75rem) {
+  .sb-capa,.sb-equipe,.sb-pasta,.sb-bilhete { padding-inline:.4rem; }
+  .sb-capa h1 { font-size:2.05rem; }
+  #fontes .sb-ficha summary,.sb-ficha-corpo { padding-inline:.35rem; }
+  #fontes .sb-ficha summary { gap:.3rem; }
+  .sb-ficha summary i { width:1rem; height:1rem; }
+}
