@@ -1,36 +1,36 @@
 {% macro nuno(humor='atento') -%}
-<img class="nuno" src="/static/campus.svg" alt="" width="820" height="410">
+<img class="nuno" src="/static/nuno-voo.svg" alt="" width="524" height="398">
 {%- endmacro %}
 {% macro objeto(tipo) -%}
-<svg class="objeto" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false" fill="white" stroke="#101f40" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<svg class="objeto" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false" fill="white" stroke="#1a1210" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
 {% if tipo=='nota' %}
  <path fill="#f7b500" d="M12 10h32v7q0 12-16 17Q12 29 12 17Z"/>
  <path d="M12 13H5q-1 13 11 13m28-13h7q1 13-11 13M28 34v9m-9 0h18l3 6H16Z" fill="none"/>
  <path stroke="#fff" d="M18 16v4"/>
 {% elif tipo=='procura' %}
  <path d="M7 46V27h10v19m6 0V18h10v28" fill="#fff"/>
- <path fill="#1654de" d="M39 46V6h10v40Z"/>
- <path stroke="#1654de" d="M12 31v11m16-20v20"/><path d="M4 47h48"/>
+ <path fill="#d90a0a" d="M39 46V6h10v40Z"/>
+ <path stroke="#d90a0a" d="M12 31v11m16-20v20"/><path d="M4 47h48"/>
 {% elif tipo=='agenda' %}
  <rect x="7" y="10" width="42" height="39" rx="6"/><path d="M8 21h40M17 6v8M39 6v8"/>
- <path d="m19 34 6 6 13-13" stroke="#1654de" stroke-width="5" fill="none"/>
+ <path d="m19 34 6 6 13-13" stroke="#d90a0a" stroke-width="5" fill="none"/>
 {% elif tipo=='provas' %}
- <path fill="#1654de" stroke="none" d="M3 13h50v36l-25 3-25-3z"/>
+ <path fill="#d90a0a" stroke="none" d="M3 13h50v36l-25 3-25-3z"/>
  <path d="M28 47Q17 41 6 44V9q12-3 22 4 10-7 22-4v35q-12-3-22 3Zm0 0V13"/>
- <path d="m37 9 6-1v15l-3-2-3 3Z" fill="#1654de" stroke="none"/>
+ <path d="m37 9 6-1v15l-3-2-3 3Z" fill="#d90a0a" stroke="none"/>
 {% elif tipo=='grupo' %}
- <g stroke="#1654de" fill="none"><circle cx="14" cy="19" r="8"/><circle cx="42" cy="19" r="8"/><path d="M3 43q1-22 22-10m28 10q-1-22-22-10"/></g>
+ <g stroke="#d90a0a" fill="none"><circle cx="14" cy="19" r="8"/><circle cx="42" cy="19" r="8"/><path d="M3 43q1-22 22-10m28 10q-1-22-22-10"/></g>
  <circle cx="28" cy="18" r="10"/><path d="M13 46q0-15 15-15t15 15Z"/>
 {% elif tipo=='treino' %}
  <path d="M22 5h12m-6 0v6m14 5 4-4m-2-2 4 4"/>
  <circle cx="28" cy="31" r="20"/>
  <path fill="#f7b500" stroke="none" d="M28 16a15 15 0 0 1 13 22.5L28 31Z"/>
- <path d="M19 31l6 6 12-13" fill="none" stroke="#1654de" stroke-width="4.5"/>
+ <path d="M19 31l6 6 12-13" fill="none" stroke="#d90a0a" stroke-width="4.5"/>
 {% elif tipo=='calcular' %}
  <rect x="10" y="5" width="36" height="46" rx="5"/><path d="M10 21h36M17 13h21"/>
- <path d="M17 30h7m-3-3v6m11-3h7M18 39l5 5m0-5-5 5m14-5h7m-7 5h7" stroke="#1654de" stroke-width="3"/>
+ <path d="M17 30h7m-3-3v6m11-3h7M18 39l5 5m0-5-5 5m14-5h7m-7 5h7" stroke="#d90a0a" stroke-width="3"/>
 {% else %}
- <rect x="11" y="6" width="34" height="44" rx="4"/><path d="M19 28h18M19 37h13"/><path d="M20 17h16" stroke="#1654de" stroke-width="5"/>
+ <rect x="11" y="6" width="34" height="44" rx="4"/><path d="M19 28h18M19 37h13"/><path d="M20 17h16" stroke="#d90a0a" stroke-width="5"/>
 {% endif %}
 </svg>
 {%- endmacro %}

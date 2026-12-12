@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 524 398" fill="none">
+ <defs>
+  <linearGradient id="papel" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff4e7"/></linearGradient>
+  <linearGradient id="fita" x2="0.9" y2=".2"><stop stop-color="#d2010b"/><stop offset=".65" stop-color="#fa0813"/><stop offset="1" stop-color="#dc0009"/></linearGradient>
+ </defs>
+ <ellipse fill="#8a0b0b" opacity=".13" cx="257" cy="376" rx="132" ry="10"/>
+ <g class="voo">
+  <path d="M115 252 64 353l127-57" fill="#1a1210"/>
+  <path d="m120 260-45 80 61-54" fill="#58241a"/>
+  <path d="M76 202 133 103l40-16 48 8 31-35 48-12 42 12 42 44 55 32 21 68-42 77-55 19-72 34-38-17-72 9-63-61-34-13Z" fill="#1a1210" stroke="#1a1210" stroke-width="17" stroke-linejoin="round" transform="translate(-4 8)"/>
+  <path d="M76 202 133 103l40-16 48 8 31-35 48-12 42 12 42 44 55 32 21 68-42 77-55 19-72 34-38-17-72 9-63-61-34-13Z" fill="url(#papel)" stroke="#1a1210" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M7 279 58 220 192 161h76l53-55 75-3 48 34-103 4-57 57h-67l-66 49Z" fill="#850610"/>
+  <path d="m7 279 51-59 134-61h74l54-55 76-2 49 34-48-4-59 4-57 57h-68l-64 49Z" fill="url(#fita)"/>
+  <path d="m7 279 51-59-26 44 117-22z" fill="#190e0b"/>
+  <path d="m7 279 25-15 117-22Z" fill="#78090a"/>
+  <path class="olhos" d="M355 190v34m48-36v34" stroke="#1a1210" stroke-width="22" stroke-linecap="round"/>
+  <g fill="#ffbc00"><path d="M411 74 429 3l31 12-37 64Z"/><path d="m436 83 52-56 22 23-67 43Z"/><path d="m455 103 62-23 5 29-66 5Z"/></g>
+ </g>
+ <style>@media(prefers-reduced-motion:no-preference){.olhos{transform-origin:370px 206px;animation:pisca 5s infinite}.voo{animation:voa 4s ease-in-out infinite}@keyframes pisca{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}@keyframes voa{50%{transform:translateY(9px)}}}</style>
+</svg>

@@ -14,12 +14,15 @@ class InicioIntegrado(unittest.TestCase):
     def test_mapa(self):
         html = self.client.get("/").text
         self.assertIn('id="busca"', html)
-        self.assertEqual(html.count('data-ficha '), 12)
+        self.assertEqual(html.count('data-ficha '), 3)
+        self.assertIn('/static/nuno-voo.svg', html)
+        self.assertIn('Simular minha nota', html)
+        self.assertEqual(self.client.get('/?explorar=1').text.count('data-ficha '), 12)
         for caminho in ("/", "/agenda", "/desempenho", "/salvos", "/prepara", "/dados", "/biblioteca"):
             with self.subTest(caminho=caminho):
                 destino = self.client.get(caminho)
                 self.assertEqual(destino.status_code, 200)
-                self.assertIn('src="/static/cap.svg"', destino.text)
+                self.assertIn('src="/static/mp.svg"', destino.text)
                 self.assertIn('href="/prepara"', destino.text)
 
     def test_entrada_por_serie(self):
