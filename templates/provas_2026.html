@@ -1,0 +1,40 @@
+{# O seletor fica fora do simulado: trocar de caderno não envia nem apaga acertos. #}
+<details class="conferencia-prova" id="gabarito-2026"{% if abrir_2026 %} open{% endif %}>
+    <summary>Conferir o gabarito de 2026 <span>3ª série</span></summary>
+    {% if dias_2026 %}
+    <p>Veja o rodapé do caderno. Por exemplo, <strong>301 … CAD02</strong> indica o código 301, versão 2.</p>
+    <fieldset class="escolha-prova">
+        <legend>Qual é o código?</legend>
+        {% for d in dias_2026 %}
+        <input type="radio" class="mp-sr" id="codigo-{{ d.codigo }}" name="codigo-2026" value="{{ d.codigo }}">
+        <label for="codigo-{{ d.codigo }}"><b>{{ d.codigo }} · {{ d.dia }}º dia</b><small>{{ d.aplicacao }} · {{ d.data }}</small></label>
+        <fieldset class="escolha-versao">
+            <legend>Qual é a versão do caderno {{ d.codigo }}?</legend>
+            {% for versao, caderno, gabarito in d.pares %}
+            {% set id = d.codigo ~ '-' ~ versao %}
+            <input type="radio" class="mp-sr" id="versao-{{ id }}" name="versao-{{ d.codigo }}" value="{{ versao }}">
+            <label for="versao-{{ id }}"><span class="mp-sr">Versão {{ versao }}: </span>CAD0{{ versao }}</label>
+            <div class="par-oficial">
+                <strong>{{ d.aplicacao }} · {{ d.dia }}º dia · {{ d.codigo }} · versão {{ versao }}</strong>
+                {% for titulo, url, tamanho in [('Caderno', caderno, d.tamanho), ('Gabarito', gabarito, '≈ 250 kB')] %}
+                <a href="{{ url }}" type="application/pdf" referrerpolicy="no-referrer" rel="noreferrer"
+                   aria-label="{{ titulo }} {{ d.codigo }}, versão {{ versao }}, {{ d.aplicacao }}, {{ d.dia }}º dia (PDF, {{ tamanho }})">{{ titulo }} <small>PDF · {{ tamanho }}</small></a>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </fieldset>
+        {% endfor %}
+    </fieldset>
+    <p class="nota">Gabaritos preliminares consultados em <time datetime="2026-12-12">12/12/2026</time>.
+        {% if resposta_gabarito %}<a href="{{ url_for('analises.edicao_atual', _anchor='resposta-gabarito') }}">Resultado dos recursos</a>: {{ resposta_gabarito.inicio.strftime('%d/%m') }} (previsão do edital).{% endif %}
+    </p>
+    {% else %}
+    <p>Os pares de caderno e gabarito estão indisponíveis aqui. Confira código e versão no portal da Vunesp.</p>
+    {% endif %}
+    <a class="conferencia-portal" href="{{ portal_vunesp }}" rel="noreferrer">Outras séries e atualizações na Vunesp</a>
+    <details class="conferencia-regras">
+        <summary>Prazos e regras de cada aplicação</summary>
+        <a href="{{ url_for('analises.edicao_atual', _anchor='gabarito') }}">Gabarito e recurso da prova regular</a>
+        <a href="{{ url_for('analises.edicao_atual', _anchor='aplicacao-extra') }}">Fiz a aplicação extra</a>
+    </details>
+</details>
