@@ -26,6 +26,7 @@ class DescobertaTest(unittest.TestCase):
         self.assertEqual(sum("/ofertas/2026/" in url for url in urls), len(catalogo()))
         principais = {urlsplit(url).path for url in urls if "/ofertas/2026/" not in url}
         self.assertEqual(principais, {
+            "/guias", "/biblioteca", "/dados", "/agenda", "/prepara", "/desempenho",
             "/", "/estudar", "/estudar/provas", "/estudar/redacao", "/estudar/vestibulares",
             "/estudar/edital", "/estudar/leituras", "/estudar/apoio", "/provao-2026", "/analises", "/cursos-e-vagas",
             "/analises/30-acertos-em-2025", "/calculadora", "/planejar", "/nota-final", "/sobre",
@@ -130,6 +131,19 @@ class DescobertaTest(unittest.TestCase):
         for parametro in ("regime", "area", "instituicao_minimo", "acertos_iii",
                           "ling_iii", "mat_iii", "hum_iii", "nat_iii", "faixa_simulada"):
             self.assertEqual(self.c.get("/calculadora?" + parametro + "=1").headers["X-Robots-Tag"], "noindex")
+
+    def test_guia_publico_e_resultados_privados(self):
+        descricoes = set()
+        for rota in ('/', '/guias', '/biblioteca', '/dados', '/agenda', '/prepara', '/desempenho'):
+            r = self.c.get(rota)
+            self.assertNotIn('noindex', r.headers.get('X-Robots-Tag',''))
+            descricoes.add(re.search(r'<meta name="description" content="([^"]+)"', r.text).group(1))
+        self.assertEqual(len(descricoes), 7)
+        for rota in ('/salvos', '/?curso=6a1ee0bdb1bc744f', '/?uni=USP', '/desempenho?serie=2'):
+            self.assertEqual(self.c.get(rota).headers.get('X-Robots-Tag'), 'noindex')
+        r = self.c.post('/desempenho', data=dict(serie=1, ano=2026, n=55))
+        self.assertEqual(r.headers.get('X-Robots-Tag'), 'noindex')
+        self.assertIn('no-store', r.headers['Cache-Control'])
 
     def test_metadados_sao_legiveis(self):
         for rota, tipo in [('/', 'WebSite'), ('/analises/30-acertos-em-2025','Article')]:
