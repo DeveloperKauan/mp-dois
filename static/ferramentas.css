@@ -177,3 +177,13 @@ body.research,body.sb-pagina{--linha:#e6dad3;--vermelho:#d90a0a;--vinho:#8a0b0b;
  #conteudo .ingresso-abertura{display:block}
  #conteudo .ingresso-abertura .objeto{display:none}
 }
+
+#conteudo .mp-treino form.mp-seguir,#conteudo .mp-pratica form.mp-seguir{display:block;margin:.85rem 0}
+#conteudo .mp-treino button{padding:.75rem 1rem;cursor:pointer;font-size:1rem;font-family:inherit;line-height:1.35;border:0}
+#conteudo .mp-treino button:focus-visible{outline:3px solid #1a1210;outline-offset:3px}
+#conteudo .mp-guardar,#conteudo form.mp-retomar-treino{display:flex;flex-wrap:wrap;gap:.85rem;align-items:center;margin-top:1.4rem}
+#conteudo .mp-guardar button{color:#8a0b0b;border:1px solid currentColor;background:white}
+#conteudo .mp-guardar small{flex:1 1 14rem;font-size:.9rem;color:var(--muted)}
+#conteudo.mp-pratica{max-width:62rem;overflow-wrap:anywhere}
+#conteudo .mp-exercicios fieldset:only-of-type{grid-column:1/-1}
+#conteudo .mp-exercicios button{grid-column:1/-1}

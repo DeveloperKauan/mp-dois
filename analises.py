@@ -451,6 +451,9 @@ def painel(aba_fixa=None):
     if not aba:
         aba = "chamadas" if "oferta" in request.args else "ofertas" if "q" in request.args else "desempenho"
     contexto = dict(desempenho=dados_desempenho, ofertas=dados_ofertas, chamadas=dados_chamadas)[aba]()
+    if aba == "chamadas" and request.method != "HEAD":
+        from metricas_produto import registrar
+        registrar("chamadas_consultadas", "geral")
     return render_template("analises.html", aba=aba, estado=estado_view(), pagina_canonica=ENDPOINT_ABAS[aba], **contexto)
 
 

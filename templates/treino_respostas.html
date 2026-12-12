@@ -1,0 +1,10 @@
+    {% for q in questoes %}
+    {% set marcada = correcao.marcadas[loop.index0] %}
+    <article class="mp-resolucao{% if marcada == q.gabarito %} mp-certa{% endif %}">
+        <h3>{{ loop.index }}. {{ q.tema }} · {{ 'Acertou' if marcada == q.gabarito else 'Revisar' }}</h3>
+        <p>{{ q.enunciado }}</p>
+        {% if marcada != q.gabarito %}<p>Sua resposta foi “{{ q.alternativas[marcada] }}”.</p>{% endif %}
+        <p><strong>Resposta correta — {{ q.alternativas[q.gabarito] }}</strong></p>
+        <p>{{ q.explicacao }}</p>
+    </article>
+    {% endfor %}

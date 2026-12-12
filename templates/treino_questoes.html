@@ -1,0 +1,9 @@
+        {% for q in questoes %}
+        {% set campo = 'item' ~ loop.index0 %}
+        <fieldset>
+            <legend><span>{{ loop.index }} / {{ questoes|length }} · {{ q.tema }}</span>{{ q.enunciado }}</legend>
+            {% for opcao in q.alternativas %}
+            <label><input type="radio" required name="{{ campo }}" value="{{ loop.index0 }}"{% if incompleto and request.form.get(campo) == loop.index0|string %} checked{% endif %}>{{ opcao }}</label>
+            {% endfor %}
+        </fieldset>
+        {% endfor %}

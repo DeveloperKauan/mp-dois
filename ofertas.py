@@ -297,6 +297,8 @@ def ficha(codigo):
     comparar = comparacao_na_ficha(codigo, o, grupos, grupo, reserva, recorte, lote) if not parcial else None
     if not parcial:
         registrar("ficha_aberta", "geral")
+        if cenario and request.form.get("oferta_preferida") == codigo:
+            registrar("retorno_oferta", "cenario")
         if comparar and len(comparar["quadros"]) == 2:
             registrar("comparacao_exibida", "duas_ofertas")
     inicio_cenario = {k: v for k, v in estado.items() if k in FILTROS_LISTA}

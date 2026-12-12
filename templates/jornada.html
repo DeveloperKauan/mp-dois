@@ -61,6 +61,10 @@
         </section>
     </div>
 
+    <form class="mp-retomar-treino" method="post" action="{{ url_for('analises.jornada') }}" hidden>
+        <button class="botao" type="submit">Retomar minha revisão</button>
+        <span></span>
+    </form>
     {% include "treino.html" %}
     {% include "mesa_revisao.html" %}
     {% include "mesa_orientacao.html" %}

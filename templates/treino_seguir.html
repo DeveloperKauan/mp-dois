@@ -1,0 +1,5 @@
+<form class="mp-seguir" method="post" action="{{ url_for('analises.jornada') }}">
+    <input type="hidden" name="revisao" value="{{ destino }}">
+    {% for q in selecao %}<input type="hidden" name="tema" value="{{ q.disciplina }}">{% endfor %}
+    <button>{{ acao }}</button>
+</form>

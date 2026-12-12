@@ -353,3 +353,45 @@ document.querySelectorAll('[data-roteiro]').forEach(roteiro => {
     } catch { erro(); }
   };
 })();
+
+(() => {
+  const chave = 'mp.revisao.v1';
+  const painel = document.querySelector('.mp-guardar');
+  const retomar = document.querySelector('.mp-retomar-treino');
+  if (painel) {
+    const form = document.querySelector('.mp-exercicios') || document.querySelector('#praticar > .mp-seguir');
+    painel.hidden = false;
+    painel.querySelector('button').onclick = () => {
+      const aviso = painel.querySelector('[role=status]');
+      try {
+        const dados = new FormData(form);
+        localStorage.setItem(chave, JSON.stringify({bloco:dados.get('revisao'), temas:dados.getAll('tema')}));
+        aviso.textContent = 'Bloco salvo. Abra Estudar para retomá-lo. Suas respostas não foram guardadas.';
+      } catch { aviso.textContent = 'Não foi possível guardar o bloco neste navegador.'; }
+    };
+  }
+  if (!retomar) return;
+  const materias = {matematica:'Matemática', portugues:'Português', fisica:'Física', geografia:'Geografia'};
+  function atualizar() {
+    retomar.hidden = true;
+    retomar.querySelectorAll('input').forEach(el => el.remove());
+    try {
+      const {bloco,temas} = JSON.parse(localStorage.getItem(chave) || '{}');
+      if (!['1','2'].includes(bloco) || !Array.isArray(temas) || !temas.length ||
+          temas.length > 4 || new Set(temas).size !== temas.length ||
+          !temas.every(t => typeof t === 'string' && Object.hasOwn(materias, t))) return;
+      for (const valor of [bloco,...temas]) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = valor === bloco ? 'revisao' : 'tema';
+        input.value = valor;
+        retomar.append(input);
+      }
+      retomar.querySelector('span').textContent = 'Bloco ' + bloco + ' · ' + temas.map(t => materias[t]).join(' · ');
+      retomar.hidden = false;
+    } catch { /* O treino sem armazenamento permanece disponível. */ }
+  }
+  atualizar();
+  window.addEventListener('pageshow', atualizar);
+  window.addEventListener('storage', atualizar);
+})();

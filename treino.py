@@ -62,7 +62,10 @@ RODADAS = (
 
 
 def corrigir(form, rodada):
-    questoes = RODADAS[rodada - 1]
+    return corrigir_itens(form, RODADAS[rodada - 1])
+
+
+def corrigir_itens(form, questoes):
     marcadas = []
     for i, questao in enumerate(questoes):
         valores = form.getlist(f"item{i}")
@@ -72,3 +75,76 @@ def corrigir(form, rodada):
         marcadas.append(int(valores[0]))
     revisar = [q for q, escolha in zip(questoes, marcadas) if escolha != q.gabarito]
     return {"acertos": len(questoes) - len(revisar), "marcadas": marcadas, "revisar": revisar}
+
+
+# O mesmo tema volta com outra pergunta. O primeiro bloco é de aplicação,
+# o segundo muda a incógnita ou a interpretação pedida.
+REVISAO = (
+    (
+        Questao("Porcentagem", "matematica",
+                "Das 250 vagas de um cursinho, 16% foram reservadas para a noite. Quantas ficaram para os outros turnos?",
+                ("40", "210", "234", "84"), 1,
+                "Restam 84% das vagas. Multiplique 250 por 0,84 para obter 210. As 40 vagas são as da noite.",
+                "Descubra a parte que falta antes de multiplicar."),
+        Questao("Leitura de argumentos", "portugues",
+                "“O grêmio deve divulgar as atas, já que os estudantes têm o direito de acompanhar suas decisões.” Qual é a função de “já que”?",
+                ("Apresentar uma razão.", "Marcar uma data.", "Fazer uma ressalva.", "Indicar uma comparação."), 0,
+                "O direito dos estudantes é a justificativa para divulgar as atas. Substituir “já que” por “porque” mantém o sentido.",
+                "Separe a proposta e o motivo que a sustenta."),
+        Questao("Velocidade média", "fisica",
+                "Uma van percorre 24 km em 20 minutos e espera mais 10 minutos antes de voltar. Qual foi a velocidade média escalar desde a partida até o fim da espera?",
+                ("12 km/h", "72 km/h", "80 km/h", "48 km/h"), 3,
+                "A espera conta no tempo total. Em 30 minutos, ou meia hora, a van percorreu 24 km. Divida 24 por 0,5.",
+                "Inclua as paradas e converta minutos em horas."),
+        Questao("Escala cartográfica", "geografia",
+                "Em uma planta na escala 1 para 2.500, uma quadra mede 4 cm de comprimento. Quantos metros ela mede no terreno?",
+                ("10 m", "25 m", "100 m", "1.000 m"), 2,
+                "Cada centímetro representa 2.500 cm, ou 25 m. Quatro vezes 25 m resultam em 100 m.",
+                "Escreva a escala em metros por centímetro."),
+    ),
+    (
+        Questao("Porcentagem", "matematica",
+                "Depois de um desconto de 15%, uma mochila saiu por R$ 102. Qual era o preço antes do desconto?",
+                ("R$ 117", "R$ 117,30", "R$ 120", "R$ 125"), 2,
+                "Os R$ 102 representam 85% do preço inicial. Divida 102 por 0,85 para encontrar 120. Confira retirando R$ 18 do preço inicial.",
+                "Escreva uma equação para o preço original."),
+        Questao("Leitura de argumentos", "portugues",
+                "“Mesmo que a pintura custe pouco, a escola deve consertar o telhado primeiro, pois as goteiras impedem as aulas.” Qual trecho apresenta uma concessão?",
+                ("As goteiras impedem as aulas.", "Mesmo que a pintura custe pouco.", "A escola deve consertar o telhado primeiro.", "O telhado primeiro."), 1,
+                "O autor admite um ponto a favor da pintura, mas mantém a prioridade do telhado. “Mesmo que” introduz essa concessão.",
+                "Reescreva a concessão usando “embora”."),
+        Questao("Velocidade média", "fisica",
+                "Uma pessoa precisa percorrer 18 km em 45 minutos. Já percorreu 10 km em 25 minutos. Qual velocidade média deve manter no trecho restante?",
+                ("24 km/h", "16 km/h", "20 km/h", "32 km/h"), 0,
+                "Faltam 8 km e 20 minutos, ou um terço de hora. Dividir 8 por um terço dá 24 km/h.",
+                "Calcule a distância e o tempo que ainda faltam."),
+        Questao("Escala cartográfica", "geografia",
+                "Um trecho reto de 15 km aparece com 5 cm em um mapa. Qual é a escala numérica desse mapa?",
+                ("1 para 3.000", "1 para 30.000", "1 para 75.000", "1 para 300.000"), 3,
+                "15 km equivalem a 1.500.000 cm. Cada centímetro no mapa corresponde a 1.500.000 dividido por 5, ou 300.000 cm.",
+                "Converta a distância real para a unidade usada no mapa."),
+    ),
+)
+
+
+def montar_revisao(form):
+    blocos = form.getlist('revisao')
+    temas = form.getlist('tema')
+    if blocos not in (['1'], ['2']) or not 1 <= len(temas) <= 4 or len(temas) != len(set(temas)):
+        return None
+    bloco = int(blocos[0])
+    questoes = [q for q in REVISAO[bloco-1] if q.disciplina in temas]
+    if len(questoes) != len(temas):
+        return None
+    campos = {'revisao', 'tema'}
+    avaliando = 'corrigir' in form
+    if avaliando:
+        if form.getlist('corrigir') != ['1']:
+            return None
+        campos.update(['corrigir', *(f'item{i}' for i in range(len(questoes)))])
+    if set(form) - campos:
+        return None
+    resultado = corrigir_itens(form, questoes) if avaliando else None
+    return dict(bloco=bloco, questoes=questoes, correcao=resultado,
+                incompleto=avaliando and resultado is None,
+                roteiro=f"reforco-{bloco}-" + "-".join(q.disciplina for q in questoes))

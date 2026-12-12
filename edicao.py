@@ -262,6 +262,11 @@ def calendario_mensal(datas=None):
 
 @analises.get("/provao-2026")
 def edicao_atual():
+    from metricas_produto import registrar
+
+    if request.method == "GET":
+        arquivo = request.args.get("baixar") in {"ingresso.ics", "aplicacao-extra.ics"}
+        registrar("agenda_consultada", "arquivo" if arquivo else "pagina")
     if request.args.get("baixar") == "ingresso.ics":
         return calendario_ingresso(agenda_edicao()[0])
     if request.args.get("baixar") == "aplicacao-extra.ics":

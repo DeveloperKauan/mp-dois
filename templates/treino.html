@@ -9,31 +9,17 @@
         <p>Comece pelos assuntos que errou. Tente explicar cada resposta antes de passar à outra rodada.</p>
         <ol>{% for q in correcao.revisar %}<li><strong>{{ q.tema }}</strong> · {{ q.tarefa }} <a href="{{ url_for('analises.jornada', disciplina=q.disciplina, _anchor='resultado-temas') }}">Ver guia de {{ estante.materias[q.disciplina] }}</a></li>{% endfor %}</ol>
         {% else %}<p>Você acertou todas desta rodada. Tente outra ou resolva uma <a href="#guias-de-estudo">prova da sua série</a>.</p>{% endif %}
+        {% with selecao=correcao.revisar or questoes, destino=1, acao='Praticar o que errei' if correcao.revisar else 'Praticar com novas questões' %}
+            {% include 'treino_seguir.html' %}
+        {% endwith %}
     </div>
-    {% for q in questoes %}
-    {% set marcada = correcao.marcadas[loop.index0] %}
-    <article class="mp-resolucao{% if marcada == q.gabarito %} mp-certa{% endif %}">
-        <h3>{{ loop.index }}. {{ q.tema }} · {{ 'Acertou' if marcada == q.gabarito else 'Revisar' }}</h3>
-        <p>{{ q.enunciado }}</p>
-        {% if marcada != q.gabarito %}<p>Sua resposta foi “{{ q.alternativas[marcada] }}”.</p>{% endif %}
-        <p><strong>Resposta correta — {{ q.alternativas[q.gabarito] }}</strong></p>
-        <p>{{ q.explicacao }}</p>
-    </article>
-    {% endfor %}
+    {% include "treino_respostas.html" %}
     <a class="botao" href="{{ url_for('analises.jornada', treino=proxima_rodada, _anchor='treino') }}">Tentar rodada {{ proxima_rodada }}</a>
     <a href="{{ url_for('analises.jornada', treino=rodada, _anchor='treino') }}">Refazer esta rodada</a>
     {% else %}
     <form method="post" action="{{ url_for('analises.jornada', _anchor='treino') }}">
         <input type="hidden" name="treino" value="{{ rodada }}">
-        {% for q in questoes %}
-        {% set campo = 'item' ~ loop.index0 %}
-        <fieldset>
-            <legend><span>{{ loop.index }} / {{ questoes|length }} · {{ q.tema }}</span>{{ q.enunciado }}</legend>
-            {% for opcao in q.alternativas %}
-            <label><input type="radio" required name="{{ campo }}" value="{{ loop.index0 }}"{% if incompleto and request.form.get(campo) == loop.index0|string %} checked{% endif %}>{{ opcao }}</label>
-            {% endfor %}
-        </fieldset>
-        {% endfor %}
+        {% include "treino_questoes.html" %}
         <button>Corrigir meu treino</button>
     </form>
     {% endif %}
