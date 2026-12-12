@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% block titulo %}Acompanhe seu ingresso{% endblock %}
 {% block descricao %}Veja os prazos do Provão Paulista e confira suas opções de curso. Acompanhe as datas e acesse o resultado da Vunesp sem informar nota.{% endblock %}
 {% block dados_estruturados %}
@@ -17,15 +19,7 @@
     {% with etapa='ingresso' %}{% include 'caminho_etapas.html' %}{% endwith %}
     <header class="ingresso-abertura">
         <div><h1>Acompanhe seu ingresso</h1><p>Veja quando consultar o resultado e acompanhe os cursos que você já escolheu.</p></div>
-        <svg class="ingresso-colagem" width="142" height="100" viewBox="0 0 142 100" aria-hidden="true" focusable="false">
-            <path fill="#e5d6cc" d="m16 32 100-14 15 69-104 9z"/>
-            <path fill="#fffbf6" stroke="#2c1813" stroke-width="2.4" d="m14 26 97-14 15 69-104 9z"/>
-            <path fill="#d90a0a" d="m22 38 85-12 2 14-85 11z"/>
-            <path fill="none" stroke="#864145" stroke-width="1" d="m29 57 77-10m-75 20 77-10m-75 19 77-10m-59-20 4 28m18-32 4 28m17-31 5 29"/>
-            <path fill="none" stroke="#d90a0a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m78 57 6 5 8-12"/>
-            <path fill="#f6c244" d="m38 17 40-8 2 13-40 7z"/>
-            <path fill="none" stroke="#2c1813" stroke-width="2" stroke-linecap="round" d="m3 53 8 1m-4 9 6-4m108-46 5-7m3 14 8-3"/>
-        </svg>
+        {{ objeto("nota") }}
     </header>
     {# Um formulário associativo: buscar e remover também conservam o rascunho
        do boletim e dos filtros. Nenhum desses campos participa de GET. #}

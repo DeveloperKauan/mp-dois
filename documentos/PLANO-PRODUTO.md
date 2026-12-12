@@ -66,3 +66,37 @@ Inter e Plus Jakarta Sans estão em subconjuntos latinos de peso 400–800, com 
 ### Publicação e reversão
 
 Validar o cabeçalho `X-Meu-Provao-Revision` contra os primeiros 12 caracteres do commit servido pelo Render, a página inicial, a busca, uma ficha, os downloads e os atalhos. Se uma jornada crítica quebrar, criar uma branch a partir de main e executar `git revert -m 1 SHA_DO_MERGE` para o merge desta entrega. Revisar o diff, rodar a suíte, integrar e verificar a revisão servida novamente. Não há migração a desfazer. O pacote de dados permanece em p2-2026-12-01-548528f19d8b7d3e.
+
+## Segunda entrega de 12/12/2026
+
+A primeira versão integrada foi a 91d0662. Esta segunda entrega incorpora também as correções de leitura ampliada de 5f69727, base para reversão. A referência visual mais recente tem precedência sobre o texto exploratório. O objetivo é que o aluno chegue a uma decisão com a etapa e a oferta certas. O agrupamento por tarefa evita exigir cadastro ou criar uma rota nova a cada passo.
+
+| Plano | O que conferir |
+| --- | --- |
+| MP-01 | Código e dados reconciliados na primeira entrega. Repetição dos testes com os dois PDFs e revisão da atualização concorrente de main. Mantido o mesmo pacote de dados. |
+| MP-02 | MP e Nuno em SVG, expressões contextuais, geometrias, ícones e cores da prancha. Montserrat 900 itálica nos títulos de impacto, Plus Jakarta Sans nos títulos de apoio e Inter na leitura. Fontes locais com licença. |
+| MP-03 | Início com calculadora, boletim, pesquisa e atalhos por série. Buscar por teclado ou toque. Se a sugestão falhar, ainda é possível consultar o catálogo. Uma queda de conexão detectada impede o reenvio automático e mantém o formulário aberto. |
+| MP-04 | A ficha destaca vagas e primeiras opções por vaga com data, fonte e abrangência. Favoritar Medicina em Bauru e Ribeirão Preto, comparar e voltar. O recorte geral e os números por grupo permanecem separados. |
+| MP-05 | Seleção de trajetória e série, edição e revisão de cenário, retorno à oferta e conferência do boletim. Verificar 55 acertos e acompanhar até quatro opções já feitas. Uma meta pessoal não transforma dado ausente em nota de corte. |
+| MP-06 | Calendário por mês, exportação da agenda e ações por dia. Marcar uma etapa registra apenas a leitura. No rodapé, baixar ou apagar os dados deste navegador sem afetar outras aplicações. |
+| MP-07 | Apoio gratuito e convite para a comunidade. O balanço de mais de 200 aprovados é da equipe, preservado da versão anterior. Não foi obtida comprovação independente da contagem. A saída para o grupo não comprova adesão. |
+| MP-08 | O envio permanece fechado. Há agora um ensaio de ingestão e moderação em PostgreSQL local com RLS, separado do site hospedado. As condições para habilitar a coleta estão no [contrato privado](../supabase.md). |
+| MP-09 | Piloto gratuito integrado em Estudar. Duas rodadas de diagnóstico e dois blocos de revisão, com 16 questões autorais distintas ao todo. O aluno que erra recebe questões sobre os assuntos correspondentes. Quem acerta tudo pode praticar o conjunto. O aluno pode guardar só temas e bloco e acompanhar três passos de revisão. Preço, adesão e retorno precisam de teste com alunos. Não há cobrança. |
+
+Os eventos opcionais de servidor passaram a cobrir entrada na ficha com o mesmo cenário, consulta de chamadas, calendário, download e correção dos dois tipos de treino. O modo permanece desligado por padrão. As contagens por dia e versão não permitem medir pessoas únicas, causalidade, retenção individual ou aprovações. Os totais de contribuições válidas dependem de moderação, sem contar reenvios como novos alunos.
+
+### Verificação da segunda entrega
+
+Passaram 204 testes de servidor, 28 roteiros de navegador e 941 URLs do sitemap. Os cinco percursos em rede lenta foram repetidos com e sem JavaScript. O roteiro adicional `python tests/browser_revisao_local.py http://127.0.0.1:8000` verifica revisão, recuperação local, exportação, limpeza e queda de conexão. Nove páginas de prévia responderam com noindex. Em 17 páginas e estados, as verificações automáticas de contraste e acessibilidade em 390 e 1440 px não apontaram violações nas regras executadas. Conferência adicional de largura com fonte a 200%. Falta validação em aparelho físico e com tecnologia assistiva real.
+
+Medições locais com o mesmo perfil anterior e três visitas frias por rota. CLS zero em todas as visitas. As páginas ficaram um pouco mais pesadas com as novas ilustrações e fontes. O maior LCP observado ficou abaixo da meta de 2,5 s no laboratório. Isso não mede o tempo de inicialização da hospedagem.
+
+| Rota | Mediana de LCP em ms | Pior em ms |
+| --- | ---: | ---: |
+| / | 788 | 796 |
+| /planejar | 1.036 | 1.064 |
+| /cursos-e-vagas | 1.036 | 1.168 |
+| /estudar | 1.100 | 1.124 |
+| /formulario | 968 | 1.004 |
+
+A reversão segue o procedimento acima, usando o merge desta segunda entrega. Não há alteração no banco hospedado. Os novos campos locais são opcionais e ignorados pela versão anterior.

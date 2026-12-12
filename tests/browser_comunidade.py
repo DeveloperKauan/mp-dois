@@ -55,6 +55,8 @@ def verificar(browser, base, largura, js):
     expect(area.get_by_role("link",name="Fale com a equipe no Instagram")).to_have_attribute("href","https://www.instagram.com/meuprovao/")
     area.get_by_role("link",name="Consultar o formulário para enviar minha nota").click()
     assert urlsplit(p.url).path=="/formulario"
+    p.wait_for_load_state("load")
+    p.evaluate("document.fonts.ready")
     assert p.evaluate("document.documentElement.scrollWidth")==largura
     assert not externas and not err,(externas,err)
     p.close()

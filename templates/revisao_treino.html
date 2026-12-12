@@ -1,0 +1,61 @@
+{% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno %}
+{% block titulo %}Meu plano de revisão{% endblock %}
+{% block descricao %}Questões autorais de revisão e resolução comentada do Meu Provão.{% endblock %}
+{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
+{% block painel %}
+<main tabindex="-1" id="conteudo" class="research-main estudo mesa-estudo mp-pratica">
+    <header class="mesa-abertura">
+        <div>
+            <h1>Meu plano de revisão</h1>
+            <p>Bloco {{ bloco }} de 2 · {{ questoes | map(attribute='tema') | join(' · ') }}</p>
+        </div>
+        {{ nuno("sol" if correcao and not correcao.revisar else "atento") }}
+    </header>
+    <section class="mp-treino" id="praticar">
+        {% if correcao %}
+        <div class="mp-balanco">
+            <h2>Você acertou {{ correcao.acertos }} de {{ questoes|length }}</h2>
+            {% if correcao.revisar %}
+            <p>Confira a resolução e explique com suas palavras onde ficou a dúvida.</p>
+            <ul>{% for q in correcao.revisar %}<li>{{ q.tarefa }} <a href="{{ url_for('analises.jornada', disciplina=q.disciplina, _anchor='resultado-temas') }}">Revisar {{ estante.materias[q.disciplina] }}</a></li>{% endfor %}</ul>
+            {% else %}<p>Você resolveu o bloco inteiro. Tente explicar o caminho sem olhar a resposta.</p>{% endif %}
+            {% if bloco == 1 or correcao.revisar %}
+            {% with selecao=correcao.revisar or questoes, destino=2 if bloco == 1 else 1, acao='Avançar para o bloco 2' if bloco == 1 else 'Voltar aos fundamentos' %}
+                {% include 'treino_seguir.html' %}
+            {% endwith %}
+            {% else %}
+            <a class="botao" href="{{ url_for('analises.estudar_material', material='provas') }}">Treinar com uma prova da minha série</a>
+            {% endif %}
+        </div>
+        {% include "treino_respostas.html" %}
+        {% with selecao=questoes, destino=bloco, acao='Refazer este bloco' %}
+            {% include 'treino_seguir.html' %}
+        {% endwith %}
+        {% else %}
+        <h2>{{ 'Aplique o que aprendeu' if bloco == 1 else 'Resolva de outro jeito' }}</h2>
+        <p>Questões autorais selecionadas pelo treino. O resultado vale só para este bloco.</p>
+        {% if incompleto %}<p role="alert">Selecione uma alternativa por questão e tente de novo.</p>{% endif %}
+        <form method="post" action="{{ url_for('analises.jornada', _anchor='praticar') }}" class="mp-exercicios">
+            <input type="hidden" name="revisao" value="{{ bloco }}">
+            <input type="hidden" name="corrigir" value="1">
+            {% for q in questoes %}<input type="hidden" name="tema" value="{{ q.disciplina }}">{% endfor %}
+            {% include "treino_questoes.html" %}
+            <button>Conferir respostas</button>
+        </form>
+        {% endif %}
+        <div class="mp-guardar" hidden>
+            <button type="button">Guardar bloco neste aparelho</button>
+            <small role="status">Salva só o bloco e os temas para retomar em Estudar.</small>
+        </div>
+    </section>
+    <fieldset class="mp-check" data-roteiro="{{ roteiro }}">
+        <legend>Quando revisar</legend>
+        {% for passo in ('Hoje, resolvi o bloco e li a correção', 'No dia seguinte, expliquei cada resposta sem consultar a resolução', 'Depois de uma semana, refiz os exercícios sem ajuda') %}
+        <label><input type="checkbox" value="{{ loop.index }}">{{ passo }}</label>
+        {% endfor %}
+        <small aria-live="polite"></small>
+    </fieldset>
+    <p><a href="{{ url_for('analises.jornada', _anchor='treino') }}">Voltar ao treino rápido</a></p>
+</main>
+{% endblock %}

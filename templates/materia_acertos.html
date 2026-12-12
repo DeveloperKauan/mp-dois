@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% from "pesquisa_macros.html" import grafico, posicoes, explicar_mediana %}
 {% from "caderno_macros.html" import recorte_lapis %}
 {% block titulo %}Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?{% endblock %}
@@ -10,7 +12,7 @@
 <main tabindex="-1" id="conteudo" class="research-main">
     <article class="painel materia">
         <header class="materia-abertura folha-caderno">
-            {{ recorte_lapis() }}
+            {{ objeto("procura") }}
             <h1>Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</h1>
             {% if mediana == 30 %}
             <p class="abertura"><strong>30 acertos foi a mediana de {{ total|br }} provas.</strong>{% if visual_distribuicao.limite < 90 %} O caderno tem 90 questões, mas os dados usam {{ visual_distribuicao.limite }} itens. Não compare com a soma bruta do simulado.{% endif %}</p>

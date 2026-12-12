@@ -55,10 +55,15 @@ def configurar(app):
         post = request.method == "POST"
         dados, erros, ofertas, pagina, ultima, busca = {}, {}, [], 1, 1, ""
         estado, recibo, status, escolhido, reservas = None, None, 200, None, ()
+        if post:
+            request.max_content_length = 4096
         if post and (not origem_aceita() or (request.content_length or 0) > 4096):
             estado, status = "origem", 400
         elif not disponivel:
             estado, status = "desligado", 503 if post else 200
+        elif post and (request.files or set(request.form) - set(CAMPOS)
+                       or any(len(request.form.getlist(k)) > 1 for k in CAMPOS)):
+            estado, status = "origem", 400
         else:
             tabela = ofertas_para_relato()
             if post:

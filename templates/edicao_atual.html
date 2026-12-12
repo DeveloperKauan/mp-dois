@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% block titulo %}Provão Paulista 2026: gabarito, resultados e chamadas{% endblock %}
 {% block descricao %}Veja onde consultar o gabarito, seu boletim e as chamadas do Provão Paulista 2026 para ingresso em 2027. Datas do edital e links oficiais.{% endblock %}
 {% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='calendario.css') }}"><script defer src="{{ url_for('static', filename='calendario.js') }}"></script>{% endblock %}
@@ -14,26 +16,13 @@
                     <a class="cal-iniciar-ingresso" href="{{ url_for('analises.nota_final', _anchor='titulo-opcoes') }}">Acompanhar escolhas já feitas</a>
                 </div>
             </div>
-            <svg class="cal-colagem" aria-hidden="true" focusable="false" viewBox="0 0 200 183" width="200" height="183">
-                <defs><pattern id="cal-reticula" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.4" cy="1.4" r="0.8" fill="#23191a"/></pattern></defs>
-                <path d="M29 37 185 48l-13 116-74 3-85-8 5-48 3-15 1-28z" fill="#23191a"/>
-                <path d="m13 141 71 12 76-1 10 21-77 5-85-13z" fill="url(#cal-reticula)"/>
-                <path d="m15 22 159 12-9 112-78 11-80-13z" fill="#fffaf4" stroke="#23191a" stroke-width="3" stroke-linejoin="round"/>
-                <path d="m15 22 159 12-2 26L12 48z" fill="#ed0707" stroke="#23191a" stroke-width="3" stroke-linejoin="round"/>
-                <path d="m42 14-3 28m97-22-3 28" stroke="#23191a" stroke-width="7" stroke-linecap="round"/>
-                <path d="m82 16 44 2-2 13-43-3 1-4-1-3z" fill="#eea904" stroke="#23191a" stroke-width="1.2"/>
-                <path d="m31 74 110 8m-112 13 107 8m-109 13 106 8M58 65l-5 69m35-67-5 70m36-68-5 71" fill="none" stroke="#d5bcb6" stroke-width="2"/>
-                <path d="m90 85 28 2-3 19-27-2z" fill="#fff4f4" stroke="#a80009" stroke-width="2.5"/>
-                <path d="m96 94 5 4 10-8" fill="none" stroke="#a80009" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="m96 137 56-32 12 17-55 32-20 2z" fill="#fff" stroke="#23191a" stroke-width="3" stroke-linejoin="round"/>
-                <path d="m101 135 51-29 11 16-51 29z" fill="#ed0707"/>
-                <path d="m96 147 4 7-11 2z" fill="#23191a"/>
-            </svg>
+            {{ nuno("atento") }}
         </div>
     </header>
 
     <article class="research-main cal-corpo">
         {% include "agenda_download.html" %}
+        <p class="cal-progresso" hidden role="status"></p>
         <div class="cal-resumo">
         {% if proximo %}<p class="mp-proxima-data">{% if proximo.ancora == 'recurso-gabarito' %}{{ proximo.texto }}{% else %}Próxima etapa geral prevista · {{ proximo.data_inicial }}{% endif %}<br><a href="#{{ proximo.ancora }}">{{ proximo.titulo }} ↓</a></p>{% endif %}
         <nav class="cal-destaques" aria-label="Nesta edição">
@@ -158,6 +147,7 @@
                             {% for outro in mes.simultaneos.get(evento.ancora, {}).values() %}
                                 <p>Também neste período · <a href="#{{ outro.ancora }}">{{ outro.titulo }}</a></p>
                             {% endfor %}
+                            <label class="cal-feito" hidden><input type="checkbox" data-evento="{{ evento.ancora }}"> Já conferi<span class="mp-sr"> {{ evento.titulo }}</span></label>
                         </li>
                         {% endfor %}
                     </ol>

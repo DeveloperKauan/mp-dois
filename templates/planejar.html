@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% from "pesquisa_macros.html" import persistir %}
 {% block titulo %}Calculadora do Provão Paulista{% endblock %}
 {% block descricao %}Entenda seus acertos por etapa, escolha uma meta para a próxima prova e pratique redação. Não é uma previsão de aprovação.{% endblock %}
@@ -12,6 +14,7 @@
     {% if not escolher %}<button type="submit" form="cenario" hidden>Atualizar meu cenário</button>{% endif %}
     {% if not escolher %}{% with etapa='prova', caminho_futuro=ingresso_futuro_do_cenario(estado), caminho_manual=estado.coorte == 'manual' %}{% include 'caminho_etapas.html' %}{% endwith %}{% endif %}
     <header class="planejamento-capa">
+        {% if escolher %}{{ nuno('atento') }}{% endif %}
         <p class="plan-contexto">Calculadora{% if not escolher %} · {% if estado.coorte == "manual" %}Plano sem edição definida{% else %}{{ cenarios[estado.coorte][0] }} · ingresso {{ cenarios[estado.coorte][2] }}{% endif %}{% endif %}</p>
         <h1>O que mirar na <em>próxima prova?</em></h1>
         <p>{% if escolher %}Quando você termina o ensino médio regular? Escolha o ano e confira as etapas.{% elif estado.coorte == "manual" %}Anote apenas as etapas que quiser. Sem a edição, você pode treinar, mas não comparar provas nem calcular uma nota de ingresso.{% elif estado.coorte == "eja_2026" %}Na EJA, o planejamento começa no Seriado III. Os Seriados I e II não se aplicam.{% else %}Comece pelos acertos das etapas que já fez. Deixe em branco as que faltam.{% endif %}</p>
@@ -21,7 +24,7 @@
     <form class="mp-anos" aria-label="Conclusão do ensino médio regular" method="{{ 'post' if oferta_preferida else 'get' }}" action="{{ url_for('analises.planejar', _anchor='titulo-entradas') }}">
         {% if oferta_preferida %}{{ persistir(estado, ('coorte',)) }}<input type="hidden" name="trocar_trajetoria" value="1">{% endif %}
         {% for id, (rotulo, anos, ingresso) in cenarios.items() if id.startswith("regular_") %}
-        <button name="coorte" value="{{ id }}"><strong>{{ anos[2] }}</strong><span>Provas de {{ anos[0] }} a {{ anos[2] }}</span></button>
+        <button name="coorte" value="{{ id }}">{{ icone("arrow-up-right",20) }}<strong>{{ anos[2] }}</strong><span>Provas de {{ anos[0] }} a {{ anos[2] }}</span></button>
         {% endfor %}
     </form>
     <form class="plan-coorte" id="trajetoria" method="{{ 'post' if oferta_preferida else 'get' }}" action="{{ url_for('analises.planejar', _anchor='titulo-entradas') }}" data-planejamento data-submetido="nao" data-versao="{{ versao_dados }}">
@@ -48,6 +51,7 @@
     <div class="plan-inicio-alternativas">
         <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}" data-retomar hidden></form>
         <p class="plan-nota" data-storage-status hidden></p>
+        <p><a href="{{ url_for('analises.calculadora') }}">Pesos e requisitos de 2026</a> · <a href="{{ url_for('analises.painel') }}">Comparar acertos da minha série</a></p>
         <p>Quer só explorar os cursos? <a href="{{ url_for('analises.cursos') }}">Buscar sem informar acertos</a>.</p>
         <p>Já fez a última prova? <a href="{{ url_for('analises.nota_final') }}">Acompanhar meu boletim e minhas opções</a>.</p>
     </div>
@@ -63,6 +67,7 @@
             {% if not submetido %}
             {% for campo in ('meta_pessoal_iii','pratica_redacao') if estado.get(campo) %}<input type="hidden" name="{{ campo }}" value="{{ estado[campo] }}">{% endfor %}
             {% endif %}
+            <div class="passos-preenchidos" hidden aria-live="polite"></div>
             <div class="plan-etapas">
             {% for etapa in resultado.etapas %}
                 {% set campo = 'p' ~ loop.index %}

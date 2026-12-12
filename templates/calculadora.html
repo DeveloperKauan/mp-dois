@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% from "faixas_notas.html" import faixas_notas %}
 {% from "caderno_macros.html" import colagem_tema %}
 {% from "info_macros.html" import info %}
@@ -15,7 +17,7 @@
 </nav>
 <section class="consulta-calculo">
 {% if modo == 'oficial' %}
-<div class="calculo-entrada"><header class="calculadora-capa folha-caderno">{{ colagem_tema("conta") }}<h1>Entenda sua nota de 2026</h1></header>
+<div class="calculo-entrada"><header class="calculadora-capa folha-caderno">{{ objeto("calcular") }}<h1>Entenda sua nota de 2026</h1></header>
 <p class="abertura">Somar os acertos não dá a nota oficial. A Vunesp padroniza as pontuações e a terceira prova tem pesos diferentes conforme o curso.</p>
 <p><a class="botao" href="{{ portal }}">Acompanhar minha nota na Vunesp</a></p>
 {% set trazer_ano = request.values.get('ano') %}
@@ -75,7 +77,7 @@
 </div></section>
 <p class="fontes"><a href="{{ url_for('analises.edicao_atual') }}">Ver datas da edição 2026</a><a href="{{ url_for('sobre_page') }}#fontes">Fontes e método</a><a href="{{ edital }}#page=22">Ler a seção 13 e o Anexo V do edital</a></p>
 {% else %}
-<div class="calculo-entrada"><header class="calculadora-capa folha-caderno">{{ colagem_tema("conta") }}<h1>{{ 'Simule sua nota de 2025' if modo=='final' else 'Como pode ser a próxima prova?' }}</h1></header>
+<div class="calculo-entrada"><header class="calculadora-capa folha-caderno">{{ objeto("calcular") }}<h1>{{ 'Simule sua nota de 2025' if modo=='final' else 'Como pode ser a próxima prova?' }}</h1></header>
 {% if modo=='final' %}
 <p class="abertura">Para quem fez a prova de 2025, para ingresso em 2026. O resultado é uma estimativa do Meu Provão, não a nota oficial. Ela não vale para a prova de 2026.</p>
 <p><a href="#relatos">Quero só ver as notas que foram relatadas</a></p>

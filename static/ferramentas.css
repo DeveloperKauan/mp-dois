@@ -1,0 +1,197 @@
+/* Ferramentas do Meu Provão */
+/* Ritmo e controles. Os dados e os rótulos usam a variante normal de Inter. */
+body.research,body.sb-pagina{--linha:#e6dad3;--vermelho:#d90a0a;--vinho:#8a0b0b;--tinta:#1a1210;--papel:#fffaf4}
+#conteudo :is(h1,h2,h3,h4){text-wrap:balance}
+#conteudo h1,#conteudo h1 em,#conteudo h1 span{font-family:var(--impacto);font-weight:900;font-style:italic;letter-spacing:-.045em;line-height:1.055}
+#conteudo :is(h2,h3){letter-spacing:-.035em;line-height:1.16}
+#conteudo :is(h2,h3) em{font-family:var(--impacto);font-weight:900}
+#conteudo :is(dd,td,time,input,select){font-variant-numeric:tabular-nums}
+#conteudo :is(select,textarea,input:not([type=checkbox],[type=radio],[type=hidden])){background-color:white;border:1px solid #aa9891;border-radius:.72rem;font-family:Inter,sans-serif;font-size:1rem;min-height:46px}
+#conteudo input[type=checkbox],#conteudo input[type=radio]{accent-color:var(--mp-vermelho)}
+#conteudo :is(input,select,textarea):focus{outline:3px solid #b30a10;outline-offset:1px}
+#conteudo summary{min-height:44px;align-content:center;cursor:pointer}
+#conteudo :is(.botao,.cal-acao,.plan-acoes button,.plan-primario,.mp-treino button,.mesa-acao,.acertos-filtros button,.rel-botao,.ingresso-opcoes button.ingresso-cta){border-radius:.82rem;font-weight:730;background-color:var(--mp-vermelho);color:white;min-height:46px}
+#conteudo :is(.botao,.plan-primario,.mp-treino button,.mesa-acao,.acertos-filtros button):hover{background-color:var(--vinho)}
+#conteudo .caminho-etapas{margin-inline:auto;width:min(100%,46rem)}
+#conteudo .caminho-etapas ol{gap:0;background:white;border:1px solid var(--linha-mp);border-radius:1rem;padding:4px}
+#conteudo .caminho-etapas li>:is(span,a),#conteudo .caminho-etapas button.caminho-passo{font-size:.85rem;line-height:1.18;min-height:44px;border:0;border-radius:.8rem;background:transparent}
+#conteudo .caminho-etapas li>[aria-current]{background:#1a1210;color:white}
+#conteudo .caminho-etapas li>[aria-current] b{background:var(--mp-dourado);color:#1a1210}
+#conteudo .caminho-etapas :is(a,button):hover{color:var(--vinho);background:#fff0ea}
+/* Calculadora */
+#conteudo .planejamento-capa{position:relative;padding-block:1rem}
+#conteudo.plan-inicio .planejamento-capa{padding:clamp(1.25rem,3vw,2.4rem);background:#fff;border:1px solid var(--linha-mp);border-radius:1.4rem;overflow:hidden;margin-bottom:1.3rem}
+#conteudo.plan-inicio .planejamento-capa:before{content:"";position:absolute;inset:0;background:#f7b500;clip-path:polygon(68% 100%,79% 62%,88% 62%,100% 17%,100% 100%)}
+#conteudo.plan-inicio .planejamento-capa:after{content:"";position:absolute;inset:0;background:#d90a0a;clip-path:polygon(76% 100%,100% 67%,100% 100%)}
+#conteudo .planejamento-capa h1{font-size:clamp(1.9rem,4vw,3.2rem)}
+#conteudo .planejamento-capa .nuno{position:absolute;z-index:1;right:1%;bottom:7%;width:29%}
+#conteudo.plan-inicio .planejamento-capa :is(h1,p){max-width:68%;position:relative}
+#conteudo .plan-contexto,.marca-oferta,.etiqueta-mp{font:800 .74rem/1.4 Inter;letter-spacing:.085em;text-transform:uppercase}
+#conteudo .plan-contexto:before,.marca-oferta:before,.etiqueta-mp:before{content:"";display:inline-block;width:.65em;height:.96em;background:#d90a0a;transform:skew(-33deg);margin-right:.65em}
+#conteudo .mp-anos button{border:1px solid var(--linha-mp);border-bottom:4px solid #d90a0a;position:relative;background:white}
+#conteudo .mp-anos strong{font-family:var(--impacto);font-weight:900;font-style:italic;color:var(--mp-preto)}
+#conteudo .mp-anos strong:after{display:none}
+#conteudo .mp-anos svg{float:right;width:1.9rem;height:1.9rem;padding:.25rem;border-radius:50%;color:var(--mp-vermelho);background:#ffebe4}
+#conteudo .mp-anos button:is(:hover,:focus-visible){background:var(--mp-vermelho);color:white}
+#conteudo .mp-anos button:is(:hover,:focus-visible) strong{color:white}
+#conteudo .plan-coorte{background:#f6ece3;border:none}
+#conteudo .plan-coorte p,#conteudo .plan-nota{line-height:1.5;font-size:.86rem}
+#conteudo .plan-painel{border-radius:var(--raio);box-shadow:none}
+#conteudo .plan-etapas fieldset{border-radius:12px;border-color:var(--linha-mp);background:var(--mp-papel)}
+#conteudo .plan-etapas legend{color:#8a0b0b}
+#conteudo .passos-preenchidos{font-size:.87rem;color:#5c504a;margin-bottom:1rem}
+.passos-preenchidos:after{content:"";display:block;border-radius:6px;margin-top:.55rem;height:6px;background:linear-gradient(to right,#d90a0a var(--preenchido),#eee6df var(--preenchido))}
+#conteudo .plan-marcador strong{font:italic 900 1.8rem/1 var(--impacto)}
+#conteudo .plan-inicio-alternativas p{line-height:1.4}
+/* Consultas */
+#conteudo :is(.painel-capa,.calculadora-capa,.materia-abertura){background:transparent;padding:1rem .2rem .85rem;border:0;border-radius:0;position:relative}
+#conteudo :is(.painel-capa,.calculadora-capa,.materia-abertura) h1{color:var(--mp-preto);font-size:clamp(2rem,3.2vw,2.9rem);margin:.6rem 0;text-wrap:pretty}
+#conteudo :is(.painel-capa,.calculadora-capa,.materia-abertura) .objeto{width:2.75rem;float:right;margin:0 0 .4rem .7rem}
+#conteudo .painel-capa .abertura{font-size:.96rem;line-height:1.48;color:var(--muted)}
+#conteudo .catalogo-edicao{color:var(--vinho);font-size:.79rem}
+#conteudo .catalogo-consulta .catalogo-busca,#conteudo .acertos-filtros,#conteudo #chamadas .pergunta form:not(.passagem){padding:1.1rem;border:1px solid var(--linha-mp);border-radius:1rem;background:white}
+#conteudo #ofertas .catalogo-aplicar{min-height:46px;width:100%;justify-content:center}
+#conteudo #resultado-ofertas{background:none;border:0;box-shadow:none;padding:.75rem 0}
+#conteudo #titulo-ofertas{font-size:clamp(1.24rem,2.2vw,1.85rem)}
+#conteudo .ajustar-busca{display:none}
+#conteudo #consulta-cursos{gap:.75rem}
+#conteudo #consulta-cursos>li{position:relative;padding:1.15rem 3.85rem 1.15rem 1.35rem;border:1px solid var(--linha-mp);border-radius:1rem}
+#conteudo #consulta-cursos>li:before{content:"";position:absolute;left:0;top:1.3rem;height:1.2rem;width:5px;background:#d90a0a;border-radius:0 3px 3px 0}
+#conteudo #consulta-cursos .catalogo-local{color:var(--vinho);font-size:.78rem;letter-spacing:.015em}
+#conteudo #consulta-cursos h3{margin:.32rem 0}
+#conteudo #consulta-cursos .nome-oferta{font-size:clamp(1.08rem,1.7vw,1.34rem);letter-spacing:-.03em}
+#conteudo #consulta-cursos .catalogo-campus{font-size:.9rem}
+#conteudo #consulta-cursos li:is(:hover,:focus-within,:target){border-color:#d07a71;box-shadow:0 3px 0 #f2d6d6}
+#conteudo .mp-favorito[aria-pressed=true]{background:#ffebaa;color:#321605;border-color:#edb945}
+#conteudo .ficha-cartao .ficha-capa{padding:clamp(1.15rem,3.4vw,2.45rem);background:linear-gradient(138deg,#c80810 0 66%,#b4060d 66% 83%,#920914 83%);justify-content:flex-start;gap:.45rem}
+#conteudo .ficha-cartao .ficha-capa h1{font-size:clamp(1.9rem,4vw,3.2rem);text-wrap:pretty;overflow-wrap:anywhere;margin:.35rem 0}
+#conteudo .ficha-capa p{margin:.1rem 0}
+.marca-oferta{margin-bottom:1rem;display:flex;gap:.6rem;align-items:center}
+.marca-oferta:before{background:#f7b500;margin:0}
+.ficha-resumo{display:grid;grid-template-columns:1fr 1.3fr;gap:.75rem;border-top:1px solid #ffffff66;padding-top:.8rem;margin-top:.55rem;font-size:.87rem;line-height:1.35}
+.ficha-resumo strong{display:block;font:italic 900 1.9rem/1.2 var(--impacto);letter-spacing:-.04em}
+#conteudo .ficha-capa .resumo-fonte{display:flex;align-items:center;min-height:44px;color:white;font-size:.82rem}
+#conteudo .mp-indice{gap:.4rem;border:0}
+#conteudo .mp-indice a{padding:.6rem .8rem;background:white;border:1px solid var(--linha-mp);border-radius:.75rem;font-size:.88rem}
+#conteudo .mp-indice a:hover{background:#ffe9e1}
+#conteudo .b10-espelho{border-radius:1rem}
+#conteudo :is(.ficha-historico,.b10-procura,.b10-comparar,.ficha-notas,.ingresso-opcoes,.ingresso-periodo,.ingresso-boletim){background:white;box-shadow:none;border:1px solid var(--linha-mp);border-radius:1rem}
+#conteudo .ficha-notas{padding:1.1rem}
+#conteudo .ingresso-abertura{background:none;border:none;padding:.65rem 0 1rem;display:flex;gap:1rem;justify-content:space-between;align-items:center}
+#conteudo .ingresso-abertura h1{font-size:clamp(1.75rem,4vw,3.5rem)}
+.ingresso-abertura .objeto{width:clamp(3.2rem,8vw,5.4rem);flex:none;rotate:7deg}
+#conteudo .plan-agora{background:#ae080e;box-shadow:none;border-radius:1.25rem}
+#conteudo .plan-agora:after{background:#8a0b0b;clip-path:polygon(45% 100%,70% 50%,83% 50%,100% 0,100% 100%);mask-image:none;opacity:.6}
+#conteudo .plan-agora .ingresso-data time{color:#ffde74;font-size:1.45rem}
+/* Datas e estudos */
+#conteudo .cal-capa{background:var(--mp-papel);color:var(--mp-preto);border-radius:0}
+#conteudo .cal-abertura{grid-template-columns:minmax(0,1fr) 25%;padding-block:clamp(1.4rem,3vw,2.5rem);border-bottom:1px solid var(--linha-mp);position:relative}
+#conteudo .cal-capa h1{font-size:clamp(2rem,4.5vw,3.75rem);max-width:22ch}
+#conteudo .cal-capa h1 span{color:#d90a0a;text-decoration:none}
+#conteudo .cal-abertura p{max-width:57ch}
+#conteudo .cal-oficial{background:#d90a0a;color:white}
+#conteudo .cal-iniciar-ingresso{color:var(--vinho)}
+#conteudo .cal-capa a:focus-visible{outline-color:var(--vinho)}
+#conteudo .cal-corpo{width:min(100% - 2rem,73rem);margin-top:1rem}
+#conteudo .mp-agenda{padding:.1rem 1rem}
+#conteudo .cal-destaques a{background:white;border:1px solid var(--linha-mp);border-radius:.9rem;color:var(--mp-preto)}
+#conteudo .cal-destaques time{font-size:clamp(1rem,2vw,1.5rem);color:var(--vinho);font-weight:800}
+#conteudo .cal-mes{background:white;border-radius:1rem;border:1px solid var(--linha-mp);padding:clamp(.55rem,2vw,1.5rem)}
+#conteudo .cal-progresso{color:var(--muted);font-size:.88rem}
+#conteudo .cal-feito{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.84rem;cursor:pointer;font-weight:650}
+.cal-feito input{width:20px;height:20px}
+.cal-eventos li:has(.cal-feito input:checked){border-color:#24714e;background:#f1fff6}
+#conteudo .mesa-abertura{background:#b6080e;position:relative;isolation:isolate;overflow:hidden;padding:clamp(1rem,3vw,2.4rem);grid-template-columns:minmax(0,1fr) min(24%,15rem);gap:1rem}
+#conteudo .mesa-abertura:before{content:"";position:absolute;inset:0;background:#90040b;clip-path:polygon(37% 100%,64% 23%,75% 23%,83% 0,100% 0,100% 100%);z-index:-1}
+#conteudo .mesa-abertura h1{font-size:clamp(1.85rem,4.8vw,4.2rem);max-width:16ch}
+#conteudo .mesa-atalhos{border:0;display:flex;flex-wrap:wrap;grid-column:1/-1;gap:.55rem;padding:0}
+#conteudo .mesa-atalhos a{color:#261516;display:flex;justify-content:center;gap:.5rem;align-items:center;border-radius:.7rem;background:white;min-height:44px;padding:.6rem .85rem;text-decoration:none;font-size:.89rem;font-weight:720}
+#conteudo .mesa-atalhos a:hover{background:#ffdb76}
+#conteudo .mesa-atalhos a:focus-visible{outline-color:#ffdb76}
+.mesa-atalhos svg{color:#d90a0a}
+#conteudo :is(.mesa-prova,.mesa-redacao,.mp-treino,.estante,.mesa-proximo,.rel-folha,.or-cartao,.provas-par,.oficina-plano){box-shadow:none;border:1px solid var(--linha-mp);border-radius:1.1rem;background:#fff}
+#conteudo .mesa-trabalho{margin:1.1rem 0}
+#conteudo :is(.mesa-prova,.mesa-redacao) .objeto{float:right;width:2.85rem;margin:0 0 .6rem .7rem}
+#conteudo :is(.mesa-prova,.mesa-redacao) h2{font-size:clamp(1.4rem,2.45vw,2rem);text-wrap:pretty}
+#conteudo .mesa-fita{background:#ffebae;color:#21130e;transform:none;border-radius:.35rem}
+#conteudo .mesa-prova .mesa-series label,#conteudo .provas-mesa>label{border-radius:.72rem;min-height:44px}
+#conteudo .mesa-material-cabeca{padding-bottom:1.25rem;border-bottom:1px solid var(--linha-mp);position:relative}
+#conteudo .mesa-material-cabeca .objeto{position:absolute;right:1%;top:.75rem;width:clamp(3rem,8vw,5rem);rotate:6deg}
+#conteudo .mesa-material-cabeca h1{padding-right:clamp(3.2rem,10vw,6rem);font-size:clamp(1.9rem,4vw,3.3rem)}
+#conteudo .mesa-proximo{border-top:5px solid #d90a0a;padding:1rem}
+#conteudo .mp-treino{padding:1rem clamp(.95rem,2vw,1.5rem)}
+#conteudo .mp-treino summary{font-size:1.12rem}
+#conteudo .mp-treino label:has(:checked){border-color:#b3080d;background:#fff0e9}
+#conteudo .mp-treino input{flex-shrink:0}
+#conteudo .sb-capa{background:#b5070d;border-radius:1.2rem}
+#conteudo .sb-capa h1 em{color:#ffda66}
+#conteudo .sb-bilhete{background:white;transform:none;box-shadow:none;border-radius:1.1rem}
+#conteudo .sb-bilhete .nuno{float:right;width:28%;margin:-.6rem -.6rem .6rem .75rem}
+#conteudo .sb-bilhete:before{display:none}
+#conteudo .mp-cartaz{background:linear-gradient(135deg,#ba050b 0 70%,#92080b 70%);border-radius:1.2rem}
+#conteudo .mp-cartaz .nuno{width:100%;max-width:15rem;align-self:center}
+#conteudo .mp-cartaz h1{font-size:clamp(1.8rem,4vw,3.55rem)}
+#conteudo .rel-folha{padding:clamp(1rem,3vw,1.65rem)}
+@media(max-width:63.99rem){
+ #conteudo .ajustar-busca{display:inline-flex;min-height:44px;align-items:center;gap:.5rem;font-size:.9rem;font-weight:700}
+ #conteudo .consulta-calculo .calculadora-capa h1,#conteudo .painel-capa h1{font-size:clamp(1.75rem,6vw,2.5rem)}
+ #conteudo #resultado-ofertas{padding-top:0}
+ #conteudo .ficha-cartao .ficha-capa{padding:1.2rem}
+}
+@media(max-width:40rem){
+ #conteudo .caminho-etapas li>:is(span,a),#conteudo .caminho-etapas button.caminho-passo{font-size:.73rem;padding:.38rem .15rem;min-height:56px}
+ #conteudo .caminho-etapas {margin-bottom:.55rem}
+ #conteudo.plan-inicio .planejamento-capa{padding:1.1rem 1rem 2.5rem}
+ #conteudo.plan-inicio .planejamento-capa h1{font-size:clamp(1.6rem,6.9vw,2.25rem);max-width:73%;text-wrap:pretty}
+ #conteudo.plan-inicio .planejamento-capa p{max-width:100%;font-size:.91rem}
+ #conteudo.plan-inicio .planejamento-capa .plan-contexto{font-size:.72rem}
+ #conteudo .planejamento-capa .nuno{top:7%;bottom:auto;width:27%}
+ #conteudo.plan-inicio .planejamento-capa:before{clip-path:polygon(62% 100%,69% 91%,85% 91%,100% 81%,100% 100%)}
+ #conteudo.plan-inicio .planejamento-capa:after{clip-path:polygon(74% 100%,100% 92%,100% 100%)}
+ #conteudo .mp-anos svg{display:none}
+ #conteudo .mp-anos strong{font-size:1.4rem}
+ #conteudo :is(.painel-capa,.calculadora-capa) .objeto{width:2.25rem}
+ #conteudo .cal-abertura{display:block}
+ #conteudo .cal-abertura .nuno{width:24%;position:absolute;right:0;top:1.3rem}
+ #conteudo .cal-capa h1{padding-right:25%;font-size:clamp(1.85rem,7.5vw,2.25rem)}
+ #conteudo .cal-mes{margin-inline:-.3rem}
+ #conteudo .cal-capa-acoes{gap:.25rem .8rem}
+ #conteudo .cal-iniciar-ingresso{font-size:.85rem}
+ #conteudo .mesa-abertura{display:block}
+ #conteudo .mesa-abertura .nuno{position:absolute;top:1rem;right:1rem;width:25%}
+ #conteudo .mesa-abertura h1{max-width:70%}
+ #conteudo .mesa-abertura p{font-size:.91rem}
+ #conteudo .mesa-atalhos{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:1rem}
+ #conteudo .mesa-atalhos a{font-size:.78rem;padding:.5rem;gap:.35rem;line-height:1.2;text-align:left;justify-content:flex-start}
+ #conteudo .mesa-atalhos svg{width:17px}
+ #conteudo .mp-cartaz{display:flex;align-items:center;gap:.5rem;padding:1.15rem}
+ #conteudo .mp-cartaz .nuno{width:26%;flex:none}
+ #conteudo .mp-cartaz h1{font-size:clamp(1.42rem,6vw,2rem);overflow-wrap:anywhere}
+ #conteudo .mp-cartaz p{font-size:.9rem}
+ #conteudo .mp-indice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #conteudo .mp-indice a{font-size:.81rem;padding:.45rem .55rem}
+}
+
+#conteudo .ingresso-abertura>div{min-width:0}
+@container (width < 19rem){
+ #conteudo .ingresso-abertura{display:block}
+ #conteudo .ingresso-abertura .objeto{display:none}
+}
+
+#conteudo .mp-treino form.mp-seguir,#conteudo .mp-pratica form.mp-seguir{display:block;margin:.85rem 0}
+#conteudo .mp-treino button{padding:.75rem 1rem;cursor:pointer;font-size:1rem;font-family:inherit;line-height:1.35;border:0}
+#conteudo .mp-treino button:focus-visible{outline:3px solid #1a1210;outline-offset:3px}
+#conteudo .mp-guardar,#conteudo form.mp-retomar-treino{display:flex;flex-wrap:wrap;gap:.85rem;align-items:center;margin-top:1.4rem}
+#conteudo .mp-guardar button{color:#8a0b0b;border:1px solid currentColor;background:white}
+#conteudo .mp-guardar small{flex:1 1 14rem;font-size:.9rem;color:var(--muted)}
+#conteudo.mp-pratica{max-width:62rem;overflow-wrap:anywhere}
+#conteudo .mp-exercicios fieldset:only-of-type{grid-column:1/-1}
+#conteudo .mp-exercicios button{grid-column:1/-1}
+
+/* A grade passa a considerar também o tamanho de texto escolhido no navegador. */
+#conteudo.ficha-decisao{container-type:inline-size}
+#conteudo.ficha-decisao :is(.mp-indice a,.b10-celulas,.b10-demanda,.ficha-resumo){overflow-wrap:anywhere;min-width:0}
+@container (max-width:18.4rem){
+ #conteudo.ficha-decisao :is(.mp-indice,.b10-demanda,.b10-celulas,.ficha-resumo,.ficha-numeros){display:grid;grid-template-columns:minmax(0,1fr)}
+ #conteudo.ficha-decisao .ficha-cartao .ficha-capa{padding:.85rem}
+}

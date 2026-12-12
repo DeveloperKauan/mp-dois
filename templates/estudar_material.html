@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% block titulo %}{{ titulo_estudo }}{% endblock %}
 {% block descricao %}{{ item[2] }}{% endblock %}
 {% block canonica %}{{ url_publica('analises.estudar_material', material=material) }}{% endblock %}
@@ -10,7 +12,7 @@
 <main tabindex="-1" id="conteudo" class="research-main estudo guia mesa-material mesa-material--{{ material }}">
     <header class="mesa-material-cabeca">
         <a class="mesa-link" href="{{ voltar_revisao or url_for('analises.jornada') }}"><span aria-hidden="true">←</span> {{ 'Voltar à minha revisão' if voltar_revisao else 'Estudar' }}</a>
-        <h1>{{ item[1] }}</h1>
+        {{ objeto({'provas':'provas','redacao':'folha','apoio':'grupo','vestibulares':'nota','edital':'agenda'}.get(material,'provas')) }}<h1>{{ item[1] }}</h1>
         {% if cenario_oficina %}
         {% from "pesquisa_macros.html" import persistir %}
         <section class="oficina-plano" id="pratica-do-plano" tabindex="-1" aria-labelledby="foco-da-oficina">

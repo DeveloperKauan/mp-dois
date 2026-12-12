@@ -56,6 +56,8 @@ def testar(browser, url, largura):
     p = browser.new_page(viewport={"width": largura, "height": 840}, is_mobile=largura < 768,
                          has_touch=largura < 768, java_script_enabled=False)
     def tela():
+        p.wait_for_load_state("load")
+        p.evaluate("document.fonts.ready")
         largura_atual = p.evaluate("document.documentElement.scrollWidth")
         assert largura_atual <= largura, (p.url, largura_atual, largura)
 
