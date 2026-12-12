@@ -116,6 +116,8 @@ def faixas_inicio():
 
 import guia
 guia.configurar(app, faixas_inicio)
+import simulacao
+simulacao.configurar(app)
 
 
 @app.route('/')

@@ -1,8 +1,8 @@
 {% from 'ui.html' import marca, icone %}
 {% from 'pesquisa_macros.html' import persistir %}
 {% set estado_topo = cenario_oficina or cenario or (dict(privado, q=busca|default(''), ordem=ordem|default('')) if privado and privado.get('coorte') else none) %}
-{% set ferramenta = 'Estudos' if request.path.startswith('/estudar') or request.path=='/biblioteca' else 'Simulador' if request.path in ('/planejar','/calculadora','/desempenho','/analises') else 'Cursos' if request.path.startswith(('/ofertas/','/cursos-e-vagas')) or request.path=='/' and (request.args.get('explorar') or request.args.get('q') or request.args.get('curso') or request.args.get('uni')) else 'Agenda' if request.path in ('/agenda','/provao-2026') else 'Notas' if request.path in ('/nota-final','/dados') else 'Guias' if request.path=='/guias' else 'Início' if request.path=='/' else '' %}
-{% set links = [('Simulador','/desempenho','calculator'),('Cursos','/?explorar=1#cursos','school'),('Notas','/dados','trophy'),('Estudos','/estudar','book-open'),('Agenda','/agenda','calendar-days'),('Comunidade','/#monitoria','users-round')] %}
+{% set ferramenta = 'Estudos' if request.path.startswith('/estudar') or request.path=='/biblioteca' else 'Simulador' if request.path in ('/simular','/planejar','/calculadora','/desempenho','/analises') else 'Cursos' if request.path.startswith(('/ofertas/','/cursos-e-vagas')) or request.path=='/' and (request.args.get('explorar') or request.args.get('q') or request.args.get('curso') or request.args.get('uni')) else 'Agenda' if request.path in ('/agenda','/provao-2026') else 'Notas' if request.path in ('/nota-final','/dados') else 'Guias' if request.path=='/guias' else 'Início' if request.path=='/' else '' %}
+{% set links = [('Simulador','/simular','calculator'),('Cursos','/?explorar=1#cursos','school'),('Notas','/dados','trophy'),('Estudos','/estudar','book-open'),('Agenda','/agenda','calendar-days'),('Comunidade','/#monitoria','users-round')] %}
 <a class="atalho-mp" href="#conteudo">Pular para o conteúdo</a>
 <header class="cabeca">
  <div class="cabeca-miolo">

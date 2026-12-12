@@ -44,6 +44,7 @@
   }
   atualizar();
   window.addEventListener('pageshow',atualizar);
+  window.addEventListener('mp-simulacao',atualizar);
   window.addEventListener('storage',e=>{
     if(location.pathname==='/salvos' && (!e.key || e.key===chave)) location.replace('/salvos');
     else atualizar();
