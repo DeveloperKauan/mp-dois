@@ -101,7 +101,7 @@ def consulta_rapida():
         return jsonify(itens=[cartao_publico(o) for o in itens])
     termo = request.form.get("q", "").strip()[:120]
     itens = buscar_ofertas(termo, "curso") if len(termo) >= 2 else []
-    return jsonify(total=len(itens), itens=[cartao_publico(o) for o in itens[:5]])
+    return jsonify(total=len(itens), itens=[dict(cartao_publico(o), vagas=o["vagas"], primeira=o["opcoes"][0]) if request.form.get("detalhes")=="vagas" else cartao_publico(o) for o in itens[:5]])
 
 
 @analises.app_template_global()

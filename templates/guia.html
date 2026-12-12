@@ -20,7 +20,7 @@
 <link rel="preload" as="font" href="/static/fontes/montserrat-900i.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/topo.css"><link rel="stylesheet" href="/static/guia.css"><script defer src="/static/topo.js"></script><script src="/static/guia.js" defer></script>
 {% if config.PROVAO_CONTAGENS_ATIVAS %}<script src="/static/monitoria.js" defer></script>{% endif %}
-</head><body>
+<link rel="stylesheet" href="/static/nota.css"><script defer src="/static/nota.js"></script></head><body>
 {% from 'ui.html' import marca as logotipo %}
 {% macro marca() %}<a href="/" class="assinatura" aria-label="Meu Provão">{{ logotipo() }}</a>{% endmacro %}
 {% macro salvar(o) %}<button type="button" hidden data-save="{{ o.id }}" aria-label="Salvar {{ o.curso }} em {{ o.local }}" aria-pressed="false">{{ i('bookmark',20) }}</button>{% endmacro %}

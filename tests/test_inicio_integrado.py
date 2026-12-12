@@ -22,7 +22,7 @@ class InicioIntegrado(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 destino = self.client.get(caminho)
                 self.assertEqual(destino.status_code, 200)
-                self.assertIn('src="/static/mp.svg"', destino.text)
+                self.assertIn('src="/static/logo-nuno.svg"', destino.text)
                 self.assertIn('href="/prepara"', destino.text)
 
     def test_entrada_por_serie(self):
