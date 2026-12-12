@@ -43,7 +43,7 @@ def rotas(chromium, url):
         is_mobile=True, has_touch=True, java_script_enabled=False
     )
     pagina.goto(url, wait_until="domcontentloaded")
-    assert pagina.get_by_role("heading", name="Planeje sua próxima prova.").is_visible()
+    assert pagina.get_by_role("heading", name="Encontre seu futuro.").is_visible()
     assert pagina.locator("#monitoria .lp-monitoria-impacto").is_visible()
     pagina.get_by_label("Seriado I · 2025").fill("52")
     pagina.get_by_label("Seriado II · 2026").fill("55")

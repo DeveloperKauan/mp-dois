@@ -1,5 +1,7 @@
 <link rel="icon" href="{{ url_for('static', filename='icone-mp.svg') }}" type="image/svg+xml">
 <meta name="theme-color" content="#fffaf4">
-<link rel="preload" href="{{ url_for('static', filename='fontes/plus-jakarta-sans.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ url_for('static', filename='fontes/montserrat-900i.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='produto.css') }}">
 <script defer src="{{ url_for('static', filename='produto.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='identidade.css') }}">
+{% if request.endpoint != 'index_page' %}<link rel="stylesheet" href="{{ url_for('static', filename='ferramentas.css') }}">{% endif %}

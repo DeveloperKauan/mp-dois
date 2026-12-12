@@ -1,3 +1,4 @@
+{% from "arte.html" import nuno, objeto %}
 {% from "ui.html" import icone %}
 {% from "seo_macros.html" import metadados %}
 <!doctype html>
@@ -21,8 +22,8 @@
             <div class="lp-largura lp-hero-miolo">
                 <div class="lp-texto">
                     <p class="lp-chamada">Provão Paulista Seriado</p>
-                    <h1 id="titulo">Planeje sua <br>próxima <em>prova.</em></h1>
-                    <p class="lp-intro">Simule sua nota, compare cursos e descubra quantos acertos buscar na próxima etapa.</p>
+                    <h1 id="titulo">Encontre <br>seu <em>futuro.</em></h1>
+                    <p class="lp-intro">Simule sua nota, compare cursos e planeje seu ingresso na universidade pública.</p>
                     <div class="lp-acoes">
                         <a class="lp-botao lp-primario" href="{{ url_for('analises.planejar') }}">{{ icone('calculator',21) }} Abrir calculadora {{ icone('arrow-right',20) }}</a>
                         <a class="lp-claro" href="{{ url_for('analises.nota_final') }}">Já tenho minha nota final {{ icone('arrow-up-right',17) }}</a>
@@ -31,7 +32,7 @@
                         <label id="titulo-busca" for="curso-vagas" class="mp-sr">Curso, cidade ou faculdade</label>
                         <div class="busca-campo">
                             {{ icone('search') }}
-                            <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Curso ou cidade" enterkeyhint="search" autocomplete="off">
+                            <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Qual curso ou cidade?" enterkeyhint="search" autocomplete="off">
                             <button aria-label="Buscar vagas">Buscar {{ icone('arrow-right',18) }}</button>
                         </div>
                         <div id="sugestoes" role="listbox" aria-label="Ofertas encontradas" hidden></div>
@@ -39,23 +40,45 @@
                 </div>
                 <div class="lp-colagem" aria-hidden="true">
                     <div class="lp-pista"></div>
-                    <img src="{{ url_for('static', filename='nuno.svg') }}" width="540" height="444" alt="" fetchpriority="high">
+                    {{ nuno() }}
                 </div>
             </div>
         </section>
 
         <nav class="lp-largura lp-rapido" aria-label="Acesso rápido">
-            {% for icon,titulo,sub,url in [
-            ('chart-no-axes-column','Concorrência','Vagas por curso',url_for('analises.cursos',ordem='primeira',_anchor='resultado-ofertas')),
-            ('trophy','Chamadas','Listas anteriores',url_for('analises.cursos',aba='chamadas')),
-            ('calendar-days','Calendário','Datas e prazos',url_for('analises.edicao_atual')),
-            ('book-open','Materiais','Provas e redação',url_for('analises.jornada')),
-            ('users-round','Monitorias','Tire dúvidas grátis','#monitoria')] %}
-            <a href="{{ url }}"><span>{{ icone(icon,27) }}</span><b>{{ titulo }}</b><small>{{ sub }}</small></a>
+            {% for tipo,titulo,url in [
+            ('calcular','Calculadora',url_for('analises.planejar')),
+            ('procura','Concorrência',url_for('analises.cursos',ordem='primeira',_anchor='resultado-ofertas')),
+            ('nota','Chamadas',url_for('analises.cursos',aba='chamadas')),
+            ('agenda','Calendário',url_for('analises.edicao_atual')),
+            ('provas','Materiais',url_for('analises.jornada')),
+            ('grupo','Monitorias','#monitoria')] %}
+            <a href="{{ url }}">{{ objeto(tipo) }}<b>{{ titulo }}</b></a>
             {% endfor %}
         </nav>
 
         <div class="lp-largura">
+            <section class="lp-etapa" aria-labelledby="minha-etapa">
+                <div>
+                    <h2 id="minha-etapa">Em que etapa você está?</h2>
+                    <p>Escolha a série que você fez em 2026.</p>
+                </div>
+                <div class="lp-rotas">
+                    {% for serie,coorte in [(1, 'regular_2028'), (2, 'regular_2027'), (3,'regular_2026')] %}
+                    <input class="mp-sr" type="radio" name="minha-serie" id="etapa-{{ serie }}" value="{{ serie }}"{% if serie==3 %} checked{% endif %}>
+                    <label for="etapa-{{ serie }}">{{ serie }}ª série</label>
+                    {% endfor %}
+                    {% for serie,coorte in [(1,'regular_2028'),(2,'regular_2027'),(3,'regular_2026')] %}
+                    <div class="lp-rota rota-{{ serie }}">
+                        {% if serie==3 %}
+                        <a href="{{ url_for('analises.nota_final') }}">Acompanhar meu ingresso {{ icone('arrow-right',18) }}</a>
+                        {% endif %}
+                        <a href="{{ url_for('analises.planejar',coorte=coorte,_anchor='titulo-entradas') }}">{{ 'Conferir minhas três provas' if serie==3 else 'Planejar a ' ~ (serie+1) ~ 'ª série' }} {{ icone('arrow-right',18) }}</a>
+                        {% if serie!=3 %}<a href="{{ url_for('analises.estudar_material',material='provas',serie=serie+1) }}">Treinar com uma prova da {{ serie+1 }}ª série {{ icone('arrow-right',18) }}</a>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
             {% if avisos %}
             <section class="lp-avisos" id="avisos" aria-labelledby="titulo-avisos">
                 <h2 id="titulo-avisos">Fique de olho</h2>
@@ -91,7 +114,7 @@
             </section>
             <section id="minha-prova" class="lp-intencoes" aria-label="Escolha seu próximo passo">
                 <article>
-                    <h2>Quero estudar</h2>
+                    {{ objeto("provas") }}<h2>Quero estudar</h2>
                     <p>Comece pela sua série. Abra provas, gabaritos e materiais de redação.</p>
                     <nav class="lp-series" aria-label="Provas e gabaritos de 2025 por série">
                         {% for serie in (1,2,3) %}
@@ -102,7 +125,7 @@
                     <br><a href="{{ url_for('analises.jornada', treino=1, _anchor='treino') }}">Treinar com 4 questões e correção <span aria-hidden="true">→</span></a>
                 </article>
                 <article>
-                    <h2>Já fui aprovado</h2>
+                    {{ objeto("nota") }}<h2>Já fui aprovado</h2>
                     <p>A coleta de notas está pausada. Veja como contribuir com o projeto ou consultar os cursos.</p>
                     <a href="{{ url_for('formulario_page') }}">Consultar envio de nota <span aria-hidden="true">→</span></a>
                 </article>

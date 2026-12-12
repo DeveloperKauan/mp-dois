@@ -1,9 +1,9 @@
-@font-face{font-family:Jakarta;src:url(fontes/plus-jakarta-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:MontserratMP;src:url(fontes/montserrat-900i.woff2) format("woff2");font-weight:900;font-style:italic;font-display:swap}
 @font-face{font-family:Inter;src:url(fontes/inter.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{
  --mp-vermelho:#d90a0a;--mp-preto:#1a1210;--mp-dourado:#f7b500;--mp-acao:#d90a0a;--mp-link:#a40909;
  --mp-acao-hover:#8a0b0b;--mp-borda:#eaded7;--mp-papel:#fffaf4;--mp-rubor:#fff0ed;--mp-cinza:#605451;
- --mp-fonte:Inter,system-ui,sans-serif;--mp-display:Jakarta,Inter,sans-serif;--mp-largura:73rem;
+ --mp-fonte:Inter,system-ui,sans-serif;--mp-display:Inter,system-ui,sans-serif;--impacto:MontserratMP,Inter,sans-serif;--mp-largura:73rem;
  --mp-raio:.8rem;--mp-vermelho-fundo:#d90a0a;
 }
 body.research,body.sb-pagina{font-family:var(--mp-fonte);background:var(--mp-papel);color:var(--mp-preto)}

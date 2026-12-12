@@ -1,3 +1,4 @@
+{% from "arte.html" import nuno %}
 {% set canal = canais_projeto.estudo %}
 <section class="lp-monitoria" id="monitoria" tabindex="-1" aria-labelledby="titulo-monitoria">
     <div class="lp-largura lp-monitoria-miolo">
@@ -12,7 +13,7 @@
             {% endif %}
         </div>
         <aside class="lp-monitoria-passos" aria-labelledby="titulo-pergunta">
-            <h3 id="titulo-pergunta">Como perguntar no grupo</h3>
+            {{ nuno("duvida") }}<h3 id="titulo-pergunta">Como perguntar no grupo</h3>
             <blockquote>“Oi! Na questão 12 da 2ª série de 2025, fiquei entre B e D. Como vocês descartaram a B?”</blockquote><p>Inclua o dia e a versão do caderno. Guarde seu boletim com você.</p>
             {% if not canal or canal.id != 'duvida' %}<p class="lp-fonte">O formulário de dúvidas não está disponível sem login.
             {% if canais_projeto.discord and (not canal or canal.id != 'discord') %}Se o convite do WhatsApp não abrir, <a href="{{ canais_projeto.discord.url }}" rel="noreferrer">tente o Discord</a>.
