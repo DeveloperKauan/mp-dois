@@ -14,13 +14,20 @@
     <header class="planejamento-capa">
         <p class="plan-contexto">Calculadora{% if not escolher %} · {% if estado.coorte == "manual" %}Plano sem edição definida{% else %}{{ cenarios[estado.coorte][0] }} · ingresso {{ cenarios[estado.coorte][2] }}{% endif %}{% endif %}</p>
         <h1>O que mirar na <em>próxima prova?</em></h1>
-        <p>{% if escolher %}Escolha pelo ano em que você termina e pelos anos das suas provas.{% elif estado.coorte == "manual" %}Anote apenas as etapas que quiser. Sem a edição, você pode treinar, mas não comparar provas nem calcular uma nota de ingresso.{% elif estado.coorte == "eja_2026" %}Na EJA, o planejamento começa no Seriado III. Os Seriados I e II não se aplicam.{% else %}Comece pelos acertos das etapas que já fez. Deixe em branco as que faltam.{% endif %}</p>
+        <p>{% if escolher %}Quando você termina o ensino médio regular? Escolha o ano e confira as etapas.{% elif estado.coorte == "manual" %}Anote apenas as etapas que quiser. Sem a edição, você pode treinar, mas não comparar provas nem calcular uma nota de ingresso.{% elif estado.coorte == "eja_2026" %}Na EJA, o planejamento começa no Seriado III. Os Seriados I e II não se aplicam.{% else %}Comece pelos acertos das etapas que já fez. Deixe em branco as que faltam.{% endif %}</p>
     </header>
 
     {% if escolher %}
+    <form class="mp-anos" aria-label="Conclusão do ensino médio regular" method="{{ 'post' if oferta_preferida else 'get' }}" action="{{ url_for('analises.planejar', _anchor='titulo-entradas') }}">
+        {% if oferta_preferida %}{{ persistir(estado, ('coorte',)) }}<input type="hidden" name="trocar_trajetoria" value="1">{% endif %}
+        {% for id, (rotulo, anos, ingresso) in cenarios.items() if id.startswith("regular_") %}
+        <button name="coorte" value="{{ id }}"><strong>{{ anos[2] }}</strong><span>Provas de {{ anos[0] }} a {{ anos[2] }}</span></button>
+        {% endfor %}
+    </form>
     <form class="plan-coorte" id="trajetoria" method="{{ 'post' if oferta_preferida else 'get' }}" action="{{ url_for('analises.planejar', _anchor='titulo-entradas') }}" data-planejamento data-submetido="nao" data-versao="{{ versao_dados }}">
         {% if oferta_preferida %}{{ persistir(estado, ('coorte',)) }}{% endif %}
     {% else %}<div class="plan-coorte" id="trajetoria">{% endif %}
+        {% if escolher %}<h2>EJA, prova de 2025 ou outra trajetória</h2>{% endif %}
         <label{% if escolher %} id="titulo-entradas" tabindex="-1"{% endif %}>Qual é sua trajetória?
             <select aria-describedby="trajetoria-ajuda" {% if escolher %}name="coorte"{% else %}name="nova_coorte" form="cenario"{% endif %} required>
                 {% if escolher %}<option value="" selected>Escolher trajetória e ano</option>{% endif %}

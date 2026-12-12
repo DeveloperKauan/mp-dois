@@ -60,6 +60,7 @@
         <li id="oferta-{{ codigo }}" tabindex="-1">
             {% if linhas_catalogo|length == 1 %}{{ colagem_tema('busca') }}{% endif %}
             <div class="catalogo-identidade">
+                <button type="button" class="mp-favorito" data-salvar="{{ codigo }}" hidden>Salvar</button>
                 <p class="catalogo-local">{{ o.local }}</p>
                 <h3>{{ destino(ficha_url(codigo, da_lista=true), o.curso, 'nome-oferta', 'dados-' ~ codigo) }}</h3>
                 <p id="dados-{{ codigo }}" class="catalogo-campus">{{ o.campus }} · {{ o.turno }}</p>

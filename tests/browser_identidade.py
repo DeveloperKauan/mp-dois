@@ -32,9 +32,16 @@ def verificar(browser, base, largura, js):
     p.keyboard.press("Enter")
     expect(p.locator(".mp-menu").get_by_role("link", name="Sobre o projeto")).to_be_visible()
     p.keyboard.press("Enter")
-    p.get_by_role("navigation", name="Ferramentas do estudante").get_by_role("link", name="Calculadora", exact=True).click()
+    if largura <= 992:
+        p.locator(".mp-menu summary").click()
+        p.locator(".mp-menu").get_by_role("link", name="Calculadora", exact=True).click()
+    else:
+        p.get_by_role("navigation", name="Ferramentas do estudante").get_by_role("link", name="Calculadora", exact=True).click()
     expect(p.get_by_label("Qual é sua trajetória?")).to_have_value("")
-    p.get_by_role("navigation", name="Ferramentas do estudante").get_by_role("link", name="Cursos e notas", exact=True).click()
+    if largura <= 992:
+        p.locator(".mp-barra").get_by_role("link", name="Buscar", exact=True).click()
+    else:
+        p.get_by_role("navigation", name="Ferramentas do estudante").get_by_role("link", name="Cursos e notas", exact=True).click()
     p.get_by_role("link", name="Buscar nas chamadas de 2026").click()
     expect(p.get_by_role("heading", name="Até que chamada chegou seu curso?")).to_be_visible()
     expect(p.locator("table").first).to_be_hidden()
