@@ -34,7 +34,7 @@ def testar(browser, base, largura, js):
     expect(bloco_recurso.get_by_text("Confira seu acesso antes do prazo.", exact=False)).to_be_visible()
     expect(bloco_recurso.get_by_role("link", name="Peça ajuda à secretaria da sua escola")).to_have_attribute(
         "href", "https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-06609/pt-br")
-    expect(bloco_recurso.locator("input")).to_have_count(0)
+    expect(bloco_recurso.locator("input:not([type=checkbox])")).to_have_count(0)
     expect(bloco_recurso.get_by_text("quem esteve presente na prova recebe os pontos", exact=False)).to_be_hidden()
     recurso = page.locator("#recurso-gabarito").get_by_role("link", name="Abrir Área do Estudante na Vunesp")
     expect(recurso).to_be_visible()

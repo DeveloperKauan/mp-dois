@@ -13,6 +13,7 @@
         </nav>
         <nav class="mp-canais" aria-label="Fontes e atendimento">
             <a href="{{ url_for('sobre_page', _anchor='fontes') }}">Fontes dos dados</a>
+            <button type="button" class="mp-local-abrir" hidden>Dados neste aparelho</button>
             <a href="{{ canais_projeto.area_estudante }}">Área do Estudante na Vunesp</a>
             {% if request.endpoint == 'analises.estudar_material' and material == 'apoio' %}
             {% if canais_projeto.instagram %}<a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Meu Provão no Instagram</a>{% endif %}
@@ -22,3 +23,15 @@
         </nav>
     </div>
 </footer>
+<dialog class="mp-local" aria-labelledby="mp-local-titulo">
+    <form method="dialog"><button aria-label="Fechar dados deste aparelho">Fechar</button></form>
+    <h2 id="mp-local-titulo">Dados neste aparelho</h2>
+    <p>Os cursos salvos, as etapas conferidas, os roteiros de estudo e o cenário que você escolheu guardar ficam neste navegador. O arquivo pode conter suas notas. Guarde-o em local privado.</p>
+    <p role="status"></p>
+    <button type="button" data-baixar-local>Baixar meus dados</button>
+    <details>
+        <summary>Apagar dados locais</summary>
+        <p>Isso apaga as cópias salvas neste navegador e abre o início. Não será possível desfazer. Relatos enviados à equipe são tratados separadamente.</p>
+        <button type="button" data-apagar-local>Confirmar exclusão local</button>
+    </details>
+</dialog>

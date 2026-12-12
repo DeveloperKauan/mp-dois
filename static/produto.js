@@ -30,11 +30,13 @@
   const campo = $('#curso-vagas');
   const opcoes = $('#sugestoes');
   if (campo && opcoes) {
+    const aviso = $('.lp-busca-aviso');
     let timer, busca, posicao = -1;
     campo.setAttribute('role', 'combobox');
     campo.setAttribute('aria-autocomplete','list');
     campo.setAttribute('aria-controls',opcoes.id);
     function fechar() {
+      aviso.textContent = '';
       clearTimeout(timer);
       busca?.abort();
       opcoes.hidden = true;
@@ -51,8 +53,11 @@
         busca = new AbortController();
         const {signal} = busca;
         try {
+          aviso.textContent = 'Buscando cursos…';
           const itens = await catalogo(new URLSearchParams({q}), signal);
-          if (signal.aborted || !itens.length || document.activeElement !== campo) return;
+          if (signal.aborted || document.activeElement !== campo) return;
+          aviso.textContent = itens.length ? '' : 'Nenhum resultado. Tente apenas o curso ou a cidade.';
+          if (!itens.length) return;
           opcoes.replaceChildren();
           itens.forEach((curso, i) => {
             const item = document.createElement('div');
@@ -68,7 +73,9 @@
           });
           opcoes.hidden = false;
           campo.setAttribute('aria-expanded','true');
-        } catch { /* Enter permanece disponível mesmo sem sugestões. */ }
+        } catch {
+          if (!signal.aborted) aviso.textContent = 'Sugestões indisponíveis. Use Buscar para abrir o catálogo.';
+        }
       }, 220);
     });
     campo.addEventListener('keydown', e => {
@@ -245,3 +252,104 @@ document.querySelectorAll('[data-roteiro]').forEach(roteiro => {
   } catch { status.textContent = 'O progresso local está indisponível.'; }
   roteiro.addEventListener('change', () => progresso(true));
 });
+
+// Mantém o formulário visível durante uma queda de rede. Nunca reenvia um POST.
+(() => {
+  const aviso = document.querySelector('.mp-alerta-rede');
+  if (!aviso) return;
+  let tempo;
+  function atualizar() {
+    clearTimeout(tempo);
+    aviso.hidden = false;
+    aviso.textContent = navigator.onLine
+      ? 'Conexão restabelecida. Você já pode tentar novamente.'
+      : 'Sem conexão. Deixe a página aberta e tente de novo quando a internet voltar.';
+    if (navigator.onLine) tempo = setTimeout(() => aviso.hidden = true, 4600);
+  }
+  window.addEventListener('offline', atualizar);
+  window.addEventListener('online', atualizar);
+  if (!navigator.onLine) atualizar();
+  document.addEventListener('submit', e => {
+    if (navigator.onLine || e.target.method === 'dialog') return;
+    e.preventDefault();
+    atualizar();
+  });
+})();
+
+(() => {
+  const progresso = document.querySelector('.cal-progresso');
+  if (!progresso) return;
+  const chave = 'mp.agenda.2026.v1';
+  const etapas = [...document.querySelectorAll('[data-evento]')];
+  function contar(gravar) {
+    const feitas = etapas.filter(el => el.checked).map(el => el.dataset.evento);
+    let onde = 'neste navegador';
+    if (gravar) {
+      try {
+        if (feitas.length) localStorage.setItem(chave, JSON.stringify(feitas));
+        else localStorage.removeItem(chave);
+      } catch { onde = 'só nesta página, sem salvar'; }
+    }
+    progresso.textContent = feitas.length + ' de ' + etapas.length + ' etapas conferidas (' + onde + '). Marcar uma etapa não confirma matrícula ou inscrição.';
+  }
+  function ler() {
+    let salvas = [];
+    try { salvas = JSON.parse(localStorage.getItem(chave) || '[]'); } catch {}
+    etapas.forEach(el => el.checked = Array.isArray(salvas) && salvas.includes(el.dataset.evento));
+    contar(false);
+  }
+  etapas.forEach(el => {
+    el.closest('label').hidden = false;
+    el.addEventListener('change', () => contar(true));
+  });
+  progresso.hidden = false;
+  ler();
+  window.addEventListener('pageshow', ler);
+  window.addEventListener('storage', e => { if (e.key === chave) ler(); });
+})();
+
+(() => {
+  const abrir = document.querySelector('.mp-local-abrir');
+  const painel = document.querySelector('.mp-local');
+  if (!abrir || !painel?.showModal) return;
+  const fixas = ['meu-provao.cenario.v1','mp.favoritos.2026.v1','mp.agenda.2026.v1','mp.revisao.v1'];
+  const aviso = painel.querySelector('[role=status]');
+  const baixar = painel.querySelector('[data-baixar-local]');
+  function chaves() {
+    return Object.keys(localStorage).filter(k => fixas.includes(k) || k.startsWith('mp.roteiro.v1.'));
+  }
+  function erro() { aviso.textContent = 'O navegador bloqueou o acesso aos dados locais.'; }
+  abrir.hidden = false;
+  abrir.onclick = () => {
+    painel.querySelector('details').open = false;
+    aviso.textContent = '';
+    painel.showModal();
+    try {
+      const temDados = chaves().length > 0;
+      baixar.disabled = !temDados;
+      painel.querySelector('details').hidden = !temDados;
+      if (!temDados) aviso.textContent = 'Não há dados salvos aqui.';
+    } catch { erro(); }
+  };
+  baixar.onclick = () => {
+    try {
+      const dados = {};
+      for (const k of chaves()) {
+        const valor = localStorage.getItem(k);
+        try { dados[k] = JSON.parse(valor); } catch { dados[k] = valor; }
+      }
+      const link = document.createElement('a');
+      link.download = 'meu-provao.json';
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(dados,null,2)], {type:'application/json'}));
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    } catch { erro(); }
+  };
+  painel.querySelector('[data-apagar-local]').onclick = () => {
+    try {
+      chaves().forEach(k => localStorage.removeItem(k));
+      sessionStorage.removeItem('meu-provao.monitoria.origem');
+      location.replace('/');
+    } catch { erro(); }
+  };
+})();

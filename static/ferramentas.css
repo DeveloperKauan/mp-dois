@@ -82,7 +82,7 @@ body.research,body.sb-pagina{--linha:#e6dad3;--vermelho:#d90a0a;--vinho:#8a0b0b;
 .ingresso-abertura .objeto{width:clamp(3.2rem,8vw,5.4rem);flex:none;rotate:7deg}
 #conteudo .plan-agora{background:#ae080e;box-shadow:none;border-radius:1.25rem}
 #conteudo .plan-agora:after{background:#8a0b0b;clip-path:polygon(45% 100%,70% 50%,83% 50%,100% 0,100% 100%);mask-image:none;opacity:.6}
-#conteudo .ingresso-data time{color:#ffde74;font-size:1.45rem}
+#conteudo .plan-agora .ingresso-data time{color:#ffde74;font-size:1.45rem}
 /* Datas e estudos */
 #conteudo .cal-capa{background:var(--mp-papel);color:var(--mp-preto);border-radius:0}
 #conteudo .cal-abertura{grid-template-columns:minmax(0,1fr) 25%;padding-block:clamp(1.4rem,3vw,2.5rem);border-bottom:1px solid var(--linha-mp);position:relative}
@@ -170,4 +170,10 @@ body.research,body.sb-pagina{--linha:#e6dad3;--vermelho:#d90a0a;--vinho:#8a0b0b;
  #conteudo .mp-cartaz p{font-size:.9rem}
  #conteudo .mp-indice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #conteudo .mp-indice a{font-size:.81rem;padding:.45rem .55rem}
+}
+
+#conteudo .ingresso-abertura>div{min-width:0}
+@container (width < 19rem){
+ #conteudo .ingresso-abertura{display:block}
+ #conteudo .ingresso-abertura .objeto{display:none}
 }

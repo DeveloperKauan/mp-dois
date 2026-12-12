@@ -169,3 +169,4 @@
  .lp-planejar,.lp-exemplo,.lp-avisos article,.lp-intencoes article,.lp-recursos section,.lp-monitoria-passos{padding-inline:.55rem}
  .lp-botao,.lp-hero .lp-botao{padding-inline:.35rem;max-width:100%;gap:.2rem}
 }
+.lp-busca-aviso:not(:empty){position:absolute;top:100%;left:0;width:100%;margin-top:.22rem;padding:.48rem .85rem;background:white;color:var(--mp-preto);font-size:.88rem;border-radius:.65rem;box-shadow:0 5px 24px #4a21141f}

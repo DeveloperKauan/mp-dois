@@ -71,7 +71,6 @@
                     <ol class="cal-eventos" aria-label="Etapas de {{ mes.nome }}">
                         {% for evento in mes.eventos %}
                         <li id="{{ evento.ancora }}" tabindex="-1">
-                            <label class="cal-feito" hidden><input type="checkbox" data-evento="{{ evento.ancora }}"> Já conferi<span class="mp-sr"> {{ evento.titulo }}</span></label>
                             <div class="cal-ficha-topo">
                                 <p class="cal-data">
                                     {% if evento.ancora == 'gabarito' and evento.divulgacao %}
@@ -148,6 +147,7 @@
                             {% for outro in mes.simultaneos.get(evento.ancora, {}).values() %}
                                 <p>Também neste período · <a href="#{{ outro.ancora }}">{{ outro.titulo }}</a></p>
                             {% endfor %}
+                            <label class="cal-feito" hidden><input type="checkbox" data-evento="{{ evento.ancora }}"> Já conferi<span class="mp-sr"> {{ evento.titulo }}</span></label>
                         </li>
                         {% endfor %}
                     </ol>
