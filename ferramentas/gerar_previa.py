@@ -16,13 +16,13 @@ def renderizar(base):
             .mp-cabecalho, .lp-acoes, .busca-curso, .lp-rapido {display:none}
             .lp-hero-miolo {min-height:630px; width:calc(100% - 132px)}
             .lp-hero .lp-texto {padding:0}
-            .lp-intro {font-size:25px; max-width:36ch; margin:32px 0 0}
+            .lp-intro {font-size:25px; max-width:31ch; margin:32px 0 0}
             .lp-chamada {font-size:17px; margin:0 0 22px}
             .lp-texto .mp-logo {display:inline-flex; align-items:center; gap:8px;
                 font:italic 900 34px/.92 MontserratMP; color:#1a1210; text-decoration:none;
                 letter-spacing:-.05em; margin:0 0 58px}
             .lp-texto .mp-logo img {width:112px}
-            .lp-hero .lp-colagem .nuno {width:91%; bottom:5%}
+            .lp-hero .lp-colagem .nuno {width:86%; bottom:6%; left:5%}
         """)
         pagina.evaluate('document.querySelector(".lp-texto").prepend(document.querySelector(".mp-logo"))')
         pagina.evaluate("document.fonts.ready")

@@ -187,3 +187,11 @@ body.research,body.sb-pagina{--linha:#e6dad3;--vermelho:#d90a0a;--vinho:#8a0b0b;
 #conteudo.mp-pratica{max-width:62rem;overflow-wrap:anywhere}
 #conteudo .mp-exercicios fieldset:only-of-type{grid-column:1/-1}
 #conteudo .mp-exercicios button{grid-column:1/-1}
+
+/* A grade passa a considerar também o tamanho de texto escolhido no navegador. */
+#conteudo.ficha-decisao{container-type:inline-size}
+#conteudo.ficha-decisao :is(.mp-indice a,.b10-celulas,.b10-demanda,.ficha-resumo){overflow-wrap:anywhere;min-width:0}
+@container (max-width:18.4rem){
+ #conteudo.ficha-decisao :is(.mp-indice,.b10-demanda,.b10-celulas,.ficha-resumo,.ficha-numeros){display:grid;grid-template-columns:minmax(0,1fr)}
+ #conteudo.ficha-decisao .ficha-cartao .ficha-capa{padding:.85rem}
+}
