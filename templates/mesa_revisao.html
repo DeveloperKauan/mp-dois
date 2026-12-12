@@ -6,8 +6,7 @@
     </header>
     <div class="estante-miolo">
         <div class="estante-consulta">
-            <form method="get" action="{{ url_for('analises.jornada', _anchor='resultado-temas') }}">
-                {% if f.mes %}<input type="hidden" name="mes" value="{{ f.mes }}">{% endif %}
+            <form id="filtros-estudo" method="get" action="{{ url_for('analises.jornada', _anchor='resultado-temas') }}">
                 <div class="estante-campo"><label for="revisao-disciplina">Disciplina</label>
                     <select id="revisao-disciplina" name="disciplina" required{% if 'disciplina' in e.erros %} aria-invalid="true" aria-describedby="aviso-recorte"{% endif %}>
                         <option value="">Escolha uma disciplina</option>
@@ -57,16 +56,16 @@
             <h3 id="titulo-roteiro">Meu checklist de estudos</h3>
             <p>São roteiros mensais de 2026, separados dos temas por disciplina. Faça uma cópia se quiser marcar o que já estudou.</p>
             {% if e.roteiros %}
-            <form method="get" action="{{ url_for('analises.jornada', _anchor='roteiro-mensal') }}">
-                {% for k,v in f.items() if k != 'mes' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+            <div class="estante-mes">
                 <div class="estante-campo"><label for="roteiro-mes">Roteiro de 2026</label>
-                    <select id="roteiro-mes" name="mes"{% if 'mes' in e.erros %} aria-invalid="true" aria-describedby="erro-roteiro"{% endif %}>
+                    <select id="roteiro-mes" name="mes" form="filtros-estudo"{% if 'mes' in e.erros %} aria-invalid="true" aria-describedby="erro-roteiro"{% endif %}>
                         {% if not e.roteiro %}<option value="">Escolha um mês</option>{% endif %}
                         {% for r in e.roteiros|reverse %}<option value="{{ r.periodo }}"{% if e.roteiro == r %} selected{% endif %}>{{ r.titulo }}</option>{% endfor %}
                     </select>
                 </div>
-                <button class="estante-secundario">Ver roteiro</button>
-            </form>
+                <button class="estante-secundario" form="filtros-estudo" formnovalidate
+                        formaction="{{ url_for('analises.jornada', _anchor='roteiro-mensal') }}">Ver roteiro</button>
+            </div>
             {% endif %}
             {% if e.roteiro %}
             <p class="estante-fonte">{{ e.roteiro.titulo }} · {{ e.roteiro.autoria|join(', ') }}.</p>
