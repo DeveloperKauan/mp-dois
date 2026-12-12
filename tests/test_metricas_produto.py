@@ -26,3 +26,18 @@ class MetricasProduto(TestCase):
             self.assertIn("evento=simulacao_resultado modo=geral", ls.output[1])
             self.assertNotIn("MARCADOR-LIVRE-SINTETICO", str(ls.output))
             self.assertNotIn("61", ls.output[1].split("versao=", 1)[1])
+
+    def test_guia_sem_identificadores_ou_termos_de_busca(self):
+        c = app.test_client()
+        with patch.dict(app.config, PROVAO_CONTAGENS_ATIVAS=False):
+            self.assertNotIn('/static/monitoria.js', c.get('/').text)
+        with patch.dict(app.config, PROVAO_CONTAGENS_ATIVAS=True):
+            with self.assertLogs("meuprovao.contagens", "INFO") as logs:
+                self.assertIn('/static/monitoria.js', c.get('/?q=MARCADOR-PRIVADO').text)
+                c.get('/?curso=6a1ee0bdb1bc744f')
+                c.get('/agenda')
+                c.post('/prepara/corrigir', data={'item':9,'resposta':1})
+            self.assertEqual(len(logs.output), 4)
+            self.assertIn('modo=revisao', logs.output[-1])
+            self.assertNotIn('MARCADOR-PRIVADO', str(logs.output))
+            self.assertNotIn('6a1ee0bdb1bc744f', str(logs.output))

@@ -3,7 +3,7 @@
 .oficina > section { margin: 0; min-width: 0; }
 .oficina .oficina-pauta {
   position: relative; padding: clamp(1.2rem,4vw,2.2rem);
-  background: #fff7f1; border: 1px solid #e6cfc1; border-left: .35rem solid var(--mp-acao);
+  background: #f8faff; border: 1px solid #e6cfc1; border-left: .35rem solid var(--mp-acao);
   border-radius: .22rem .3rem 1.35rem .24rem;
 }
 .oficina .oficina-pauta::before {
@@ -42,7 +42,7 @@
 .oficina .oficina-filtro select { min-width:min(12rem,100%); }
 .oficina #redacoesStatus:not(:empty) { border-left: 3px solid #b74339; padding-left: .7rem; }
 .oficina #redacoesList { display: grid; gap: .75rem; }
-.oficina #redacoesList .redacao-exemplo { overflow-wrap: anywhere; border: 1px solid var(--regua); border-radius: .4rem .8rem .6rem .3rem; background:#fffbf8; padding:.85rem; }
+.oficina #redacoesList .redacao-exemplo { overflow-wrap: anywhere; border: 1px solid var(--regua); border-radius: .4rem .8rem .6rem .3rem; background:#f8faff; padding:.85rem; }
 .oficina .oficina-regra { display: inline-flex; align-items:center; min-height:44px; margin-top:.6rem; font-size:.92rem; }
 @media (min-width: 56rem) {
   .oficina { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 1.6rem; align-items:start; }
@@ -65,7 +65,7 @@
 .oficina-versoes textarea {
   box-sizing:border-box; width:100%; min-height:5.5rem; resize:vertical; padding:.62rem;
   border:1px solid #a88c80; border-radius:.3rem; color:var(--grafite);
-  background:#fffaf6; font:1rem/1.45 Georgia,serif;
+  background:#f8faff; font:1rem/1.45 Georgia,serif;
 }
 .oficina-versoes label:last-child textarea { background:white; border-left:3px solid var(--mp-acao); }
 .oficina-emenda-acoes { display:flex; flex-wrap:wrap; gap:.4rem .7rem; }
@@ -77,8 +77,8 @@
   .oficina-versoes { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 
-.mesa-material .oficina-plano{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.7rem 1.2rem;background:#fffaf4;color:#1a1210;border-left:.25rem solid #d90a0a;padding:1rem;border-radius:.25rem .8rem .8rem .25rem}
+.mesa-material .oficina-plano{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.7rem 1.2rem;background:#f8faff;color:#101f40;border-left:.25rem solid #1654de;padding:1rem;border-radius:.25rem .8rem .8rem .25rem}
 .mesa-material .oficina-plano h2,.mesa-material .oficina-plano p{margin:0}
 .mesa-material .oficina-plano p{margin-top:.35rem;max-width:47ch}
 .mesa-material .oficina-plano form{display:block;background:none;border:0;margin:0;padding:0}
-.mesa-material .oficina-plano button{min-height:44px;color:#8a0b0b;background:#fff;border:1px solid currentColor;border-radius:.45rem;font:700 1rem/1.25 var(--mp-fonte);padding:.55rem .85rem;cursor:pointer}
+.mesa-material .oficina-plano button{min-height:44px;color:#103c9d;background:#fff;border:1px solid currentColor;border-radius:.45rem;font:700 1rem/1.25 var(--mp-fonte);padding:.55rem .85rem;cursor:pointer}

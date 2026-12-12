@@ -12,6 +12,7 @@ import planejamento
 from analises import chave
 from dados_planejamento import pacote_p2
 from ofertas import catalogo, texto_busca_oferta, historico_da_oferta
+from metricas_produto import registrar
 from treino import RODADAS, REVISAO
 
 ESCOLAS = ('USP', 'UNICAMP', 'UNESP', 'FATEC')
@@ -82,6 +83,10 @@ def inicio(**contexto):
         f = {**filtros, **mudar}
         return url_for('index_page', **{k:v for k,v in f.items() if v and not (k=='p' and v==1)}, _anchor='cursos')
     atual = dados.get(request.args.get('curso'))
+    if atual:
+        registrar('ficha_aberta', 'geral')
+    elif q or uni or turno:
+        registrar('busca_curso', 'com_resultado' if lista else 'vazia')
     data = datetime.fromisoformat(pacote_p2()['catalogo.json']['ofertas']['atualizado_em'])
     return pagina('Cursos', cursos=lista[(num-1)*12:num*12], total=len(lista), paginas=paginas,
                   escolas=ESCOLAS, periodos=periodos, ordens=ORDENS, link=link,
@@ -95,6 +100,10 @@ def privado(resposta):
 
 
 def configurar(app, faixas_boletim):
+    @app.get('/guias')
+    def guias():
+        return pagina('Guias')
+
     @app.get('/biblioteca')
     def biblioteca():
         return pagina('Biblioteca')
@@ -107,11 +116,14 @@ def configurar(app, faixas_boletim):
     def salvos():
         ids = dict.fromkeys(request.args.get('ids','')[:410].split(','))
         cursos = [detalhes(base()[i]) for i in ids if i in base()][:24]
+        if len(cursos) == 2:
+            registrar('comparacao_exibida', 'duas_ofertas')
         ranking = sorted(cursos, key=lambda o: (o['taxa'] is None, o['taxa']))
         return privado(pagina('Salvos', cursos=cursos, ranking=ranking))
 
     @app.get('/agenda')
     def agenda():
+        registrar('agenda_consultada', 'pagina')
         eventos, meses = edicao.agenda_edicao()
         return pagina('Agenda', eventos=eventos, meses=meses, avisos=avisos_ativos(), proximo=edicao.proxima_data(),
                       hoje=edicao.relogio_brasilia().date())
@@ -131,7 +143,9 @@ def configurar(app, faixas_boletim):
                 faixa = planejamento.projecao_historica(str(etapa),n)
         filtros = {k:request.args[k][:90] for k in ('curso','q','turno','uni','ordem','p') if k in request.args}
         retorno = url_for('index_page', **filtros, _anchor='cursos')
-        return privado(pagina('Meu resultado', retorno=retorno, serie=etapa, ano=ano, n=n, erro=erro,
+        coorte = next((k for k, (_, anos, _) in planejamento.CENARIOS.items()
+                       if anos[etapa-1] == ano and not k.startswith('eja')), None)
+        return privado(pagina('Meu resultado', retorno=retorno, coorte=coorte, serie=etapa, ano=ano, n=n, erro=erro,
                               dados=dados, faixa=faixa, oferta=base().get(request.args.get('curso'))))
 
     @app.get('/prepara')
@@ -146,5 +160,6 @@ def configurar(app, faixas_boletim):
         resposta = request.form.get('resposta',type=int)
         if item not in range(len(ITENS)) or resposta not in range(4):
             return privado((jsonify(erro='Escolha uma alternativa.'),400))
+        registrar('treino_corrigido', 'diagnostico' if item < sum(map(len, RODADAS)) else 'revisao')
         q = ITENS[item]
         return privado(jsonify(correta=q.gabarito, explicacao=q.explicacao, tarefa=q.tarefa))

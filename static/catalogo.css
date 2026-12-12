@@ -1,7 +1,7 @@
 /* Folha do catálogo: o lápis marca a busca; os números só entram no recorte pedido. */
-#ofertas.catalogo { --tinta-catalogo:#1a1210; --vinho-catalogo:#8a0b0b; --linha-catalogo:#e9d7cf; }
+#ofertas.catalogo { --tinta-catalogo:#101f40; --vinho-catalogo:#103c9d; --linha-catalogo:#dce3ed; }
 #ofertas .catalogo-consulta .painel-capa { margin-bottom:.75rem; padding-inline-start:1.15rem; }
-#ofertas .catalogo-edicao { margin:.1rem 0 .45rem; font:.75rem/1.4 var(--mp-fonte); color:#674c46; font-weight:700; }
+#ofertas .catalogo-edicao { margin:.1rem 0 .45rem; font:.75rem/1.4 var(--mp-fonte); color:#51617c; font-weight:700; }
 #ofertas .catalogo-edicao span { color:var(--vinho-catalogo); padding-inline:.1rem; }
 #ofertas .painel-capa .abertura { max-width:33ch; line-height:1.45; font-size:1rem; }
 #ofertas .pergunta .catalogo-busca { margin:.7rem 0 1rem; border:0; padding:0; background:transparent; display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:.55rem; }
@@ -15,7 +15,7 @@
 #ofertas .catalogo-busca .catalogo-ajuda p { margin:.1rem 0 .55rem; font-size:.88rem; }
 #ofertas .catalogo-busca .catalogo-filtros { border-block:1px solid var(--linha-catalogo); }
 #ofertas .catalogo-filtros[open] { padding-bottom:.75rem; }
-#ofertas .catalogo-busca .catalogo-aplicar { width:100%; min-height:46px; background:#d90a0a; border-color:#d90a0a; }
+#ofertas .catalogo-busca .catalogo-aplicar { width:100%; min-height:46px; background:#1654de; border-color:#1654de; }
 #ofertas .catalogo-busca .catalogo-aplicar:hover { background:var(--vinho-catalogo); }
 #resultado-ofertas #bagagem-catalogo { display:none; }
 #ofertas .catalogo-aplicados { display:flex; flex-wrap:wrap; gap:.2rem .45rem; margin:0 0 .5rem; }
@@ -27,7 +27,7 @@
 #ofertas .catalogo-filtro:hover { background:#fff2f0; }
 #ofertas #titulo-ofertas { margin:.25rem 0 .27rem; color:var(--tinta-catalogo); }
 #ofertas .catalogo-instrucao { font-size:.94rem; color:#5b4943; margin:0 0 .8rem; line-height:1.45; }
-#ofertas .catalogo-legenda { color:#674c46; font-size:.85rem; margin:.5rem 0; }
+#ofertas .catalogo-legenda { color:#51617c; font-size:.85rem; margin:.5rem 0; }
 #ofertas #consulta-cursos { grid-template-columns:minmax(0,1fr); gap:0; border-top:2px solid var(--vinho-catalogo); margin:.75rem 0 .3rem; }
 #ofertas #consulta-cursos > li { display:grid; position:relative; grid-template-columns:minmax(0,1fr); gap:.35rem; align-content:start; padding:.75rem 1.9rem .8rem .25rem; border:0; border-bottom:1px solid var(--linha-catalogo); border-radius:0; background:#fff; scroll-margin:1rem; }
 #ofertas #consulta-cursos > li::after { content:""; width:.46rem; height:.46rem; border:solid var(--vinho-catalogo); border-width:1.6px 1.6px 0 0; transform:rotate(45deg); position:absolute; right:.56rem; top:1.8rem; pointer-events:none; }
@@ -40,10 +40,10 @@
 #ofertas #consulta-cursos .catalogo-campus { margin:0; font-size:.87rem; line-height:1.43; color:#55413a; overflow-wrap:anywhere; }
 #ofertas .catalogo-vagas { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin:.1rem 0 0; font-variant-numeric:tabular-nums; }
 #ofertas .catalogo-vagas div { display:flex; gap:.35rem; align-items:baseline; }
-#ofertas .catalogo-vagas dt { color:#674c46; font-size:.81rem; font-weight:700; }
+#ofertas .catalogo-vagas dt { color:#51617c; font-size:.81rem; font-weight:700; }
 #ofertas .catalogo-vagas dd { margin:0; color:var(--vinho-catalogo); font:800 1.06rem/1.2 var(--mp-display); }
 #ofertas .catalogo-vagas dd span { font:500 .82rem/1.2 var(--mp-fonte); }
-#ofertas #consulta-cursos :is(.catalogo-sem-dado,.catalogo-observacao) { margin:0; font-size:.85rem; color:#674c46; }
+#ofertas #consulta-cursos :is(.catalogo-sem-dado,.catalogo-observacao) { margin:0; font-size:.85rem; color:#51617c; }
 #ofertas .pags { border:0; justify-content:space-between; font-size:.94rem; }
 #ofertas .pags :is(a,button) { display:inline-flex; align-items:center; min-height:44px; padding:0 .6rem; border:0; border-radius:.5rem; color:var(--vinho-catalogo); background:white; text-decoration:underline; font:650 .94rem/1.3 var(--mp-fonte); }
 /* Quando a busca identifica uma oferta, ela ganha sua própria ficha de bolso.

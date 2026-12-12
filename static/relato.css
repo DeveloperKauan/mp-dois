@@ -1,25 +1,25 @@
 .mp-relato { max-width: 63rem; margin-inline: auto; }
 .rel-capa { margin-bottom: clamp(1rem, 3vw, 2rem); }
-.rel-folha { background: #fffaf4; color: #1a1210; border: 1px solid #e7cac0; border-radius: 1.4rem; padding: clamp(1rem, 4vw, 2.25rem); box-shadow: 0 .55rem 0 #f2d6d6; max-width: 54rem; margin: 0 auto 2.5rem; }
+.rel-folha { background: #f8faff; color: #101f40; border: 1px solid #e7cac0; border-radius: 1.4rem; padding: clamp(1rem, 4vw, 2.25rem); box-shadow: 0 .55rem 0 #eaf3ff; max-width: 54rem; margin: 0 auto 2.5rem; }
 .rel-folha h2 { margin: .5rem 0; line-height: 1.13; }
 .rel-folha p { margin-block: .6rem 1rem; }
-.rel-etiqueta { color: #8a0b0b; font-weight: 800; }
-.rel-oferta { border-inline-start: .3rem solid #d90a0a; padding-inline-start: 1rem; margin-bottom: 1.5rem; }
+.rel-etiqueta { color: #103c9d; font-weight: 800; }
+.rel-oferta { border-inline-start: .3rem solid #1654de; padding-inline-start: 1rem; margin-bottom: 1.5rem; }
 .rel-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.2rem; margin-block: 1rem; }
 .rel-acoes > a:not(.rel-botao), .rel-oferta a { display: inline-flex; align-items: center; min-height: 44px; }
 .rel-folha .rel-botao { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #a20808; border-radius: .8rem; padding: .6rem 1rem; background: #b60b0b; color: white; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
-.rel-folha :is(input, select):not([type=hidden],[type=checkbox]) { width: 100%; min-height: 44px; padding: .65rem; border: 1px solid #765853; border-radius: .65rem; background: white; color: #1a1210; font: inherit; }
+.rel-folha :is(input, select):not([type=hidden],[type=checkbox]) { width: 100%; min-height: 44px; padding: .65rem; border: 1px solid #765853; border-radius: .65rem; background: white; color: #101f40; font: inherit; }
 .rel-folha label { display: block; font-weight: 750; }
-.rel-folha :focus-visible { outline: 3px solid #8a0b0b; outline-offset: 3px; }
+.rel-folha :focus-visible { outline: 3px solid #103c9d; outline-offset: 3px; }
 .rel-busca, .rel-campos { display: grid; gap: .65rem; margin-block: 1rem; }
 .rel-consente { padding: .55rem 0; display: flex !important; gap: .55rem; align-items: flex-start; }
 .rel-consente input { accent-color: #b60b0b; inline-size: 1.25rem; block-size: 1.25rem; flex: none; }
-.rel-folha .rel-erro { color: #8a0b0b; font-weight: 650; }
+.rel-folha .rel-erro { color: #103c9d; font-weight: 650; }
 .rel-opcoes { padding: 0; margin: 1rem 0; list-style: none; border-top: 1px solid #e7cac0; }
 .rel-opcoes a { display: grid; gap: .2rem; padding: .7rem .25rem; text-decoration: none; border-bottom: 1px solid #e7cac0; }
 .rel-opcoes a strong { text-decoration: underline; }
 .rel-opcoes a span { color: #432c29; }
-#recibo { display: inline-block; overflow-wrap: anywhere; padding: .55rem; background: #f2d6d6; border-radius: .5rem; }
+#recibo { display: inline-block; overflow-wrap: anywhere; padding: .55rem; background: #eaf3ff; border-radius: .5rem; }
 @media (min-width: 640px) {
   .rel-busca { grid-template-columns: 1fr auto; align-items: end; }
   .rel-busca label { grid-column: 1 / -1; }

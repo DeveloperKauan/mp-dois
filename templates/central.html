@@ -1,0 +1,50 @@
+{% set grupos = [
+('Ingresso', 'school', [
+ ('Escolher curso','/#cursos','pesquisar vagas faculdade campus'),
+ ('Comparar meus salvos','/salvos','favoritos concorrência'),
+ ('Vagas por grupo','/cursos-e-vagas','turno cotas filtros EP PPI'),
+ ('Chamadas anteriores','/cursos-e-vagas?aba=chamadas','listas convocações'),
+ ('Boletim e opções','/nota-final','minha nota classificação'),
+ ('Calendário e prazos','/agenda','datas inscrição'),
+ ('Matrícula','/provao-2026#matricula-2027','documentos'),
+ ('Edital e regras','/estudar/edital','pesos inscrição')
+]),
+('Acertos e notas', 'calculator', [
+ ('Entender meus acertos','/desempenho','resultado prova faixa'),
+ ('Calculadora por série','/planejar','meta plano simular trajetória EJA'),
+ ('Estimar a próxima prova','/calculadora?modo=proxima','projeção previsão'),
+ ('Simular nota de 2025','/calculadora?modo=final','redação simulação'),
+ ('Regras de pontuação','/calculadora','fórmula pesos oficial'),
+ ('Distribuição por série','/analises#comparar','percentil mediana estatísticas desempenho'),
+ ('Notas de aprovados','/dados#boletins','faixas relatos'),
+ ('Exemplo com 30 acertos','/analises/30-acertos-em-2025','entender números')
+]),
+('Estudos', 'book-open', [
+ ('Diagnóstico Prepara+','/prepara','treino questões erros correção'),
+ ('Mesa de estudos','/estudar','materiais disciplinas'),
+ ('Provas e gabaritos','/biblioteca','pdf provas antigas'),
+ ('Simulado por dia','/estudar/provas','simular acertos'),
+ ('Oficina de redação','/estudar/redacao','escrever reescrita tese'),
+ ('Temas por disciplina','/estudar#revisar','matérias revisão'),
+ ('Checklist mensal','/estudar#roteiro-mensal','roteiro progresso'),
+ ('Outros vestibulares','/estudar/vestibulares','enem fuvest unesp')
+]),
+('Apoio e projeto', 'users-round', [
+ ('Monitoria gratuita','/#monitoria','dúvidas ajuda whatsapp'),
+ ('Comunidade','/#comunidade','grupo discord'),
+ ('Guia de escolhas','/estudar/leituras','blog chamadas'),
+ ('Links e atendimento','/estudar/apoio','contato redes sociais'),
+ ('Envio de nota','/formulario','aprovado contribuir'),
+ ('Fontes dos dados','/dados','metodologia'),
+ ('Sobre o Meu Provão','/sobre','equipe história'),
+ ('Prepara+ para turmas','/prepara#turmas','escola professor cursinho relatório')
+])] %}
+<section class="wrap bloco central">
+<h1>Guias e ferramentas</h1>
+<div hidden id="localizador">{{ i('search',19) }}<input type="search" aria-label="Filtrar ferramentas" placeholder="Ex. redação, chamadas ou EJA" maxlength="72"></div>
+<div class="grupos">{% for nome,icone,links in grupos %}
+<section class="painel"><h2>{{ i(icone,23) }} {{ nome }}</h2>
+{% for texto,url,tags in links %}<a href="{{ url }}" data-tags="{{ tags }}">{{ texto }}{{ i('arrow-right',17) }}</a>{% endfor %}
+</section>{% endfor %}</div>
+<p id="nada" role="status" hidden>Nenhum resultado. Tente outra palavra.</p>
+</section>

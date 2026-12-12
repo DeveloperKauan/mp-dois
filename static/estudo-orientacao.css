@@ -1,6 +1,6 @@
 /* Four reading surfaces, one small sheet. No images, dependencies or layout JS. */
 .orienta {
-  --or-ink: #281c1c; --or-ruby: #8a101a; --or-card: #fffdf8; --or-line: #ddceca;
+  --or-ink: #281c1c; --or-ruby: #103c9d; --or-card: #fffdf8; --or-line: #ddceca;
   max-width: 58rem; color: var(--or-ink); margin-inline: auto;
 }
 .orienta :is(section, article, aside, details, header) { min-width: 0; }
@@ -12,7 +12,7 @@
 .orienta .or-folha {
   position: relative; margin: .6rem 0 1.6rem; padding: clamp(.95rem,4vw,1.9rem);
   border: 1px solid #dbccca; border-radius: .35rem 1.5rem .75rem .35rem;
-  background: linear-gradient(100deg,#fff9f6,#fff 48%); box-shadow: .14rem .22rem 0 #efe2df;
+  background: linear-gradient(100deg,#f8faff,#fff 48%); box-shadow: .14rem .22rem 0 #efe2df;
 }
 .orienta .or-folha::before {
   content:""; position:absolute; inset: .85rem auto auto 0; height:2.3rem; width: .24rem;
@@ -61,7 +61,7 @@
 .orienta .or-contas span { display:block; margin:.4rem 0 0; font-size:.87rem; }
 .orienta .or-atendimento { display:grid; gap:.75rem; }
 .orienta .or-atendimento > section { margin:0; }
-.orienta .or-atendimento .or-monitor { background:linear-gradient(115deg,#fff7f3,#fffdfa); }
+.orienta .or-atendimento .or-monitor { background:linear-gradient(115deg,#fff7f3,#f8faff); }
 .orienta .or-atendimento + section { margin-top:1.5rem; }
 @media (min-width:48rem) { .orienta .or-atendimento { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:no-preference) {

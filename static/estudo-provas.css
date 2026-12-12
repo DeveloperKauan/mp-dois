@@ -121,13 +121,13 @@
 .provas-questao {
   min-width:0; padding:.9rem;
   background:#fff; border:1px solid #d4b8b4; border-radius:.75rem;
-  border-block-start:3px solid #a32227; box-shadow:2px 3px 0 #efded9;
+  border-block-start:3px solid #a32227; box-shadow:2px 3px 0 #dce3ed;
 }
-.provas-questao .provas-questao-marca { font-size:.84rem; font-weight:750; color:#8a101a; margin:0 0 .3rem; }
+.provas-questao .provas-questao-marca { font-size:.84rem; font-weight:750; color:#103c9d; margin:0 0 .3rem; }
 .provas-questao h4 { margin:0 0 .45rem; font-size:1.07rem; }
 .provas-refazer {
   display:inline-flex; align-items:center; gap:.4rem; min-height:44px;
-  padding:.28rem .65rem; border-radius:.45rem; background:#8a101a; color:white;
+  padding:.28rem .65rem; border-radius:.45rem; background:#103c9d; color:white;
   font-size:.9rem; font-weight:760; text-decoration:none; line-height:1.3;
 }
 .provas-refazer:hover { background:#6b0f16; color:white; }

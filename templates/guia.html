@@ -7,6 +7,7 @@
 {% if aba=='Cursos' %}<script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'WebSite','inLanguage':'pt-BR','name':'Meu Provão','url':url_publica('index_page')}|tojson }}</script>{% endif %}
 <meta name="description" content="Descubra cursos do Provão Paulista, compare vagas e concorrência por campus e pratique para as próximas provas.">
 <link rel="icon" href="/static/cap.svg"><link rel="stylesheet" href="/static/guia.css"><script src="/static/guia.js" defer></script>
+{% if config.PROVAO_CONTAGENS_ATIVAS %}<script src="/static/monitoria.js" defer></script>{% endif %}
 </head><body>
 {% macro marca() %}<a class="marca" href="/"><img src="/static/cap.svg" width="38" height="38" alt="">Meu Provão</a>{% endmacro %}
 {% macro salvar(o) %}<button type="button" hidden data-save="{{ o.id }}" aria-label="Salvar {{ o.curso }} em {{ o.local }}" aria-pressed="false">{{ i('bookmark',20) }}</button>{% endmacro %}
@@ -26,11 +27,11 @@
 {% else %}<p>Sem histórico confirmado para esta oferta.</p>{% endif %}
 <a class="cta" href="{{ url_for('resultado', curso=o.id, q=q or none, turno=turno or none, uni=uni or none, ordem=ordem or none, p=p or none) }}">Entender meus acertos {{ i('arrow-right',17) }}</a>
 {% endmacro %}
-<header><div class="wrap topo">{{ marca() }}
-<nav id="mapa" aria-label="Navegação principal">{% for t,url,icon in [('Cursos','/','school'),('Meu resultado','/desempenho','chart-no-axes-column'),('Agenda','/agenda','calendar-days'),('Salvos','/salvos','bookmark')] %}
+<a href="#conteudo" class="pular">Pular para o conteúdo</a><header><div class="wrap topo">{{ marca() }}
+<nav aria-label="Navegação principal">{% for t,url,icon in [('Cursos','/','school'),('Meu resultado','/desempenho','chart-no-axes-column'),('Guias','/guias','book-open'),('Agenda','/agenda','calendar-days'),('Salvos','/salvos','bookmark')] %}
 <a href="{{ url }}" {% if t==aba %}aria-current="page"{% endif %}>{{ i(icon,18) }}{{ t }}{% if t=='Salvos' %}<b id="count" hidden></b>{% endif %}</a>{% endfor %}</nav>
 <a class="plus" href="/prepara"><span>✦</span> Prepara+</a></div></header>
-<main>
+<main id="conteudo" tabindex="-1">
 {% if aba=='Cursos' %}
 <section class="hero"><div class="wrap"><div class="copy">
 <div class="kicker"><b></b> Provão Paulista <span>·</span> Ingresso 2027</div>
@@ -47,7 +48,7 @@
 <label><span>⇅</span><select aria-label="Ordenação" name="ordem" form="busca">{% for t in ordens %}<option value="{{ loop.index0 }}" {% if ordem==loop.index0 %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
 <noscript><button form="busca">Aplicar</button></noscript>
 </div>
-{% if q or turno or uni %}<p>{{ q or uni or turno }} · <a data-filtro href="/#cursos">Limpar filtros ×</a></p>{% endif %}
+{% if q or turno or uni %}<p class="buscado">{{ q or uni or turno }} · <a data-filtro href="/#cursos">Limpar filtros ×</a></p>{% endif %}
 <div class="cards">{% for o in cursos %}
 <article><div class="linha">{{ selo(o) }}{{ salvar(o) }}</div>
 <h3><a data-ficha href="{{ link(curso=o.id) }}">{{ o.nome }}</a></h3>
@@ -57,7 +58,7 @@
 {% if paginas>1 %}<div class="pags">{% if p>1 %}<a data-filtro href="{{ link(p=p-1) }}">← Anterior</a>{% endif %} {{ p }} de {{ paginas }} {% if p<paginas %}<a data-filtro href="{{ link(p=p+1) }}">Próxima →</a>{% endif %}</div>{% endif %}
 <small>Primeiras opções por vaga · <a href="https://alunoon.com.br/provao/">Aluno ON</a> em {{ data }} · <a href="{{ edital }}">Vagas iniciais do edital</a>. A procura não indica a chance de aprovação.{% if not ordem %} A primeira oferta de cada curso aparece antes dos outros turnos e campi.{% endif %}</small>
 </section>
-<div class="wrap apoio">
+<div class="wrap apoio" id="mapa"><section><h3>Qual o próximo passo?</h3><p>Planeje as provas, compare chamadas e encontre materiais.</p><a href="/guias">Todas as ferramentas →</a></section>
 {% if evento %}<section class="home-agenda" aria-label="Próxima etapa">
 <a href="/agenda">Agenda →</a>
 <h3>{{ evento.titulo }}</h3>
@@ -67,8 +68,8 @@
 </section>{% endif %}
 <section class="lp-monitoria" id="monitoria" tabindex="-1">
 <h3>Monitoria gratuita</h3>
-<p>Leve sua dúvida ao grupo de estudos.</p>
-<a href="{{ canais_projeto.estudo.url }}" rel="noreferrer">{{ canais_projeto.estudo.rotulo }} ↗</a>
+<p>{% if canais_projeto.estudo.id in ('whatsapp','discord') %}Leve sua dúvida ao grupo de estudos.{% else %}O grupo está indisponível. Consulte os canais do projeto.{% endif %}</p>
+<a {% if canais_projeto.estudo.id in ('whatsapp','discord') %}data-grupo-monitoria {% endif %}href="{{ canais_projeto.estudo.url }}" rel="noreferrer">{{ canais_projeto.estudo.rotulo }} ↗</a>
 <details id="comunidade" tabindex="-1"><summary>Comunidade e outros canais</summary>
 {% if canais_projeto.discord %}<a href="{{ canais_projeto.discord.url }}">Discord ↗</a>{% endif %}
 <p>O formulário de dúvidas não está disponível sem login.</p>
@@ -77,7 +78,7 @@
 <a href="/dados#boletins">Boletins de aprovados</a>
 <details><summary>Como enviar minha nota?</summary>
 {% if coleta_aberta %}Ajude com um relato voluntário.{% else %}A coleta de notas está pausada.{% endif %} <a href="/formulario">Ver condições</a></details></section></div>
-<dialog aria-label="Detalhes da oferta" id="ficha" {% if oferta %}open{% endif %}>{% if oferta %}<a class="fechar" href="{{ link() }}">← Voltar à busca</a>{{ ficha(oferta) }}<a href="/?q={{ oferta.nome|urlencode }}#cursos">Ver outros campi e turnos →</a>{% endif %}</dialog>
+<dialog aria-label="Detalhes da oferta" id="ficha" {% if oferta %}open{% endif %}>{% if oferta %}<a class="fechar" href="{{ link() }}">← Voltar à busca</a>{{ ficha(oferta) }}<p><a href="/ofertas/2026/{{ oferta.id }}">Ficha completa e comparação entre grupos →</a></p><a href="/?q={{ oferta.nome|urlencode }}#cursos">Ver outros campi e turnos →</a>{% endif %}</dialog>
 {% elif aba=='Salvos' %}
 <section class="wrap bloco"><h1>Cursos salvos</h1><p>Compare as ofertas que você guardou neste navegador.</p>
 {% if cursos|length>1 %}
@@ -125,16 +126,25 @@
 {% if dados %}<p>Sua série teve mediana de {{ dados.mediana }} acertos em {{ ano }}. Cerca de {{ dados.abaixo|br(1) }}% dos {{ dados.total|br }} estudantes da base acertaram menos que você.</p>{% else %}<p>Sem distribuição comparável de 90 itens para essa edição.</p>{% endif %}
 {% if faixa %}<h3>Referência para a {{ serie+1 }}ª série</h3><h2>{{ faixa.faixa.p10 }} a {{ faixa.faixa.p90 }} acertos</h2><p>É a faixa entre os percentis 10 e 90 na prova de 2024 de quem fez {{ faixa.inicio }} a {{ faixa.fim }} acertos em 2023. Mediana de {{ faixa.faixa.mediana }}.</p>{% endif %}
 <p>Acertos não determinam a nota oficial ou a aprovação.</p>
+{% if coorte %}
+<form method="post" action="/planejar#resultado">
+<input type="hidden" name="coorte" value="{{ coorte }}">
+<input type="hidden" name="p{{ serie }}" value="{{ n }}">
+{% if oferta %}<input type="hidden" name="oferta_preferida" value="{{ oferta.id }}">{% endif %}
+<button class="cta">Planejar com estes acertos →</button>
+<small>O planejamento salva o cenário neste navegador. Apague no rodapé se usar um aparelho compartilhado.</small>
+</form>{% endif %}
 {% if serie==3 %}<a href="{{ portal }}">Consultar meu boletim ↗</a> · <a href="/agenda">Ver chamadas</a>{% else %}<a href="/prepara#treino">Começar um treino →</a>{% endif %}
-{% else %}<h2>Seu ponto de partida</h2><p>Use os acertos de uma prova para ver como estudantes com desempenho parecido se saíram na etapa seguinte, quando houver dados comparáveis.</p><a href="{{ portal }}">Já tenho boletim ↗</a>{% endif %}
+{% else %}<h2>Seu ponto de partida</h2><p>Use os acertos de uma prova para ver como estudantes com desempenho parecido se saíram na etapa seguinte, quando houver dados comparáveis.</p><p><a href="/planejar">Tenho acertos de mais de uma série →</a></p><a href="/nota-final">Já tenho boletim →</a>{% endif %}
 </section></div><p><a href="/biblioteca">Provas e gabaritos →</a></p><p>Fonte · Microdados Seduc-SP, 2023 a 2025. <a href="/dados">Metodologia</a></p></section>
+{% elif aba=='Guias' %}{% include 'central.html' %}
 {% elif aba=='Biblioteca' %}
 {% import 'provas_recursos.html' as pdf %}
 <section class="wrap bloco"><h1>Provas e gabaritos</h1><p>Aplicação regular de 2025 · Resolva os dois dias antes de conferir suas respostas.</p>
 <div class="cards">{% for s,c1,n1,c2,n2 in pdf.series %}<section class="painel"><h2>{{ s }}ª série</h2>
 {% for c,n in [(c1,n1),(c2,n2)] %}<h3>{{ loop.index }}º dia</h3><p><a href="{{ pdf.arquivo(s,c,n) }}">Prova PDF ↗</a> · <a href="{{ pdf.arquivo(s,c,'Gabarito') }}">Gabarito ↗</a></p>{% endfor %}
 <a class="cta" href="/desempenho?serie={{ s }}&ano=2025">Analisar acertos →</a></section>{% endfor %}</div>
-<p>Dúvidas? <a href="{{ canais_projeto.estudo.url }}">Entrar na monitoria gratuita ↗</a></p></section>
+<p>Dúvidas? <a {% if canais_projeto.estudo.id in ('whatsapp','discord') %}data-grupo-monitoria {% endif %}data-origem-monitoria="estudar" rel="noreferrer" href="{{ canais_projeto.estudo.url }}">{{ canais_projeto.estudo.rotulo }} ↗</a></p></section>
 {% elif aba=='Dados' %}
 <section class="wrap bloco"><h1>De onde vêm os dados?</h1><div class="dupla">
 <section class="painel"><h2>Cursos e ingresso</h2>
@@ -149,5 +159,5 @@
 <div class="campos"><label>Localizar minha nota de 2025<input id="local" inputmode="decimal" autocomplete="off" placeholder="0 a 100"></label><small>Somente neste dispositivo, sem salvar.</small><span role="status" id="faixa"></span></div>
 <script id="faixas" type="application/json">{{ notas.faixas|tojson }}</script>{% else %}<p>Sem amostra disponível.</p>{% endif %}</section></div></section>
 {% else %}{% include 'prepara.html' %}{% endif %}
-</main><footer><div class="wrap">{{ marca() }}<a href="/biblioteca">Provas e gabaritos</a><a href="{{ canais_projeto.estudo.url }}">Monitoria gratuita ↗</a><a href="/dados">Sobre e fontes</a><a href="/prepara#turmas">Para escolas</a></div></footer>
+</main><footer><div class="wrap">{{ marca() }}<a href="/guias">Todas as ferramentas</a><a href="/biblioteca">Provas e gabaritos</a><a {% if canais_projeto.estudo.id in ('whatsapp','discord') %}data-grupo-monitoria {% endif %}data-origem-monitoria="estudar" rel="noreferrer" href="{{ canais_projeto.estudo.url }}">Monitoria gratuita ↗</a><a href="/dados">Sobre e fontes</a><a href="/prepara#turmas">Para escolas</a></div></footer>
 </body></html>
