@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% from "info_macros.html" import info, grupo_info with context %}
 {% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
 {% block titulo %}{{ o.curso }} — {{ o.local }}, {{ o.turno }}{% endblock %}
@@ -40,12 +42,17 @@
     </nav>
     <section id="vagas" class="ficha-cartao" aria-labelledby="titulo-curso">
         <header class="ficha-capa">
-            {{ colagem_tema('curso') }}
+            <div class="marca-oferta">{{ icone("book-open",18) }} Ficha do curso</div>
             <p class="ficha-campus">{{ o.local }} <span>·</span> {{ o.turno }}</p>
             <h1 id="titulo-curso">{{ o.curso }}</h1>
             <button type="button" class="mp-favorito" data-salvar="{{ codigo }}" hidden>Salvar</button>
             <p>{{ o.campus }}</p>
             <p class="ficha-edicao">Prova 2026 · ingresso no 1º semestre de 2027</p>
+            <div class="ficha-resumo">
+                <span><strong>{{ o.vagas|br }}</strong> {{ 'vaga inicial' if o.vagas == 1 else 'vagas iniciais' }}</span>
+                {% if o.vagas %}<span><strong>{{ (o.opcoes[0]/o.vagas)|br(1) }}</strong> primeiras opções por vaga</span>{% endif %}
+            </div>
+            <a href="#demanda-oferta" class="resumo-fonte">Todos os grupos · Aluno ON · {{ retrato.split(' ')[0] }}</a>
         </header>
     {% if ingresso_futuro or manual %}
     <section class="ficha-plano" aria-labelledby="titulo-recorte-cenario">

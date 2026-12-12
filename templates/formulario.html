@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% from "caderno_macros.html" import colagem_tema %}
 {% block titulo %}Compartilhe sua nota de aprovado{% endblock %}
 {% block descricao %}Relate sua nota final para a pesquisa do Meu Provão.{% endblock %}
@@ -12,8 +14,8 @@
 {% block painel %}
 <main class="research-main mp-relato" tabindex="-1" id="conteudo">
   <header class="mp-cartaz rel-capa">
-    <div><h1>Compartilhe sua nota de aprovado</h1><p>Sua nota ajuda quem está escolhendo um curso. Não pedimos seu nome nem publicamos a nota individual.</p></div>
-    {{ colagem_tema('relato') }}
+    <div><h1>{{ 'Notas de aprovados' if estado == 'desligado' else 'Compartilhe sua nota de aprovado' }}</h1><p>Sua nota ajuda quem está escolhendo um curso. Não pedimos seu nome nem publicamos a nota individual.</p></div>
+    {{ nuno("feliz") }}
   </header>
   {% if estado == 'confirmado' %}
   <section class="rel-folha" role="status" aria-labelledby="titulo-confirmado">

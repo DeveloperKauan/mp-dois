@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% from "caderno_macros.html" import colagem_tema %}
 {% set pagina_de_erro = true %}
 {% block titulo %}{{ 'Página não encontrada' if codigo == 404 else 'Página indisponível' }}{% endblock %}
@@ -13,7 +15,7 @@
             <h1 id="titulo-erro">{{ 'Não encontramos essa página' if codigo == 404 else 'Esta página saiu do ar' }}</h1>
             <p>{{ 'O endereço pode ter mudado. Volte ao início ou procure seu curso.' if codigo == 404 else 'Tente novamente em instantes. Você também pode voltar ao início.' }}</p>
         </div>
-        {{ colagem_tema('busca') }}
+        {{ nuno("duvida") }}
     </section>
     <div class="mp-erro-acoes">
         <a class="botao" href="{{ url_for('index_page') }}">Voltar ao início</a>

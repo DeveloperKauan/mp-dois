@@ -8,7 +8,7 @@
 {%- endif %}
 {%- endmacro %}
 <div class="pergunta catalogo-consulta">
-<header class="painel-capa folha-caderno">{{ colagem_tema("curso") }}
+<header class="painel-capa folha-caderno">{{ objeto("provas") }}
     <p class="catalogo-edicao">Prova 2026 <span aria-hidden="true">/</span> Ingresso 2027 · 1º semestre</p>
     <h1>Cursos e notas</h1>
     <p class="abertura">Qual curso ou cidade você tem em mente?</p>
@@ -50,6 +50,7 @@
 {% endfor %}{% if filtros_ativos|length > 1 and linhas_catalogo %}{{ destino(url_for('analises.cursos', _anchor='busca-cursos'), 'Limpar todos os filtros', 'catalogo-limpar') }}{% endif %}</nav>
 {% endif %}
 {% if linhas_catalogo %}
+    <a href="#busca-cursos" class="ajustar-busca">{{ icone("search",17) }} Ajustar busca</a>
     <h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade == 1 else 'ofertas encontradas' }}</h2>
     {% if grupo_vagas %}<p class="catalogo-instrucao">Vagas iniciais do <strong>grupo {{ grupo_vagas }}</strong>. {% if reserva_vagas %}Reserva consultada: {{ reserva_vagas }}.{% endif %} {% if not ingresso_futuro and privado.coorte != "manual" %}Abra um curso para conferir seu resultado.{% endif %}</p>
     {% else %}<p class="catalogo-instrucao">Escolha o grupo para ver suas vagas iniciais. Abra um curso para ver notas e chamadas.{% if reserva_vagas %} A reserva precisa de um grupo para mostrar a quantidade.{% endif %}</p>{% endif %}

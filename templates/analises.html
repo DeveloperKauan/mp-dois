@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% from 'caderno_macros.html' import colagem_tema, estado_cartaz %}
 {% from 'info_macros.html' import grupo_info with context %}
 {% from 'pesquisa_macros.html' import persistir, grafico, posicoes, navegar, explicar_mediana %}
@@ -18,7 +20,7 @@
 {% if aba == 'desempenho' %}
 <section class="painel painel-principal" id="desempenho">
     <div class="pergunta">
-    <header class="painel-capa folha-caderno">{{ colagem_tema("estudo") }}
+    <header class="painel-capa folha-caderno">{{ objeto('nota' if aba == 'chamadas' else 'procura') }}
         <h1 tabindex="-1" id="comparar">Compare seus acertos</h1>
         <p class="abertura">Veja como foi a prova da sua série. Se você tiver o total de acertos, confira quantas provas ficaram abaixo, empataram ou ficaram acima.</p>
     </header>
@@ -133,7 +135,7 @@
 {% else %}
 <section class="painel painel-principal" id="chamadas">
     <div class="pergunta">
-    <header class="painel-capa folha-caderno">{{ colagem_tema("estudo") }}<h1>Chamadas anteriores</h1>
+    <header class="painel-capa folha-caderno">{{ objeto('nota' if aba == 'chamadas' else 'procura') }}<h1>Chamadas anteriores</h1>
     <p class="abertura">Prova de 2025, para ingresso em 2026. As listas USP 4–6 da Fuvest entram no total geral. Nessas três listas, grupo indisponível.</p></header>
     <form method="{{ 'post' if retorno_ficha and retorno_ficha.campos else 'get' }}" action="{{ url_for('analises.cursos') }}#resultado-chamadas">
         {% if retorno_ficha %}<input type="hidden" name="origem_ficha" value="{{ retorno_ficha.id }}">{{ campos_retorno() }}{% endif %}

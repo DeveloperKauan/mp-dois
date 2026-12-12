@@ -70,3 +70,20 @@
         status.hidden = false;
     }
 })();
+
+// Diferenciar ausência de resultado de zero acertos.
+(() => {
+  const etapa = document.querySelector('.passos-preenchidos');
+  if (!etapa) return;
+  const campos = [...document.querySelectorAll('.plan-etapas input[id^="p"]')];
+  if (campos.length < 2) return;
+  function atualizar() {
+    const total = campos.filter(el => el.value !== '' && el.validity.valid).length;
+    etapa.textContent = total ? total + ' de ' + campos.length + ' etapas preenchidas' : 'Você pode começar com apenas uma etapa.';
+    etapa.style.setProperty('--preenchido', (total / campos.length * 100) + '%');
+    etapa.hidden = false;
+  }
+  campos.forEach(el => el.addEventListener('input', atualizar));
+  window.addEventListener('pageshow', atualizar);
+  atualizar();
+})();

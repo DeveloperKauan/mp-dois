@@ -1,3 +1,4 @@
+{% from "arte.html" import nuno %}
 {% from "seo_macros.html" import metadados %}
 {% set titulo = "Sobre o Meu Provão: equipe, fontes e método" %}
 {% set descricao = "Conheça o projeto estudantil independente e confira de onde vêm as datas, os acertos, a procura pelos cursos e as chamadas do Provão Paulista." %}
@@ -26,12 +27,7 @@
       <p>O projeto nasceu com estudantes da USP para ajudar quem vem da rede pública a estudar para a prova e entender o ingresso na faculdade.</p>
       <nav class="sb-atalhos" aria-label="Nesta página"><a href="#fontes">Conferir as fontes</a><a href="#colaborar">Falar com a equipe</a></nav>
     </div>
-    <div class="sb-bilhete">
-      <svg aria-hidden="true" width="68" height="53" viewBox="0 0 68 53" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
-        <path fill="#fff" d="M3 13q14-5 28 4 14-12 30-11l3 32q-17 1-30 10Q18 39 5 43Z"/>
-        <path d="m31 18 3 29M9 21q9-2 16 2m-15 6q7-1 14 2m15-13q6-5 13-6m-12 13q7-4 14-6"/>
-        <path stroke="#a20b18" stroke-width="4" d="M12 35q6-1 12 2"/>
-      </svg>
+    <div class="sb-bilhete">{{ nuno("feliz") }}
       <h2>De estudante para estudante.</h2>
       <p>Somos uma equipe voluntária e independente. A nota oficial, a classificação e a convocação vêm da banca ou da universidade.</p>
     </div>

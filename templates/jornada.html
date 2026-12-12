@@ -1,4 +1,6 @@
 {% extends "base_pesquisa.html" %}
+{% from "arte.html" import nuno, objeto %}
+{% from "ui.html" import icone %}
 {% import 'provas_recursos.html' as cadernos %}
 {% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
 {% block titulo %}Estudar para o Provão Paulista: provas, temas e redação{% endblock %}
@@ -11,19 +13,19 @@
             <h1>Estudar para o Provão</h1>
             <p>Treine com uma prova, revise uma disciplina ou trabalhe na sua redação.</p>
         </div>
-        {{ colagem_tema("estudo") }}
+        {{ nuno("sol") }}
         <nav class="mesa-atalhos" aria-label="Atividades de estudo">
-            <a href="#guias-de-estudo">Treinar com prova</a>
-            <a href="#revisar">Revisar por disciplina</a>
-            <a href="#redacao">Praticar redação</a>
-            <a href="{{ url_for('analises.jornada', treino=1, _anchor='treino') }}">Treino rápido</a>
+            <a href="#guias-de-estudo">{{ icone("book-open",19) }}Treinar com prova</a>
+            <a href="#revisar">{{ icone("search",19) }}Revisar por disciplina</a>
+            <a href="#redacao">{{ icone("send",19) }}Praticar redação</a>
+            <a href="{{ url_for('analises.jornada', treino=1, _anchor='treino') }}">{{ icone("trophy",19) }}Treino rápido</a>
         </nav>
     </header>
 
     <div class="mesa-trabalho">
         <section id="guias-de-estudo" class="mesa-prova" aria-labelledby="titulo-simulado">
             <span id="provas" class="mesa-ancora" aria-hidden="true"></span>
-            <p class="mesa-fita">Cadernos oficiais · 2025</p>
+            {{ objeto("provas") }}<p class="mesa-fita">Cadernos oficiais · 2025</p>
             <h2 id="titulo-simulado">Faça um simulado da sua série</h2>
             <p>São dois dias de prova. Resolva um de cada vez e deixe o gabarito para depois.</p>
             <fieldset class="mesa-series mesa-sessao">
@@ -51,7 +53,7 @@
             <span id="galeria" class="mesa-ancora" aria-hidden="true"></span>
             <span id="treino-autoral" class="mesa-ancora" aria-hidden="true"></span>
             <span id="pratica-redacao" class="mesa-ancora" aria-hidden="true"></span>
-            {{ recorte_lapis() }}
+            {{ objeto("folha") }}
             <h2 id="titulo-oficina">Oficina de redação</h2>
             <p>Como a escola pode ajudar estudantes a reconhecer informações falsas nas redes?</p>
             <p>Parta dessa proposta de treino, escreva sua tese e revise os argumentos sem enviar nada.</p>
