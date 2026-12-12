@@ -9,10 +9,11 @@ from ofertas import catalogo
 
 DOMINIO_PADRAO = "https://mp-dois.onrender.com"
 PUBLICAS = (
+    "guias", "biblioteca", "dados_publicos", "agenda", "prepara", "resultado",
     "index_page", "analises.jornada", "analises.edicao_atual", "analises.painel", "analises.cursos",
     "analises.materia_30", "analises.calculadora", "analises.planejar", "analises.nota_final", "sobre_page",
 )
-PARAMETROS_DE_USO = {"acertos", "pontos", "ano", "serie", "q", "oferta", "pagina", "materia",
+PARAMETROS_DE_USO = {"curso", "uni", "turno", "p", "ids", "acertos", "pontos", "ano", "serie", "q", "oferta", "pagina", "materia",
                     "grupo", "semestre", "instituicao", "codigo", "codigo_chamada", "calcular",
                     "p1", "p2", "p3", "red", "ordem", "correcao", "vestibular", "leitura", "secao",
                     "regime", "area", "instituicao_minimo", "acertos_iii",

@@ -145,8 +145,9 @@ def configurar(app, faixas_boletim):
         retorno = url_for('index_page', **filtros, _anchor='cursos')
         coorte = next((k for k, (_, anos, _) in planejamento.CENARIOS.items()
                        if anos[etapa-1] == ano and not k.startswith('eja')), None)
-        return privado(pagina('Meu resultado', retorno=retorno, coorte=coorte, serie=etapa, ano=ano, n=n, erro=erro,
-                              dados=dados, faixa=faixa, oferta=base().get(request.args.get('curso'))))
+        tela = pagina('Meu resultado', retorno=retorno, coorte=coorte, serie=etapa, ano=ano, n=n, erro=erro,
+                              dados=dados, faixa=faixa, oferta=base().get(request.args.get('curso')))
+        return privado(tela) if request.method == 'POST' or request.args else tela
 
     @app.get('/prepara')
     def prepara():

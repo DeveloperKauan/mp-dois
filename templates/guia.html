@@ -1,11 +1,21 @@
 {% from 'ui.html' import icone as i %}
 <!doctype html><html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{% set descricao = {
+'Cursos':'Encontre cursos do Provão Paulista por cidade ou universidade e compare vagas, concorrência e chamadas por campus.',
+'Guias':'Busque as ferramentas do Meu Provão para planejar as próximas provas, conferir regras e acompanhar a matrícula.',
+'Biblioteca':'Baixe provas e gabaritos do Provão Paulista por série e dia de aplicação. Confira seus acertos após a prática.',
+'Dados':'Confira a origem das vagas e das chamadas e compare sua nota com os boletins voluntários de aprovados.',
+'Agenda':'Acompanhe prazos de inscrição, resultados, chamadas e matrícula do Provão Paulista e salve as datas na sua agenda.',
+'Prepara':'Pratique questões com correção e revisão dos erros. Professores podem identificar temas para revisar com a turma.',
+'Meu resultado':'Informe a série, a edição e os acertos da prova para ver referências históricas e planejar os próximos estudos.',
+'Salvos':'Compare vagas, concorrência e chamadas dos cursos que você salvou neste aparelho.'
+}[aba] %}
 <title>{% if oferta %}{{ oferta.nome }} · {{ oferta.local }}{% else %}{{ aba }}{% endif %} | Meu Provão</title>
 <link rel="canonical" href="{{ url_publica(request.endpoint) }}">
-<meta property="og:description" content="Compare cursos, vagas e primeiras opções do Provão Paulista.">
+<meta property="og:description" content="{{ descricao }}">
 {% if aba=='Cursos' %}<script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'WebSite','inLanguage':'pt-BR','name':'Meu Provão','url':url_publica('index_page')}|tojson }}</script>{% endif %}
-<meta name="description" content="Descubra cursos do Provão Paulista, compare vagas e concorrência por campus e pratique para as próximas provas.">
+<meta name="description" content="{{ descricao }}">
 <link rel="icon" href="/static/cap.svg"><link rel="stylesheet" href="/static/guia.css"><script src="/static/guia.js" defer></script>
 {% if config.PROVAO_CONTAGENS_ATIVAS %}<script src="/static/monitoria.js" defer></script>{% endif %}
 </head><body>
