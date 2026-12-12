@@ -149,14 +149,14 @@ def numero_br(valor, casas=0):
     return f"{valor:,.{casas}f}".translate(str.maketrans(",.", ".,"))
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def indice_ofertas(ordem):
     from ofertas import texto_busca_oferta
 
     def razao(o):
         return (o["opcoes"][0] if ordem == "primeira" else sum(o["opcoes"])) / o["vagas"] if o["vagas"] else -1
     ofertas = ler("ofertas.json")["ofertas"]
-    if ordem == "curso":
+    if ordem in ("curso", "az"):
         ordenadas = sorted(ofertas, key=lambda o: tuple(chave(o[c]) for c in ("curso", "local", "campus", "turno")))
     else:
         ordenadas = sorted(ofertas, key=razao, reverse=True)
@@ -326,7 +326,7 @@ def consulta_catalogo():
     filtros = {campo: texto(parametro, 100) for parametro, campo in (
         ("instituicao_filtro", "local"), ("campus_filtro", "campus"), ("turno_filtro", "turno"))
         if texto(parametro, 100)}
-    return texto("q"), op("ordem", ("curso", "todas", "primeira"), "curso"), filtros
+    return texto("q"), op("ordem", ("curso", "todas", "primeira", "az"), "curso"), filtros
 
 
 def pagina_catalogo(ofertas):

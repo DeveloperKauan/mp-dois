@@ -262,6 +262,8 @@ def calendario_mensal(datas=None):
 
 @analises.get("/provao-2026")
 def edicao_atual():
+    if request.args.get("baixar") == "ingresso.ics":
+        return calendario_ingresso(agenda_edicao()[0])
     if request.args.get("baixar") == "aplicacao-extra.ics":
         # Evento de dia inteiro: o edital informa a hora inicial, não a hora de término.
         extra = APLICACAO_EXTRA
@@ -287,3 +289,45 @@ def edicao_atual():
         portal=PORTAL, retificacao=RETIFICACAO_2026, area=AREA_ESTUDANTE,
         extra_portoes=EXTRA_PORTOES, extra_inicio=EXTRA_INICIO, extra_quem=EXTRA_QUEM, extra_aviso=EXTRA_AVISO,
     )
+
+
+def _dobrar(linha):
+    """Limite de 75 octetos do iCalendar, sem partir um caractere UTF-8."""
+    partes, trecho, tamanho = [], "", 0
+    for letra in linha:
+        n = len(letra.encode("utf-8"))
+        if tamanho + n > 75:
+            partes.append(trecho)
+            trecho, tamanho = " ", 1
+        trecho += letra
+        tamanho += n
+    return "\r\n".join([*partes, trecho])
+
+
+def _texto_ics(texto):
+    return (texto.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;")
+            .replace("\r", "").replace("\n", "\\n"))
+
+
+def calendario_ingresso(datas):
+    # Só exportar os dias definidos do ciclo de ingresso. O evento de recurso
+    # relativo à divulgação não tem início fixo e não vira lembrete inventado.
+    linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Meu Provao//Ingresso//PT-BR",
+              "CALSCALE:GREGORIAN", "X-WR-CALNAME:Provão Paulista 2026 - Ingresso"]
+    for e in datas:
+        if e.ingresso != 2027 or e.horas_recurso:
+            continue
+        aviso = e.texto + " Datas previstas. Confirme na Vunesp antes de agir."
+        linhas.extend([
+            "BEGIN:VEVENT", f"UID:provao-2026-{e.ancora}@mp-dois.onrender.com",
+            "DTSTAMP:20261212T030000Z", "STATUS:TENTATIVE", "TRANSP:TRANSPARENT",
+            f"DTSTART;VALUE=DATE:{e.inicio:%Y%m%d}",
+            f"DTEND;VALUE=DATE:{e.ultimo_dia_na_grade + timedelta(days=1):%Y%m%d}",
+            "SUMMARY:Provão Paulista · " + _texto_ics(e.titulo),
+            "DESCRIPTION:" + _texto_ics(aviso), "URL:" + PORTAL, "END:VEVENT",
+        ])
+    linhas.append("END:VCALENDAR")
+    return Response("\r\n".join(map(_dobrar, linhas)) + "\r\n",
+                    content_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="provao-ingresso-2027.ics"',
+                             "X-Robots-Tag": "noindex"})

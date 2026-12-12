@@ -33,6 +33,7 @@
     </header>
 
     <article class="research-main cal-corpo">
+        {% include "agenda_download.html" %}
         <div class="cal-resumo">
         {% if proximo %}<p class="mp-proxima-data">{% if proximo.ancora == 'recurso-gabarito' %}{{ proximo.texto }}{% else %}Próxima etapa geral prevista · {{ proximo.data_inicial }}{% endif %}<br><a href="#{{ proximo.ancora }}">{{ proximo.titulo }} ↓</a></p>{% endif %}
         <nav class="cal-destaques" aria-label="Nesta edição">

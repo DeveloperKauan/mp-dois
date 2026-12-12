@@ -2,7 +2,7 @@ from datetime import datetime
 from functools import lru_cache
 from hashlib import sha256
 
-from flask import abort, make_response, render_template, request, url_for
+from flask import abort, jsonify, make_response, render_template, request, url_for
 
 from analises import (GRUPOS_VAGAS, RESERVAS_VAGAS, analises, chave, estado_view,
                       indice_chamadas, indice_ofertas, ler, op, recorte_vagas, texto)
@@ -65,11 +65,43 @@ def historico_da_oferta(oferta):
 
 
 def buscar_ofertas(busca, ordem="todas", filtros=None):
-    termos = chave(busca).split()
-    filtros = filtros or {}
-    return [o for nome, o in indice_ofertas(ordem)
-            if all(t in nome for t in termos)
-            and all(chave(valor) in chave(o[campo]) for campo, valor in filtros.items())]
+    termos = tuple(dict.fromkeys(chave(busca).split()))
+    restricoes = [(campo, chave(valor)) for campo, valor in (filtros or {}).items()]
+    resultados = [o for nome, o in indice_ofertas(ordem)
+                  if all(t in nome for t in termos)
+                  and all(valor in chave(o[campo]) for campo, valor in restricoes)]
+    # Uma faculdade pode ter outro curso no próprio nome. Preservar todos os
+    # resultados e a ordem de procura quando o aluno a solicitar explicitamente.
+    if termos and ordem == "curso":
+        def relevancia(o):
+            curso = chave(o["curso"].split(" (")[0])
+            palavras = curso.split()
+            return (-sum(t in palavras for t in termos), -sum(t in curso for t in termos))
+        resultados.sort(key=relevancia)
+    return resultados
+
+
+def cartao_publico(o):
+    codigo = identificador(o)
+    return dict(id=codigo, curso=o["curso"], local=o["local"], campus=o["campus"],
+                turno=o["turno"], url=url_for("analises.ficha", codigo=codigo))
+
+
+@analises.post("/api/catalogo")
+def consulta_rapida():
+    """Sugestões e restauração de favoritos, sem perfil nem notas no endereço."""
+    request.max_content_length = 4096
+    if request.mimetype != "application/x-www-form-urlencoded":
+        return jsonify(erro="Formato inválido"), 415
+    if "id" in request.form:
+        codigos = list(dict.fromkeys(request.form.getlist("id")))
+        if len(codigos) > 24 or any(len(k) != 16 for k in codigos):
+            return jsonify(erro="Lista inválida"), 400
+        itens = [catalogo()[k] for k in codigos if k in catalogo()]
+        return jsonify(itens=[cartao_publico(o) for o in itens])
+    termo = request.form.get("q", "").strip()[:120]
+    itens = buscar_ofertas(termo, "curso") if len(termo) >= 2 else []
+    return jsonify(total=len(itens), itens=[cartao_publico(o) for o in itens[:5]])
 
 
 @analises.app_template_global()

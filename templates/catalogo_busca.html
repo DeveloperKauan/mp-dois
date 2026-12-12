@@ -32,7 +32,7 @@
         <label>{{ rotulo }}<input name="{{ campo }}_filtro" value="{{ filtros.get('local' if campo == 'instituicao' else campo, '') }}" maxlength="100" list="sugestoes-{{ campo }}"></label>
         <datalist id="sugestoes-{{ campo }}">{% for opcao in sugestoes_filtro[campo] %}<option value="{{ opcao }}"></option>{% endfor %}</datalist>
         {% endfor %}
-        <label>Ordenar por<select name="ordem"><option value="curso">Nome do curso (A a Z)</option><option value="todas"{% if ordem == 'todas' %} selected{% endif %}>Todas as escolhas por vaga</option><option value="primeira"{% if ordem == 'primeira' %} selected{% endif %}>Primeiras opções por vaga</option></select></label>
+        <label>Ordenar por<select name="ordem"><option value="curso">Mais relevantes</option><option value="az"{% if ordem == "az" %} selected{% endif %}>Nome do curso (A a Z)</option><option value="todas"{% if ordem == 'todas' %} selected{% endif %}>Todas as escolhas por vaga</option><option value="primeira"{% if ordem == 'primeira' %} selected{% endif %}>Primeiras opções por vaga</option></select></label>
         <p class="nota">As duas ordens por procura usam o total da oferta, não a concorrência do grupo.</p>
         <label>Grupo da referência histórica<select name="grupo_filtro"><option value="">Todos</option>{% for g in ('A','B','C') %}<option{% if estado.grupo_filtro == g %} selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
         {% if modalidades %}<label>Reserva da referência histórica<select name="reserva_filtro"><option value="">Todas</option>{% for id, nome in modalidades.items() %}<option value="{{ id }}"{% if estado.reserva_filtro == id %} selected{% endif %}>{{ nome }}</option>{% endfor %}</select></label>{% endif %}
@@ -53,7 +53,7 @@
     <h2 id="titulo-ofertas">{{ quantidade|br }} {{ 'oferta encontrada' if quantidade == 1 else 'ofertas encontradas' }}</h2>
     {% if grupo_vagas %}<p class="catalogo-instrucao">Vagas iniciais do <strong>grupo {{ grupo_vagas }}</strong>. {% if reserva_vagas %}Reserva consultada: {{ reserva_vagas }}.{% endif %} {% if not ingresso_futuro and privado.coorte != "manual" %}Abra um curso para conferir seu resultado.{% endif %}</p>
     {% else %}<p class="catalogo-instrucao">Escolha o grupo para ver suas vagas iniciais. Abra um curso para ver notas e chamadas.{% if reserva_vagas %} A reserva precisa de um grupo para mostrar a quantidade.{% endif %}</p>{% endif %}
-    {% if ordem != 'curso' %}<p class="catalogo-legenda">Ordem: {{ 'primeiras opções' if ordem == 'primeira' else 'todas as escolhas' }} por vaga, somando todos os grupos. Retrato do <a href="https://alunoon.com.br/provao/">Alunoon</a>{% if data_procura %}: {{ data_procura }}{% endif %}.</p>{% endif %}
+    {% if ordem in ('primeira','todas') %}<p class="catalogo-legenda">Ordem: {{ 'primeiras opções' if ordem == 'primeira' else 'todas as escolhas' }} por vaga, somando todos os grupos. Retrato do <a href="https://alunoon.com.br/provao/">Alunoon</a>{% if data_procura %}: {{ data_procura }}{% endif %}.</p>{% endif %}
     {% if ha_zero %}<p class="catalogo-legenda">Zero significa que não há vaga inicial nesse recorte. O edital prevê remanejamento de vagas que sobrarem; isso não garante convocação.</p>{% endif %}
     <ul class="ofertas" id="consulta-cursos">
     {% for o, codigo, vagas in linhas_catalogo %}

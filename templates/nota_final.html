@@ -27,6 +27,7 @@
             <path fill="none" stroke="#2c1813" stroke-width="2" stroke-linecap="round" d="m3 53 8 1m-4 9 6-4m108-46 5-7m3 14 8-3"/>
         </svg>
     </header>
+    {% if ingresso ~ "" == "2027" %}{% include "agenda_download.html" %}{% endif %}
     {# Um formulário associativo: buscar e remover também conservam o rascunho
        do boletim e dos filtros. Nenhum desses campos participa de GET. #}
     <form id="consulta-ingresso" method="post" action="{{ rota }}#acompanhamento" hidden>
