@@ -5,7 +5,8 @@
 {% block titulo %}Compartilhe sua nota de aprovado{% endblock %}
 {% block descricao %}Relate sua nota final para a pesquisa do Meu Provão.{% endblock %}
 {% block canonica %}{% endblock %}
-{% block seo %}<meta name="robots" content="noindex">{% endblock %}
+{% block seo %}<meta name="robots" content="noindex">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fontes/inter.woff2') }}">{% endblock %}
 {% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='relato.css') }}">{% endblock %}
 {% macro erro(campo) %}{% if erros.get(campo) %}<p class="rel-erro" id="erro-{{ campo }}">{{ erros[campo] }}</p>{% endif %}{% endmacro %}
 {% set primeiro_erro = ('grupo', 'cota', 'nota', 'confirmado')|select('in', erros)|first|default('') %}

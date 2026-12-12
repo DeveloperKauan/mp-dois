@@ -88,7 +88,9 @@ body :is(.mp-cabecalho,.mp-lista,main,.mp-rodape) [hidden]{display:none!importan
 .research .mp-agenda a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 @media(prefers-reduced-motion:no-preference){
  .mp-cabecalho :is(button,a),.research main :is(button,a),.lp-rapido a,.lp-botao{transition:background-color .16s,color .16s,transform .16s,border-color .16s}
- .mp-lista[open],.mp-retorno,details[open]>summary+*,.plan-mesa #resultado{animation:surgir .22s ease-out}
+ .mp-lista[open],.mp-retorno{animation:surgir .22s ease-out}
+ details[open]>summary+*,.plan-mesa #resultado{animation:aparecer .18s ease-out}
+ @keyframes aparecer{from{opacity:.55}}
  @keyframes surgir{from{opacity:.45;translate:0 .4rem}}
 }
 .mp-cabecalho{container-type:inline-size}

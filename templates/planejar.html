@@ -49,7 +49,7 @@
 
     {% if escolher %}
     <div class="plan-inicio-alternativas">
-        <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}" data-retomar hidden></form>
+        <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}" data-retomar data-campos="{{ campos_cenario|join(' ') }}" hidden></form>
         <p class="plan-nota" data-storage-status hidden></p>
         <p><a href="{{ url_for('analises.calculadora') }}">Pesos e requisitos de 2026</a> · <a href="{{ url_for('analises.painel') }}">Comparar acertos da minha série</a></p>
         <p>Quer só explorar os cursos? <a href="{{ url_for('analises.cursos') }}">Buscar sem informar acertos</a>.</p>
@@ -112,7 +112,7 @@
                 <a href="{{ url_for('analises.planejar', coorte=estado.coorte, limpar=1) }}" data-limpar>Limpar cenário</a>
             </div>
         </form>
-        <form method="post" action="{{ url_for('analises.planejar') }}#resultado" data-retomar hidden></form>
+        <form method="post" action="{{ url_for('analises.planejar') }}#resultado" data-retomar data-campos="{{ campos_cenario|join(' ') }}" hidden></form>
         <p class="plan-nota" data-storage-status hidden></p>
     </section>
 

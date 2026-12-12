@@ -105,7 +105,7 @@ def simular(coorte, valores, origens, lote):
                            base_comparavel=str(ano) in ANOS))
     secundaria = None
     for i in (1, 0):
-        if observado[i] is not None and valores[i + 1] is None and anos[i + 1]:
+        if observado[i] is not None and not any(v is not None for v in valores[i + 1:3]) and anos[i + 1]:
             # Use o dado mais recente, mas só se sua escala conhecida for
             # compatível com o treino de 2023/2024. Não volte à etapa anterior.
             if str(anos[i]) in ANOS and sum(itens_comparaveis(str(anos[i]), SERIES[i]).values()) != 90:
@@ -214,6 +214,8 @@ def planejar():
         ref = None
         estado.pop("referencia", None)
     resultado, erros = dados_cenario(estado, lote)
+    if request.form.get("inicio") == "1" and not erros and not any(estado.get(k) for k in ("p1", "p2", "p3")):
+        erros["p1"] = "Informe os acertos de pelo menos uma das provas."
     if request.method == "POST" and not erros and not mensagem and any(
         etapa["valor"] is not None for etapa in resultado["etapas"]
     ) and not request.form.get("voltou_catalogo") and not request.form.get("voltou_oficina"):

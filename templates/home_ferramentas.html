@@ -1,0 +1,83 @@
+{% from 'ui.html' import icone %}
+{% from 'arte.html' import objeto %}
+{% set grupos = [
+  ('Ingresso', [
+    ('calculator', 'Calculadora e metas', url_for('analises.planejar'), 'planejar simular acertos estimador eja trajetoria'),
+    ('chart-no-axes-column', 'Simular a nota de 2025', url_for('analises.calculadora',modo='final'), 'estimativa historica formula comunitaria'),
+    ('chart-no-axes-column', 'Comparar meus acertos', url_for('analises.painel', _anchor='comparar'), 'percentil serie media'),
+    ('search', 'Cursos, vagas e concorrência', url_for('analises.cursos', ordem='primeira'), 'campus universidade comparar favoritos grupo cotas'),
+    ('trophy', 'Notas de aprovados', '#notas-aprovados', 'corte relatos faixas'),
+    ('school', 'Boletim e minhas opções', url_for('analises.nota_final'), 'nota final resultado vunesp'),
+    ('list-checks', 'Histórico de chamadas', url_for('analises.cursos', aba='chamadas'), 'listas convocacao'),
+    ('calendar-days', 'Calendário e matrícula', url_for('analises.edicao_atual'), 'prazos datas agenda documentos')
+  ]),
+  ('Estudos', [
+    ('chart-no-axes-column', 'Estimar a próxima prova', url_for('analises.calculadora',modo='proxima'), 'previsao acertos faixa'),
+    ('trophy', 'Treino com correção', url_for('analises.jornada',treino=1,_anchor='treino'), 'diagnostico prep revisao questoes exercicios'),
+    ('book-open', 'Provas e gabaritos', url_for('analises.estudar_material', material='provas'), 'simulado material antigo pdf'),
+    ('notebook-pen', 'Oficina de redação', url_for('analises.estudar_material',material='redacao'), 'escrever tese reescrita'),
+    ('search', 'Temas por disciplina', url_for('analises.jornada',_anchor='revisar'), 'materias estudar conteudos frequentes'),
+    ('list-checks', 'Checklist de estudos', url_for('analises.jornada',_anchor='roteiro-mensal'), 'plano mensal roteiro'),
+    ('newspaper', 'Edital e regras', url_for('analises.estudar_material',material='edital'), 'pesos requisitos elegibilidade documento'),
+    ('school', 'Outros vestibulares', url_for('analises.estudar_material',material='vestibulares'), 'fuvest enem')
+  ]),
+  ('Apoio e projeto', [
+    ('calendar-days', 'Documentos de matrícula', url_for('analises.edicao_atual',_anchor='matricula-2027'), 'inscricao comprovante'),
+    ('message-circle', 'Monitorias gratuitas', '#monitoria', 'ajuda duvidas whatsapp'),
+    ('users-round', 'Comunidade de estudos', '#comunidade', 'grupo discord redes instagram familia'),
+    ('send', 'Envio de nota', url_for('formulario_page'), 'enviar aprovado contribuir formulario'),
+    ('book-open', 'Guia de escolhas e chamadas', url_for('analises.estudar_material',material='leituras'), 'blog entender concorrencia'),
+    ('calculator', 'Pesos de cada prova', url_for('analises.calculadora'), 'nota oficial formula calculo'),
+    ('arrow-up-right', 'Links úteis e contatos', url_for('analises.estudar_material',material='apoio'), 'atendimento equipe'),
+    ('newspaper', 'Sobre e fontes dos dados', url_for('sobre_page'), 'historia metodologia projeto')
+  ])
+] %}
+<section class="lp-largura lp-acessos" aria-labelledby="acessos-rapidos">
+    <h2 id="acessos-rapidos">Acesso rápido</h2>
+    <details class="lp-todas" id="ferramentas">
+        <summary>Todas as ferramentas {{ icone('chevron-down',17) }}</summary>
+        <div class="lp-painel" id="mapa" tabindex="-1">
+            <div class="lp-filtrar" hidden>
+                <label>{{ icone('search',20) }}<span class="mp-sr">Filtrar ferramentas</span><input type="search" autocomplete="off" maxlength="64" placeholder="Ex. redação ou vagas"></label>
+                <button type="button" hidden>Limpar</button>
+                <span role="status" class="mp-sr"></span>
+            </div>
+            <div class="lp-categorias" role="group" aria-label="Escolher assunto" hidden>
+                {% for titulo, links in grupos %}<button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ titulo }}</button>{% endfor %}
+            </div>
+            <nav aria-label="Ferramentas por assunto">
+                {% for titulo, links in grupos %}
+                <div>
+                    <h3>{{ titulo }}</h3>
+                    {% for simbolo, nome, endereco, termos in links %}
+                    <a href="{{ endereco }}" data-termos="{{ termos }}">{{ icone(simbolo,19) }}{{ nome }}</a>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </nav>
+        </div>
+    </details>
+    <nav class="lp-rapido" aria-label="Acesso rápido">
+        {% for tipo,titulo,url in [
+        ('procura','Concorrência',url_for('analises.cursos',ordem='primeira',_anchor='resultado-ofertas')),
+        ('nota','Aprovados','#notas-aprovados'),
+        ('provas','Chamadas',url_for('analises.cursos',aba='chamadas')),
+        ('agenda','Calendário',url_for('analises.edicao_atual')),
+        ('treino','Treino rápido',url_for('analises.jornada',treino=1,_anchor='treino')),
+        ('grupo','Monitorias','#monitoria')] %}
+        <a href="{{ url }}">{{ objeto(tipo) }}<b>{{ titulo }}</b></a>
+        {% endfor %}
+    </nav>
+    <section class="lp-continuar" aria-labelledby="continuar">
+        <h3 id="continuar">{{ icone('clock',19) }}Continuar de onde parei</h3>
+        <form method="post" action="{{ url_for('analises.planejar',_anchor='resultado') }}" data-retomar data-campos="{{ campos_cenario|join(' ') }}" hidden
+              data-planejamento data-submetido="nao" data-versao="{{ versao_dados }}"></form>
+        <p data-storage-status hidden></p>
+        <button type="button" data-ver-salvos hidden></button>
+        <form class="mp-retomar-treino" method="post" action="{{ url_for('analises.jornada') }}" hidden>
+            <button>Retomar minha revisão</button><span hidden></span>
+        </form>
+        <a data-voltar-roteiro="{{ meses_roteiros|join(' ') }}" hidden href="{{ url_for('analises.jornada',_anchor='roteiro-mensal') }}">Retomar checklist</a>
+        <a data-voltar-agenda hidden href="{{ url_for('analises.edicao_atual',_anchor='titulo-calendario') }}">Retomar calendário</a>
+    </section>
+</section>

@@ -1,0 +1,38 @@
+{% from 'ui.html' import icone %}
+<section class="lp-etapa" aria-labelledby="minha-etapa" id="planeje" tabindex="-1">
+    <div>
+        <p class="lp-chamada">Seu plano de ingresso</p>
+        <h2 id="minha-etapa">Qual série você fez em 2026?</h2>
+        <p>Escolha a série e informe os acertos que já sabe. Deixe em branco as provas que faltam.</p>
+        <a href="{{ url_for('analises.planejar',_anchor='trajetoria') }}">EJA, outros anos ou outra trajetória {{ icone('arrow-right',17) }}</a>
+    </div>
+    <div class="lp-rotas" role="group" aria-labelledby="minha-etapa">
+        {% for serie in (1,2,3) %}
+        <input class="mp-sr" type="radio" name="minha-serie" id="etapa-{{ serie }}" value="{{ serie }}" aria-controls="entrada-{{ serie }}"{% if serie==2 %} checked{% endif %}>
+        <label for="etapa-{{ serie }}">{{ serie }}ª série</label>
+        {% endfor %}
+        {% for serie, coorte, anos in entradas %}
+        <div class="lp-rota rota-{{ serie }}" id="entrada-{{ serie }}">
+            <form class="lp-planejar" method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
+                <input type="hidden" name="inicio" value="1">
+                <input type="hidden" name="coorte" value="{{ coorte }}">
+                <fieldset>
+                    <legend>{{ ['Minha primeira prova','Minhas duas provas','Minhas três provas'][serie-1] }}</legend>
+                    {% for ano in anos[:serie] %}
+                    <label>Seriado {{ ['I','II','III'][loop.index0] }} · {{ ano }}
+                        <input name="p{{ loop.index }}" type="number" inputmode="numeric" min="0" max="90" placeholder="0 a 90" autocomplete="off">
+                    </label>
+                    {% endfor %}
+                </fieldset>
+                <button class="lp-botao lp-primario">{{ ['Planejar minha segunda prova','Planejar minha terceira prova','Conferir minhas três provas'][serie-1] }} {{ icone('arrow-right',18) }}</button>
+                <small>Ao calcular, o cenário fica neste navegador se o armazenamento estiver disponível. Você pode apagá-lo no rodapé.</small>
+            </form>
+            {% if serie==3 %}
+            <a href="{{ url_for('analises.nota_final') }}">Acompanhar meu ingresso {{ icone('arrow-right',18) }}</a>
+            {% else %}
+            <a href="{{ url_for('analises.estudar_material',material='provas',serie=serie+1) }}">Treinar com uma prova da {{ serie+1 }}ª série {{ icone('arrow-right',18) }}</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>

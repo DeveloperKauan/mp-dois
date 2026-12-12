@@ -23,7 +23,7 @@
     const key = 'meu-provao.cenario.v1';
     const url = new URL(location.href);
     try {
-        if (url.searchParams.get('limpar') === '1') {
+        if (form !== retomar && url.searchParams.get('limpar') === '1') {
             localStorage.removeItem(key);
             url.searchParams.delete('limpar');
             history.replaceState(null, '', url);
@@ -41,30 +41,44 @@
             }
             return;
         }
-        const salvo = JSON.parse(localStorage.getItem(key) || 'null');
-        if (!salvo || !Array.isArray(salvo.valores)) return;
-
-        // Uma meta vinculada à referência antiga não se transforma em meta pessoal.
-        const referenciaAntiga = salvo.versao !== form.dataset.versao && salvo.valores.some(([campo]) => campo === 'referencia');
-        const valores = salvo.valores.filter(([campo]) =>
-            !(referenciaAntiga && (campo === 'referencia' || campo === 'meta')));
-        // A retomada é explícita: não exibir nem inserir acertos salvos no
-        // formulário em uma visita nova ou na troca de trajetória.
-        retomar.addEventListener('submit', () => {
-            for (const [campo, valor] of valores) {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = campo;
-                input.value = valor;
-                retomar.append(input);
-            }
-        }, { once: true });
+        const permitidos = new Set(retomar.dataset.campos.split(' '));
+        function camposSalvos() {
+            try {
+                const salvo = JSON.parse(localStorage.getItem(key));
+                if (!Array.isArray(salvo?.valores) || salvo.valores.length > permitidos.size) return [];
+                const campos = new Map();
+                for (const item of salvo.valores) {
+                    if (!Array.isArray(item) || item.length !== 2) return [];
+                    const [nome, valor] = item;
+                    if (!permitidos.has(nome) || campos.has(nome) || typeof valor !== 'string' || valor.length > 160) return [];
+                    campos.set(nome, valor);
+                }
+                if (!campos.has('coorte')) return [];
+                if (salvo.versao !== form.dataset.versao && campos.has('referencia')) {
+                    campos.delete('referencia');
+                    campos.delete('meta');
+                }
+                return [...campos];
+            } catch { return []; }
+        }
+        // Reconsultar na retomada para respeitar uma exclusão em outra aba.
+        // Os acertos só vão para o corpo do POST após a ação do estudante.
+        const atualizar = () => { retomar.hidden = !camposSalvos().length; };
+        retomar.addEventListener('submit', e => {
+            atualizar();
+            if (retomar.hidden) e.preventDefault();
+        });
+        retomar.addEventListener('formdata', e => {
+            for (const [nome, valor] of camposSalvos()) e.formData.set(nome, valor);
+        });
+        window.addEventListener('pageshow', atualizar);
+        window.addEventListener('storage', e => { if (!e.key || e.key === key) atualizar(); });
         const botao = document.createElement('button');
         botao.type = 'submit';
         botao.className = 'plan-secundario';
         botao.textContent = 'Retomar cenário salvo neste aparelho';
         retomar.append(botao);
-        retomar.hidden = false;
+        atualizar();
     } catch {
         status.textContent = 'A retomada pelo aparelho está indisponível. Você pode continuar nesta página.';
         status.hidden = false;
