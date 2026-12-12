@@ -16,6 +16,21 @@
     </div>
     {% endfor %}
 </dl>
+{% if not erros and resultado.secundaria %}
+{% set referencia_etapa = resultado.secundaria %}
+<aside class="plan-faixa" aria-labelledby="faixa-seguinte">
+    <h3 id="faixa-seguinte">Como foi o Seriado {{ 'II' if referencia_etapa.etapa == 2 else 'III' }} para quem teve acertos parecidos?</h3>
+    <p><strong>{{ referencia_etapa.faixa.p10 }} a {{ referencia_etapa.faixa.p90 }} acertos</strong> na faixa central, com mediana de {{ referencia_etapa.faixa.mediana }}.</p>
+    <p>Em 2023, {{ referencia_etapa.faixa.n_treino|br }} estudantes acertaram de {{ referencia_etapa.inicio }} a {{ referencia_etapa.fim }} questões. A faixa mostra o desempenho deles na prova seguinte, em 2024. É uma referência de estudo, sem garantia de resultado.</p>
+    <a href="#titulo-curso">Escolher curso com este cenário ↓</a>
+</aside>
+{% elif not erros and estado.coorte in ('regular_2026','eja_2026') and resultado.etapas[2].valor is not none %}
+<div class="plan-faixa">
+    <h3>Já fez o Seriado III?</h3>
+    <p>Seus acertos servem para conferir o mínimo do edital. A nota final depende das pontuações padronizadas e da redação.</p>
+    <a href="{{ url_for('analises.nota_final') }}">Acompanhar boletim e chamadas →</a>
+</div>
+{% endif %}
 {% endif %}
 <p class="plan-limite">Não é nota do boletim. {% if resultado.ingresso %}Os acertos, sozinhos, não dão a nota oficial de ingresso em {{ resultado.ingresso }}.{% else %}O plano sem edição definida guarda seus objetivos sem projetar nota ou ano de ingresso.{% endif %}</p>
 <section class="plan-treino" aria-labelledby="titulo-treino">

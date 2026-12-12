@@ -215,7 +215,7 @@
 .estante-consulta{min-width:0;padding-block:.8rem .3rem;border-block-start:3px solid #8a0b0b}
 .estante-roteiro{position:relative;min-width:0;background:#fffaf4;border:1px solid #dcc7b9;border-radius:.25rem 1.2rem .35rem .75rem;box-shadow:3px 4px 0 #eadfd4;padding:clamp(1rem,3vw,1.45rem)}
 .estante-roteiro::before{content:"";position:absolute;inset:-.38rem auto auto 1.1rem;width:2.6rem;height:.7rem;transform:rotate(-5deg);background:#efc66b;pointer-events:none}
-.estante .estante-miolo form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;max-width:none;background:none;color:#1a1210;border:0;padding:0;margin:.4rem 0 .7rem}
+.estante .estante-miolo :is(form,.estante-mes){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;max-width:none;background:none;color:#1a1210;border:0;padding:0;margin:.4rem 0 .7rem}
 .estante-consulta .estante-campo:first-of-type,.estante-acoes{grid-column:1/-1}
 .estante .estante-campo{display:grid;min-width:0;align-content:start;gap:.18rem}.estante label{font-size:.94rem;font-weight:700}
 .estante .estante-miolo select{display:block;width:100%;min-width:0;min-height:44px;border:1px solid #a78c80;background:white;color:#1a1210;border-radius:.4rem;padding:.45rem;font:inherit}
@@ -226,7 +226,7 @@
 .estante-resultado{border-block-start:1px solid #deccc3;padding-block:.8rem .4rem}
 .estante-resultado h3,.estante-roteiro h3{font:800 clamp(1.25rem,2.8vw,1.65rem)/1.15 var(--mp-display);letter-spacing:-.035em}
 .estante .estante-fonte{font-size:.87rem;color:#624b44;margin:.5rem 0}
-.estante .estante-roteiro form{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.estante .estante-roteiro .estante-mes{grid-template-columns:minmax(0,1fr) auto;align-items:end}
 .estante .mesa-link{font-weight:750;color:#8a0b0b}
 @media(min-width:50rem){.estante-miolo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.estante .estante-consulta form{grid-template-columns:1.2fr .95fr .95fr}.estante-consulta .estante-campo:first-of-type{grid-column:auto}}
 @media(max-width:26rem){.mesa-atalhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}.mesa-atalhos a{font-size:.87rem;line-height:1.3}.estante-roteiro .estante-secundario{max-width:5.7rem}}
@@ -254,7 +254,7 @@
 .research-main.mesa-estudo { container-type:inline-size; overflow-wrap:anywhere; }
 @container (max-width:17.75rem) {
   .mesa-abertura,.mesa-abertura .mesa-atalhos,.mesa-diferencas > div,.mesa-grupos > div,
-  .estante .estante-consulta form,.estante .estante-roteiro form { grid-template-columns:minmax(0,1fr); }
+  .estante .estante-consulta form,.estante .estante-roteiro .estante-mes { grid-template-columns:minmax(0,1fr); }
   .mesa-abertura .mp-recorte { display:none; }
   .mesa-abertura,.mesa-prova,.mesa-redacao,.mesa-orientacao,.estante-roteiro { padding-inline:.5rem; }
   .mesa-atalhos a { padding-block:.2rem; }

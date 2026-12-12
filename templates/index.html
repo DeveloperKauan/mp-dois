@@ -46,40 +46,9 @@
             </div>
         </section>
 
-        <nav class="lp-largura lp-rapido" aria-label="Acesso rápido">
-            {% for tipo,titulo,url in [
-            ('calcular','Calculadora',url_for('analises.planejar')),
-            ('procura','Concorrência',url_for('analises.cursos',ordem='primeira',_anchor='resultado-ofertas')),
-            ('nota','Chamadas',url_for('analises.cursos',aba='chamadas')),
-            ('agenda','Calendário',url_for('analises.edicao_atual')),
-            ('provas','Materiais',url_for('analises.jornada')),
-            ('grupo','Monitorias','#monitoria')] %}
-            <a href="{{ url }}">{{ objeto(tipo) }}<b>{{ titulo }}</b></a>
-            {% endfor %}
-        </nav>
-
+        {% include 'home_ferramentas.html' %}
         <div class="lp-largura">
-            <section class="lp-etapa" aria-labelledby="minha-etapa">
-                <div>
-                    <h2 id="minha-etapa">Em que etapa você está?</h2>
-                    <p>Escolha a série que você fez em 2026.</p>
-                </div>
-                <div class="lp-rotas">
-                    {% for serie,coorte in [(1, 'regular_2028'), (2, 'regular_2027'), (3,'regular_2026')] %}
-                    <input class="mp-sr" type="radio" name="minha-serie" id="etapa-{{ serie }}" value="{{ serie }}"{% if serie==3 %} checked{% endif %}>
-                    <label for="etapa-{{ serie }}">{{ serie }}ª série</label>
-                    {% endfor %}
-                    {% for serie,coorte in [(1,'regular_2028'),(2,'regular_2027'),(3,'regular_2026')] %}
-                    <div class="lp-rota rota-{{ serie }}">
-                        {% if serie==3 %}
-                        <a href="{{ url_for('analises.nota_final') }}">Acompanhar meu ingresso {{ icone('arrow-right',18) }}</a>
-                        {% endif %}
-                        <a href="{{ url_for('analises.planejar',coorte=coorte,_anchor='titulo-entradas') }}">{{ 'Conferir minhas três provas' if serie==3 else 'Planejar a ' ~ (serie+1) ~ 'ª série' }} {{ icone('arrow-right',18) }}</a>
-                        {% if serie!=3 %}<a href="{{ url_for('analises.estudar_material',material='provas',serie=serie+1) }}">Treinar com uma prova da {{ serie+1 }}ª série {{ icone('arrow-right',18) }}</a>{% endif %}
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
+            {% include 'home_planejar.html' %}
             {% if avisos %}
             <section class="lp-avisos" id="avisos" aria-labelledby="titulo-avisos">
                 <h2 id="titulo-avisos">Fique de olho</h2>
@@ -98,21 +67,7 @@
                 </div>
             </section>
             {% endif %}
-            <section class="lp-exemplo" aria-labelledby="titulo-exemplo">
-                <div>
-                    <p class="lp-chamada">Seriado III · 2027</p>
-                    <h2 id="titulo-exemplo">Duas provas feitas.<br><em>E agora?</em></h2>
-                    <p>Se você fez o I em 2025 e o II em 2026, use os acertos que já conhece para planejar a terceira prova. Pode começar com apenas um resultado.</p>
-                </div>
-                <form class="lp-planejar" method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
-                    <input type="hidden" name="coorte" value="regular_2027">
-                    <fieldset><legend>Quantas questões você acertou?</legend>
-                        <label>Seriado I · 2025<input name="p1" type="number" inputmode="numeric" min="0" max="90" placeholder="0 a 90"></label>
-                        <label>Seriado II · 2026<input name="p2" type="number" inputmode="numeric" min="0" max="90" placeholder="0 a 90"></label>
-                    </fieldset>
-                    <button class="lp-botao lp-primario">Planejar minha terceira prova →</button>
-                </form>
-            </section>
+            {% include 'home_notas.html' %}
             <section id="minha-prova" class="lp-intencoes" aria-label="Escolha seu próximo passo">
                 <article>
                     {{ objeto("provas") }}<h2>Quero estudar</h2>
@@ -127,8 +82,13 @@
                 </article>
                 <article>
                     {{ objeto("nota") }}<h2>Já fui aprovado</h2>
+                    {% if coleta_aberta %}
+                    <p>Ajude outros estudantes com um relato voluntário. Confira a oferta e os termos antes de enviar.</p>
+                    <a href="{{ url_for('formulario_page') }}">Enviar minha nota <span aria-hidden="true">→</span></a>
+                    {% else %}
                     <p>A coleta de notas está pausada. Veja como contribuir com o projeto ou consultar os cursos.</p>
                     <a href="{{ url_for('formulario_page') }}">Consultar envio de nota <span aria-hidden="true">→</span></a>
+                    {% endif %}
                 </article>
             </section>
         </div>
@@ -161,6 +121,8 @@
     </main>
 
     {% include 'marca_rodape.html' %}
+    <script src="{{ url_for('static', filename='planejamento.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='inicio.js') }}" defer></script>
     <script src="{{ url_for('static', filename='monitoria.js') }}" defer></script>
 </body>
 </html>

@@ -56,6 +56,7 @@ def verificar(browser, base, largura, js):
     checklist = secao.get_by_role("link",name="Abrir checklist de março no Google Docs")
     destino=checklist.get_attribute("href")
     assert destino != externas[0]
+    pagina.wait_for_load_state("load")
     checklist.click()
     assert pagina.url == destino
     pagina.go_back()
@@ -77,9 +78,13 @@ def verificar(browser, base, largura, js):
     expect(res).to_contain_text("Não há um guia com exemplos de Filosofia")
     params = parse_qs(urlsplit(pagina.url).query)
     assert params == {"disciplina":["filosofia"],"serie":["2"],"edicao":["2025"],"mes":["2026-03"]}
+    # Trocar mês e edição juntos não deve reenviar um mês anterior oculto.
+    secao.get_by_label("Roteiro de 2026").select_option("2026-05")
     secao.get_by_label("Edição da prova").select_option("2023")
     secao.get_by_role("button",name="Ver temas da disciplina").click()
     expect(res).to_contain_text("lógica")
+    assert parse_qs(urlsplit(pagina.url).query)["mes"] == ["2026-05"]
+    expect(secao.locator('[data-roteiro="2026-05"]')).to_be_visible()
     secao.get_by_role("link",name="Limpar filtros").click()
     expect(secao.get_by_label("Disciplina",exact=True)).to_have_value("")
     assert len(externas) == 2 and not automativas and not erros, (externas,automativas,erros)

@@ -35,6 +35,7 @@
             <details class="mp-menu">
                 <summary>{{ icone('menu') }}<span class="mp-sr">Menu</span></summary>
                 <ul>
+                    <li><a href="{{ url_for('index_page', _anchor='mapa') }}">Todas as ferramentas</a></li>
                     <li class="mp-so-mobile"><a href="{{ url_for('analises.edicao_atual') }}">Calendário</a></li>
                     <li class="mp-so-mobile">
                         {% if estados_calculadora and atual != 'analises.planejar' %}

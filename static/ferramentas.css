@@ -195,3 +195,13 @@ body.research,body.sb-pagina{--linha:#e6dad3;--vermelho:#d90a0a;--vinho:#8a0b0b;
  #conteudo.ficha-decisao :is(.mp-indice,.b10-demanda,.b10-celulas,.ficha-resumo,.ficha-numeros){display:grid;grid-template-columns:minmax(0,1fr)}
  #conteudo.ficha-decisao .ficha-cartao .ficha-capa{padding:.85rem}
 }
+
+#conteudo .plan-faixa{padding:1rem 1.1rem;margin-top:.95rem;background:#fff4d3;border-radius:.85rem;color:#291805}
+#conteudo .plan-faixa h3{font-size:1.07rem;margin:0;line-height:1.3}
+#conteudo .plan-faixa p{font-size:.91rem;line-height:1.45;margin:.6rem 0 0}
+#conteudo .plan-faixa strong{display:block;font:italic 900 clamp(1.3rem,3vw,1.8rem)/1.25 var(--impacto);letter-spacing:-.04em;color:#8a0b0b}
+#conteudo .plan-faixa a{display:inline-flex;min-height:44px;align-items:center;font-weight:700;font-size:.94rem;color:#8a0b0b}
+/* Deixar uma linha livre entre a ação em foco e os atalhos fixos do celular. */
+@media (max-width:62rem) {
+ #conteudo.ficha-decisao :is(summary,button,input,select) {scroll-margin-block:1rem 4rem}
+}

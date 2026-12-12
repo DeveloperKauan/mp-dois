@@ -1,4 +1,5 @@
 # filepath: app.py
+from datetime import date
 from flask import Flask, jsonify, make_response, request, render_template, url_for
 from flask_cors import CORS
 import json
@@ -68,9 +69,11 @@ import jornada
 import planejamento
 from edicao import AREA_ESTUDANTE, MESES, proxima_data
 from avisos_home import avisos_ativos
-from relatos import configurar, CHAMADAS
+from estudo_editorial import opcoes_revisao
+from relatos import configurar, CHAMADAS, coleta_disponivel
 configurar(app)
 app.register_blueprint(analises)
+app.add_template_global(planejamento.CAMPOS_CENARIO, 'campos_cenario')
 
 @app.after_request
 def cabecalhos(resposta):
@@ -87,10 +90,40 @@ def contexto_canais():
     return {"canais_projeto": canais_do_projeto(app.config)}
 
 
+def faixas_inicio():
+    """Só a distribuição de boletins declarados para a edição indicada na página."""
+    try:
+        dados = ler("notas_relatadas_faixas.json")
+        relatos = dados["boletim_relatos"]
+        faixas = relatos["faixas"]
+        minimo = max(10, dados["minimo_por_faixa"])
+        if (dados["edicao_prova"], dados["ano_ingresso"]) != (2025, 2026):
+            return None
+        inicio = 0
+        linhas = []
+        for faixa in faixas:
+            de, ate, n = faixa["de"], faixa["ate"], faixa["n"]
+            if (not all(type(x) is int for x in (de, ate, n)) or
+                    de != inicio or not de < ate <= 100 or n < minimo):
+                return None
+            linhas.append(dict(de=de, ate=ate, n=n))
+            inicio = ate
+        if inicio != 100 or sum(f["n"] for f in linhas) != relatos["n"]:
+            return None
+        return dict(n=relatos["n"], faixas=linhas, pico=max(f["n"] for f in linhas),
+                    data=date.fromisoformat(dados["retrato_conferido_em"]).strftime("%d/%m/%Y"))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 @app.route('/')
 def index_page():
+    entradas = [(serie, coorte, planejamento.CENARIOS[coorte][1]) for serie, coorte in
+                enumerate(("regular_2028", "regular_2027", "regular_2026"), 1)]
     return render_template('index.html', evento=proxima_data(), meses=MESES,
-                           avisos=avisos_ativos(),
+                           entradas=entradas, versao_dados=planejamento.lote_ativo()["versao"],
+                           notas_inicio=faixas_inicio(), coleta_aberta=coleta_disponivel(app),
+                           meses_roteiros=opcoes_revisao()[0]["mes"], avisos=avisos_ativos(),
                            area_estudante=AREA_ESTUDANTE, anos=jornada.ANOS_JORNADA,
                            ano_escolhido=analises_anos[-1], series=jornada.SERIES)
 

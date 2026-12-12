@@ -1,0 +1,36 @@
+{% from 'ui.html' import icone %}
+<section class="lp-notas" id="notas-aprovados" tabindex="-1" aria-labelledby="titulo-notas">
+    <div>
+        <p class="lp-chamada">Ingresso em 2026</p>
+        <h2 id="titulo-notas">Notas de aprovados</h2>
+        {% if notas_inicio %}
+        <p>Veja como se distribuem as <strong>{{ notas_inicio.n }} notas finais</strong> informadas por voluntários que fizeram a prova de 2025.</p>
+        <p>As faixas reúnem vários cursos e campi. Elas não indicam nota de corte nem chance de aprovação.</p>
+        {% else %}
+        <p>As faixas de notas estão indisponíveis. Você pode consultar as chamadas e as vagas de cada curso.</p>
+        {% endif %}
+        <a href="{{ url_for('analises.cursos') }}">Consultar cursos e vagas {{ icone('arrow-right',18) }}</a>
+        <a href="{{ url_for('sobre_page',_anchor='fontes') }}">Conferir fontes e método {{ icone('arrow-right',18) }}</a>
+    </div>
+    {% if notas_inicio %}
+    <div class="lp-distribuicao">
+        <div class="lp-eixo"><strong>Nota do boletim</strong><strong>Relatos</strong></div>
+        <ul>
+            {% for faixa in notas_inicio.faixas %}
+            <li data-min="{{ faixa.de }}" data-max="{{ faixa.ate }}">
+                <span>{{ faixa.de }} a {{ '100' if loop.last else 'menos de ' ~ faixa.ate }}</span>
+                <svg width="100%" height="12" aria-hidden="true"><rect width="{{ (100 * faixa.n / notas_inicio.pico)|round(1) }}%" height="12" rx="6"/></svg>
+                <strong>{{ faixa.n }}</strong>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="lp-minha-faixa" hidden>
+            <label for="nota-local">Localizar minha nota de 2025</label>
+            <input id="nota-local" autocomplete="off" inputmode="decimal" maxlength="16" placeholder="0 a 100" aria-describedby="faixa-explicacao">
+            <small id="faixa-explicacao">Só neste aparelho, sem enviar ou salvar.</small>
+            <p role="status"></p>
+        </div>
+        <small>Coleta voluntária do Meu Provão · {{ notas_inicio.data }}</small>
+    </div>
+    {% endif %}
+</section>

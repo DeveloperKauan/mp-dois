@@ -27,7 +27,11 @@
     <p class="nota">Vagas: <a href="{{ retificacao_provao }}">edital retificado</a>. Procura: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, {{ retrato }}. Listas: <a href="https://provaopaulistaseriado.vunesp.com.br/">Vunesp</a> e <a href="https://www.fuvest.br/acervo-provao-paulista/">Fuvest</a> (USP, listas 4–6 do 1º semestre). As escolhas não são pessoas únicas. As listas não são matrículas.</p>
     {% endif %}
     </div>
-    {% if comparar.quadros %}<details class="b10-editar-comp" id="escolha-comparacao"{% if comparar.editando %} open{% endif %}><summary>Trocar segunda oferta ou grupo</summary>{% else %}<div id="escolha-comparacao" tabindex="-1">{% endif %}
+    <div id="escolha-comparacao" tabindex="-1">
+    {% if comparar.quadros %}
+    <form method="post" action="{{ acao_ficha('comparar-ofertas') }}">{{ memoria_ficha(comparacao=false) }}<button name="acao_comparacao" value="remover" class="b10-secundario">Remover segunda oferta</button></form>
+    <details class="b10-editar-comp"{% if comparar.editando %} open{% endif %}><summary>Trocar segunda oferta ou grupo</summary>
+    {% endif %}
     <p>A primeira fica aqui. Escolha outro campus, turno ou curso para ver o que muda.</p>
     <form method="post" action="{{ acao_ficha('escolha-comparacao') }}" class="b10-busca">
         {{ memoria_ficha(comparacao=false) }}
@@ -53,7 +57,6 @@
         <button name="acao_comparacao" value="aplicar">{{ 'Atualizar comparação' if comparar.quadros else 'Comparar ofertas' }}</button>
     </form>
     {% elif not comparar.busca %}<p>Não encontramos outra oferta do mesmo curso. Busque uma área ou cidade acima.</p>{% endif %}
-    {% if comparar.quadros %}</details>
-    <form method="post" action="{{ acao_ficha('comparar-ofertas') }}">{{ memoria_ficha(comparacao=false) }}<button name="acao_comparacao" value="remover" class="b10-secundario">Remover segunda oferta</button></form>
-    {% else %}</div>{% endif %}
+    {% if comparar.quadros %}</details>{% endif %}
+    </div>
 </details>

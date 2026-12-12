@@ -45,13 +45,20 @@ def origem_aceita():
         return False
 
 
+def coleta_disponivel(app):
+    """Uma credencial legada por si só não habilita o envio de notas."""
+    segredo = app.config.get("PROVAO_RELATOS_SEGREDO")
+    return (app.extensions.get("relatos_armazenamento_verificado") is not None
+            and isinstance(segredo, bytes) and len(segredo) >= 32)
+
+
 def configurar(app):
     @app.route("/formulario", methods=["GET", "POST"])
     def formulario_page():
         # Injeção explícita, não por presença de credenciais Supabase legadas.
         adapter = app.extensions.get("relatos_armazenamento_verificado")
         segredo = app.config.get("PROVAO_RELATOS_SEGREDO")
-        disponivel = adapter is not None and isinstance(segredo, bytes) and len(segredo) >= 32
+        disponivel = coleta_disponivel(app)
         post = request.method == "POST"
         dados, erros, ofertas, pagina, ultima, busca = {}, {}, [], 1, 1, ""
         estado, recibo, status, escolhido, reservas = None, None, 200, None, ()

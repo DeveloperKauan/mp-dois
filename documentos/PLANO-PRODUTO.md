@@ -100,3 +100,19 @@ Medições locais com o mesmo perfil anterior e três visitas frias por rota. CL
 | /formulario | 968 | 1.004 |
 
 A reversão segue o procedimento acima, usando o merge desta segunda entrega. Não há alteração no banco hospedado. Os novos campos locais são opcionais e ignorados pela versão anterior.
+
+## Terceira entrega – entrar, escolher e continuar
+
+A base para reversão é o merge 5f1a12c. O símbolo oficial enviado pelo projeto tem 89 × 95 pixels. O SVG de uso na interface incorpora o PNG fornecido e enquadra a área vermelha. Os personagens de apoio continuam como ilustrações. O ícone para a tela inicial e a imagem de compartilhamento usam a mesma marca. Ampliar o original não cria detalhes novos.
+
+A página inicial oferece seis atalhos e o índice completo em [Todas as ferramentas](https://mp-dois.onrender.com/#mapa). Os 24 destinos são links HTML. No celular, quem usa JavaScript pode escolher uma das três áreas ou buscar nas três ao mesmo tempo. Sem scripts, todos os grupos aparecem ao abrir o índice. O menu leva de volta a ele em qualquer ferramenta.
+
+- O estudante informa a série cursada em 2026 e envia apenas as etapas correspondentes. A segunda série aparece selecionada inicialmente. O acesso principal à calculadora continua permitindo escolher outras trajetórias.
+- Com 55 acertos no Seriado I, a faixa histórica do Seriado II aparece ao lado do resultado. A mediana e os percentis vêm de pares de provas. Se já há resultado da terceira prova, uma lacuna anterior não gera previsão retroativa.
+- As 173 notas finais de 2025 são relatos de diferentes ofertas. O painel verifica ano, cobertura de 0 a 100, soma e pelo menos dez relatos por intervalo. Células inválidas retiram a distribuição inteira. A comparação digitada no painel só destaca uma faixa no navegador. Não gera registro, requisição ou previsão por curso.
+- Cenários, calendário, revisão, último mês com checklist marcado e cursos salvos reaparecem quando há progresso local. A retomada do cenário envia os dados por POST apenas após o clique. A seleção do mês e os filtros por disciplina agora compartilham o mesmo formulário mesmo sem scripts.
+- A página inicial consulta a mesma condição de disponibilidade do formulário de relatos. O banco hospedado continua sem alterações. Permanecem os limites de MP-07 e MP-08. O piloto de MP-09 continua gratuito.
+
+A verificação inclui 211 testes de servidor, 941 URLs e 29 roteiros de navegador. O novo teste de entrada pode ser repetido com `python tests/browser_inicio_integrado.py http://127.0.0.1:8000`. Os percursos em rede lenta cobrem as cinco jornadas com e sem JavaScript. As verificações móveis aqui foram por emulação em Chromium. Ainda falta validação em aparelho físico.
+
+No perfil de laboratório da primeira entrega, a mediana da página inicial foi 900 ms e o pior LCP das 15 amostras foi 1.148 ms. O CLS medido foi zero. O ensaio mede as páginas servidas localmente e não estima o tempo de inicialização do Render.

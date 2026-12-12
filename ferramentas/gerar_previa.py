@@ -21,12 +21,15 @@ def renderizar(base):
             .lp-texto .mp-logo {display:inline-flex; align-items:center; gap:8px;
                 font:italic 900 34px/.92 MontserratMP; color:#1a1210; text-decoration:none;
                 letter-spacing:-.05em; margin:0 0 58px}
-            .lp-texto .mp-logo img {width:112px}
+            .lp-texto .mp-logo img {width:74px;height:auto}
             .lp-hero .lp-colagem .nuno {width:86%; bottom:6%; left:5%}
         """)
         pagina.evaluate('document.querySelector(".lp-texto").prepend(document.querySelector(".mp-logo"))')
         pagina.evaluate("document.fonts.ready")
         pagina.screenshot(path=str(destino))
+        pagina.set_viewport_size({"width": 180, "height": 180})
+        pagina.add_style_tag(content=".lp-texto .mp-logo img {position:fixed;inset:0;z-index:100;width:180px;height:180px;background:#fffaf4}")
+        pagina.locator(".mp-logo img").screenshot(path=str(destino.with_name("icone-nuno.png")))
         navegador.close()
 
 

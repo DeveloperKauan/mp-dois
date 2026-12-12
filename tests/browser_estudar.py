@@ -78,6 +78,8 @@ def verificar(browser, base, largura, js):
         p.go_back()
     p.locator("label[for=prova-serie-1]").click()
     for pontos in (0, 30, 90):
+        p.wait_for_load_state("load")
+        expect(p.get_by_role("spinbutton")).to_have_count(2)
         p.get_by_role("spinbutton", name="1º dia").fill(str(min(48, pontos)))
         p.get_by_role("spinbutton", name="2º dia").fill(str(max(0, pontos - 48)))
         with p.expect_response(lambda r: r.request.method == "POST") as resposta:

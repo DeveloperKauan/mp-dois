@@ -5,7 +5,9 @@
 {% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
 {% block titulo %}{{ o.curso }} — {{ o.local }}, {{ o.turno }}{% endblock %}
 {% block descricao %}{{ o.curso }} em {{ o.local }}: consulte as vagas iniciais por grupo para 2027, as notas relatadas deste campus e as chamadas de 2026.{% endblock %}
-{% block seo %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static',filename='ficha-oferta.css') }}">{% endblock %}
+{% block seo %}{{ super() }}
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fontes/inter.woff2') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='ficha-oferta.css') }}">{% endblock %}
 {% block canonica %}{{ url_publica('analises.ficha',codigo=codigo) }}{% endblock %}
 {% block dados_estruturados %}
 <script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[

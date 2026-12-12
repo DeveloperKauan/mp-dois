@@ -2,7 +2,7 @@
 :root{--vinho:#8a0b0b;--muted:#5c4f4a;--mp-rubor:#f2d6d6;--linha-mp:#e7dcd4;--raio:18px}
 .mp-cabecalho .mp-logo,.mp-rodape .mp-assina {font:italic 900 1.39rem/.88 var(--impacto);letter-spacing:-.055em;-webkit-text-stroke:0;gap:.42rem}
 .mp-cabecalho .mp-logo span,.mp-rodape .mp-assina span {transform:skew(-2deg)}
-.mp-cabecalho .mp-logo img,.mp-rodape .mp-assina img{width:3.13em}
+.mp-cabecalho .mp-logo img,.mp-rodape .mp-assina img{width:2.1em;aspect-ratio:1;height:auto;flex:none}
 .mp-cabecalho .mp-secoes :is(a,button)[aria-current]{box-shadow:none;position:relative}
 .mp-cabecalho .mp-secoes :is(a,button)[aria-current]:after{content:"";position:absolute;inset:auto 20% 0;height:4px;transform:skew(-32deg);background:currentColor}
 .mp-cabecalho .mp-menu summary{background:white}
@@ -11,7 +11,6 @@
 .mp-rodape{position:relative;background:#1a1210;border-top:6px solid #d90a0a}
 .mp-rodape:before{content:"";position:absolute;top:-6px;right:10%;width:6rem;border-top:6px solid #f7b500;transform:skew(-34deg)}
 .mp-rodape .mp-assina{background:none;color:white;padding:0}
-.mp-rodape .mp-assina img{filter:brightness(1.5)}
 .mp-rodape .mp-canais a{line-height:1.35;min-height:44px;display:flex;align-items:center}
 .mp-rodape .mp-assinatura p{color:#efe5de;line-height:1.5}
 body :focus-visible{outline:3px solid #19458b;outline-offset:3px}
