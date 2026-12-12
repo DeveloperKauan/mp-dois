@@ -19,7 +19,8 @@ class AvisosHomeTest(unittest.TestCase):
 
     def test_primeira_dobra_e_links_sem_js(self):
         html = self.home_em("2026-12-08T20:00")
-        self.assertLess(html.index("Abrir calculadora"), html.index('id="avisos"'))
+        self.assertLess(html.index("Abrir calculadora"), html.index('id="titulo-busca"'))
+        self.assertLess(html.index('id="titulo-busca"'), html.index('id="avisos"'))
         for url in ("https://provaopaulistaseriado.vunesp.com.br/",
                     "https://www.fuvest.br/enem-usp/",
                     "https://www.vunesp.com.br/VNSP2604"):
@@ -28,12 +29,27 @@ class AvisosHomeTest(unittest.TestCase):
         self.assertIn("separadas do Provão Paulista", html)
         self.assertIn("18 de janeiro", html)
 
+    def test_usp_prazos_e_excecoes_no_proprio_cartao(self):
+        html = self.home_em("2026-12-12T15:00")
+        self.assertEqual(html.count("ENEM-USP 2027"), 1)
+        cartao = html.split("ENEM-USP 2027", 1)[1].split("</article>", 1)[0]
+        self.assertIn("Enem 2026. Inscreva-se até 8 de janeiro, ao meio-dia", cartao)
+        self.assertIn("Sem isenção, pague R$ 50 até 11 de janeiro", cartao)
+        self.assertIn("vestibular Fuvest 2027? Mantenha os mesmos cursos e a ordem", cartao)
+        self.assertIn("exceto se a Fuvest não chamou você para a 2ª fase", cartao)
+        self.assertIn("ou se esses cursos não têm vagas no ENEM-USP", cartao)
+        self.assertIn('href="https://www.fuvest.br/enem-usp/"', cartao)
+        self.assertIn("Ver inscrição na Fuvest", cartao)
+        self.assertNotIn("Provão Paulista", cartao)
+
     def test_usp_publicacao_e_expiracao_no_fuso_correto(self):
         self.assertNotIn("ENEM-USP 2027", self.home_em("2026-12-08T14:59"))
         self.assertIn("ENEM-USP 2027", self.home_em("2026-12-08T15:00"))
         self.assertIn("ENEM-USP 2027", self.home_em("2027-01-08T14:59"))
         html = self.home_em("2027-01-08T15:00")
         self.assertNotIn("ENEM-USP 2027", html)
+        self.assertNotIn("vestibular Fuvest 2027?", html)
+        self.assertNotIn("Ver inscrição na Fuvest", html)
         self.assertIn("Unesp-Enem 2027", html)
 
     def test_extra_so_para_convocados_e_some_no_ultimo_fechamento(self):

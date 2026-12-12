@@ -34,6 +34,16 @@
         </section>
 
         <div class="lp-largura">
+            <section class="lp-busca" aria-labelledby="titulo-busca">
+                <h2 id="titulo-busca">Já tem um curso em mente?</h2>
+                <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
+                    <label for="curso-vagas">Curso, cidade ou faculdade</label>
+                    <div class="busca-campo">
+                        <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Ex.: Medicina Bauru">
+                        <button>Buscar vagas</button>
+                    </div>
+                </form>
+            </section>
             {% if avisos %}
             <section class="lp-avisos" id="avisos" aria-labelledby="titulo-avisos">
                 <h2 id="titulo-avisos">O que você já pode fazer</h2>
@@ -51,16 +61,6 @@
                 </div>
             </section>
             {% endif %}
-            <section class="lp-busca" aria-labelledby="titulo-busca">
-                <h2 id="titulo-busca">Já tem um curso em mente?</h2>
-                <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
-                    <label for="curso-vagas">Curso, cidade ou faculdade</label>
-                    <div class="busca-campo">
-                        <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Ex.: Medicina Bauru">
-                        <button>Buscar vagas</button>
-                    </div>
-                </form>
-            </section>
             <section class="lp-exemplo" aria-labelledby="titulo-exemplo">
                 <div>
                     <p class="lp-chamada">Seriado III · 2027</p>
