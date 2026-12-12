@@ -64,6 +64,10 @@
                 <p class="catalogo-local">{{ o.local }}</p>
                 <h3>{{ destino(ficha_url(codigo, da_lista=true), o.curso, 'nome-oferta', 'dados-' ~ codigo) }}</h3>
                 <p id="dados-{{ codigo }}" class="catalogo-campus">{{ o.campus }} · {{ o.turno }}</p>
+                {% if ordem in ('primeira', 'todas') and o.vagas and not grupo_vagas %}
+                {% set escolhas = o.opcoes[0] if ordem == 'primeira' else o.opcoes|sum %}
+                <p class="mp-procura"><strong>{{ (escolhas / o.vagas)|br(1) }}</strong> {{ 'primeiras opções' if ordem == 'primeira' else 'escolhas' }} por vaga · {{ o.vagas|br }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} no total</p>
+                {% endif %}
             </div>
             {% if vagas %}
                 {% if vagas.conhecido %}

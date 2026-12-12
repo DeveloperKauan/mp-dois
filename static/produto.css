@@ -1,5 +1,5 @@
-@font-face{font-family:Jakarta;src:url(fontes/plus-jakarta-sans.woff2) format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:Inter;src:url(fontes/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Jakarta;src:url(fontes/plus-jakarta-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Inter;src:url(fontes/inter.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{
  --mp-vermelho:#d90a0a;--mp-preto:#1a1210;--mp-dourado:#f7b500;--mp-acao:#d90a0a;--mp-link:#a40909;
  --mp-acao-hover:#8a0b0b;--mp-borda:#eaded7;--mp-papel:#fffaf4;--mp-rubor:#fff0ed;--mp-cinza:#605451;
@@ -129,3 +129,6 @@ body :is(.mp-cabecalho,.mp-lista,main,.mp-rodape) [hidden]{display:none!importan
  .mp-anos span{font-size:.76rem;text-wrap:balance}
  .plan-inicio .plan-coorte button{width:100%}
 }
+#consulta-cursos .mp-procura { margin:.5rem 0 0; font-size:.86rem; line-height:1.45; color:#562c1c; }
+.mp-procura strong { color:#8a0b0b; font-size:1.1rem; }
+#demanda-oferta { scroll-margin-top:5rem; }

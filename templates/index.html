@@ -46,7 +46,7 @@
 
         <nav class="lp-largura lp-rapido" aria-label="Acesso rápido">
             {% for icon,titulo,sub,url in [
-            ('chart-no-axes-column','Concorrência','Vagas por curso',url_for('analises.cursos',ordem='primeira')),
+            ('chart-no-axes-column','Concorrência','Vagas por curso',url_for('analises.cursos',ordem='primeira',_anchor='resultado-ofertas')),
             ('trophy','Chamadas','Listas anteriores',url_for('analises.cursos',aba='chamadas')),
             ('calendar-days','Calendário','Datas e prazos',url_for('analises.edicao_atual')),
             ('book-open','Materiais','Provas e redação',url_for('analises.jornada')),

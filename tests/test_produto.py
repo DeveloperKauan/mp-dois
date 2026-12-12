@@ -81,6 +81,12 @@ class Produto(TestCase):
             self.assertEqual(r.status_code,400)
             self.assertNotIn('Resposta correta',r.text)
 
+    def test_procura_da_oferta_inteira_nao_e_concorrencia_do_grupo(self):
+        for ordem, valor in (("primeira", "78,0"), ("todas", "287,3")):
+            url = f"/cursos-e-vagas?q=medicina+bauru&ordem={ordem}"
+            self.assertIn(f'<p class="mp-procura"><strong>{valor}</strong>', self.c.get(url).text)
+            self.assertNotIn('class="mp-procura"', self.c.get(url + "&grupo_vagas=A").text)
+
     def test_revisao_apenas_quando_valida(self):
         with patch.dict(os.environ,RENDER_GIT_COMMIT='b'*40):
             self.assertEqual(self.c.get('/').headers['X-Meu-Provao-Revision'],'b'*12)
