@@ -50,8 +50,11 @@ AVISOS = (
           "Ver gabaritos na Vunesp", PORTAL,
           datetime(2026, 12, 7, 20, 15, tzinfo=BRASILIA),
           datetime(2027, 1, 7, tzinfo=BRASILIA)),
+    # Resolução CoG 9083/2026, arts. 6º e 7º: a vinculação é ao vestibular, não ao Provão.
     Aviso("enem", "ENEM-USP 2027",
-          "Enem 2026. Inscreva-se até 8 de janeiro, ao meio-dia. Confira se tem isenção antes de pagar.",
+          "Enem 2026. Inscreva-se até 8 de janeiro, ao meio-dia. Sem isenção, pague R$ 50 até 11 de janeiro. "
+          "Também se inscreveu no vestibular Fuvest 2027? Mantenha os mesmos cursos e a ordem, "
+          "exceto se a Fuvest não chamou você para a 2ª fase ou se esses cursos não têm vagas no ENEM-USP.",
           "Ver inscrição na Fuvest", "https://www.fuvest.br/enem-usp/",
           datetime(2026, 12, 8, 12, tzinfo=BRASILIA),
           datetime(2027, 1, 8, 12, tzinfo=BRASILIA)),

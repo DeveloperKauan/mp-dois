@@ -28,7 +28,7 @@
                         <a class="lp-claro" href="{{ url_for('analises.nota_final') }}">Já tenho minha nota final {{ icone('arrow-up-right',17) }}</a>
                     </div>
                     <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
-                        <label for="curso-vagas" class="mp-sr">Curso, cidade ou faculdade</label>
+                        <label id="titulo-busca" for="curso-vagas" class="mp-sr">Curso, cidade ou faculdade</label>
                         <div class="busca-campo">
                             {{ icone('search') }}
                             <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Curso ou cidade" enterkeyhint="search" autocomplete="off">
