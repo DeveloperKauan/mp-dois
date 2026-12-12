@@ -83,12 +83,24 @@ def guia_legado():
     return redirect(url_for("analises.jornada"), code=301)
 
 
-@analises.get("/estudar")
+@analises.route("/estudar", methods=["GET", "POST"])
 def jornada():
+    from treino import RODADAS, corrigir
+
+    post = request.method == "POST"
+    if post:
+        request.max_content_length = 4096
+    valor = (request.form if post else request.args).get("treino")
+    valido = valor in {str(i + 1) for i in range(len(RODADAS))}
+    rodada = int(valor) if valido else 1
+    correcao = corrigir(request.form, rodada) if post and valido else None
+    incompleto = post and correcao is None
     datas, meses = eventos_ingresso(2027, 1)
     return render_template("jornada.html", area_estudante=AREA_ESTUDANTE, estante=estante(request.args),
+                           questoes=RODADAS[rodada-1], rodada=rodada, abrir_treino=post or valido,
+                           proxima_rodada=1 + rodada % len(RODADAS), correcao=correcao, incompleto=incompleto,
                            proximo_ingresso=datas[0] if datas else None,
-                           mes_ingresso=meses[0] if not datas and meses else None)
+                           mes_ingresso=meses[0] if not datas and meses else None), (400 if incompleto else 200)
 
 
 @analises.route("/estudar/<material>", methods=["GET", "POST"])

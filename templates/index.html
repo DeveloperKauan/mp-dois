@@ -1,16 +1,17 @@
+{% from "ui.html" import icone %}
 {% from "seo_macros.html" import metadados %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Pesquise cursos e vagas, compare seus acertos e encontre o calendário do Provão Paulista.">
     <title>Meu Provão | Provão Paulista: acertos, cursos e chamadas</title>
     {{ metadados("Meu Provão | Provão Paulista", "Encontre vagas do Provão Paulista, compare seus acertos e consulte datas e chamadas.", url_publica("index_page")) }}
     <script type="application/ld+json">{{ {"@context":"https://schema.org", "@type":"WebSite", "name":"Meu Provão", "url":url_publica("index_page"), "inLanguage":"pt-BR"}|tojson }}</script>
-    <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+    {% include "identidade.html" %}
 </head>
 <body class="home">
     {% include 'marca_cabecalho.html' %}
@@ -18,41 +19,53 @@
     <main tabindex="-1" id="conteudo">
         <section class="lp-hero" aria-labelledby="titulo">
             <div class="lp-largura lp-hero-miolo">
-                <div>
-                    <p class="lp-chamada">Guia do estudante · Provão Paulista</p>
-                    <h1 id="titulo">Planeje sua <em>próxima prova.</em></h1>
-                    <p class="lp-intro">Use os acertos que já conhece para escolher uma meta de estudo e explorar cursos.</p>
+                <div class="lp-texto">
+                    <p class="lp-chamada">Provão Paulista Seriado</p>
+                    <h1 id="titulo">Planeje sua <br>próxima <em>prova.</em></h1>
+                    <p class="lp-intro">Simule sua nota, compare cursos e descubra quantos acertos buscar na próxima etapa.</p>
                     <div class="lp-acoes">
-                        <a class="lp-botao lp-primario" href="{{ url_for('analises.planejar') }}">Abrir calculadora <span aria-hidden="true">→</span></a>
-                        <a class="lp-botao lp-claro" href="{{ url_for('analises.nota_final') }}">Já tenho minha nota final</a>
+                        <a class="lp-botao lp-primario" href="{{ url_for('analises.planejar') }}">{{ icone('calculator',21) }} Abrir calculadora {{ icone('arrow-right',20) }}</a>
+                        <a class="lp-claro" href="{{ url_for('analises.nota_final') }}">Já tenho minha nota final {{ icone('arrow-up-right',17) }}</a>
                     </div>
+                    <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
+                        <label id="titulo-busca" for="curso-vagas" class="mp-sr">Curso, cidade ou faculdade</label>
+                        <div class="busca-campo">
+                            {{ icone('search') }}
+                            <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Curso ou cidade" enterkeyhint="search" autocomplete="off">
+                            <button aria-label="Buscar vagas">Buscar {{ icone('arrow-right',18) }}</button>
+                        </div>
+                        <div id="sugestoes" role="listbox" aria-label="Ofertas encontradas" hidden></div>
+                    </form>
                 </div>
                 <div class="lp-colagem" aria-hidden="true">
-                    <div class="lp-gravura">{% include "campus_cartaz.svg" %}</div>
+                    <div class="lp-pista"></div>
+                    <img src="{{ url_for('static', filename='nuno.svg') }}" width="540" height="444" alt="" fetchpriority="high">
                 </div>
             </div>
         </section>
 
+        <nav class="lp-largura lp-rapido" aria-label="Acesso rápido">
+            {% for icon,titulo,sub,url in [
+            ('chart-no-axes-column','Concorrência','Vagas por curso',url_for('analises.cursos',ordem='primeira',_anchor='resultado-ofertas')),
+            ('trophy','Chamadas','Listas anteriores',url_for('analises.cursos',aba='chamadas')),
+            ('calendar-days','Calendário','Datas e prazos',url_for('analises.edicao_atual')),
+            ('book-open','Materiais','Provas e redação',url_for('analises.jornada')),
+            ('users-round','Monitorias','Tire dúvidas grátis','#monitoria')] %}
+            <a href="{{ url }}"><span>{{ icone(icon,27) }}</span><b>{{ titulo }}</b><small>{{ sub }}</small></a>
+            {% endfor %}
+        </nav>
+
         <div class="lp-largura">
-            <section class="lp-busca" aria-labelledby="titulo-busca">
-                <h2 id="titulo-busca">Já tem um curso em mente?</h2>
-                <form class="busca-curso" method="get" action="{{ url_for('analises.cursos') }}#resultado-ofertas">
-                    <label for="curso-vagas">Curso, cidade ou faculdade</label>
-                    <div class="busca-campo">
-                        <input id="curso-vagas" type="search" name="q" maxlength="120" placeholder="Ex.: Medicina Bauru">
-                        <button>Buscar vagas</button>
-                    </div>
-                </form>
-            </section>
             {% if avisos %}
             <section class="lp-avisos" id="avisos" aria-labelledby="titulo-avisos">
-                <h2 id="titulo-avisos">O que você já pode fazer</h2>
+                <h2 id="titulo-avisos">Fique de olho</h2>
                 {% if avisos|selectattr("tipo", "equalto", "enem")|first %}
                 <p class="lp-avisos-intro">Vai usar o Enem 2026? Inscreva-se antes da nota sair em 18 de janeiro. Essas inscrições são separadas do Provão Paulista.</p>
                 {% endif %}
                 <div class="lp-avisos-grade">
                     {% for aviso in avisos %}
                     <article>
+                        <span class="lp-tipo">{{ icone('megaphone',17) }} {{ {'provao':'Provão', 'enem':'Enem', 'estudo':'Oportunidade'}[aviso.tipo] }}</span>
                         <h3>{{ aviso.titulo }}</h3>
                         <p>{{ aviso.texto }}</p>
                         <a href="{{ aviso.url }}">{{ aviso.acao }} <span aria-hidden="true">→</span></a>
@@ -86,11 +99,12 @@
                         {% endfor %}
                     </nav>
                     <a href="{{ url_for('analises.jornada') }}">Ver minha mesa de estudos <span aria-hidden="true">→</span></a>
+                    <br><a href="{{ url_for('analises.jornada', treino=1, _anchor='treino') }}">Treinar com 4 questões e correção <span aria-hidden="true">→</span></a>
                 </article>
                 <article>
                     <h2>Já fui aprovado</h2>
-                    <p>Uma nota relatada pode ajudar a próxima turma a entender uma oferta. Não é nota de corte.</p>
-                    <a href="{{ url_for('formulario_page') }}">Ver como enviar minha nota <span aria-hidden="true">→</span></a>
+                    <p>A coleta de notas está pausada. Veja como contribuir com o projeto ou consultar os cursos.</p>
+                    <a href="{{ url_for('formulario_page') }}">Consultar envio de nota <span aria-hidden="true">→</span></a>
                 </article>
             </section>
         </div>

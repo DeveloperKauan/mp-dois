@@ -4,6 +4,10 @@ O [Meu Provão](https://mp-dois.onrender.com/) é um projeto educacional para es
 
 O site reúne dados públicos agregados: distribuição de acertos, escolhas por vaga, convocações históricas por oferta e calendário oficial. A nota oficial e a classificação são consultadas na Vunesp. Os agregados são gerados fora do servidor; a consulta não baixa nem processa microdados individuais.
 
+## Experiência do estudante
+
+Veja o [plano revisado, evidências e reversão](documentos/PLANO-PRODUTO.md). A busca aceita curso e cidade, como “Medicina Bauru”. É possível guardar até 24 ofertas neste navegador e comparar duas. O treino em `/estudar?treino=1#treino` tem correção no servidor. O roteiro mensal salva apenas as etapas marcadas no aparelho. O calendário em `/provao-2026?baixar=ingresso.ics` é uma cópia das datas previstas com dia definido.
+
 ## Rodar e revisar a atualização
 
 ```bash

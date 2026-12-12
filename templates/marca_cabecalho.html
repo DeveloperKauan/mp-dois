@@ -1,56 +1,70 @@
+{% from "ui.html" import icone, marca %}
+{% from "pesquisa_macros.html" import persistir %}
+{% set atual = pagina_canonica|default(request.endpoint) %}
+{% set estados_calculadora = cenario_oficina or cenario or (dict(privado, q=busca|default(''), ordem=ordem|default('')) if privado and privado.get('coorte') else none) %}
+{% macro cursos(movel=false) %}
+    {% set rotulo %}{% if movel %}{{ icone('search') }}Buscar{% else %}Cursos e notas{% endif %}{% endset %}
+    {% if estados_calculadora and atual not in ('analises.cursos','analises.planejar') %}
+    <form method="post" action="{{ url_for('analises.cursos', _anchor='resultado-ofertas') }}">
+        {{ persistir(estados_calculadora, ()) }}<button{% if atual == 'analises.ficha' %} aria-current="location"{% endif %}>{{ rotulo }}</button>
+    </form>
+    {% else %}
+    <a href="{{ '#titulo-curso' if atual == 'analises.planejar' and not escolher else url_for('analises.cursos') }}"{% if atual == 'analises.cursos' %} aria-current="page"{% elif atual in ('analises.ficha','analises.nota_final') %} aria-current="location"{% endif %}>{{ rotulo }}</a>
+    {% endif %}
+{% endmacro %}
 <a class="mp-pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="mp-cabecalho">
     <div class="mp-miolo">
-        <a class="mp-logo" href="{{ url_for('index_page') }}" aria-label="Meu Provão, início">
-            <img src="{{ url_for('static', filename='home-logo.webp') }}" width="144" height="100" alt="">
-        </a>
+        <a class="mp-logo" href="{{ url_for('index_page') }}" aria-label="Meu Provão, início">{{ marca() }}</a>
+        <nav class="mp-secoes" aria-label="Ferramentas do estudante">
+            {% if estados_calculadora and atual != 'analises.planejar' %}
+            <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
+                {{ persistir(estados_calculadora, ()) }}<button>Calculadora</button>
+            </form>
+            {% else %}
+            <a href="{{ '#titulo-entradas' if atual == 'analises.planejar' and not escolher else url_for('analises.planejar') }}"{% if atual in ('analises.planejar','analises.calculadora') %} aria-current="{{ 'page' if atual == 'analises.planejar' else 'location' }}"{% endif %}>Calculadora</a>
+            {% endif %}
+            {{ cursos() }}
+            <a href="{{ url_for('analises.jornada') }}"{% if atual in ('analises.jornada','analises.estudar_material') %} aria-current="{{ 'page' if atual == 'analises.jornada' else 'location' }}"{% endif %}>Estudar</a>
+            <a class="mp-datas" href="{{ url_for('analises.edicao_atual') }}"{% if atual == 'analises.edicao_atual' %} aria-current="page"{% endif %}>Calendário</a>
+            <a href="{{ url_for('index_page', _anchor='comunidade') }}">Comunidade</a>
+        </nav>
         <nav class="mp-nav" aria-label="Navegação principal">
-            <a class="mp-datas" href="{{ url_for('analises.edicao_atual') }}"{% if request.endpoint == 'analises.edicao_atual' %} aria-current="page"{% endif %}>Calendário</a>
+            <button class="mp-salvos" type="button" data-salvos hidden aria-label="Cursos salvos">{{ icone('bookmark') }}<span></span></button>
+            <a class="mp-enviar" href="{{ url_for('analises.nota_final') }}">Meu boletim {{ icone('arrow-up-right',18) }}</a>
             <details class="mp-menu">
-                <summary>Menu <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+                <summary>{{ icone('menu') }}<span class="mp-sr">Menu</span></summary>
                 <ul>
-                    {% for destino, nome in [
-                        ('formulario_page', 'Enviar minha nota'),
-                        ('analises.calculadora', 'Regras da prova'),
-                        ('analises.painel', 'Comparar acertos'),
-                        ('sobre_page', 'Sobre o projeto')
-
-                    ] %}
-                    {% set atual = 'analises.listas' if aba|default('') == 'chamadas' else pagina_canonica|default(request.endpoint) %}
-                    <li><a href="{{ url_for('analises.cursos', aba='chamadas') if destino == 'analises.listas' else url_for(destino) }}"{% if atual == destino %} aria-current="page"{% endif %}>{{ nome }}</a></li>
+                    <li class="mp-so-mobile"><a href="{{ url_for('analises.edicao_atual') }}">Calendário</a></li>
+                    <li class="mp-so-mobile">
+                        {% if estados_calculadora and atual != 'analises.planejar' %}
+                        <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
+                            {{ persistir(estados_calculadora, ()) }}<button>Calculadora</button>
+                        </form>
+                        {% else %}<a href="{{ url_for('analises.planejar') }}">Calculadora</a>{% endif %}
+                    </li>
+                    {% for destino, nome in [('formulario_page', 'Enviar minha nota'), ('analises.nota_final','Nota final'), ('analises.calculadora', 'Regras da prova'), ('analises.painel', 'Comparar acertos'), ('sobre_page', 'Sobre o projeto')] %}
+                    <li><a href="{{ url_for(destino) }}"{% if atual == destino %} aria-current="page"{% endif %}>{{ nome }}</a></li>
                     {% endfor %}
+                    <li><a href="{{ url_for('analises.cursos', aba='chamadas') }}">Chamadas anteriores</a></li>
+                    <li class="mp-so-mobile"><a href="{{ url_for('index_page', _anchor='comunidade') }}">Comunidade</a></li>
                     <li><a href="{{ url_for('index_page', _anchor='monitoria') }}">Monitorias</a></li>
-                    <li><a href="{{ url_for('index_page', _anchor='comunidade') }}">Comunidade</a></li>
                 </ul>
             </details>
         </nav>
     </div>
-    <nav class="mp-secoes" aria-label="Ferramentas do estudante"><div class="mp-miolo">
-        {% set atual = pagina_canonica|default(request.endpoint) %}
-        {% set estados_calculadora = cenario_oficina or cenario or (dict(privado, q=busca|default(''), ordem=ordem|default('')) if privado and privado.get('coorte') else none) %}
-        {% from "pesquisa_macros.html" import persistir %}
-        {% if estados_calculadora and atual != 'analises.planejar' %}
-        <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
-            {{ persistir(estados_calculadora, ()) }}<button>Calculadora</button>
-        </form>
-        {% else %}
-        <a href="{{ '#titulo-entradas' if atual == 'analises.planejar' and not escolher else url_for('analises.planejar') }}"{% if atual in ('analises.planejar','analises.calculadora') %} aria-current="{{ 'page' if atual == 'analises.planejar' else 'location' }}"{% endif %}>Calculadora</a>
-        {% endif %}
-        {% if estados_calculadora and atual not in ('analises.cursos', 'analises.planejar') %}
-        <form method="post" action="{{ url_for('analises.cursos', _anchor='resultado-ofertas') }}">
-            {{ persistir(estados_calculadora, ()) }}<button{% if atual == 'analises.ficha' %} aria-current="location"{% endif %}>Cursos e notas</button>
-        </form>
-        {% else %}
-        <a href="{{ '#titulo-curso' if atual == 'analises.planejar' and not escolher else url_for('analises.cursos') }}"{% if atual == 'analises.cursos' %} aria-current="page"{% elif atual in ('analises.ficha','analises.nota_final') %} aria-current="location"{% endif %}>Cursos e notas</a>
-        {% endif %}
-        <a href="{{ url_for('analises.jornada') }}"{% if atual in ('analises.jornada','analises.estudar_material') %} aria-current="{{ 'page' if atual == 'analises.jornada' else 'location' }}"{% endif %}>Estudar</a>
-    </div></nav>
+    <nav class="mp-barra" aria-label="Atalhos no celular">
+        {{ cursos(true) }}
+        <a href="{{ url_for('analises.jornada') }}"{% if atual in ('analises.jornada','analises.estudar_material') %} aria-current="location"{% endif %}>{{ icone('book-open') }}Guias</a>
+        <a href="{{ url_for('formulario_page') }}"{% if atual == 'formulario_page' %} aria-current="page"{% endif %}>{{ icone('send') }}Enviar</a>
+        <a href="{{ url_for('index_page', _anchor='monitoria') }}">{{ icone('users-round') }}Apoio</a>
+    </nav>
 </header>
-<script>
-document.querySelector('.mp-menu').addEventListener('keydown', event => {
-    if (event.key === 'Escape' && event.currentTarget.open) {
-        event.currentTarget.open = false;
-        event.currentTarget.querySelector('summary').focus();
-    }
-});
-</script>
+<dialog class="mp-lista" aria-labelledby="mp-salvas-titulo">
+    <form method="dialog"><button aria-label="Fechar cursos salvos">{{ icone('x') }}</button></form>
+    <h2 id="mp-salvas-titulo">Cursos salvos</h2>
+    <p>Ficam só neste navegador. Selecione dois para comparar.</p>
+    <div data-lista></div>
+    <button type="button" data-comparar hidden>Comparar selecionados</button>
+</dialog>
+<div class="mp-retorno" role="status" hidden></div>

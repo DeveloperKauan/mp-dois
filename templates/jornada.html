@@ -16,6 +16,7 @@
             <a href="#guias-de-estudo">Treinar com prova</a>
             <a href="#revisar">Revisar por disciplina</a>
             <a href="#redacao">Praticar redação</a>
+            <a href="{{ url_for('analises.jornada', treino=1, _anchor='treino') }}">Treino rápido</a>
         </nav>
     </header>
 
@@ -58,6 +59,7 @@
         </section>
     </div>
 
+    {% include "treino.html" %}
     {% include "mesa_revisao.html" %}
     {% include "mesa_orientacao.html" %}
 </main>

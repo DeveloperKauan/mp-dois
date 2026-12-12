@@ -126,6 +126,9 @@ def testar(browser, base, largura, js):
     expect(faq).to_be_focused()
     expect(faq).to_be_in_viewport()
     fonte = page.get_by_role("link", name="Ler a regra oficial da USP")
+    # Algumas versões do Chromium abrem details ao navegar ao fragmento do summary.
+    if fonte.is_visible():
+        page.keyboard.press("Enter")
     expect(fonte).to_be_hidden()
     page.keyboard.press("Enter")
     expect(page.get_by_text("a vaga anterior é perdida no envio, sem volta")).to_be_visible()

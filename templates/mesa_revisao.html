@@ -71,6 +71,13 @@
             {% if e.roteiro %}
             <p class="estante-fonte">{{ e.roteiro.titulo }} · {{ e.roteiro.autoria|join(', ') }}.</p>
             <a class="mesa-link" href="{{ e.roteiro.destino_publico }}" rel="noreferrer">Abrir {{ e.roteiro.titulo|lower }} no Google Docs <span aria-hidden="true">↗</span></a>
+            <fieldset class="mp-check" data-roteiro="{{ e.roteiro.periodo }}">
+                <legend>Meu progresso neste roteiro</legend>
+                {% for passo in ('Escolhi os temas da semana', 'Resolvi questões sem consultar o gabarito', 'Revisei os erros e refiz as questões') %}
+                <label><input type="checkbox" value="{{ loop.index }}">{{ passo }}</label>
+                {% endfor %}
+                <small aria-live="polite"></small>
+            </fieldset>
             {% else %}<p id="erro-roteiro">Não há checklist publicado para esse mês. Escolha outro roteiro ou pratique com uma prova da sua série.</p>{% endif %}
         </aside>
     </div>
