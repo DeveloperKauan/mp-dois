@@ -1,14 +1,15 @@
 """Passagens públicas entre as ferramentas, sem login nem envio de notas."""
 from flask import abort, current_app, redirect, render_template, request, url_for
 
-from edicao import AREA_ESTUDANTE, agenda_edicao, eventos_ingresso
+from edicao import AREA_ESTUDANTE, PORTAL, agenda_edicao, eventos_ingresso
 from estudo_editorial import estante, ler_filtros, origem_revisao
+from provas_2026 import cadernos_2026
 
 from analises import ANOS, ORIGENS_ACERTOS, analises, comparacao, distribuicao, itens_comparaveis
 
 SERIES = tuple(f"EM-{n}ª série" for n in (1, 2, 3))
 MATERIAIS_ESTUDO = {
-    "provas": ("guias-de-estudo", "Provas e gabaritos", "Baixe os cadernos e gabaritos oficiais de 2025. Confira os dois dias de prova da sua série e use o simulado para contar seus acertos.", "cartilhas.html", "estudo-provas.css"),
+    "provas": ("guias-de-estudo", "Provas e gabaritos", "Confira a prova e o gabarito da 3ª série de 2026 pelo código e pela versão. Treine os dois dias de 2025 e compare seus acertos por série.", "cartilhas.html", "estudo-provas.css"),
     "redacao": ("redacao", "Oficina de redação", "Treine com um tema de redação, revise seus argumentos com um checklist e reescreva os trechos que podem ficar mais claros.", "redacoes.html", "estudo-redacao.css"),
     "vestibulares": ("vestibulares", "Qual prova fazer?", "Veja como Provão Paulista, Fuvest e Enem funcionam e descubra o que conferir antes de se inscrever.", "vestibulares.html", "estudo-orientacao.css"),
     "edital": ("edital", "Edital e regras", "Consulte o edital e as retificações do Provão Paulista 2026. Confira grupos, pesos, exigências e documentos.", "visualizador_pdf.html", "estudo-orientacao.css"),
@@ -16,7 +17,7 @@ MATERIAIS_ESTUDO = {
     "apoio": ("apoio", "Onde tirar dúvidas", "Saiba onde pedir ajuda para estudar e quando consultar a Área do Estudante para resultado, recurso ou matrícula.", "links.html", "estudo-orientacao.css"),
 }
 TITULOS_ESTUDO = {
-    "provas": "Provas e gabaritos do Provão Paulista 2025",
+    "provas": "Provas e gabaritos do Provão Paulista 2025 e 2026",
     "redacao": "Oficina de redação para o Provão Paulista",
     "vestibulares": "Provão Paulista, Fuvest ou Enem: qual prova fazer?",
     "edital": "Edital e regras do Provão Paulista 2026",
@@ -113,7 +114,11 @@ def estudar_material(material):
     dados = {}
     status = 200
     if material == "provas":
-        dados["gabarito_atual"] = next((e for e in agenda_edicao()[0] if e.ancora == "gabarito"), None)
+        dados.update(
+            dias_2026=cadernos_2026(), portal_vunesp=PORTAL,
+            abrir_2026=request.method == "GET" and not serie_do_simulado(),
+            resposta_gabarito=next((e for e in agenda_edicao()[0] if e.ancora == "resposta-gabarito"), None),
+        )
         if request.args.get("de") == "revisao":
             filtros, _ = ler_filtros(request.args, prefixo="r_")
             dados.update(voltar_revisao=url_for("analises.jornada", **filtros, _anchor="resultado-temas"),

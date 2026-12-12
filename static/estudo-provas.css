@@ -136,3 +136,65 @@
 .provas-questao details p { font-size:.91rem; margin:.15rem 0 .55rem; }
 .provas-revisao .provas-check { margin:.85rem 0 0; }
 @media (min-width:45rem) { .provas-questoes { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Conferência de 2026: o par só aparece depois de o estudante escolher a versão. */
+.mesa-material .conferencia-prova {
+  container-type: inline-size;
+  margin: 0 0 1.5rem;
+  padding: 0 clamp(.65rem, 2.3vw, 1.4rem);
+  background: var(--mesa-papel);
+  border: 1px solid var(--mesa-linha);
+  border-inline-start: .3rem solid var(--mp-acao);
+  border-radius: .4rem 1rem 1rem .4rem;
+  box-shadow: 2px 3px 0 #efded9;
+  scroll-margin-block-start: 1rem;
+}
+.mesa-material .conferencia-prova > summary {
+  font: 800 clamp(1.1rem, 3vw, 1.45rem)/1.25 var(--mp-display);
+  color: var(--mesa-vinho);
+  padding-block: .9rem;
+}
+.conferencia-prova > summary span {
+  display: inline-block; padding: .12rem .5rem; background: #f6dfbd;
+  color: var(--mesa-tinta); font-size: .86rem; transform: rotate(-2deg);
+}
+.mesa-material .conferencia-prova p { margin: 0 0 .8rem; }
+.conferencia-prova fieldset {
+  min-width: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: .45rem; padding: 0; border: 0; margin: 0 0 .8rem;
+}
+.conferencia-prova input.mp-sr { width: 1px; min-height: 0; }
+.conferencia-prova legend { font-weight: 750; padding: 0 0 .45rem; }
+.conferencia-prova :is(label,.par-oficial a) {
+  min-height: 44px; display: flex; flex-direction: column; justify-content: center;
+  align-items: center; text-align: center; padding: .42rem .12rem; overflow-wrap: anywhere;
+  border: 1px solid #b99891; border-radius: .6rem; background: #fff;
+  color: var(--mesa-tinta); line-height: 1.35; font-weight: 700; cursor: pointer;
+}
+.conferencia-prova small { font-weight: 550; font-size: .79rem; }
+.conferencia-prova .escolha-versao, .conferencia-prova .par-oficial {
+  display: none; grid-column: 1/-1; order: 1; margin: .45rem 0 0;
+}
+.conferencia-prova input:checked + label + :is(.escolha-versao,.par-oficial) { display: grid; }
+.conferencia-prova input:focus-visible + label { outline: 3px solid var(--mesa-tinta); outline-offset: 2px; }
+.conferencia-prova label:hover { border-color: var(--mp-acao); }
+.conferencia-prova :is(input:checked + label, .par-oficial a:last-child) {
+  color: white; border-color: var(--mp-acao); background: var(--mp-acao);
+}
+.conferencia-prova input:checked + label { text-decoration: underline; text-underline-offset: .17em; }
+.conferencia-prova .escolha-versao > label { font-size: .87rem; }
+.par-oficial { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
+.par-oficial strong { grid-column: 1/-1; font-size: .9rem; }
+.conferencia-prova .par-oficial a { border-color: var(--mp-acao); color: var(--mp-link); text-decoration: none; }
+.conferencia-prova .par-oficial a:hover { text-decoration: underline; }
+.conferencia-prova .conferencia-portal, .conferencia-regras a {
+  display: flex; width: fit-content; min-height: 44px; align-items: center; font-size: .92rem;
+}
+.conferencia-prova .conferencia-regras { margin: 0; font-size: .9rem; }
+@media (max-width: 43rem) {
+  .conferencia-prova .escolha-prova { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container (max-width: 15rem) {
+  .conferencia-prova :is(.escolha-prova,.par-oficial) { grid-template-columns: minmax(0,1fr); }
+  .conferencia-prova .escolha-versao { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
