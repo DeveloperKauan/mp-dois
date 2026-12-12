@@ -4,7 +4,7 @@
         <div>
             <p class="lp-secao-nome">Monitorias gratuitas</p>
             <h2 id="titulo-monitoria">Travou em uma questão?</h2>
-            <p>Converse com estudantes e monitores sobre a sua dúvida. As respostas dependem de quem estiver disponível; não há horário de plantão confirmado aqui.</p>
+            <p>Leve sua dúvida ao grupo de estudos. Os monitores respondem conforme a disponibilidade.</p>
             {% if canal %}
             <div class="lp-acoes">
                 <a class="lp-botao lp-primario" href="{{ canal.url }}" rel="noreferrer"{% if canal.id in ('whatsapp','discord') %} data-grupo-monitoria{% endif %}>{{ canal.rotulo }}</a>
@@ -12,8 +12,8 @@
             {% endif %}
         </div>
         <aside class="lp-monitoria-passos" aria-labelledby="titulo-pergunta">
-            <h3 id="titulo-pergunta">Leve uma dúvida concreta</h3>
-            <p>Diga a série, o ano e o número da questão. Conte onde seu raciocínio parou. Não precisa mandar seu boletim.</p>
+            <h3 id="titulo-pergunta">Como perguntar no grupo</h3>
+            <blockquote>“Oi! Na questão 12 da 2ª série de 2025, fiquei entre B e D. Como vocês descartaram a B?”</blockquote><p>Inclua o dia e a versão do caderno. Guarde seu boletim com você.</p>
             {% if not canal or canal.id != 'duvida' %}<p class="lp-fonte">O formulário de dúvidas não está disponível sem login.
             {% if canais_projeto.discord and (not canal or canal.id != 'discord') %}Se o convite do WhatsApp não abrir, <a href="{{ canais_projeto.discord.url }}" rel="noreferrer">tente o Discord</a>.
             {% else %}<a href="#comunidade">Veja os outros canais</a>.{% endif %}</p>{% endif %}

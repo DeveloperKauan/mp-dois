@@ -12,10 +12,10 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{{ titulo }}</title><meta name="description" content="{{ descricao }}">
-  <link rel="icon" href="{{ url_for('static', filename='home-icone.png') }}" type="image/png">
   <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='sobre.css') }}">
   {{ metadados(titulo, descricao, url_publica('sobre_page')) }}
+    {% include "identidade.html" %}
 </head>
 <body class="sb-pagina">
 {% include 'marca_cabecalho.html' %}

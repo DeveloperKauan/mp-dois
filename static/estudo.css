@@ -230,3 +230,22 @@
 .estante .mesa-link{font-weight:750;color:#8a0b0b}
 @media(min-width:50rem){.estante-miolo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.estante .estante-consulta form{grid-template-columns:1.2fr .95fr .95fr}.estante-consulta .estante-campo:first-of-type{grid-column:auto}}
 @media(max-width:26rem){.mesa-atalhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}.mesa-atalhos a{font-size:.87rem;line-height:1.3}.estante-roteiro .estante-secundario{max-width:5.7rem}}
+
+.mesa-estudo .mp-treino{background:white;border:1px solid var(--mp-borda);border-radius:1rem;margin:1.2rem 0;padding:clamp(.8rem,2vw,1.6rem);scroll-margin-top:1rem}
+.mesa-estudo .mp-treino summary{font:800 clamp(1.12rem,2.3vw,1.5rem) var(--mp-display);letter-spacing:-.035em}
+.mp-treino :is(form,fieldset),.mp-check{display:grid;gap:.6rem;padding:0;border:0;min-inline-size:0}
+.mesa-estudo .mp-treino form{display:grid;align-items:start;gap:1.5rem;max-inline-size:none}
+.mp-treino legend,.mp-check legend{font-weight:700;line-height:1.45;margin-bottom:.7rem}
+.mp-treino legend span{display:block;color:var(--mp-link);font-size:.83rem;margin-bottom:.45rem}
+.mesa-estudo .mp-treino form label,.mp-check label{display:flex;gap:.65rem;align-items:center;border:1px solid var(--mp-borda);padding:.7rem .85rem;border-radius:.65rem;cursor:pointer;font:520 .95rem/1.4 var(--mp-fonte);min-height:46px;background:#fff}
+.mesa-estudo .mp-treino label:has(:checked),.mp-check label:has(:checked){background:var(--mp-rubor);border-color:#d90a0a}
+.mesa-estudo :is(.mp-treino,.mp-check) input{width:1.2rem;height:1.2rem;min-height:0;flex:none;margin:0;accent-color:var(--mp-acao)}
+.mesa-estudo .mp-check{margin:1.5rem 0 0}
+.mp-treino .mp-balanco{background:var(--mp-papel);padding:1rem;border-radius:1rem}
+.mp-treino .mp-balanco li{margin:.65rem 0}
+.mp-treino .mp-resolucao{border-bottom:1px solid var(--mp-borda);margin:1.4rem 0}
+.mp-resolucao h3{color:#861316}
+.mp-resolucao.mp-certa h3{color:#12674a}
+.mp-treino>a{display:inline-flex;align-items:center;margin:.25rem;min-height:44px}
+@media(min-width:52rem){.mesa-estudo .mp-treino form{grid-template-columns:repeat(2,minmax(0,1fr))}.mp-treino button{justify-self:start}}
+@media(max-width:26rem){.mesa-abertura .mesa-atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}}

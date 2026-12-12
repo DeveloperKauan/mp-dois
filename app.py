@@ -3,7 +3,7 @@ from flask import Flask, jsonify, make_response, request, render_template, url_f
 from flask_cors import CORS
 import json
 import os
-from supabase import create_client, Client
+
 from canais_editoriais import canais_do_projeto
 from recursos_editoriais import CADASTRO_EDITORIAL
 
@@ -20,7 +20,6 @@ CORS(app, origins=[
     "https://provao.onrender.com",
     "https://provao-1.onrender.com",
     "https://lightskyblue-grouse-667245.hostingersite.com",
-    "null"
 ])
 
 # ── Carregamento do JSON para sugestões ──────────────────────────────────────
@@ -52,7 +51,13 @@ except Exception as e:
 # ── Supabase ─────────────────────────────────────────────────────────────────
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_ANON_KEY")
-supabase_client: Client | None = create_client(SUPABASE_URL, SUPABASE_KEY) if SUPABASE_URL and SUPABASE_KEY else None
+supabase_client = None
+if SUPABASE_URL and SUPABASE_KEY:
+    try:
+        from supabase import create_client
+        supabase_client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    except Exception:
+        app.logger.warning("evento=integracao_comunidade_indisponivel")
 app.config["PROVAO_RELATOS_DISPONIVEIS"] = False
 
 # ── Páginas ───────────────────────────────────────────────────────────────────
@@ -66,6 +71,16 @@ from avisos_home import avisos_ativos
 from relatos import configurar, CHAMADAS
 configurar(app)
 app.register_blueprint(analises)
+
+@app.after_request
+def cabecalhos(resposta):
+    resposta.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resposta.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    revisao = os.environ.get("RENDER_GIT_COMMIT", "")
+    if len(revisao) == 40 and all(c in "0123456789abcdef" for c in revisao):
+        resposta.headers["X-Meu-Provao-Revision"] = revisao[:12]
+    return resposta
+
 
 @app.context_processor
 def contexto_canais():

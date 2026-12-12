@@ -43,6 +43,7 @@
             {{ colagem_tema('curso') }}
             <p class="ficha-campus">{{ o.local }} <span>·</span> {{ o.turno }}</p>
             <h1 id="titulo-curso">{{ o.curso }}</h1>
+            <button type="button" class="mp-favorito" data-salvar="{{ codigo }}" hidden>Salvar</button>
             <p>{{ o.campus }}</p>
             <p class="ficha-edicao">Prova 2026 · ingresso no 1º semestre de 2027</p>
         </header>
@@ -62,6 +63,7 @@
         {% if not ingresso_futuro and not manual %}<a href="#notas">Conferir meu resultado</a>{% endif %}
         <a href="#referencia-oferta">Notas da oferta</a>
         <a href="#{{ 'resultado-comparacao' if comparar.quadros else 'escolha-comparacao' }}">Comparar ofertas</a>
+        <a href="#demanda-oferta">Concorrência</a>
         <a href="#historico">Ver chamadas</a>
     </nav>
     {% if not cenario and not acompanhar %}
@@ -137,7 +139,7 @@
     <details class="b10-procura" id="procura">
         <summary>Qual foi a procura pela oferta inteira?</summary>
         <p class="b10-periodo">Prova 2026 · ingresso 2027/1 · todos os grupos</p>
-        <dl class="b10-demanda">
+        <dl class="b10-demanda" id="demanda-oferta" tabindex="-1">
             <div><dt>Primeiras opções por vaga</dt><dd>{{ (o.opcoes[0]/o.vagas)|br(1) if o.vagas else 'Sem denominador' }}</dd><dd class="b10-base">{{ o.opcoes[0]|br }} primeiras opções / {{ o.vagas|br }} vagas totais</dd></div>
             <div><dt>Todas as escolhas por vaga</dt><dd>{{ (o.opcoes|sum/o.vagas)|br(1) if o.vagas else 'Sem denominador' }}</dd><dd class="b10-base">{{ o.opcoes|sum|br }} escolhas / {{ o.vagas|br }} vagas totais</dd></div>
         </dl>

@@ -1,8 +1,9 @@
+{% from "ui.html" import marca %}
 <footer class="mp-rodape">
     <div class="mp-miolo">
         {% include "proximo_passo.html" %}
         <div class="mp-assinatura">
-            <a class="mp-papel" href="{{ url_for('sobre_page') }}" aria-label="Sobre o Meu Provão">Meu <em>Provão</em></a>
+            <a class="mp-papel mp-assina" href="{{ url_for('sobre_page') }}" aria-label="Sobre o Meu Provão">{{ marca() }}</a>
             <p>Projeto independente de universitários que orientam estudantes da rede pública.</p>
         </div>
         <nav class="mp-canais mp-rodape-participe" aria-label="Participar do Meu Provão">

@@ -20,7 +20,7 @@ PARAMETROS_DE_USO = {"acertos", "pontos", "ano", "serie", "q", "oferta", "pagina
                     "instituicao_filtro", "campus_filtro", "turno_filtro", "grupo_filtro", "reserva_filtro",
                     "ingresso_filtro", "semestre_filtro", "grupo_vagas", "reserva_vagas", "item_lista"}
 
-FILTROS_DE_ESTUDO = {"disciplina", "edicao", "mes", "de",
+FILTROS_DE_ESTUDO = {"treino", "disciplina", "edicao", "mes", "de",
                      "r_disciplina", "r_serie", "r_edicao", "r_mes"}
 
 

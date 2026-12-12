@@ -182,6 +182,7 @@
             <li><p class="ingresso-data"><time datetime="{{ evento.mes }}">{{ evento.data_falada }}</time></p><p>{{ evento.texto }} Ainda sem dia definido.</p></li>
             {% endfor %}
         </ol>
+    {% if ingresso ~ "" == "2027" %}{% include "agenda_download.html" %}{% endif %}
         <p class="plan-nota">O cronograma informa datas, não nomes convocados. Consulte a banca para confirmar.</p>
         <a class="ingresso-link" href="{{ url_for('analises.edicao_atual') }}">Abrir calendário da prova de 2026</a>
         {% else %}
