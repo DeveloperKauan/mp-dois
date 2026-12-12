@@ -44,10 +44,10 @@
 .mp-menu summary:hover { background: var(--mp-acao-hover); }
 .mp-menu[open] summary svg { transform: rotate(180deg); }
 .mp-menu ul { position: absolute; z-index: 12; right: 0; top: calc(100% + .5rem); width: min(22rem, calc(100vw - 2rem)); margin: 0; padding: .4rem; background: var(--mp-branco); border: 1px solid var(--mp-borda); box-shadow: 0 8px 24px #0002; list-style: none; border-radius: var(--mp-raio); }
-.mp-menu li a { min-height: 44px; display: flex; align-items: center; padding: .4rem .65rem; font-size: .92rem; color: var(--mp-preto); font-weight: 650; text-decoration: none; }
+.mp-menu li a { min-height: 44px; display: flex; align-items: center; padding: .4rem min(.65rem, 2vw); overflow-wrap: anywhere; font-size: .92rem; color: var(--mp-preto); font-weight: 650; text-decoration: none; }
 .mp-menu li a:hover { background: var(--mp-rubor); color: var(--mp-link); }
 @media (min-width: 28rem) { .mp-menu ul { columns: 2; } .mp-menu li { break-inside: avoid; } }
-.mp-pular { position: absolute; z-index: 20; top: .5rem; left: .5rem; padding: .75rem; color: black; background: white; }
+.mp-pular { position: absolute; z-index: 111; max-width: calc(100vw - 1rem); top: .5rem; left: .5rem; padding: .75rem; color: black; background: white; }
 .mp-pular:not(:focus) { clip-path: inset(50%); }
 :focus-visible { outline: 2px solid #000; outline-offset: 3px; }
 .mp-cabecalho :focus-visible { outline-color: var(--mp-branco); }
@@ -152,6 +152,7 @@ body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(
 
 /* Colofão: a assinatura em papel divide a faixa com os canais de atendimento. */
 .mp-rodape {
+  overflow-wrap: anywhere;
   color: #fff;
   background: linear-gradient(110deg, #a10919, #640d20);
   border-top: 5px solid var(--mp-vermelho);
@@ -167,6 +168,8 @@ body.sobre-body .sobre-hero { border-radius: 0 0 clamp(1.8rem,5vw,3.2rem) clamp(
   position: relative;
   isolation: isolate;
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: .22em;
   min-height: 44px;

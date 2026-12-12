@@ -132,3 +132,29 @@ body :is(.mp-cabecalho,.mp-lista,main,.mp-rodape) [hidden]{display:none!importan
 #consulta-cursos .mp-procura { margin:.5rem 0 0; font-size:.86rem; line-height:1.45; color:#562c1c; }
 .mp-procura strong { color:#8a0b0b; font-size:1.1rem; }
 #demanda-oferta { scroll-margin-top:5rem; }
+
+/* Com texto ampliado, o menu e a barra inferior continuam alcançáveis. */
+@container (max-width:19rem) {
+ .mp-cabecalho .mp-miolo{width:calc(100% - 1rem);gap:.25rem}
+ .mp-cabecalho .mp-logo{flex:0 1 auto;flex-wrap:wrap;min-width:0}
+ .mp-cabecalho .mp-logo img{width:min(3.8rem,19vw)}
+ .mp-cabecalho .mp-nav{flex:none}
+ .mp-barra{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mp-barra :is(a,button){flex-direction:row;min-height:44px;gap:.2rem}
+}
+@media(max-width:62rem) {
+ body{padding-bottom:calc(max(64px,3.25rem) + env(safe-area-inset-bottom))}
+ html{scroll-padding-bottom:calc(max(74px,3.5rem) + env(safe-area-inset-bottom))}
+}
+.plan-inicio{container-type:inline-size}
+@container (max-width:17rem) {
+ .mp-anos{grid-template-columns:minmax(0,1fr)}
+}
+
+.caminho-etapas,#ofertas.catalogo{container-type:inline-size}
+@container (max-width:15rem) {
+ .caminho-etapas ol,#ofertas .catalogo-par{grid-template-columns:minmax(0,1fr)}
+ .research #ofertas #consulta-cursos>li{padding:.65rem;overflow-wrap:anywhere}
+ .research #ofertas #consulta-cursos .mp-favorito{position:static;margin-bottom:.4rem}
+ .caminho-etapas li>:is(a,span),.research .caminho-etapas button.caminho-passo{flex-direction:row;overflow-wrap:anywhere}
+}

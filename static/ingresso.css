@@ -6,6 +6,7 @@
   --ingresso-risco:#e5d5ca;
   width:min(calc(100% - 2rem),73rem);
   color:var(--ingresso-tinta);
+  container-type:inline-size; overflow-wrap:anywhere;
   display:grid;
   grid-template-columns:minmax(0,1fr);
   gap:clamp(.85rem,2vw,1.25rem);
@@ -23,7 +24,7 @@
 .ingresso-colagem { position:absolute; right:0; top:.1rem; width:clamp(3.8rem,15vw,8rem); height:auto; transform:rotate(4deg); z-index:-1; }
 .ingresso-mesa .plan-agora {
   grid-area:agora; position:relative; isolation:isolate;
-  display:grid; align-content:start; align-items:start; gap:1rem;
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; align-items:start; gap:1rem;
   padding:clamp(1rem,4vw,2rem);
   border-radius:1rem 1rem 2rem 1rem; border:0;
   color:#fff; background:linear-gradient(132deg,#9d1718,#680909);
@@ -153,4 +154,15 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .ingresso-mesa :is(button,a) { transition:background-color .15s,color .15s; }
+}
+
+/* Com texto ampliado, cabe uma etapa ou campo por linha. */
+@container (width < 15rem) {
+  .ingresso-mesa .ingresso-abertura { padding-inline-end:0; }
+  .ingresso-mesa .ingresso-colagem { display:none; }
+  .ingresso-mesa .caminho-etapas ol,
+  .ingresso-mesa .ingresso-periodo-campos,
+  .ingresso-mesa .ingresso-recortes { grid-template-columns:minmax(0,1fr); }
+  .ingresso-mesa .ingresso-opcoes header { flex-wrap:wrap; }
+  .ingresso-mesa .plan-agora-acoes .plan-agora-oficial { border-radius:.85rem; padding-inline:.4rem; }
 }
