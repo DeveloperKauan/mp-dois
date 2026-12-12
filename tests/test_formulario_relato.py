@@ -106,6 +106,14 @@ class FormularioRelato(unittest.TestCase):
             c, = db.execute("SELECT conteudo FROM relatorio_privado").fetchone()
         self.assertEqual(json.loads(c)["grupo"], "B")
 
+    def test_campos_ambiguos_ou_extras_nao_gravam(self):
+        for campos in ({"nota": ["12", "90"]}, {"confirmado": [CONSENTIMENTO, ""]}, {"nome": "extra"}):
+            resposta = self.c.post("/formulario", data={**self.formulario(), **campos})
+            self.assertEqual(resposta.status_code, 400)
+            self.assertNotIn('id="recibo"', resposta.text)
+        with sqlite3.connect(self.caminho) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM relatorio_privado").fetchone(), (0,))
+
     def test_sem_adapter_ou_origem_externa_nao_escreve(self):
         f = self.formulario()
         r = self.c.post("/formulario", data=f, headers={"Origin": "https://site-externo.example"})
