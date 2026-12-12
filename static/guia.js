@@ -131,3 +131,26 @@
   campo.oninput=mostrar;
   window.addEventListener('pagehide',()=>{campo.value='';mostrar();});
 })();
+(() => {
+  const filtro = document.querySelector('#localizador');
+  if (!filtro) return;
+  filtro.hidden=false;
+  const campo=filtro.querySelector('input');
+  const normal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  function filtrar(){
+    const termos=normal(campo.value.trim()).split(/\s+/);
+    document.querySelectorAll('.grupos section').forEach(g=>{
+      for(const a of g.querySelectorAll('a')){
+        const alvo=normal(a.textContent+' '+a.dataset.tags+' '+g.querySelector('h2').textContent);
+        a.hidden=!termos.every(t=>alvo.includes(t));
+      }
+      g.hidden=!g.querySelector('a:not([hidden])');
+    });
+    document.querySelector('#nada').hidden=!!document.querySelector('.grupos a:not([hidden])');
+  }
+  campo.oninput=filtrar;
+  campo.onkeydown=e=>{
+    if(e.key==='Enter')document.querySelector('.grupos a:not([hidden])')?.click();
+  };
+  window.addEventListener('pageshow',filtrar);
+})();

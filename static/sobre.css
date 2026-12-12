@@ -1,5 +1,5 @@
 /* O fichário é HTML nativo: nenhuma fonte ou script externo para abrir as fichas. */
-.sb-pagina { margin:0; background:#fffdfa; color:#251815; font:1rem/1.52 system-ui,sans-serif; }
+.sb-pagina { margin:0; background:#f8faff; color:#251815; font:1rem/1.52 system-ui,sans-serif; }
 .sb-pagina *, .sb-pagina *::before,.sb-pagina *::after {box-sizing:border-box}
 .sb-miolo { --sb-vinho:#76111b; --sb-vermelho:#ab1220; --sb-linha:#e0cbc5; width:min(calc(100% - 2rem),70rem); margin-inline:auto; padding-block:clamp(1.15rem,4vw,3.4rem) 2.5rem; }
 .sb-miolo :is(h1,h2,h3) { font-family:var(--mp-display,system-ui),sans-serif; line-height:1.08; letter-spacing:-.04em; text-wrap:balance; }
@@ -12,7 +12,7 @@
 .sb-capa-texto > p {color:#fff9f5; max-width:45ch; margin:.9rem 0; line-height:1.5}
 .sb-atalhos { display:flex; gap:.25rem 1rem; flex-wrap:wrap; align-items:center; }
 .sb-capa .sb-atalhos a { min-height:44px; display:inline-flex; align-items:center; color:#fff; font-weight:730; }
-.sb-capa .sb-atalhos a:first-child {padding:.45rem .85rem; color:var(--sb-vinho); background:#fffaf4; border-radius:.55rem;text-decoration:none; }
+.sb-capa .sb-atalhos a:first-child {padding:.45rem .85rem; color:var(--sb-vinho); background:#f8faff; border-radius:.55rem;text-decoration:none; }
 .sb-capa :is(a,summary):focus-visible { outline-color:#efba6a; }
 .sb-bilhete { position:relative; background:repeating-linear-gradient(#fffaf2 0 1.45rem,#f1dfd2 1.45rem 1.49rem); color:#321b19; border-radius:.16rem .7rem .5rem .2rem; padding:1.05rem; box-shadow:3px 4px 0 #5e0e19; }
 .sb-bilhete::before { content:""; position:absolute; width:3.2rem; height:.72rem; top:-.3rem; left:1.05rem; background:#edbd60; transform:rotate(-6deg); }

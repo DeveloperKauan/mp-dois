@@ -29,7 +29,7 @@ class DestinosPublicosTest(TestCase):
         cliente = app.test_client()
         origem = "https://mp-dois.onrender.com"
         rotas = (
-            "/", "/sobre", "/provao-2026", "/planejar", "/calculadora", "/nota-final",
+            "/", "/guias", "/dados", "/prepara", "/desempenho", "/salvos", "/agenda", "/biblioteca", "/sobre", "/provao-2026", "/planejar", "/calculadora", "/nota-final",
             "/estudar", "/estudar/provas", "/estudar/redacao", "/estudar/vestibulares",
             "/estudar/edital", "/estudar/leituras", "/estudar/apoio", "/formulario",
             "/analises", "/analises/30-acertos-em-2025", "/cursos-e-vagas",

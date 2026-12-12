@@ -3,7 +3,7 @@
 {% set atual = pagina_canonica|default(request.endpoint) %}
 {% set estados_calculadora = cenario_oficina or cenario or (dict(privado, q=busca|default(''), ordem=ordem|default('')) if privado and privado.get('coorte') else none) %}
 {% macro cursos(movel=false) %}
-    {% set rotulo %}{% if movel %}{{ icone('search') }}Buscar{% else %}Cursos e notas{% endif %}{% endset %}
+    {% set rotulo %}{% if movel %}{{ icone('school') }}Cursos{% else %}Cursos e notas{% endif %}{% endset %}
     {% if estados_calculadora and atual not in ('analises.cursos','analises.planejar') %}
     <form method="post" action="{{ url_for('analises.cursos', _anchor='resultado-ofertas') }}">
         {{ persistir(estados_calculadora, ()) }}<button{% if atual == 'analises.ficha' %} aria-current="location"{% endif %}>{{ rotulo }}</button>
@@ -27,15 +27,18 @@
             {{ cursos() }}
             <a href="{{ url_for('analises.jornada') }}"{% if atual in ('analises.jornada','analises.estudar_material') %} aria-current="{{ 'page' if atual == 'analises.jornada' else 'location' }}"{% endif %}>Estudar</a>
             <a class="mp-datas" href="{{ url_for('analises.edicao_atual') }}"{% if atual == 'analises.edicao_atual' %} aria-current="page"{% endif %}>Calendário</a>
-            <a href="{{ url_for('index_page', _anchor='comunidade') }}">Comunidade</a>
+            <a href="/guias">Guias</a>
         </nav>
         <nav class="mp-nav" aria-label="Navegação principal">
             <button class="mp-salvos" type="button" data-salvos hidden aria-label="Cursos salvos">{{ icone('bookmark') }}<span></span></button>
-            <a class="mp-enviar" href="{{ url_for('analises.nota_final') }}">Meu boletim {{ icone('arrow-up-right',18) }}</a>
+            <a class="mp-enviar" href="/prepara"><span aria-hidden="true">✦</span> Prepara+</a>
             <details class="mp-menu">
                 <summary>{{ icone('menu') }}<span class="mp-sr">Menu</span></summary>
                 <ul>
-                    <li><a href="{{ url_for('index_page', _anchor='mapa') }}">Todas as ferramentas</a></li>
+                    <li><a href="/guias">Todas as ferramentas</a></li>
+                    <li><a href="/desempenho">Meu resultado</a></li>
+                    <li><a href="/salvos">Comparar salvos</a></li>
+                    <li><a href="/prepara">Prepara+</a></li>
                     <li class="mp-so-mobile"><a href="{{ url_for('analises.edicao_atual') }}">Calendário</a></li>
                     <li class="mp-so-mobile">
                         {% if estados_calculadora and atual != 'analises.planejar' %}
@@ -56,9 +59,10 @@
     </div>
     <nav class="mp-barra" aria-label="Atalhos no celular">
         {{ cursos(true) }}
-        <a href="{{ url_for('analises.jornada') }}"{% if atual in ('analises.jornada','analises.estudar_material') %} aria-current="location"{% endif %}>{{ icone('book-open') }}Guias</a>
-        <a href="{{ url_for('formulario_page') }}"{% if atual == 'formulario_page' %} aria-current="page"{% endif %}>{{ icone('send') }}Enviar</a>
-        <a href="{{ url_for('index_page', _anchor='monitoria') }}">{{ icone('users-round') }}Apoio</a>
+        <a href="/desempenho">{{ icone('chart-no-axes-column') }}Meu resultado</a>
+        <a href="/guias">{{ icone('book-open') }}Guias</a>
+        <a href="/agenda">{{ icone('calendar-days') }}Agenda</a>
+        <a href="/salvos">{{ icone('bookmark') }}Salvos</a>
     </nav>
 </header>
 <div class="mp-alerta-rede" role="status" hidden></div>

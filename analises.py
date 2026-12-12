@@ -27,7 +27,7 @@ CAMPOS = ("ano", "serie", "acertos", "materia", "pontos", "q", "ordem", "pagina"
 EDITAIS = {
     "2023": "https://saresp.vunesp.com.br/sumarioexecutivo.pdf",
     "2024": "https://midiasstoragesec.blob.core.windows.net/001/2024/08/edital-provo-paulista-1_compressed.pdf",
-    "2025": "https://midiasstoragesec.blob.core.windows.net/001/2025/08/edital-004-provo-paulista-seriado-sum.pdf",
+    "2025": "/static/SEED2503_224_20250730141547.pdf",
 }
 SED = ("https://dados.educacao.sp.gov.br/dataset/microdados-de-alunos-do-sistema-de-avalia"
        "%C3%A7%C3%A3o-de-rendimento-escolar-do-estado-de-s%C3%A3o-paulo")

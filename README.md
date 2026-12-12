@@ -6,7 +6,11 @@ O site reúne dados públicos agregados: distribuição de acertos, escolhas por
 
 ## Experiência do estudante
 
-Veja o [plano revisado, evidências e reversão](documentos/PLANO-PRODUTO.md). A busca aceita curso e cidade, como “Medicina Bauru”. É possível guardar até 24 ofertas neste navegador e comparar duas. O treino em `/estudar?treino=1#treino` tem correção no servidor. O roteiro mensal salva apenas as etapas marcadas no aparelho. O calendário em `/provao-2026?baixar=ingresso.ics` é uma cópia das datas previstas com dia definido.
+A busca inicial aceita curso, cidade e instituição. A ficha leva a `/desempenho`, que envia os acertos por POST para `/planejar` e mantém a oferta escolhida. A página `/salvos` compara até 24 ofertas guardadas no navegador. A central `/guias` também funciona sem JavaScript, com todas as ferramentas à vista.
+
+O piloto `/prepara` usa questões autorais, correção no servidor e revisão dos erros. Em `/prepara#turmas`, os códigos de respostas são processados no navegador do professor. O pedido de proposta é manual e não gera cobrança. O roteiro mensal mantém o progresso no dispositivo. O calendário em `/provao-2026?baixar=ingresso.ics` é uma cópia das datas previstas.
+
+O [registro das primeiras versões](documentos/PLANO-PRODUTO.md) documenta a análise dos dados e o plano anterior à reconstrução. Para verificar a interface atual com o servidor local em execução, use `python tests/browser_guia.py http://localhost:5000` em um ambiente com Playwright e Chromium.
 
 ## Rodar e revisar a atualização
 

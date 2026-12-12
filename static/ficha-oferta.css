@@ -1,18 +1,18 @@
 /* Uma ficha, com o lugar da pessoa na primeira dobra; detalhes sob demanda. */
 .research-main.ficha-decisao {width:min(100% - clamp(1.5rem,6vw,4.5rem),64rem);max-width:64rem}
 .ficha-decisao .ficha-cartao .ficha-capa {position:relative;isolation:isolate;padding:clamp(1.2rem,3.4vw,2.6rem);padding-right:clamp(4rem,13vw,8.5rem);overflow:hidden}
-.research-main.ficha-decisao .ficha-cartao .ficha-capa {background:#8a0b0b;border:0}
+.research-main.ficha-decisao .ficha-cartao .ficha-capa {background:#103c9d;border:0}
 .ficha-decisao .ficha-capa .mp-recorte {position:absolute;top:.75rem;right:.15rem;width:clamp(3.7rem,12vw,7.6rem);height:auto;pointer-events:none;transform:rotate(4deg)}
 .ficha-decisao .ficha-capa h1 {max-width:23ch;text-wrap:balance;overflow-wrap:anywhere}
 .ficha-decisao .b10-vagas {padding:clamp(1rem,3vw,2rem);min-width:0}
 .ficha-decisao :is(.b10-vagas,.b10-procura,.b10-comparar,#referencia-oferta,#historico) {scroll-margin-block-start:.8rem}
 .ficha-decisao .b10-vagas h2 {font-size:clamp(1.19rem,2.6vw,1.75rem);margin:.1rem 0 .65rem;line-height:1.15}
 .ficha-decisao .b10-celulas,.ficha-decisao .b10-demanda {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.75rem 0}
-.b10-celulas>div,.b10-demanda>div {padding:.7rem .85rem;background:#fffaf4;border-inline-start:3px solid #d90a0a;border-radius:.1rem .75rem .75rem .1rem;min-width:0}
+.b10-celulas>div,.b10-demanda>div {padding:.7rem .85rem;background:#f8faff;border-inline-start:3px solid #1654de;border-radius:.1rem .75rem .75rem .1rem;min-width:0}
 .b10-celulas dt,.b10-demanda dt {font-weight:750;font-size:.92rem;line-height:1.35}
 .b10-celulas dt span,.b10-celulas dd small,.b10-demanda p {font-size:.81rem;font-weight:550}
-.b10-celulas dd,.b10-demanda dd {margin:.26rem 0 0;color:#8a0b0b;font:800 clamp(1.6rem,4vw,2.3rem)/1.05 var(--mp-display);font-variant-numeric:tabular-nums}
-.b10-celulas dd small {color:#1a1210}
+.b10-celulas dd,.b10-demanda dd {margin:.26rem 0 0;color:#103c9d;font:800 clamp(1.6rem,4vw,2.3rem)/1.05 var(--mp-display);font-variant-numeric:tabular-nums}
+.b10-celulas dd small {color:#101f40}
 .ficha-decisao .b10-ressalva {font-size:.92rem;padding-inline-start:.7rem;border-inline-start:2px solid #b4790b}
 .ficha-decisao .b10-seletor form,.ficha-decisao .b10-dupla {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
 .ficha-decisao .b10-seletor form button {grid-column:1/-1;justify-self:start}
@@ -21,19 +21,19 @@
 .ficha-decisao :is(.b10-seletor,.b10-escolha,.b10-busca) :is(input,select,button) {min-height:44px;width:100%;max-width:100%;min-width:0}
 .ficha-decisao :is(.b10-seletor,.b10-escolha,.b10-busca) label {min-width:0}
 .ficha-decisao .b10-busca button,.ficha-decisao .b10-escolha button {width:fit-content}
-.ficha-decisao .b10-periodo {color:#6d463c;font-weight:700;font-size:.86rem;line-height:1.4;margin:.4rem 0}
-.research-main.ficha-decisao :is(.b10-procura,.b10-comparar) {padding:.45rem clamp(.8rem,2.4vw,1.5rem);margin:1rem 0;border:1px solid #dbcec4;border-radius:1rem .55rem 1rem .55rem;background:#fffaf4}
+.ficha-decisao .b10-periodo {color:#51617c;font-weight:700;font-size:.86rem;line-height:1.4;margin:.4rem 0}
+.research-main.ficha-decisao :is(.b10-procura,.b10-comparar) {padding:.45rem clamp(.8rem,2.4vw,1.5rem);margin:1rem 0;border:1px solid #dce3ed;border-radius:1rem .55rem 1rem .55rem;background:#f8faff}
 .ficha-decisao :is(.b10-procura,.b10-comparar)>summary {font-size:1.12rem;line-height:1.35}
 .ficha-decisao .b10-referencia-vazia {max-width:64ch}
 .ficha-decisao .b10-espelho {width:100%;table-layout:fixed;border-collapse:collapse}
 .ficha-decisao .b10-espelho small {display:block;font-size:.79rem;font-weight:520;line-height:1.35;margin-top:.24rem}
-.ficha-decisao .b10-espelho caption,.ficha-decisao .b10-quadro caption {text-align:start;color:#1a1210;font-weight:750;padding:.6rem 0}
-.ficha-decisao .b10-espelho thead th {background:#8a0b0b;color:white;vertical-align:top;font-size:.96rem}
+.ficha-decisao .b10-espelho caption,.ficha-decisao .b10-quadro caption {text-align:start;color:#101f40;font-weight:750;padding:.6rem 0}
+.ficha-decisao .b10-espelho thead th {background:#103c9d;color:white;vertical-align:top;font-size:.96rem}
 .ficha-decisao .b10-espelho :is(td,th) {vertical-align:top}
 .ficha-decisao .b10-espelho tbody th {font-weight:720}
 .ficha-decisao .b10-espelho td:nth-child(2) {background:#fff}
 .ficha-decisao .b10-espelho .nota {font-size:.78rem}
-.ficha-decisao button.b10-secundario {background:white;color:#8a0b0b;border:1px solid #ab6c68}
+.ficha-decisao button.b10-secundario {background:white;color:#103c9d;border:1px solid #ab6c68}
 .ficha-decisao .b10-demanda p {line-height:1.35;margin:.4rem 0 0}
 @media(min-width:47rem){
   .ficha-decisao .ficha-cartao {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}

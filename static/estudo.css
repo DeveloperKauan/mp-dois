@@ -23,8 +23,8 @@
 
 /* A mesa usa a largura extra para conteúdo, não para esticar linhas de leitura. */
 .research-main:is(.mesa-estudo,.mesa-material) {
-  --mesa-tinta: #251714; --mesa-vermelho: #9f151a; --mesa-vinho: #811416;
-  --mesa-papel: #fffaf6; --mesa-linha: #dfcdc8;
+  --mesa-tinta: #101f40; --mesa-vermelho: #9f151a; --mesa-vinho: #811416;
+  --mesa-papel: #f8faff; --mesa-linha: #dfcdc8;
   width: min(100% - 2rem, 76rem);
   max-width: none;
   margin-inline: auto;
@@ -51,10 +51,10 @@
   border: 1px solid var(--mesa-linha);
   border-radius: .6rem 1.15rem 1.15rem 1.15rem;
   background: var(--mesa-papel);
-  box-shadow: 3px 4px 0 #efded9;
+  box-shadow: 3px 4px 0 #dce3ed;
 }
 .mesa-prova {
-  background: repeating-linear-gradient(#fffaf6 0 27px,#f1e4df 27px 28px);
+  background: repeating-linear-gradient(#f8faff 0 27px,#f1e4df 27px 28px);
 }
 .mesa-prova h2, .mesa-redacao h2, .mesa-orientacao h2 { margin: .55rem 0 .55rem; font-size: clamp(1.4rem,3vw,2.15rem); }
 .mesa-estudo :is(p, form) { max-inline-size: 59ch; }
@@ -76,7 +76,7 @@
 }
 .mesa-series input:checked + label { color:#fff; background: var(--mesa-vermelho); border-color: var(--mesa-vermelho); }
 .mesa-series input:focus-visible + label, .mesa-estudo :is(a,button):focus-visible, .mesa-material :is(a,button,summary):focus-visible {
-  outline: 2px solid #251714; outline-offset: 3px;
+  outline: 2px solid #101f40; outline-offset: 3px;
 }
 .mesa-estudo .mesa-prova form { display: grid; justify-items:start; gap: .35rem; margin-block-end:0; }
 .mesa-prova button { min-block-size: 44px; border-radius: .55rem; }
@@ -88,7 +88,7 @@
   background: var(--mesa-papel);
   border: 1px solid var(--mesa-linha);
   border-radius: 1.2rem;
-  box-shadow: 3px 4px 0 #efded9;
+  box-shadow: 3px 4px 0 #dce3ed;
 }
 .mesa-orientacao-intro { margin-block-end: 1.05rem; }
 .mesa-orientacao-intro h2 { margin-top: 0; }
@@ -97,7 +97,7 @@
 .mesa-cadernos details {
   min-inline-size:0; scroll-margin-top:1rem;
   margin:0; padding:0; border:1px solid #dfcac6; background:#fff;
-  border-radius:.8rem; box-shadow: 0 2px 0 #eddfdb;
+  border-radius:.8rem; box-shadow: 0 2px 0 #dce3ed;
 }
 .mesa-cadernos details[open] { border-color:#bc817c; }
 .mesa-cadernos .mesa-pergunta {
@@ -106,7 +106,7 @@
   list-style:none; cursor:pointer; font-weight:780; line-height:1.24; color:var(--mesa-tinta);
 }
 .mesa-pergunta::-webkit-details-marker { display:none; }
-.mesa-pergunta > svg { width:2.45rem;height:2.45rem;padding:.48rem;background:#f9e4df;color:var(--mesa-vinho);border-radius:.58rem;transform:rotate(-4deg); }
+.mesa-pergunta > svg { width:2.45rem;height:2.45rem;padding:.48rem;background:#eaf3ff;color:var(--mesa-vinho);border-radius:.58rem;transform:rotate(-4deg); }
 .mesa-pergunta .mesa-mais { width:.82rem; height:.82rem; position:relative; color:var(--mesa-vinho); }
 .mesa-mais::before,.mesa-mais::after { content:""; position:absolute; inset:calc(50% - 1px) 0 auto; height:2px; background:currentColor; border-radius:2px; }
 .mesa-mais::after { transform:rotate(90deg); }
@@ -116,12 +116,12 @@
 .mesa-resposta { padding:.05rem .85rem .85rem; }
 .mesa-resposta p { margin:.45rem 0 .65rem; font-size:.95rem; line-height:1.48; }
 .mesa-resposta dl { margin:.55rem 0; }
-.mesa-resposta dl > div { display:grid; align-items:start; gap:.55rem; padding:.42rem 0; border-block-start:1px solid #eddfdb; }
+.mesa-resposta dl > div { display:grid; align-items:start; gap:.55rem; padding:.42rem 0; border-block-start:1px solid #dce3ed; }
 .mesa-grupos > div { grid-template-columns:1.65rem minmax(0,1fr); }
 .mesa-diferencas > div { grid-template-columns:4.3rem minmax(0,1fr); }
 .mesa-resposta dt,.mesa-resposta dd { margin:0; font-size:.9rem; line-height:1.4; }
 .mesa-resposta dt { color:var(--mesa-vinho); font-weight:800; }
-.mesa-grupos dt { background:#f9e4df; text-align:center; border-radius:.3rem; }
+.mesa-grupos dt { background:#eaf3ff; text-align:center; border-radius:.3rem; }
 :is(.mesa-orientacao,.mesa-material-indice) a.mesa-acao {
   display:inline-flex; align-items:center; justify-content:center; min-block-size:44px;
   inline-size:fit-content; max-inline-size:100%; padding:.5rem .8rem; border-radius:.5rem;
@@ -134,7 +134,7 @@
 }
 .mesa-prazo {
   display:grid; gap:.15rem; padding:.55rem .65rem; margin:.6rem 0 .75rem;
-  border-inline-start:.22rem solid #ad2026; border-radius:0 .45rem .45rem 0; background:#fff2ef;
+  border-inline-start:.22rem solid #ad2026; border-radius:0 .45rem .45rem 0; background:#eaf3ff;
 }
 .mesa-prazo > span { color:var(--mesa-vinho); font-weight:750; font-size:.82rem; }
 .mesa-prazo p { margin:0; font-size:.88rem; }
@@ -150,7 +150,7 @@
   display: grid; align-content: start; min-inline-size:0;
   border: 1px solid var(--mesa-linha); border-top: .28rem solid var(--mesa-vermelho);
   background: var(--mesa-papel); border-radius: .5rem 1rem 1rem 1rem;
-  padding: .85rem; box-shadow: 3px 4px 0 #efded9;
+  padding: .85rem; box-shadow: 3px 4px 0 #dce3ed;
 }
 .mesa-material-indice h2 { font-size: 1.14rem; margin: 0 0 .6rem; }
 .mesa-material .mesa-material-indice details { margin:.4rem 0 0; padding:0; border:0; border-top:1px solid var(--mesa-linha); background:transparent; }
@@ -208,26 +208,26 @@
 .mesa-atalhos{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:.15rem 1.2rem;border-top:1px solid #ffffff65;padding-top:.2rem}
 .mesa-atalhos a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:.96rem;font-weight:700;text-underline-offset:.24rem}
 .mesa-abertura .mesa-atalhos a:focus-visible{outline-color:white}
-.estante{margin-block:clamp(1.6rem,4vw,3rem);color:#1a1210;scroll-margin-top:1rem}
+.estante{margin-block:clamp(1.6rem,4vw,3rem);color:#101f40;scroll-margin-top:1rem}
 .estante header>h2{font-size:clamp(1.6rem,4vw,2.35rem);letter-spacing:-.045em;margin-bottom:.2rem}
 .estante header>p{margin-top:0}
 .estante-miolo{display:grid;gap:1rem clamp(1rem,3vw,2rem);align-items:start}
-.estante-consulta{min-width:0;padding-block:.8rem .3rem;border-block-start:3px solid #8a0b0b}
-.estante-roteiro{position:relative;min-width:0;background:#fffaf4;border:1px solid #dcc7b9;border-radius:.25rem 1.2rem .35rem .75rem;box-shadow:3px 4px 0 #eadfd4;padding:clamp(1rem,3vw,1.45rem)}
+.estante-consulta{min-width:0;padding-block:.8rem .3rem;border-block-start:3px solid #103c9d}
+.estante-roteiro{position:relative;min-width:0;background:#f8faff;border:1px solid #dce3ed;border-radius:.25rem 1.2rem .35rem .75rem;box-shadow:3px 4px 0 #eadfd4;padding:clamp(1rem,3vw,1.45rem)}
 .estante-roteiro::before{content:"";position:absolute;inset:-.38rem auto auto 1.1rem;width:2.6rem;height:.7rem;transform:rotate(-5deg);background:#efc66b;pointer-events:none}
-.estante .estante-miolo :is(form,.estante-mes){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;max-width:none;background:none;color:#1a1210;border:0;padding:0;margin:.4rem 0 .7rem}
+.estante .estante-miolo :is(form,.estante-mes){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;max-width:none;background:none;color:#101f40;border:0;padding:0;margin:.4rem 0 .7rem}
 .estante-consulta .estante-campo:first-of-type,.estante-acoes{grid-column:1/-1}
 .estante .estante-campo{display:grid;min-width:0;align-content:start;gap:.18rem}.estante label{font-size:.94rem;font-weight:700}
-.estante .estante-miolo select{display:block;width:100%;min-width:0;min-height:44px;border:1px solid #a78c80;background:white;color:#1a1210;border-radius:.4rem;padding:.45rem;font:inherit}
-.estante .estante-miolo button{cursor:pointer;min-height:44px;background:#b00b14;color:#fff;border:1px solid #b00b14;border-radius:.45rem;padding:.48rem .85rem;font:700 1rem/1.25 var(--mp-fonte)}
-.estante .estante-miolo button.estante-secundario{background:#fffaf4;color:#8a0b0b;border-color:currentColor}
+.estante .estante-miolo select{display:block;width:100%;min-width:0;min-height:44px;border:1px solid #98a8bf;background:white;color:#101f40;border-radius:.4rem;padding:.45rem;font:inherit}
+.estante .estante-miolo button{cursor:pointer;min-height:44px;background:#1654de;color:#fff;border:1px solid #1654de;border-radius:.45rem;padding:.48rem .85rem;font:700 1rem/1.25 var(--mp-fonte)}
+.estante .estante-miolo button.estante-secundario{background:#f8faff;color:#103c9d;border-color:currentColor}
 .estante-acoes{display:flex;align-items:center;gap:.25rem 1rem;flex-wrap:wrap}
-.estante-acoes a,.estante-primeira a{display:inline-flex;align-items:center;min-height:44px;color:#8a0b0b}
+.estante-acoes a,.estante-primeira a{display:inline-flex;align-items:center;min-height:44px;color:#103c9d}
 .estante-resultado{border-block-start:1px solid #deccc3;padding-block:.8rem .4rem}
 .estante-resultado h3,.estante-roteiro h3{font:800 clamp(1.25rem,2.8vw,1.65rem)/1.15 var(--mp-display);letter-spacing:-.035em}
-.estante .estante-fonte{font-size:.87rem;color:#624b44;margin:.5rem 0}
+.estante .estante-fonte{font-size:.87rem;color:#51617c;margin:.5rem 0}
 .estante .estante-roteiro .estante-mes{grid-template-columns:minmax(0,1fr) auto;align-items:end}
-.estante .mesa-link{font-weight:750;color:#8a0b0b}
+.estante .mesa-link{font-weight:750;color:#103c9d}
 @media(min-width:50rem){.estante-miolo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.estante .estante-consulta form{grid-template-columns:1.2fr .95fr .95fr}.estante-consulta .estante-campo:first-of-type{grid-column:auto}}
 @media(max-width:26rem){.mesa-atalhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}.mesa-atalhos a{font-size:.87rem;line-height:1.3}.estante-roteiro .estante-secundario{max-width:5.7rem}}
 
@@ -238,7 +238,7 @@
 .mp-treino legend,.mp-check legend{font-weight:700;line-height:1.45;margin-bottom:.7rem}
 .mp-treino legend span{display:block;color:var(--mp-link);font-size:.83rem;margin-bottom:.45rem}
 .mesa-estudo .mp-treino form label,.mp-check label{display:flex;gap:.65rem;align-items:center;border:1px solid var(--mp-borda);padding:.7rem .85rem;border-radius:.65rem;cursor:pointer;font:520 .95rem/1.4 var(--mp-fonte);min-height:46px;background:#fff}
-.mesa-estudo .mp-treino label:has(:checked),.mp-check label:has(:checked){background:var(--mp-rubor);border-color:#d90a0a}
+.mesa-estudo .mp-treino label:has(:checked),.mp-check label:has(:checked){background:var(--mp-rubor);border-color:#1654de}
 .mesa-estudo :is(.mp-treino,.mp-check) input{width:1.2rem;height:1.2rem;min-height:0;flex:none;margin:0;accent-color:var(--mp-acao)}
 .mesa-estudo .mp-check{margin:1.5rem 0 0}
 .mp-treino .mp-balanco{background:var(--mp-papel);padding:1rem;border-radius:1rem}

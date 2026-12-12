@@ -113,9 +113,9 @@
 
 /* Agenda de mesa: navegação por mês, folha pautada e fichas de ação. */
 .pagina-calendario .cal-indice { gap:.4rem; margin:.9rem 0 1rem; }
-.pagina-calendario .cal-indice a { border:1px solid #d7bdb8; border-radius:.55rem .55rem .18rem .18rem; padding:.35rem .72rem; color:#76151a; background:#fffaf6; font-size:.92rem; text-decoration:none; }
+.pagina-calendario .cal-indice a { border:1px solid #d7bdb8; border-radius:.55rem .55rem .18rem .18rem; padding:.35rem .72rem; color:#76151a; background:#f8faff; font-size:.92rem; text-decoration:none; }
 .pagina-calendario .cal-indice a[aria-current], .pagina-calendario .cal-indice a:hover { background:#86171c; border-color:#86171c; color:#fff; }
-.pagina-calendario .cal-mes { border:1px solid #ddc9c3; border-top:4px solid #96171e; background:#fffaf6; padding:clamp(.65rem,2vw,1.45rem); border-radius:.4rem 1.3rem .8rem .8rem; box-shadow:2px 3px 0 #efe1db; }
+.pagina-calendario .cal-mes { border:1px solid #ddc9c3; border-top:4px solid #96171e; background:#f8faff; padding:clamp(.65rem,2vw,1.45rem); border-radius:.4rem 1.3rem .8rem .8rem; box-shadow:2px 3px 0 #efe1db; }
 .pagina-calendario .cal-mes h3 { margin:.25rem 0 .8rem; }
 .pagina-calendario .cal-grade { border-collapse:separate; border-spacing:0; width:100%; border:1px solid #ddc9c3; border-radius:.55rem; overflow:hidden; background:white; }
 .pagina-calendario .cal-grade th { background:#721319; color:white; font-weight:700; }
@@ -162,7 +162,7 @@
   border:1px solid #dfc8c1;
   border-inline-start:4px solid #a3232b;
   border-radius:.55rem 1rem 1rem .55rem;
-  background:#fffaf4;
+  background:#f8faff;
 }
 .pagina-calendario .cal-matricula h3, .pagina-calendario #matricula-2027 { scroll-margin-top:1.25rem; }
 .pagina-calendario .cal-matricula h3 { margin-top:0; }

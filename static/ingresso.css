@@ -1,8 +1,8 @@
 /* Mesa de ingresso: a data e a ação da banca ocupam a primeira dobra. */
 .research-main.ingresso-mesa {
-  --ingresso-papel:#fffaf4;
-  --ingresso-tinta:#1a1210;
-  --ingresso-vinho:#8a0b0b;
+  --ingresso-papel:#f8faff;
+  --ingresso-tinta:#101f40;
+  --ingresso-vinho:#103c9d;
   --ingresso-risco:#e5d5ca;
   width:min(calc(100% - 2rem),73rem);
   color:var(--ingresso-tinta);
@@ -121,7 +121,7 @@
 .research-main.ingresso-mesa .ingresso-boletim-acoes { display:flex; flex-wrap:wrap; gap:.22rem .62rem; align-items:center; margin:.55rem 0 0; }
 .ingresso-mesa :is(.plan-nota,.plan-erro) { font-size:.88rem; }
 .ingresso-mesa .plan-nota { color:#645047; }
-.ingresso-mesa .plan-erro { color:#8a0b0b; font-weight:700; }
+.ingresso-mesa .plan-erro { color:#103c9d; font-weight:700; }
 .ingresso-mesa .ingresso-datas { grid-area:datas; border-top:1px solid var(--ingresso-risco); padding:.75rem 0 0; }
 .ingresso-mesa .ingresso-datas h2 { margin:0 0 .16rem; }
 .ingresso-mesa .ingresso-datas header p { margin:0 0 .64rem; font-size:.92rem; color:#684e45; }
