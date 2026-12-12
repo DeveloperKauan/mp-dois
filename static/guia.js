@@ -1,119 +1,181 @@
+// A navegação por formulário funciona também sem JavaScript.
 (() => {
   const $ = s => document.querySelector(s);
-  const key = 'mp.favoritos.2026.v1';
-  const salvos = () => {
-    try {
-      const data = JSON.parse(localStorage.getItem(key));
-      return Array.isArray(data) ? [...new Set(data.filter(id => /^[a-f0-9]{16}$/.test(id)))].slice(0,24) : [];
-    } catch { return []; }
-  };
-  function pintar() {
-    const ids = salvos();
-    $('#count').hidden = !ids.length;
-    $('#count').textContent = ids.length;
-    const destino = '/salvos' + (ids.length ? '?ids=' + ids.join(',') : '');
-    $('nav a[href^="/salvos"]').href = destino;
-    if (location.pathname === '/salvos' && !location.search && ids.length) location.replace(destino);
-    document.querySelectorAll('[data-save]').forEach(b => {
-      b.hidden = false;
-      const sim = ids.includes(b.dataset.save);
-      b.setAttribute('aria-pressed', sim);
-      b.title = sim ? 'Remover dos salvos' : 'Salvar curso';
-    });
+  const busca = $('#busca');
+  const chave = 'mp.favoritos.2026.v1';
+  const ficha = $('#ficha');
+  const aviso = document.createElement('div');
+  aviso.className = 'avisar';
+  aviso.hidden = true;
+  aviso.setAttribute('role','status');
+  let tempo, origem, pedido;
+  function informar(msg, link=false) {
+    clearTimeout(tempo);
+    (ficha?.open ? ficha : document.body).append(aviso);
+    aviso.textContent = msg;
+    if(link){
+      const a = document.createElement('a');
+      a.href = '/salvos';
+      a.textContent = 'Ver salvos →';
+      aviso.append(a);
+    }
+    aviso.hidden = false;
+    tempo = setTimeout(()=> aviso.hidden = true, 3800);
   }
-  pintar();
-  window.addEventListener('storage', pintar);
-  window.addEventListener('pageshow', pintar);
-  let controle, origem, posicao;
-  const modal = $('#ficha');
-  function mostrar() {
-    if (!modal || !modal.querySelector('.fechar')) return;
-    modal.removeAttribute('open');
-    modal.showModal();
-    modal.scrollTop = 0;
+  function lista() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(chave));
+      if(Array.isArray(ids)) return [...new Set(ids.filter(i=>typeof i==='string' && /^[a-f0-9]{16}$/.test(i)))].slice(0,24);
+    } catch {}
+    return [];
+  }
+  function atualizar(){
+    const ids = lista();
+    const link = '/salvos' + (ids.length ? '?ids=' + ids.join(',') : '');
+    $('.guardados').href = link;
+    if(location.pathname==='/salvos' && !location.search && ids.length) location.replace(link);
+    for(const b of document.querySelectorAll('[data-save]')){
+      const salvo = ids.includes(b.dataset.save);
+      b.hidden = false;
+      b.setAttribute('aria-pressed', salvo);
+      b.title = salvo ? 'Remover dos salvos' : 'Salvar curso';
+    }
+    dispatchEvent(new Event('mp-salvos'));
+  }
+  atualizar();
+  window.addEventListener('pageshow',atualizar);
+  window.addEventListener('storage',e=>{
+    if(location.pathname==='/salvos' && (!e.key || e.key===chave)) location.replace('/salvos');
+    else atualizar();
+  });
+  document.addEventListener('click',e=>{
+    const b = e.target.closest('[data-save]');
+    if(!b) return;
+    const ids=lista(), id=b.dataset.save, salvo=ids.includes(id);
+    if (!salvo && ids.length>=24) return informar('Remova um dos 24 cursos para salvar outro.',true);
+    try {
+      localStorage.setItem(chave,JSON.stringify(salvo ? ids.filter(i=>i!==id) : [id,...ids]));
+    } catch { return informar('Este navegador bloqueou o armazenamento.'); }
+    atualizar();
+    if(location.pathname==='/salvos') location.replace($('.guardados').href);
+    else informar(salvo?'Curso removido.':'Curso salvo!',!salvo);
+  });
+  if (!busca) return;
+  const campo=busca.querySelector('input');
+  const opcoes=$('#sugestao');
+  let cursor=-1, espera, consulta;
+  function fechar(){
+    clearTimeout(espera);
+    consulta?.abort();
+    cursor=-1;
+    opcoes.hidden=true;
+    campo.setAttribute('aria-expanded','false');
+    campo.removeAttribute('aria-activedescendant');
+  }
+  campo.setAttribute('role','combobox');
+  campo.setAttribute('aria-controls','sugestao');
+  campo.setAttribute('aria-autocomplete','list');
+  fechar();
+  campo.addEventListener('input',()=>{
+    fechar();
+    const q=campo.value.trim();
+    if(q.length<2 || $('[name=uni]').value || $('[name=turno]').value) return;
+    espera=setTimeout(async()=>{
+      consulta=new AbortController();
+      const {signal}=consulta;
+      try {
+        const r=await fetch('/api/catalogo',{method:'POST',body:new URLSearchParams({q}),signal,referrerPolicy:'no-referrer'});
+        const {itens}=await r.json();
+        if(signal.aborted || document.activeElement!==campo) return;
+        opcoes.replaceChildren();
+        for(const item of itens.slice(0,5)){
+          const a=document.createElement('a');
+          a.id='op-'+item.id;
+          a.href='/?'+new URLSearchParams({q,curso:item.id})+'#cursos';
+          a.textContent=item.curso;
+          a.setAttribute('role','option');
+          a.tabIndex=-1;
+          a.dataset.ficha='';
+          const sub=document.createElement('small');
+          sub.textContent=item.local+' · '+item.turno;
+          a.append(sub);
+          opcoes.append(a);
+        }
+        opcoes.hidden=!itens.length;
+        campo.setAttribute('aria-expanded',!!itens.length);
+      }catch { /* O formulário continua disponível. */ }
+    },170);
+  });
+  campo.addEventListener('keydown',e=>{
+    if(e.key==='Tab') return fechar();
+    if(opcoes.hidden) return;
+    if(e.key==='Escape'){ e.preventDefault(); return fechar(); }
+    if(e.key==='Enter' && cursor>=0){ e.preventDefault();return opcoes.children[cursor].click(); }
+    if(!['ArrowDown','ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    const n=opcoes.children.length;
+    cursor=(cursor+(e.key==='ArrowDown'?1:cursor<0?0:-1)+n)%n;
+    for(const el of opcoes.children) el.setAttribute('aria-selected',el===opcoes.children[cursor]);
+    campo.setAttribute('aria-activedescendant',opcoes.children[cursor].id);
+    opcoes.children[cursor].scrollIntoView({block:'nearest'});
+  });
+  busca.addEventListener('submit',fechar);
+  document.addEventListener('change',e=>{if(e.target.matches('.filtros select')) busca.requestSubmit();});
+  function mostrar(){
+    if(!ficha.querySelector('.fechar')) return;
+    ficha.removeAttribute('open');
+    ficha.showModal();
+    ficha.scrollTop=0;
+  }
+  function voltar(){
+    if(origem) history.back();
+    else location.assign(ficha.querySelector('.fechar').href);
   }
   mostrar();
-  function voltar() {
-    if (origem) history.back();
-    else location.assign($('.fechar').href);
-  }
-  modal?.addEventListener('cancel', e => { e.preventDefault(); voltar(); });
-  modal?.addEventListener('click', e => {
-    if (e.target === modal) {
-      const r = modal.getBoundingClientRect();
-      if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) voltar();
-    }
+  ficha.addEventListener('cancel',e=>{e.preventDefault();voltar();});
+  ficha.addEventListener('click',e=>{
+    if(e.target!==ficha) return;
+    const r=ficha.getBoundingClientRect();
+    if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) voltar();
   });
-  window.addEventListener('popstate', () => {
-    if (!modal) return;
-    controle?.abort();
-    if (origem && location.href === origem) {
-      modal.close();
-      modal.replaceChildren();
-      origem = null;
-      window.scrollTo(0,posicao);
-    } else location.reload();
+  window.addEventListener('popstate',()=>{
+    pedido?.abort();
+    if(origem && location.href===origem.url){
+      ficha.close();
+      ficha.replaceChildren();
+      origem.foco.focus({preventScroll:true});
+      window.scrollTo(0,origem.y);
+      origem=null;
+    } else if(new URL(location.href).searchParams.has('curso') || ficha.open) location.reload();
   });
-  async function abrir(url, ficha=false) {
-    controle?.abort();
-    controle = new AbortController();
-    const sinal = controle.signal;
-    const secao = $('#cursos');
-    secao.setAttribute('aria-busy','true');
-    try {
-      const r = await fetch(url,{signal:sinal});
-      if (!r.ok) throw Error();
-      const doc = new DOMParser().parseFromString(await r.text(),'text/html');
-      if(sinal.aborted) return;
-      if (ficha) {
-        origem = location.href;
-        posicao = scrollY;
-        modal.replaceChildren(...doc.querySelector('#ficha').childNodes);
-        history.pushState({},'',url);
-        mostrar();
-      } else {
-        secao.replaceWith(doc.querySelector('#cursos'));
-        $('#busca input').value = doc.querySelector('#busca input').value;
-        history.pushState({},'',url);
-        $('#cursos').scrollIntoView();
-        const h = $('#cursos h2');
-        h.tabIndex=-1;
-        h.focus({preventScroll:true});
-      }
-      pintar();
-    } catch(e) {
-      if (!sinal.aborted) location.assign(url);
-    } finally { if (!sinal.aborted) secao.removeAttribute('aria-busy'); }
-  }
-  document.addEventListener('click',e=>{
-    const btn=e.target.closest('[data-save]');
-    if(btn){
-      const id=btn.dataset.save, ids=salvos();
-      if(!ids.includes(id) && ids.length>=24) return alert('Remova um dos 24 cursos salvos para adicionar outro.');
-      try { localStorage.setItem(key,JSON.stringify(ids.includes(id)?ids.filter(i=>i!==id):[id,...ids])); }
-      catch {return alert('Este navegador não permite salvar cursos.');}
-      pintar();
-      if(location.pathname==='/salvos') location.replace($('nav a[href^="/salvos"]').href);
-      return;
-    }
-    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
-    const link=e.target.closest('[data-filtro],[data-ficha],.fechar');
-    if(!link) return;
+  document.addEventListener('click', async e=>{
+    const link=e.target.closest('[data-ficha],.fechar');
+    if(!busca.contains(e.target) || link) fechar();
+    if(!link || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
     e.preventDefault();
-    if(link.matches('.fechar')) voltar();
-    else if(link.matches('.chips a')) {
-      $('[name=uni]').value=new URL(link.href).searchParams.get('uni') || '';
-      $('#busca').requestSubmit();
-    } else abrir(link.href,link.hasAttribute('data-ficha'));
-  });
-  document.addEventListener('change',e=>{
-    if(e.target.matches('.filtros select')) $('#busca').requestSubmit();
-  });
-  $('#busca')?.addEventListener('submit',e=>{
-    e.preventDefault();
-    const params=new URLSearchParams(new FormData(e.target));
-    for(const [k,v] of [...params]) if(!v || (k==='ordem' && v==='0')) params.delete(k);
-    abrir('/'+(params.size?'?'+params:'')+'#cursos');
+    if(link.matches('.fechar')) return voltar();
+    pedido?.abort();
+    pedido=new AbortController();
+    const {signal}=pedido;
+    link.setAttribute('aria-busy','true');
+    const timer=setTimeout(()=>informar('Abrindo curso…'),400);
+    try{
+      const resposta=await fetch(link.href,{signal});
+      if(!resposta.ok) throw Error();
+      const doc=new DOMParser().parseFromString(await resposta.text(),'text/html');
+      if(signal.aborted) return;
+      origem={url:location.href,y:scrollY,foco:busca.contains(link)?campo:link};
+      ficha.replaceChildren(...doc.querySelector('#ficha').childNodes);
+      history.pushState({},'',link.href);
+      mostrar();
+      atualizar();
+    } catch {
+      if(!signal.aborted) location.assign(link.href);
+    } finally {
+      clearTimeout(timer);
+      aviso.hidden=true;
+      link.removeAttribute('aria-busy');
+    }
   });
 })();
 (() => {

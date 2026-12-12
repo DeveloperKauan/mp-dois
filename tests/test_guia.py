@@ -1,7 +1,7 @@
 import unittest
 
 from app import app
-from guia import base, ITENS
+from guia import base, ITENS, alternativas
 
 
 class GuiaTest(unittest.TestCase):
@@ -14,6 +14,22 @@ class GuiaTest(unittest.TestCase):
         self.assertIn('1 oferta<', resposta.text)
         self.assertIn('78,0', resposta.text)
         self.assertIn('Nenhuma oferta', self.c.get('/?q=medicina+bauru&uni=FATEC').text)
+
+    def test_alternativas_e_comparacao(self):
+        codigo = '6a1ee0bdb1bc744f'
+        medicina = base()[codigo]
+        outras = alternativas(medicina)
+        self.assertEqual(len(outras), 3)
+        self.assertEqual(outras[0]['cidade'], 'Ribeirão Preto')
+        self.assertTrue(all(o['nome']==medicina['nome'] and o['id']!=codigo for o in outras))
+        self.assertEqual([o['taxa'] for o in outras], sorted(o['taxa'] for o in outras))
+        html = self.c.get('/?curso='+codigo).text
+        self.assertIn('Compare outras opções',html)
+        self.assertIn('Ribeirão Preto',html)
+        resposta = self.c.post('/ofertas/2026/'+codigo,
+                               data=dict(acao_comparacao='aplicar',comparar_id=outras[0]['id']))
+        self.assertEqual(resposta.status_code,200)
+        self.assertIn('id="resultado-comparacao"', resposta.text)
 
     def test_salvos(self):
         r = self.c.get('/salvos?ids=6a1ee0bdb1bc744f,xyz,b5f089b5f840a5e8,6a1ee0bdb1bc744f')

@@ -1,17 +1,5 @@
 (() => {
   const $ = (s, root=document) => root.querySelector(s);
-  const menu = $('.mp-menu');
-  if (!menu) return;
-  menu.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      menu.open = false;
-      $('summary', menu).focus();
-    }
-  });
-  document.addEventListener('click', e => {
-    if (!menu.contains(e.target) || e.target.closest('a')) menu.open = false;
-  });
-
   // A pesquisa completa continua sendo um GET nativo. As sugestões só recebem
   // o termo digitado, nunca os campos do formulário de simulação.
   async function catalogo(body, signal) {
@@ -101,7 +89,7 @@
   }
 
   const chave = 'mp.favoritos.2026.v1';
-  const dialog = $('.mp-lista'), lista = $('[data-lista]'), abrir = $('[data-salvos]');
+  const dialog = $('.mp-lista'), lista = $('[data-lista]'), abrir = $('.guardados');
   const botoes = document.querySelectorAll('[data-salvar]');
   const comparar = $('[data-comparar]'), retorno = $('.mp-retorno');
   if (!dialog?.showModal) return;
@@ -120,8 +108,7 @@
   }
   function atualizar() {
     const ids = ler();
-    abrir.hidden = false;
-    $('span',abrir).textContent = ids.length || '';
+    dispatchEvent(new Event('mp-salvos'));
     for (const botao of botoes) {
       const salvo = ids.includes(botao.dataset.salvar);
       const titulo = salvo ? 'Remover dos salvos' : 'Salvar curso';
@@ -221,7 +208,7 @@
     document.body.append(form);
     form.submit();
   });
-  abrir.onclick = () => { dialog.showModal(); exibir(); };
+  abrir.onclick = e => { e.preventDefault(); dialog.showModal(); exibir(); };
   dialog.addEventListener('close', () => consulta?.abort());
   for (const botao of botoes) botao.onclick = () => alternar(botao.dataset.salvar);
   window.addEventListener('storage', e => {

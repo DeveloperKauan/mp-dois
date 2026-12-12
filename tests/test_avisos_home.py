@@ -19,7 +19,7 @@ class AvisosHomeTest(unittest.TestCase):
 
     def test_primeira_dobra_e_links_sem_js(self):
         html = self.home_em("2026-12-08T20:00")
-        self.assertLess(html.index("Meu resultado"), html.index('Adicionar à agenda'))
+        self.assertLess(html.index("Simulador"), html.index('Adicionar à agenda'))
         self.assertLess(html.index('Adicionar à agenda'), html.index('id="avisos"'))
         for url in ("https://provaopaulistaseriado.vunesp.com.br/",
                     "https://www.fuvest.br/enem-usp/",
@@ -65,7 +65,7 @@ class AvisosHomeTest(unittest.TestCase):
         titulo = "Curso gratuito de programação · USP"
         self.assertNotIn(titulo, self.home_em("2026-12-10T10:44"))
         html = self.home_em("2026-12-10T10:45")
-        self.assertLess(html.index("Meu resultado"), html.index(titulo))
+        self.assertLess(html.index("Simulador"), html.index(titulo))
         self.assertNotIn("Conferir aplicação extra", html)
         self.assertIn("Inscrever-se no Apolo", html)
         self.assertIn("até 18 de dezembro, às 23h59", html)
@@ -83,7 +83,7 @@ class AvisosHomeTest(unittest.TestCase):
         for instante in ("2026-12-11T13:00", "2026-12-13T02:59"):
             with self.subTest(instante=instante):
                 html = self.home_em(instante)
-                self.assertLess(html.index("Meu resultado"), html.index('id="avisos"'))
+                self.assertLess(html.index("Simulador"), html.index('id="avisos"'))
                 self.assertEqual(html.count("Unesp-Enem 2027"), 1)
                 self.assertIn("Pediu isenção ou desconto em novembro?", html)
                 self.assertIn(linha, html)

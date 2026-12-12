@@ -47,6 +47,16 @@ def detalhes(o):
     return dict(o, historico=ref, listas=sorted(chamadas.items(), key=lambda x:int(x[0])))
 
 
+def alternativas(oferta, limite=3):
+    """Outras ofertas de mesmo nome e período de ingresso, com denominador válido."""
+    if not oferta:
+        return []
+    nome = chave(oferta['nome'])
+    candidatas = (o for o in base().values()
+                  if o['id'] != oferta['id'] and chave(o['nome']) == nome and o['taxa'] is not None)
+    return sorted(candidatas, key=lambda o: (o['taxa'], -o['vagas'], o['id']))[:limite]
+
+
 def pagina(aba, **kwargs):
     return render_template('guia.html', aba=aba, portal=edicao.AREA_ESTUDANTE,
                            edital=edicao.RETIFICACAO_2026, **kwargs)
@@ -90,7 +100,7 @@ def inicio(**contexto):
     data = datetime.fromisoformat(pacote_p2()['catalogo.json']['ofertas']['atualizado_em'])
     return pagina('Cursos', cursos=lista[(num-1)*12:num*12], total=len(lista), paginas=paginas,
                   escolas=ESCOLAS, periodos=periodos, ordens=ORDENS, link=link,
-                  oferta=detalhes(atual) if atual else None, data=data.strftime('%d/%m/%Y'), **filtros, **contexto)
+                  alternativas=alternativas(atual), oferta=detalhes(atual) if atual else None, data=data.strftime('%d/%m/%Y'), **filtros, **contexto)
 
 
 def privado(resposta):
