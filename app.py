@@ -62,14 +62,12 @@ if SUPABASE_URL and SUPABASE_KEY:
 app.config["PROVAO_RELATOS_DISPONIVEIS"] = False
 
 # ── Páginas ───────────────────────────────────────────────────────────────────
-from analises import ANOS as analises_anos, analises, ler
+from analises import analises, ler
 from ofertas import catalogo, curso_completo
 import calculadora
 import jornada
 import planejamento
-from edicao import AREA_ESTUDANTE, MESES, proxima_data
-from avisos_home import avisos_ativos
-from estudo_editorial import opcoes_revisao
+from edicao import AREA_ESTUDANTE, proxima_data
 from relatos import configurar, CHAMADAS, coleta_disponivel
 configurar(app)
 app.register_blueprint(analises)
@@ -116,16 +114,14 @@ def faixas_inicio():
         return None
 
 
+import guia
+guia.configurar(app, faixas_inicio)
+
+
 @app.route('/')
 def index_page():
-    entradas = [(serie, coorte, planejamento.CENARIOS[coorte][1]) for serie, coorte in
-                enumerate(("regular_2028", "regular_2027", "regular_2026"), 1)]
-    return render_template('index.html', evento=proxima_data(), meses=MESES,
-                           entradas=entradas, versao_dados=planejamento.lote_ativo()["versao"],
-                           notas_inicio=faixas_inicio(), coleta_aberta=coleta_disponivel(app),
-                           meses_roteiros=opcoes_revisao()[0]["mes"], avisos=avisos_ativos(),
-                           area_estudante=AREA_ESTUDANTE, anos=jornada.ANOS_JORNADA,
-                           ano_escolhido=analises_anos[-1], series=jornada.SERIES)
+    return guia.inicio(evento=proxima_data(), area_estudante=AREA_ESTUDANTE,
+                       coleta_aberta=coleta_disponivel(app))
 
 
 @app.route('/links')

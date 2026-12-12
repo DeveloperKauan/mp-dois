@@ -1,7 +1,5 @@
 """O mapa do produto é HTML e o resumo da amostra falha de modo seguro."""
 from copy import deepcopy
-from html import unescape
-import re
 import unittest
 from unittest.mock import patch
 from urllib.parse import urldefrag
@@ -15,20 +13,14 @@ class InicioIntegrado(unittest.TestCase):
 
     def test_mapa(self):
         html = self.client.get("/").text
-        links = re.findall(r'<a href="([^"]+)" data-termos=', html)
-        self.assertEqual(len(links), 24)
-        self.assertEqual(len(set(links)), len(links))
-        for link in links:
-            with self.subTest(link=link):
-                self.assertTrue(link.startswith(("/", "#")))
-                self.assertFalse(link.startswith("//"))
-                caminho, fragmento = urldefrag(unescape(link))
-                destino = self.client.get(caminho or "/")
+        self.assertIn('id="busca"', html)
+        self.assertEqual(html.count('data-ficha '), 12)
+        for caminho in ("/", "/agenda", "/desempenho", "/salvos", "/prepara", "/dados", "/biblioteca"):
+            with self.subTest(caminho=caminho):
+                destino = self.client.get(caminho)
                 self.assertEqual(destino.status_code, 200)
-                if fragmento:
-                    self.assertIn(f'id="{fragmento}"', destino.text)
-                self.assertIn('href="/#mapa"', destino.text)
-                self.assertIn('src="/static/logo-nuno.svg"', destino.text)
+                self.assertIn('src="/static/cap.svg"', destino.text)
+                self.assertIn('href="/prepara"', destino.text)
 
     def test_entrada_por_serie(self):
         for ano, campos, texto in (
