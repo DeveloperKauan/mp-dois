@@ -223,3 +223,25 @@
   window.addEventListener('pageshow', atualizar);
   atualizar();
 })();
+
+document.querySelectorAll('[data-roteiro]').forEach(roteiro => {
+  const chave = 'mp.roteiro.v1.' + roteiro.dataset.roteiro;
+  const itens = [...roteiro.querySelectorAll('input')];
+  const status = roteiro.querySelector('small');
+  function progresso(gravar) {
+    try {
+      const marcados = itens.filter(el => el.checked).map(el => el.value);
+      if (gravar) {
+        if (marcados.length) localStorage.setItem(chave,JSON.stringify(marcados));
+        else localStorage.removeItem(chave);
+      }
+      status.textContent = marcados.length + ' de ' + itens.length + ' etapas · só neste navegador';
+    } catch { status.textContent = 'Não foi possível salvar neste navegador.'; }
+  }
+  try {
+    const valores = JSON.parse(localStorage.getItem(chave) || '[]');
+    itens.forEach(el => el.checked = Array.isArray(valores) && valores.includes(el.value));
+    progresso(false);
+  } catch { status.textContent = 'O progresso local está indisponível.'; }
+  roteiro.addEventListener('change', () => progresso(true));
+});

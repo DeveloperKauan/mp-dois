@@ -1,0 +1,40 @@
+<details class="mp-treino" id="treino"{% if abrir_treino %} open{% endif %}>
+    <summary>Treino rápido · 4 questões com correção</summary>
+    <p>Rodada {{ rodada }} de 2 · Questões autorais do Meu Provão. Use os erros para decidir o que revisar. A pontuação vale apenas para esta rodada.</p>
+    {% if incompleto %}<p role="alert">Marque uma alternativa em cada questão e confira a rodada.</p>{% endif %}
+    {% if correcao %}
+    <div class="mp-balanco">
+        <h2 tabindex="-1" id="correcao">Você acertou {{ correcao.acertos }} de {{ questoes|length }}</h2>
+        {% if correcao.revisar %}
+        <p>Comece pelos assuntos que errou. Tente explicar cada resposta antes de passar à outra rodada.</p>
+        <ol>{% for q in correcao.revisar %}<li><strong>{{ q.tema }}</strong> · {{ q.tarefa }} <a href="{{ url_for('analises.jornada', disciplina=q.disciplina, _anchor='resultado-temas') }}">Ver guia de {{ estante.materias[q.disciplina] }}</a></li>{% endfor %}</ol>
+        {% else %}<p>Você acertou todas desta rodada. Tente outra ou resolva uma <a href="#guias-de-estudo">prova da sua série</a>.</p>{% endif %}
+    </div>
+    {% for q in questoes %}
+    {% set marcada = correcao.marcadas[loop.index0] %}
+    <article class="mp-resolucao{% if marcada == q.gabarito %} mp-certa{% endif %}">
+        <h3>{{ loop.index }}. {{ q.tema }} · {{ 'Acertou' if marcada == q.gabarito else 'Revisar' }}</h3>
+        <p>{{ q.enunciado }}</p>
+        {% if marcada != q.gabarito %}<p>Sua resposta foi “{{ q.alternativas[marcada] }}”.</p>{% endif %}
+        <p><strong>Resposta correta — {{ q.alternativas[q.gabarito] }}</strong></p>
+        <p>{{ q.explicacao }}</p>
+    </article>
+    {% endfor %}
+    <a class="botao" href="{{ url_for('analises.jornada', treino=proxima_rodada, _anchor='treino') }}">Tentar rodada {{ proxima_rodada }}</a>
+    <a href="{{ url_for('analises.jornada', treino=rodada, _anchor='treino') }}">Refazer esta rodada</a>
+    {% else %}
+    <form method="post" action="{{ url_for('analises.jornada', _anchor='treino') }}">
+        <input type="hidden" name="treino" value="{{ rodada }}">
+        {% for q in questoes %}
+        {% set campo = 'item' ~ loop.index0 %}
+        <fieldset>
+            <legend><span>{{ loop.index }} / {{ questoes|length }} · {{ q.tema }}</span>{{ q.enunciado }}</legend>
+            {% for opcao in q.alternativas %}
+            <label><input type="radio" required name="{{ campo }}" value="{{ loop.index0 }}"{% if incompleto and request.form.get(campo) == loop.index0|string %} checked{% endif %}>{{ opcao }}</label>
+            {% endfor %}
+        </fieldset>
+        {% endfor %}
+        <button>Corrigir meu treino</button>
+    </form>
+    {% endif %}
+</details>
