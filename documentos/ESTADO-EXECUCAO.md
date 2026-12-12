@@ -1,5 +1,20 @@
 # Meu Provão · Estado da execução
 
+## Complemento de 12/12/2026: escolhas no ENEM-USP 2027
+
+Base: `12e4ff296e3c5d1b4ae8cc19bb98697b2712b134`.
+O cartão distingue inscrição (8/1) de pagamento (R$ 50 até 11/1, salvo
+isenção) e explica quando manter os cursos e a ordem do vestibular Fuvest
+2027, com as duas exceções da [Resolução CoG 9083, arts. 6º e 7º](https://leginf.usp.br/resolucoes/resolucao-cog-no-9083-de-01-de-dezembro-de-2026/).
+Mantidos o horário de retirada do aviso e o destino indicado pelo
+[Jornal da USP](https://jornal.usp.br/universidade/usp-abre-inscricoes-para-processo-seletivo-que-usa-a-nota-do-enem/).
+A Fuvest retornou 503 na verificação local; a inscrição não foi testada.
+A busca de cursos volta a ficar antes dos avisos, com a calculadora ainda
+como primeira ação. O teste de navegador reproduziu a busca fora da primeira
+tela na base; a ordem nova corrige isso sem esconder avisos e sem adicionar CSS ou JS.
+Teste: ordem das ações, cartão único, prazos, exceções, link e retirada automática em
+`tests/test_avisos_home.py`. Reversão: reverter apenas o lote.
+
 ## Complemento de 11/12/2026: recurso de taxa do Unesp-Enem na home
 
 Base: `83b7b88b7156946bc7e7cdb703bd1fa02469debe`.
