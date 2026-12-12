@@ -183,7 +183,7 @@ class CalendarioTest(unittest.TestCase):
                 resposta = app.test_client().get("/")
                 self.assertEqual(resposta.status_code, 200)
                 card = resposta.text.split('<section class="home-agenda"', 1)[1].split("</section>", 1)[0]
-                self.assertIn(f'/provao-2026#{ancora}"', card)
+                self.assertIn(f'/agenda#{ancora}"', card)
                 if dia <= 8:
                     self.assert_orientacao_recurso(card)
                     self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/aluno"', card)
@@ -214,7 +214,7 @@ class CalendarioTest(unittest.TestCase):
                 home = cliente.get("/").text.split('<section class="home-agenda"', 1)[1].split("</section>", 1)[0]
                 pagina = cliente.get("/provao-2026").text
                 resumo = pagina.split('<div class="cal-resumo">', 1)[1].split("</div>", 1)[0]
-                self.assertIn(f'href="/provao-2026#{destino}"', home)
+                self.assertIn(f'href="/agenda#{destino}"', home)
                 self.assertIn(f'href="#{destino}"', resumo)
                 self.assertIn(texto, home)
                 self.assertIn(texto, resumo)

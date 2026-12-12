@@ -1,0 +1,32 @@
+<section class="wrap bloco prepara">
+<div class="dupla">
+<div><div class="kicker">✦ Prepara+ &nbsp; / &nbsp; Piloto gratuito</div>
+<h1>O que estudar <em>hoje?</em></h1>
+<p>Resolva quatro questões. Veja a explicação de cada resposta e receba uma sequência de revisão focada nos seus erros.</p>
+<a class="cta" href="#treino">Treinar agora →</a><a class="prof" href="#turmas">Sou professor ou gestor ↓</a></div>
+<div class="painel" id="treino" aria-live="polite">
+<h2>Seu diagnóstico</h2><p>Matemática, português, física e geografia. Escolha uma rodada para começar.</p>
+<noscript><a href="/estudar?treino=1#treino">Fazer treino sem JavaScript</a></noscript>
+</div></div>
+<section id="turmas" class="painel">
+<div class="kicker">✦ Prepara+ para escolas e cursinhos</div>
+<h2>Planeje a próxima aula com a sua turma</h2>
+<p>Peça a todos que façam a mesma rodada. Reúna somente os códigos de quatro letras que aparecem no fim do diagnóstico. Cada código representa um aluno. Códigos repetidos são válidos.</p>
+<label for="codigos">Códigos da turma</label><textarea id="codigos" placeholder="Ex. ABBA BABA BAAB" maxlength="6000" rows="3"></textarea>
+<small>Use apenas os códigos. Não inclua nomes. O relatório é calculado neste aparelho e se perde ao fechar a página.</small>
+<div class="acoes"><button class="cta" id="gerar">Gerar relatório</button><button id="demo">Usar exemplo</button></div>
+<div id="relatorio" aria-live="polite"></div>
+<div class="licenca"><h3>Leve o Prepara+ para sua escola</h3>
+<p>Proposta de licença por turma com diagnóstico, atividades de reforço e relatório pedagógico. Valor e condições sob consulta. O piloto acima é aberto e não gera cobrança.</p>
+<form class="campos" id="proposta">
+<label>Tipo de instituição<select name="tipo"><option>Escola</option><option>Cursinho</option><option>Projeto social</option></select></label>
+<label>Quantas turmas?<input name="turmas" required type="number" min="1" max="999" value="1"></label>
+<label>Total de estudantes<input name="alunos" type="number" min="1" max="99999" required placeholder="Ex. 35"></label>
+<button class="cta">Preparar pedido de proposta →</button>
+</form>
+<div id="pedido" hidden><p>Revise a mensagem e envie pelo direct do projeto. Nenhuma informação foi enviada automaticamente.</p>
+<textarea aria-label="Pedido de proposta" rows="4"></textarea>
+<button id="copiar">Copiar mensagem</button></div>
+{% if canais_projeto.instagram %}<a class="plus" href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Falar com o projeto no Instagram ↗</a>{% endif %}</div>
+</section></section>
+<script type="application/json" id="itens">{{ itens|tojson }}</script><script defer src="/static/prepara.js"></script>

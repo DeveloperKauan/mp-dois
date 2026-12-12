@@ -1,0 +1,153 @@
+{% from 'ui.html' import icone as i %}
+<!doctype html><html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% if oferta %}{{ oferta.nome }} · {{ oferta.local }}{% else %}{{ aba }}{% endif %} | Meu Provão</title>
+<link rel="canonical" href="{{ url_publica(request.endpoint) }}">
+<meta property="og:description" content="Compare cursos, vagas e primeiras opções do Provão Paulista.">
+{% if aba=='Cursos' %}<script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'WebSite','inLanguage':'pt-BR','name':'Meu Provão','url':url_publica('index_page')}|tojson }}</script>{% endif %}
+<meta name="description" content="Descubra cursos do Provão Paulista, compare vagas e concorrência por campus e pratique para as próximas provas.">
+<link rel="icon" href="/static/cap.svg"><link rel="stylesheet" href="/static/guia.css"><script src="/static/guia.js" defer></script>
+</head><body>
+{% macro marca() %}<a class="marca" href="/"><img src="/static/cap.svg" width="38" height="38" alt="">Meu Provão</a>{% endmacro %}
+{% macro salvar(o) %}<button type="button" hidden data-save="{{ o.id }}" aria-label="Salvar {{ o.curso }} em {{ o.local }}" aria-pressed="false">{{ i('bookmark',20) }}</button>{% endmacro %}
+{% macro selo(o) %}<span class="uni {{ o.escola }}">{{ {'USP':'USP','UNICAMP':'Unicamp','UNESP':'Unesp','FATEC':'Fatec'}[o.escola] }}</span>{% endmacro %}
+{% macro razao(o) %}{{ o.taxa|br(1) if o.taxa!=none else 'N/D' }}{% endmacro %}
+{% macro ficha(o) %}
+<div class="linha">{{ selo(o) }}{{ salvar(o) }}</div>
+<h2>{{ o.curso }}</h2><p>{{ o.campus }} · {{ o.turno }}</p>
+<div class="numeros"><div><b>{{ o.vagas }}</b>Vagas</div><div><b>{{ o.primeira|br }}</b>1ª opção</div><div><b>{{ razao(o) }}</b>Por vaga</div></div>
+<p>Ingresso 2027/1. A procura considera apenas quem colocou este curso como primeira opção, em todos os grupos.</p>
+{% if o.grupo %}<h3>Vagas por grupo</h3>
+<table><thead><tr><th>Reserva</th><th>A</th><th>B</th><th>C</th></tr></thead>
+<tbody>{% for tipo, g in o.grupo.por_reserva.items() if tipo=='EP' or o.escola!='FATEC' %}<tr><th>{{ tipo }}</th>{% for k in 'ABC' %}<td>{{ g[k] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<small>EP · Escola pública{% if o.escola!='FATEC' %} &nbsp; PPI · Pretos, pardos e indígenas{% endif %}. <a href="{{ edital }}">Conferir meu grupo no edital ↗</a></small>{% endif %}
+<h3>Chamadas do ingresso de 2026</h3>
+{% if o.listas %}<div class="listas">{% for l,n in o.listas %}<span>{{ l }}ª lista <b>{{ n }}</b></span>{% endfor %}</div><p>Convocações publicadas por lista, somando os grupos. A quantidade pode mudar nesta edição.</p>
+{% else %}<p>Sem histórico confirmado para esta oferta.</p>{% endif %}
+<a class="cta" href="{{ url_for('resultado', curso=o.id, q=q or none, turno=turno or none, uni=uni or none, ordem=ordem or none, p=p or none) }}">Entender meus acertos {{ i('arrow-right',17) }}</a>
+{% endmacro %}
+<header><div class="wrap topo">{{ marca() }}
+<nav id="mapa" aria-label="Navegação principal">{% for t,url,icon in [('Cursos','/','school'),('Meu resultado','/desempenho','chart-no-axes-column'),('Agenda','/agenda','calendar-days'),('Salvos','/salvos','bookmark')] %}
+<a href="{{ url }}" {% if t==aba %}aria-current="page"{% endif %}>{{ i(icon,18) }}{{ t }}{% if t=='Salvos' %}<b id="count" hidden></b>{% endif %}</a>{% endfor %}</nav>
+<a class="plus" href="/prepara"><span>✦</span> Prepara+</a></div></header>
+<main>
+{% if aba=='Cursos' %}
+<section class="hero"><div class="wrap"><div class="copy">
+<div class="kicker"><b></b> Provão Paulista <span>·</span> Ingresso 2027</div>
+<h1>Onde você quer<br><em>estudar?</em></h1>
+<p>Compare vagas e concorrência nas universidades públicas de São Paulo.</p>
+<form id="busca" action="/#cursos">{{ i('search',23) }}<input aria-label="Curso, cidade ou faculdade" name="q" placeholder="Curso ou cidade" value="{{ q }}" maxlength="90"><button class="cta">Buscar {{ i('arrow-right',19) }}</button></form>
+</div></div><img class="campus" src="/static/campus.svg" alt=""></section>
+<section id="cursos" class="wrap">
+<div class="linha titulo"><h2>Explorar cursos</h2><span id="total" role="status">{{ total }} oferta{{ 's' if total!=1 }}</span></div>
+<div class="filtros">
+<div class="chips">{% for u in ('',)+escolas %}<a data-filtro href="{{ link(uni=u,p=1,curso=none) }}" {% if uni==u %}aria-current="true"{% endif %}>{{ {'':'Todas','UNICAMP':'Unicamp','UNESP':'Unesp','FATEC':'Fatec','USP':'USP'}[u] }}</a>{% endfor %}</div>
+<input type="hidden" form="busca" name="uni" value="{{ uni }}">
+<label>{{ i('clock',16) }}<select aria-label="Turno" form="busca" name="turno"><option value="">Turno</option>{% for t in periodos %}<option {% if turno==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label><span>⇅</span><select aria-label="Ordenação" name="ordem" form="busca">{% for t in ordens %}<option value="{{ loop.index0 }}" {% if ordem==loop.index0 %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<noscript><button form="busca">Aplicar</button></noscript>
+</div>
+{% if q or turno or uni %}<p>{{ q or uni or turno }} · <a data-filtro href="/#cursos">Limpar filtros ×</a></p>{% endif %}
+<div class="cards">{% for o in cursos %}
+<article><div class="linha">{{ selo(o) }}{{ salvar(o) }}</div>
+<h3><a data-ficha href="{{ link(curso=o.id) }}">{{ o.nome }}</a></h3>
+<p>{{ o.cidade }} · {{ o.turno }}</p>
+<div class="rodacard"><div><strong>{{ o.vagas }}</strong> vagas</div><div><strong>{{ razao(o) }}</strong> por vaga</div>{{ i('arrow-right',20) }}</div></article>
+{% else %}<div class="vazio"><h3>Nenhuma oferta encontrada</h3><p>Experimente buscar só a cidade ou uma palavra do curso.</p><a href="/#cursos">Ver todos os cursos</a></div>{% endfor %}</div>
+{% if paginas>1 %}<div class="pags">{% if p>1 %}<a data-filtro href="{{ link(p=p-1) }}">← Anterior</a>{% endif %} {{ p }} de {{ paginas }} {% if p<paginas %}<a data-filtro href="{{ link(p=p+1) }}">Próxima →</a>{% endif %}</div>{% endif %}
+<small>Primeiras opções por vaga · <a href="https://alunoon.com.br/provao/">Aluno ON</a> em {{ data }} · <a href="{{ edital }}">Vagas iniciais do edital</a>. A procura não indica a chance de aprovação.{% if not ordem %} A primeira oferta de cada curso aparece antes dos outros turnos e campi.{% endif %}</small>
+</section>
+<div class="wrap apoio">
+{% if evento %}<section class="home-agenda" aria-label="Próxima etapa">
+<a href="/agenda">Agenda →</a>
+<h3>{{ evento.titulo }}</h3>
+<p>{{ evento.texto }}</p>
+{% if evento.horas_recurso %}{% include "orientacao_recurso.html" %}{% endif %}
+<a href="/agenda#{{ evento.ancora }}">Detalhes do prazo →</a>
+</section>{% endif %}
+<section class="lp-monitoria" id="monitoria" tabindex="-1">
+<h3>Monitoria gratuita</h3>
+<p>Leve sua dúvida ao grupo de estudos.</p>
+<a href="{{ canais_projeto.estudo.url }}" rel="noreferrer">{{ canais_projeto.estudo.rotulo }} ↗</a>
+<details id="comunidade" tabindex="-1"><summary>Comunidade e outros canais</summary>
+{% if canais_projeto.discord %}<a href="{{ canais_projeto.discord.url }}">Discord ↗</a>{% endif %}
+<p>O formulário de dúvidas não está disponível sem login.</p>
+<small>Em 2026, mais de 200 alunos que passaram pela nossa monitoria foram aprovados. Segundo o balanço informado pelo Meu Provão.</small></details></section>
+<section><h3>Já fez a prova?</h3><p><a href="/desempenho">Analisar acertos</a> · <a href="{{ portal }}">Área do Estudante da Vunesp ↗</a></p>
+<a href="/dados#boletins">Boletins de aprovados</a>
+<details><summary>Como enviar minha nota?</summary>
+{% if coleta_aberta %}Ajude com um relato voluntário.{% else %}A coleta de notas está pausada.{% endif %} <a href="/formulario">Ver condições</a></details></section></div>
+<dialog aria-label="Detalhes da oferta" id="ficha" {% if oferta %}open{% endif %}>{% if oferta %}<a class="fechar" href="{{ link() }}">← Voltar à busca</a>{{ ficha(oferta) }}<a href="/?q={{ oferta.nome|urlencode }}#cursos">Ver outros campi e turnos →</a>{% endif %}</dialog>
+{% elif aba=='Salvos' %}
+<section class="wrap bloco"><h1>Cursos salvos</h1><p>Compare as ofertas que você guardou neste navegador.</p>
+{% if cursos|length>1 %}
+<section class="painel resumo"><h2>Comparação rápida</h2>
+<p>Da menor para a maior procura por vaga, em primeira opção.</p>
+<table><thead><tr><th>Oferta</th><th>Vagas</th><th>Por vaga</th></tr></thead><tbody>
+{% for o in ranking %}<tr><td><a href="#salvo-{{ o.id }}">{{ o.nome }}</a><small>{{ o.local }} · {{ o.turno }}</small></td><td>{{ o.vagas }}</td><td>{{ razao(o) }}</td></tr>{% endfor %}
+</tbody></table></section>{% endif %}
+<div class="comparar">{% for o in cursos %}<section class="painel" id="salvo-{{ o.id }}">{{ ficha(o) }}</section>{% else %}<section class="painel"><h2>Monte sua lista</h2><p>Toque no marcador {{ i('bookmark',16) }} de cada curso para comparar as vagas lado a lado.</p><a class="cta" href="/#cursos">Explorar cursos →</a></section>{% endfor %}</div></section>
+{% elif aba=='Agenda' %}
+<section class="wrap bloco"><h1>Agenda de ingresso</h1><p>Provão Paulista 2026 · Datas previstas. Confira alterações na <a href="{{ portal }}">Área do Estudante ↗</a></p>
+<a class="cta" href="/provao-2026?baixar=ingresso.ics">{{ i('calendar-days',18) }} Adicionar à agenda</a>
+{% if avisos %}
+            <section class="lp-avisos" id="avisos" aria-labelledby="titulo-avisos">
+                <h2 id="titulo-avisos">Fique de olho</h2>
+                {% if avisos|selectattr("tipo", "equalto", "enem")|first %}
+                <p class="lp-avisos-intro">Vai usar o Enem 2026? Inscreva-se antes da nota sair em 18 de janeiro. Essas inscrições são separadas do Provão Paulista.</p>
+                {% endif %}
+                <div class="cards">
+                    {% for aviso in avisos %}
+                    <article>
+                        <span class="lp-tipo">{{ i('megaphone',17) }} {{ {'provao':'Provão', 'enem':'Enem', 'estudo':'Oportunidade'}[aviso.tipo] }}</span>
+                        <h3>{{ aviso.titulo }}</h3>
+                        <p>{{ aviso.texto }}</p>
+                        <a href="{{ aviso.url }}">{{ aviso.acao }} <span aria-hidden="true">→</span></a>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+{% for passado in [false,true] %}{% if passado %}<details><summary>Datas anteriores</summary>{% endif %}
+{% for e in eventos if (e.ultimo_dia_na_grade < hoje)==passado %}<section id="{{ e.ancora }}" class="evento painel"><b>{{ e.data_inicial }}{% if e.fim %} até {{ e.data_final }}{% endif %}</b><div>{% if proximo and proximo.ancora==e.ancora %}<strong>Em destaque</strong>{% endif %}<h3>{{ e.titulo }}</h3><p>{{ e.texto }}</p>{% if e.url %}<a href="{{ e.url }}">Consultar fonte ↗</a>{% endif %}</div></section>{% endfor %}
+{% if passado %}</details>{% endif %}{% endfor %}</section>
+{% elif aba=='Meu resultado' %}
+<section class="wrap bloco"><h1>Entenda seus acertos</h1>
+{% if oferta %}<p><a href="{{ retorno }}">← {{ oferta.nome }} · {{ oferta.local }}</a></p>{% endif %}
+<div class="dupla"><form class="painel campos" method="post" action="#leitura"><h2>Qual prova você fez?</h2>
+<label>Série<select name="serie">{% for s in [1,2,3] %}<option value="{{ s }}" {% if serie==s %}selected{% endif %}>{{ s }}ª série</option>{% endfor %}</select></label>
+<label>Ano da prova<select name="ano">{% for a in [2026,2025,2024,2023] %}<option {% if ano==a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+<label>Total de acertos nos dois dias<input type="number" autocomplete="off" name="n" required min="0" max="90" inputmode="numeric" placeholder="0 a 90" value="{{ n if n!=none else '' }}"></label><button class="cta">Analisar resultado →</button></form>
+<section class="painel leitura" id="leitura">
+{% if erro %}<p role="alert">Confira a série, o ano e o total de 0 a 90 acertos.</p>
+{% elif n!=none %}<h2>{{ n }} de 90 acertos</h2><progress value="{{ n }}" max="90"></progress>
+{% if dados %}<p>Sua série teve mediana de {{ dados.mediana }} acertos em {{ ano }}. Cerca de {{ dados.abaixo|br(1) }}% dos {{ dados.total|br }} estudantes da base acertaram menos que você.</p>{% else %}<p>Sem distribuição comparável de 90 itens para essa edição.</p>{% endif %}
+{% if faixa %}<h3>Referência para a {{ serie+1 }}ª série</h3><h2>{{ faixa.faixa.p10 }} a {{ faixa.faixa.p90 }} acertos</h2><p>É a faixa entre os percentis 10 e 90 na prova de 2024 de quem fez {{ faixa.inicio }} a {{ faixa.fim }} acertos em 2023. Mediana de {{ faixa.faixa.mediana }}.</p>{% endif %}
+<p>Acertos não determinam a nota oficial ou a aprovação.</p>
+{% if serie==3 %}<a href="{{ portal }}">Consultar meu boletim ↗</a> · <a href="/agenda">Ver chamadas</a>{% else %}<a href="/prepara#treino">Começar um treino →</a>{% endif %}
+{% else %}<h2>Seu ponto de partida</h2><p>Use os acertos de uma prova para ver como estudantes com desempenho parecido se saíram na etapa seguinte, quando houver dados comparáveis.</p><a href="{{ portal }}">Já tenho boletim ↗</a>{% endif %}
+</section></div><p><a href="/biblioteca">Provas e gabaritos →</a></p><p>Fonte · Microdados Seduc-SP, 2023 a 2025. <a href="/dados">Metodologia</a></p></section>
+{% elif aba=='Biblioteca' %}
+{% import 'provas_recursos.html' as pdf %}
+<section class="wrap bloco"><h1>Provas e gabaritos</h1><p>Aplicação regular de 2025 · Resolva os dois dias antes de conferir suas respostas.</p>
+<div class="cards">{% for s,c1,n1,c2,n2 in pdf.series %}<section class="painel"><h2>{{ s }}ª série</h2>
+{% for c,n in [(c1,n1),(c2,n2)] %}<h3>{{ loop.index }}º dia</h3><p><a href="{{ pdf.arquivo(s,c,n) }}">Prova PDF ↗</a> · <a href="{{ pdf.arquivo(s,c,'Gabarito') }}">Gabarito ↗</a></p>{% endfor %}
+<a class="cta" href="/desempenho?serie={{ s }}&ano=2025">Analisar acertos →</a></section>{% endfor %}</div>
+<p>Dúvidas? <a href="{{ canais_projeto.estudo.url }}">Entrar na monitoria gratuita ↗</a></p></section>
+{% elif aba=='Dados' %}
+<section class="wrap bloco"><h1>De onde vêm os dados?</h1><div class="dupla">
+<section class="painel"><h2>Cursos e ingresso</h2>
+<p>As vagas iniciais do primeiro semestre de 2027 seguem a <a href="{{ edital }}">retificação do edital</a>. Os grupos A, B e C dependem da trajetória escolar. Confira as regras antes de comparar.</p>
+<p>A procura divide as primeiras opções do <a href="https://alunoon.com.br/provao/">Aluno ON</a> em 28/11/2026 pelas vagas totais de cada oferta. Essa razão não prevê o resultado individual.</p>
+<p>As listas de 2026 são registros históricos de convocações, sem indicação de matrícula. Para o resultado atual, use a <a href="{{ portal }}">Área do Estudante</a>.</p>
+<h3>Acertos</h3><p>Usamos os microdados da Seduc-SP de 2023 a 2025. Só comparamos totais brutos de 90 questões quando a base usa a mesma escala. A referência da prova seguinte usa pares de 2023 e 2024.</p></section>
+<section class="painel" id="boletins"><h2>Boletins de aprovados</h2>
+{% if notas %}<p>{{ notas.n }} relatos voluntários da prova de 2025, de vários cursos e campi. Esta amostra não define nota de corte.</p>
+{% for f in notas.faixas %}<div class="linha"><span>{{ f.de }} a {{ 'menos de ' if not loop.last }}{{ f.ate }}</span><b>{{ f.n }} relatos</b></div><progress max="{{ notas.n }}" value="{{ f.n }}"></progress>{% endfor %}
+<small>Meu Provão · {{ notas.data }}</small>
+<div class="campos"><label>Localizar minha nota de 2025<input id="local" inputmode="decimal" autocomplete="off" placeholder="0 a 100"></label><small>Somente neste dispositivo, sem salvar.</small><span role="status" id="faixa"></span></div>
+<script id="faixas" type="application/json">{{ notas.faixas|tojson }}</script>{% else %}<p>Sem amostra disponível.</p>{% endif %}</section></div></section>
+{% else %}{% include 'prepara.html' %}{% endif %}
+</main><footer><div class="wrap">{{ marca() }}<a href="/biblioteca">Provas e gabaritos</a><a href="{{ canais_projeto.estudo.url }}">Monitoria gratuita ↗</a><a href="/dados">Sobre e fontes</a><a href="/prepara#turmas">Para escolas</a></div></footer>
+</body></html>
