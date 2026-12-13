@@ -367,11 +367,11 @@ def nota_final():
 
 @analises.post("/eventos/monitoria")
 def evento_monitoria():
+    from metricas_produto import ORIGENS_MONITORIA, registrar
+
     evento = request.form.get("evento")
     origem = request.form.get("origem")
-    if evento not in ("convite_visto", "grupo_aberto") or origem not in ("home", "resultado", "estudar"):
+    if evento not in ("convite_visto", "grupo_aberto") or origem not in ORIGENS_MONITORIA:
         return "", 400
-    from metricas_produto import registrar
-
     registrar("convite_aberto" if evento == "grupo_aberto" else "convite_visto", origem)
     return "", 204

@@ -1,0 +1,11 @@
+{# Ativar a transição já na leitura do HTML, sem aguardar o CSS externo. #}
+<style>
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:mp-sair .14s ease-out both}
+  ::view-transition-new(root){animation:mp-chegar .2s cubic-bezier(.24,.8,.24,1) both}
+  @keyframes mp-sair{to{opacity:0}}
+  @keyframes mp-chegar{from{opacity:0;transform:translateY(6px)}}
+}
+</style>
+<link rel="stylesheet" href="/static/rodape.css">

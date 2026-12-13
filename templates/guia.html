@@ -19,10 +19,8 @@
 <link rel="icon" href="/static/icone-nuno.png"><meta name="theme-color" content="#fffaf4">
 <link rel="preload" as="font" href="/static/fontes/montserrat-900i.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/topo.css"><link rel="stylesheet" href="/static/guia.css"><script defer src="/static/topo.js"></script><script src="/static/guia.js" defer></script>
-{% if config.PROVAO_CONTAGENS_ATIVAS %}<script src="/static/monitoria.js" defer></script>{% endif %}
-<link rel="stylesheet" href="/static/nota.css"></head><body>
-{% from 'ui.html' import marca as logotipo %}
-{% macro marca() %}<a href="/" class="assinatura" aria-label="Meu Provão">{{ logotipo() }}</a>{% endmacro %}
+<link rel="stylesheet" href="/static/nota.css">{% include 'estilos_comuns.html' %}
+</head><body>
 {% macro salvar(o) %}<button type="button" hidden data-save="{{ o.id }}" aria-label="Salvar {{ o.curso }} em {{ o.local }}" aria-pressed="false">{{ i('bookmark',20) }}</button>{% endmacro %}
 {% macro selo(o) %}<span class="uni {{ o.escola }}">{{ {'USP':'USP','UNICAMP':'Unicamp','UNESP':'Unesp','FATEC':'Fatec'}[o.escola] }}</span>{% endmacro %}
 {% macro razao(o) %}{{ o.taxa|br(1) if o.taxa!=none else 'N/D' }}{% endmacro %}
@@ -71,10 +69,10 @@
 <section class="treinar"><div>{{ i('notebook-pen') }} Prepara+</div><img src="/static/cerebro.svg" alt="" width="74" class="guiaMP"><h3>O que revisar hoje?</h3><p>Receba a correção de cada resposta e pratique de novo o que errou.</p><a class="cta" href="/prepara#treino">Começar grátis {{ i('arrow-right',18) }}</a></section>
 <section class="lp-monitoria" id="monitoria" tabindex="-1">
 <img src="/static/nuvem.svg" alt="" width="74" class="guiaMP"><h3>Monitoria gratuita</h3>
-<p>{% if canais_projeto.estudo.id in ('whatsapp','discord') %}Leve sua dúvida ao grupo de estudos.{% else %}O grupo está indisponível. Consulte os canais do projeto.{% endif %}</p>
-<a {% if canais_projeto.estudo.id in ('whatsapp','discord') %}data-grupo-monitoria {% endif %}href="{{ canais_projeto.estudo.url }}" rel="noreferrer">{{ canais_projeto.estudo.rotulo }} ↗</a>
+<p>{% if canais_projeto.estudo.id in ('whatsapp','discord') %}Tire dúvidas sobre sua nota e a escolha do curso.{% else %}O grupo está indisponível. Consulte os canais do projeto.{% endif %}</p>
+<a {% if canais_projeto.estudo.id in ('whatsapp','discord') %}data-grupo-monitoria {% endif %}href="{{ canais_projeto.estudo.url }}" target="_blank" rel="noopener noreferrer">{{ canais_projeto.estudo.rotulo }} ↗</a>
 <details id="comunidade" tabindex="-1"><summary>Comunidade e outros canais</summary>
-{% if canais_projeto.discord %}<a href="{{ canais_projeto.discord.url }}">Discord ↗</a>{% endif %}
+{% if canais_projeto.discord and canais_projeto.estudo.id!='discord' %}<a href="{{ canais_projeto.discord.url }}" data-grupo-monitoria target="_blank" rel="noopener noreferrer">Discord ↗</a>{% endif %}
 <p>O formulário de dúvidas não está disponível sem login.</p></details>
 <small>Em 2026, mais de 200 alunos que passaram pela nossa monitoria foram aprovados. Segundo o balanço informado pelo Meu Provão.</small></section>
 <section><h3>Já tem seu boletim?</h3><p>Confira o resultado oficial e acompanhe as chamadas dos cursos que escolheu.</p>
@@ -191,5 +189,6 @@
 <div class="campos"><label>Localizar minha nota de 2025<input id="local" inputmode="decimal" autocomplete="off" placeholder="0 a 100"></label><small>Somente neste dispositivo, sem salvar.</small><span role="status" id="faixa"></span></div>
 <script id="faixas" type="application/json">{{ notas.faixas|tojson }}</script>{% else %}<p>Sem amostra disponível.</p>{% endif %}</section></div></section>
 {% else %}{% include 'prepara.html' %}{% endif %}
-</main><footer><div class="wrap">{{ marca() }}<a href="/guias">Todas as ferramentas</a><a href="/biblioteca">Provas e gabaritos</a><a {% if canais_projeto.estudo.id in ('whatsapp','discord') %}data-grupo-monitoria {% endif %}data-origem-monitoria="estudar" rel="noreferrer" href="{{ canais_projeto.estudo.url }}">Monitoria gratuita ↗</a><a href="/dados">Fontes dos dados</a><a href="/sobre">Sobre nós</a><a href="/prepara#turmas">Para escolas</a></div></footer>
+</main>
+{% include 'rodape.html' %}
 </body></html>

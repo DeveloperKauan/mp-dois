@@ -38,28 +38,53 @@
   document.documentElement.classList.add('ready');
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduce.matches) return;
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('seen');
-          observer.unobserve(entry.target);
-        }
-      }
-    }, {threshold:0.12});
-    document.querySelectorAll('[data-reveal]').forEach(node => observer.observe(node));
-  }
   const hero = document.querySelector('.hero');
   const stage = hero.querySelector('.stage');
-  hero.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || reduce.matches) return;
-    const rect = hero.getBoundingClientRect();
-    stage.style.setProperty('--x', (event.clientX / rect.width - .5) * 14 + 'px');
-    stage.style.setProperty('--y', -Math.max(0, (event.clientY - rect.top) / rect.height) * 7 + 'px');
-  });
-  hero.addEventListener('pointerleave', () => {
+  let frame;
+  function resetPosition() {
+    cancelAnimationFrame(frame);
+    frame = null;
     stage.style.removeProperty('--x');
     stage.style.removeProperty('--y');
+  }
+
+  // Uma leitura de layout por quadro, mesmo com mouse de alta frequência.
+  let x, y;
+  hero.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || reduce.matches) return;
+    x = event.clientX;
+    y = event.clientY;
+    if (frame != null) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      const rect = hero.getBoundingClientRect();
+      stage.style.setProperty('--x', ((x - rect.left) / rect.width - .5) * 18 + 'px');
+      stage.style.setProperty('--y', -(y - rect.top) / rect.height * 9 + 'px');
+    });
+  });
+  hero.addEventListener('pointerleave', resetPosition);
+  window.addEventListener('pagehide', resetPosition);
+
+  // Só animar na primeira aproximação. Nunca esconder conteúdo já na tela.
+  let observer;
+  if (!reduce.matches && 'IntersectionObserver' in window) {
+    observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        target.classList.replace('pending', 'seen');
+        observer.unobserve(target);
+      }
+    }, {rootMargin:'0px 0px 40px'});
+    const below = [...document.querySelectorAll('[data-reveal]')]
+      .filter(node => node.getBoundingClientRect().top >= innerHeight);
+    for (const node of below) {
+      node.classList.add('pending');
+      observer.observe(node);
+    }
+  }
+  reduce.addEventListener('change', () => {
+    resetPosition();
+    observer?.disconnect();
+    document.querySelectorAll('.pending').forEach(node => node.classList.remove('pending'));
   });
 })();

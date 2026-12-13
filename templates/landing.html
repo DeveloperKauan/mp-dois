@@ -1,4 +1,5 @@
 {% from 'ui.html' import marca, icone as i %}
+{% set grupo = canais_projeto.estudo %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -15,8 +16,8 @@
   <link rel="icon" href="/static/icone-nuno.png">
   <link rel="preload" href="/static/fontes/montserrat-900i.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/landing.css">
+  {% include 'estilos_comuns.html' %}
   <script defer src="/static/landing.js"></script>
-  {% if config.PROVAO_CONTAGENS_ATIVAS %}<script src="/static/monitoria.js" defer></script>{% endif %}
   <script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'WebSite','inLanguage':'pt-BR','name':'Meu Provão','url':url_publica('index_page')}|tojson }}</script>
 </head>
 <body>
@@ -25,14 +26,14 @@
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="Meu Provão">{{ marca() }}</a>
     <nav id="menu" aria-label="Navegação principal">
-      <a href="#simulador">Como funciona</a><a href="#cursos">Cursos</a>
-      <a href="#monitoria">Monitoria</a><a href="#duvidas">Dúvidas</a>
+      <a href="#simulador">Simulador</a><a href="#cursos">Cursos</a>
+      <a href="#monitoria">Monitoria gratuita</a><a href="#duvidas">Dúvidas</a>
     </nav>
     <a href="/inicio" class="btn panel">Meu painel {{ i('arrow-up-right',19) }}</a>
     <button id="toggle" hidden aria-label="Menu" aria-controls="menu" aria-expanded="false">{{ i('menu',24) }}{{ i('x',24) }}</button>
   </div>
 </header>
-<main id="conteudo">
+<main id="conteudo" tabindex="-1">
   <section class="hero">
     <div class="wrap">
       <div class="intro">
@@ -40,12 +41,15 @@
         <h1>Onde sua<span class="break"> </span>nota pode<span class="break"> </span><em>te levar?</em></h1>
         <p>Calcule sua nota final, veja quantos acertos faltam para sua meta e compare cursos nas universidades públicas de São Paulo.</p>
         <div class="actions"><a class="btn" href="/simular">Calcular minha nota {{ i('arrow-right') }}</a>
-          <a class="link" href="#cursos">{{ i('search',19) }} Buscar curso</a></div>
-        <small>{{ i('circle-check',17) }} Grátis e sem cadastro</small>
+          {% if grupo.id in ('whatsapp','discord') %}
+          <a class="btn grupo" href="{{ grupo.url }}" aria-label="Monitoria grátis no {{ 'WhatsApp' if grupo.id=='whatsapp' else 'Discord' }}" data-grupo-monitoria data-origem-monitoria="capa" target="_blank" rel="noopener noreferrer">{{ i('message-circle',20) }} Monitoria grátis {{ i('arrow-up-right',18) }}</a>
+          {% else %}<a class="btn grupo" href="{{ grupo.url }}">Ver apoio {{ i('arrow-right',18) }}</a>{% endif %}
+        </div>
+        <div class="intro-links"><a class="link" href="#cursos">{{ i('search',18) }} Buscar curso</a><small>Sem cadastro</small></div>
       </div>
       <div class="stage">
         {% include 'paisagem.html' %}
-        {% include 'nuno_correndo.svg' %}
+        <div class="passada">{% include 'nuno_correndo.svg' %}</div>
         <div class="trail" aria-hidden="true"><b></b><b></b><b></b></div>
       </div>
     </div>
@@ -135,11 +139,11 @@
     <div class="wrap split">
       <div class="copy" data-reveal>
         <span class="eyebrow">Monitoria gratuita</span>
-        <h2>Uma dúvida pode virar uma <em>conversa.</em></h2>
-        <p>Estude com outros alunos da rede pública. Leve sua dúvida sobre a prova, a redação ou a escolha do curso.</p>
-        <a class="btn" {% if canais_projeto.estudo.id in ('whatsapp','discord') %}data-grupo-monitoria{% endif %} href="{{ canais_projeto.estudo.url }}" rel="noreferrer">{{ canais_projeto.estudo.rotulo }} {{ i('arrow-up-right',20) }}</a>
+        <h2>Como escolher <em>meu curso?</em></h2>
+        <p>{% if grupo.id in ('whatsapp','discord') %}Conte qual curso você quer e em qual cidade. Na monitoria, você pode tirar dúvidas sobre sua nota, as vagas do seu grupo e as próximas chamadas.{% else %}O grupo está indisponível. Veja como falar com a equipe do projeto.{% endif %}</p>
+        <a class="btn" href="{{ grupo.url }}" {% if grupo.id in ('whatsapp','discord') %}data-grupo-monitoria target="_blank" rel="noopener noreferrer"{% endif %}>{{ grupo.rotulo }} {{ i('arrow-up-right',20) }}</a>
         <details id="comunidade" tabindex="-1"><summary>Mais canais de apoio</summary>
-          {% if canais_projeto.discord and canais_projeto.estudo.id!='discord' %}<a href="{{ canais_projeto.discord.url }}" rel="noreferrer">Entrar pelo Discord</a>{% endif %}
+          {% if canais_projeto.discord and grupo.id!='discord' %}<a href="{{ canais_projeto.discord.url }}" data-grupo-monitoria rel="noreferrer">Entrar pelo Discord</a>{% endif %}
           <p>O formulário de dúvidas não está disponível sem login.</p>
           <a href="/estudar/apoio">Ver opções de atendimento</a>
         </details>
@@ -155,8 +159,8 @@
 
   <section class="wrap split" id="duvidas">
     <div data-reveal>
+      <span class="eyebrow">Dúvidas frequentes</span>
       <h2>Antes de <em>começar</em></h2>
-      <a class="btn" href="/simular">Calcular minha nota {{ i('arrow-right',20) }}</a>
     </div>
     <div>
       <details><summary>Como calcular a nota final?</summary><p>Some os acertos dos dois dias de cada série. Informe os três totais e a redação de 0 a 20 no <a href="/simular">simulador</a>. Quem faz <a href="/simular?modo=eja">EJA</a> usa a prova final e a redação.</p></details>
@@ -166,9 +170,7 @@
     </div>
   </section>
 </main>
-<footer>
-  <div class="wrap"><a href="/" class="brand" aria-label="Meu Provão">{{ marca() }}</a>
-  <a href="/inicio">Meu painel</a><a href="/guias">Todas as ferramentas</a><a href="/estudar">Materiais</a><a href="/sobre">Sobre</a><a href="/prepara" target="_blank" rel="noopener">Prepara+ ↗</a></div>
-</footer>
+
+{% include 'rodape.html' %}
 </body>
 </html>

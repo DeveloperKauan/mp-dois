@@ -4,7 +4,7 @@
 .convite .notaActions .notaHero:hover,.sim .cta:hover{background:#8a0b0b;color:white}
 .guiaMP{float:right;margin:0 0 10px 12px}
 .sim{width:min(680px,92%);margin:32px auto 112px;overflow-wrap:anywhere}
-.sim,.sim [id],.sim [role=alert]{scroll-margin-top:96px}
+.sim,.sim [id],.sim [role=alert]{scroll-margin-top:16px}
 .sim[aria-busy]{cursor:progress}
 .sim .cabSim,.sim .linha,.sim .acoes,.sim .opcao,.sim .consultar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cabSim small{font-weight:800;color:#ad0808;text-transform:uppercase;letter-spacing:.1em}
@@ -85,5 +85,27 @@
 .exemplo b{display:block;color:var(--vinho);margin-bottom:6px}
 .exemplo strong{font:800 1.4rem Jakarta,Inter,sans-serif;display:inline-block;min-width:1.5em}
 @media(prefers-reduced-motion:no-preference){
- .sim .placar{animation:entrar .18s ease-out}
+ .sim .placar{animation:mostrar-nota .32s cubic-bezier(.16,.85,.3,1)}
+ .sim :is(.cta,.opcao,.tipos button):active{scale:.98}
+ .sim :is(.cta,.opcao,.tipos button){transition:scale .14s,background-color .16s,color .16s}
+ .sim .ajuda-nota img{transition:transform .32s cubic-bezier(.2,.95,.4,1.25)}
+ .sim .ajuda-nota:is(:hover,:focus-visible) img{transform:translate(3px,-3px) rotate(5deg)}
+ .sim .ajuda-nota:is(:hover,:focus-visible) .mp-i{translate:2px -2px}
+ .sim .papel:focus-visible{outline-offset:4px}
+ .sim #sugestoesCurso:not([hidden]){animation:entrar .18s ease-out}
+ .sim[aria-busy] .cta{opacity:.8}
+ @keyframes mostrar-nota{from{transform:translateY(8px) scale(.985);opacity:.45}}
+}
+.sim .ajuda-nota{
+ display:flex;gap:16px;align-items:center;padding:14px 20px;
+ background:#ffedb2;border:1px solid #f7c745;border-radius:18px;
+ color:#4f2a14;font-size:.91rem;line-height:1.4;font-weight:550;text-decoration:none;
+}
+.ajuda-nota b{display:block;font-size:1.03rem;color:var(--tinta);letter-spacing:-.02em}
+.ajuda-nota .mp-i{margin-left:auto;flex:none}
+.sim .ajuda-nota:hover{background:#ffe086}
+@media(max-width:480px){
+ .sim .ajuda-nota{padding:14px;gap:10px;font-size:.83rem}
+ .ajuda-nota img{width:44px;height:auto}
+ .ajuda-nota b{font-size:.95rem}
 }

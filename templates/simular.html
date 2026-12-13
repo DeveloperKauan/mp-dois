@@ -1,3 +1,4 @@
+{% from 'ui.html' import icone %}
 <!doctype html><html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calcular nota final e comparar cursos | Meu Provão</title>
@@ -5,6 +6,7 @@
 <link rel="stylesheet" href="/static/topo.css"><link rel="stylesheet" href="/static/guia.css">
 <link rel="stylesheet" href="/static/nota.css"><script defer src="/static/topo.js"></script>
 <script defer src="/static/guia.js"></script><script defer src="/static/nota.js"></script>
+{% include 'estilos_comuns.html' %}
 </head><body>
 {% include "topo.html" %}
 {% macro pontos(v) %}{{ '%.2f'|format(v|float)|replace('.', ',') }}{% endmacro %}
@@ -91,6 +93,14 @@
 {% endif %}{% endif %}
 <nav class="atalhosNota" aria-label="Ações do resultado"><a href="#comparar">{{ 'Ver vagas' if curso else 'Escolher curso' }}</a><a href="#meta">{{ 'Ver combinações' if modo=='meta' else 'Comparar com meta' }}</a></nav>
 </section>
+{% set grupo_apoio = canais_projeto.estudo %}
+{% if grupo_apoio.id in ('whatsapp','discord') %}
+<a class="ajuda-nota" href="{{ grupo_apoio.url }}" data-grupo-monitoria data-origem-monitoria="resultado" target="_blank" rel="noopener noreferrer">
+  <img src="/static/nuvem.svg" width="64" height="45" alt="">
+  <span><b>{{ 'Dúvida sobre as vagas do curso?' if curso else 'Precisa de ajuda com sua meta?' if modo=='meta' else 'Quer entender sua nota?' }}</b>Monitoria gratuita no {{ 'WhatsApp' if grupo_apoio.id=='whatsapp' else 'Discord' }}</span>
+  {{ icone('arrow-up-right',21) }}
+</a>
+{% endif %}
 {% if modo=='meta' %}{{ metas() }}{% endif %}
 <section class="papel" id="comparar">
 <h2>{{ 'Nota de corte e vagas' if curso else 'Qual curso você quer?' }}</h2>
@@ -139,4 +149,6 @@
 {% if modo!='meta' %}{{ metas() }}{% endif %}
 {% if evento %}<a class="extraSim" target="_blank" rel="noopener" href="/agenda#{{ evento.ancora }}">{{ evento.data_inicial }} · {{ evento.titulo }}</a>{% endif %}
 <div class="acoes"><a href="{{ portal }}">Boletim oficial</a><a href="/simular">Nova simulação</a></div>
-{% endif %}</main></body></html>
+{% endif %}</main>
+{% include 'rodape.html' %}
+</body></html>

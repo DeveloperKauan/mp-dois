@@ -15,6 +15,24 @@ class MetricasProduto(TestCase):
                 self.assertFalse(registrar("convite_aberto", "texto-livre"))
                 self.assertFalse(registrar("campo-do-estudante", "home"))
 
+    def test_convites_sem_notas_nem_identificadores(self):
+        c = app.test_client()
+        for rota in ("/simular", "/inicio", "/sobre", "/planejar"):
+            with patch.dict(app.config, PROVAO_CONTAGENS_ATIVAS=False):
+                self.assertNotIn("/static/monitoria.js", c.get(rota).text)
+            with patch.dict(app.config, PROVAO_CONTAGENS_ATIVAS=True):
+                self.assertEqual(c.get(rota).text.count("/static/monitoria.js"), 1)
+        with patch.dict(app.config, PROVAO_CONTAGENS_ATIVAS=True):
+            with self.assertLogs("meuprovao.contagens", "INFO") as logs:
+                for origem in ("capa", "resultado", "rodape"):
+                    r = c.post("/eventos/monitoria", data=dict(evento="grupo_aberto", origem=origem, nota="72,69"))
+                    self.assertEqual(r.status_code, 204)
+                    self.assertIn(f"evento=convite_aberto modo={origem}", logs.output[-1])
+                invalido = c.post("/eventos/monitoria", data=dict(evento="grupo_aberto", origem="72,69"))
+                self.assertEqual(invalido.status_code, 400)
+            self.assertEqual(len(logs.output), 3)
+            self.assertNotIn("72,69", str(logs.output))
+
     def test_busca_e_calculo_emitem_categorias_sem_valores(self):
         with patch.dict(app.config, PROVAO_CONTAGENS_ATIVAS=True, PROVAO_VERSAO_CONTAGENS="candidato-1"):
             c = app.test_client()

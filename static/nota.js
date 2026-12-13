@@ -125,7 +125,10 @@
         (hash && main.querySelector(hash)) || main;
       target.tabIndex = -1;
       target.focus({preventScroll:true});
-      target.scrollIntoView({block:'start'});
+      const {top} = target.getBoundingClientRect();
+      // Evita atravessar a página inteira ao trocar de etapa ou filtrar as vagas.
+      const smooth = Math.abs(top) < innerHeight && matchMedia('(prefers-reduced-motion: no-preference)').matches;
+      target.scrollIntoView({block:'start', behavior:smooth ? 'smooth' : 'instant'});
     } catch {
       if (!form.querySelector('[role="alert"]')) {
         const warning = document.createElement('p');

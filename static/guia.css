@@ -18,7 +18,7 @@ select{cursor:pointer}
 :target{scroll-margin-top:20px}
 .mp-i{vertical-align:middle;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wrap{width:min(89%,var(--largura));margin-inline:auto}
-.linha,.rodacard,.pags,.acoes,.filtros,.chips,.numeros,.listas,.modos,.barra-busca,footer .wrap{display:flex;align-items:center;gap:14px}
+.linha,.rodacard,.pags,.acoes,.filtros,.chips,.numeros,.listas,.modos,.barra-busca{display:flex;align-items:center;gap:14px}
 .linha,.rodacard,.barra-busca{justify-content:space-between}
 .cta,.mais,.plus{display:inline-flex;align-items:center;justify-content:center;text-align:center;background:var(--vermelho);padding:13px 21px;min-height:48px;gap:9px;border-radius:13px;color:white;font-size:.96rem;font-weight:730;letter-spacing:-.022em}
 .cta:hover,.plus:hover{background:var(--vinho);text-decoration:none}
@@ -176,14 +176,21 @@ summary{padding:12px 0}
 #relatorio progress{max-width:510px;display:block}
 .licenca .campos{grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0}
 .licenca .campos button{grid-column:1/-1;justify-self:start}
-footer{border-top:1px solid var(--borda);background:#fff4e9}
-footer .wrap{justify-content:space-between;padding:36px 0;flex-wrap:wrap}
-footer a{color:var(--tinta);font-size:14px}
-footer .wrap .assinatura{font-size:18px}
 @media(prefers-reduced-motion:no-preference){
  a,button,.objeto,svg,.cards article{transition:transform .18s,background-color .18s,color .18s,box-shadow .18s,border-color .18s,translate .18s}
- dialog[open],.leitura,.bloco,.atalhos,#sugestao{animation:entrar .22s ease-out}
- @keyframes entrar{from{transform:translateY(7px)}}
+ .leitura,.bloco,.atalhos,#sugestao,.avisar{animation:entrar .22s ease-out}
+ dialog[open]{animation:abrir-ficha .24s cubic-bezier(.18,.82,.32,1)}
+ dialog[open]::backdrop{animation:sombra-ficha .2s ease-out}
+ .voo img{animation:chegar-painel .65s cubic-bezier(.2,.85,.28,1.12)}
+ .atalhos a:is(:hover,:focus-visible) .mp-i{translate:3px -3px}
+ .atalhos a:active,.cards article:has(h3 a:active){transform:translateY(0) scale(.985)}
+ [data-save]:active svg{scale:.8}
+ [data-save]:focus[aria-pressed=true] svg{animation:marcado .3s ease-out}
+ @keyframes marcado{50%{transform:scale(1.28) rotate(-8deg)}}
+ @keyframes chegar-painel{from{opacity:0;transform:translate(-12%,9%) rotate(-6deg)}}
+ @keyframes abrir-ficha{from{opacity:.35;translate:0 14px;scale:.985}}
+ @keyframes sombra-ficha{from{opacity:0}}
+ @keyframes entrar{from{translate:0 7px;opacity:.55}}
 }
 @media(max-width:1050px){
  .wrap{width:91%}.atalhos,.cards{gap:14px}.atalhos a,.cards article{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -234,8 +241,6 @@ footer .wrap .assinatura{font-size:18px}
  .prepara>.dupla{margin-bottom:32px;gap:26px}.prepara .prof{font-size:14px;padding:10px 6px}
  .acoes{gap:0}.acoes .cta{margin-top:0}
  .avisar{bottom:84px}
- footer .wrap{display:grid;grid-template-columns:1fr 1fr;padding:26px 0}
- footer .assinatura{grid-column:1/-1;justify-self:start}footer a{font-size:13px;min-height:34px}
 }
 @media(max-width:520px){
  .cartaz{padding:31px 0 14px}

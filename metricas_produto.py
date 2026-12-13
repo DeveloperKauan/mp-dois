@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 from flask import current_app
 
+ORIGENS_MONITORIA = frozenset({"home", "resultado", "estudar", "capa", "rodape"})
 MODOS = {
     "treino_corrigido": {"diagnostico", "revisao"},
     "agenda_consultada": {"pagina", "arquivo"},
@@ -15,8 +16,8 @@ MODOS = {
     "retorno_oferta": {"cenario"},
     "ficha_aberta": {"geral"},
     "comparacao_exibida": {"duas_ofertas"},
-    "convite_visto": {"home", "resultado", "estudar"},
-    "convite_aberto": {"home", "resultado", "estudar"},
+    "convite_visto": ORIGENS_MONITORIA,
+    "convite_aberto": ORIGENS_MONITORIA,
 }
 VERSAO = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 FUSO = ZoneInfo("America/Sao_Paulo")

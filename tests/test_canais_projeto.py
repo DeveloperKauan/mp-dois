@@ -25,6 +25,45 @@ class CanaisProjetoTest(unittest.TestCase):
         self.assertIn('Área do Estudante da Vunesp',texto)
         self.assertIn('/formulario',texto)
 
+    def test_monitoria_na_capa_no_resultado_e_no_rodape(self):
+        dados = dict(modo="regular", p1=50, p2=60, p3=70, red=15)
+        for url, canal in (("https://chat.whatsapp.com/grupo", "WhatsApp"), ("", "Discord")):
+            with self.subTest(canal=canal), patch.dict(app.config, MONITORIA_WHATSAPP_URL=url):
+                destino = canais_do_projeto(app.config)["estudo"]["url"]
+                capa = self.c.get("/").text
+                resultado = self.c.post("/simular", data=dados).text
+                for origem, trecho in (
+                    ("capa", capa.split('class="actions">')[1].split("</div>")[0]),
+                    ("resultado", resultado.split('class="ajuda-nota"')[1].split("</a>")[0]),
+                    ("rodape", resultado.split('class="fim-convite"')[1].split("</footer>")[0]),
+                ):
+                    self.assertIn(f'data-origem-monitoria="{origem}"', trecho)
+                    self.assertIn(f'href="{destino}"', trecho)
+                    self.assertIn(canal, trecho)
+                    self.assertIn('rel="noopener noreferrer"', trecho)
+
+    def test_sem_grupos_ativos_nao_ha_convite_falso(self):
+        with patch.dict(app.config, MONITORIA_WHATSAPP_URL="", CANAIS_EDITORIAIS_INDISPONIVEIS={"discord"}):
+            for pagina in (self.c.get("/"), self.c.post("/simular", data=dict(modo="boletim", nota="70"))):
+                self.assertEqual(pagina.status_code, 200)
+                self.assertNotIn("data-grupo-monitoria", pagina.text)
+                self.assertNotIn('class="ajuda-nota"', pagina.text)
+                self.assertIn('href="/sobre#colaborar"', pagina.text.split("<footer")[1])
+
+    def test_rodape_compartilhado_mantem_acoes_locais(self):
+        for rota in ("/", "/inicio", "/simular", "/sobre", "/planejar", "/dados", "/agenda", "/guias"):
+            with self.subTest(rota=rota):
+                html = self.c.get(rota).text
+                self.assertEqual(html.count("<footer"), 1)
+                rodape = html.split("<footer")[1]
+                self.assertIn("monitoria gratuita", rodape)
+                self.assertIn('href="#conteudo"', rodape)
+                self.assertIn('href="/simular"', rodape)
+                self.assertIn('href="/?explorar=1#cursos"', rodape)
+                if rota in ("/sobre", "/planejar"):
+                    self.assertIn('class="mp-local-abrir"', rodape)
+                    self.assertIn("data-baixar-local", rodape)
+
     def test_apoio_oferece_alternativa_direta_sem_duplicar_quando_whatsapp_cai(self):
         def ajuda():
             return self.c.get("/estudar/apoio").text.split('aria-labelledby="or-humano"', 1)[1].split("</section>", 1)[0]
