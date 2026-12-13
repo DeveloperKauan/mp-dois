@@ -93,7 +93,8 @@ def inicio(**contexto):
     filtros = dict(q=q, uni=uni, turno=turno, ordem=ordem, p=num)
     def link(**mudar):
         f = {**filtros, **mudar}
-        return url_for('index_page', **{k:v for k,v in f.items() if v and not (k=='p' and v==1)}, _anchor='cursos')
+        params = {k:v for k,v in f.items() if v and not (k=='p' and v==1)}
+        return url_for('index_page' if params else 'inicio_page', **params, _anchor='cursos')
     atual = dados.get(request.args.get('curso'))
     if atual:
         registrar('ficha_aberta', 'geral')

@@ -1,0 +1,174 @@
+{% from 'ui.html' import marca, icone as i %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Meu Provão | Calcule sua nota e encontre seu curso no Provão Paulista</title>
+  {% set descricao = "Simule sua nota final no Provão Paulista, descubra quantos acertos faltam para sua meta e compare vagas e chamadas por campus. Grátis, sem cadastro." %}
+  <meta name="description" content="{{ descricao }}">
+  <meta property="og:description" content="{{ descricao }}">
+  <meta property="og:title" content="Meu Provão | Onde sua nota pode te levar?">
+  <meta property="og:url" content="{{ url_publica('index_page') }}">
+  <meta name="theme-color" content="#fffaf4">
+  <link rel="canonical" href="{{ url_publica('index_page') }}">
+  <link rel="icon" href="/static/icone-nuno.png">
+  <link rel="preload" href="/static/fontes/montserrat-900i.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/landing.css">
+  <script defer src="/static/landing.js"></script>
+  {% if config.PROVAO_CONTAGENS_ATIVAS %}<script src="/static/monitoria.js" defer></script>{% endif %}
+  <script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'WebSite','inLanguage':'pt-BR','name':'Meu Provão','url':url_publica('index_page')}|tojson }}</script>
+</head>
+<body>
+<a href="#conteudo" class="skip">Pular para o conteúdo</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Meu Provão">{{ marca() }}</a>
+    <nav id="menu" aria-label="Navegação principal">
+      <a href="#simulador">Como funciona</a><a href="#cursos">Cursos</a>
+      <a href="#monitoria">Monitoria</a><a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a href="/inicio" class="btn panel">Meu painel {{ i('arrow-up-right',19) }}</a>
+    <button id="toggle" hidden aria-label="Menu" aria-controls="menu" aria-expanded="false">{{ i('menu',24) }}{{ i('x',24) }}</button>
+  </div>
+</header>
+<main id="conteudo">
+  <section class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <span class="eyebrow">Provão Paulista 2026</span>
+        <h1>Onde sua<span class="break"> </span>nota pode<span class="break"> </span><em>te levar?</em></h1>
+        <p>Calcule sua nota final, veja quantos acertos faltam para sua meta e compare cursos nas universidades públicas de São Paulo.</p>
+        <div class="actions"><a class="btn" href="/simular">Calcular minha nota {{ i('arrow-right') }}</a>
+          <a class="link" href="#cursos">{{ i('search',19) }} Buscar curso</a></div>
+        <small>{{ i('circle-check',17) }} Grátis e sem cadastro</small>
+      </div>
+      <div class="stage">
+        {% include 'paisagem.html' %}
+        {% include 'nuno_correndo.svg' %}
+        <div class="trail" aria-hidden="true"><b></b><b></b><b></b></div>
+      </div>
+    </div>
+  </section>
+  <div class="schools" id="mapa">
+    <div class="wrap">
+      <p><strong>{{ total }}</strong> opções de curso, campus e turno</p>
+      <div>{% for sigla,nome in [('USP','USP'),('UNICAMP','Unicamp'),('UNESP','Unesp'),('FATEC','Fatec')] %}
+        <a href="/?explorar=1&amp;uni={{ sigla }}#cursos">{{ nome }}</a>
+      {% endfor %}</div>
+    </div>
+  </div>
+
+  <section class="wrap split" id="simulador">
+    <div class="copy" data-reveal>
+      <span class="eyebrow">Simulador de nota</span>
+      <h2>Quanto vale cada <em>acerto?</em></h2>
+      <p class="interactive">Mude os acertos de cada série e a nota da redação para ver o efeito na sua nota final.</p>
+      <a class="link fallback" href="/simular">Simular minha nota passo a passo →</a>
+      <a class="link" href="/simular?modo=meta">Quero calcular minha meta {{ i('arrow-right',19) }}</a>
+      <a class="link" href="/desempenho">Só fiz uma prova {{ i('arrow-right',19) }}</a>
+    </div>
+    <form class="demo" method="post" action="/simular" data-reveal autocomplete="off">
+      <input type="hidden" name="modo" value="regular">
+      <div class="score">
+        <div><small>Nota estimada</small><strong id="score" aria-live="polite" aria-atomic="true">{{ exemplo.total|float|br(2) }}</strong> / 100</div>
+        <img src="/static/cerebro.svg" alt="" width="92" height="74" loading="lazy">
+      </div>
+      <div class="controls">
+        {% for nome,parte,peso in exemplo.partes %}
+          {% set campo = 'red' if loop.last else 'p' ~ loop.index %}
+          <label><span>{{ nome }}</span>
+            <input aria-label="{{ nome }} · {{ 'pontos de 0 a 20' if loop.last else 'acertos de 0 a 90' }}" type="range" name="{{ campo }}" min="0" max="{{ 20 if loop.last else 90 }}" step="{{ 0.5 if loop.last else 1 }}" value="{{ valores[campo] }}" data-peso="{{ peso }}">
+            <span class="value" aria-hidden="true">{{ valores[campo] }}</span>
+          </label>
+        {% endfor %}
+        <small>Exemplo da 3ª série regular de 2026. A conta simplificada usa o total de acertos. A nota oficial considera os pesos por área.</small>
+        <button class="btn">Ver resultado e cursos {{ i('arrow-right',20) }}</button>
+      </div>
+    </form>
+
+  </section>
+
+  <section id="cursos">
+    <div class="wrap split">
+      <div class="copy" data-reveal>
+        <span class="eyebrow">Cursos e vagas</span>
+        <h2>Mesmo curso.<br>Outra <em>cidade?</em></h2>
+        <p>Compare a procura em cada campus. Veja as vagas do seu grupo, consulte as chamadas anteriores e guarde suas opções favoritas.</p>
+        <form role="search" action="/#cursos" method="get">
+          <input type="hidden" name="explorar" value="1">
+          <input type="search" name="q" aria-label="Curso, universidade ou cidade" placeholder="Ex. Medicina Bauru" maxlength="90">
+          <button aria-label="Buscar cursos">{{ i('search') }}</button>
+        </form>
+        <a class="link" href="/?explorar=1#cursos">Explorar todos os cursos {{ i('arrow-right',19) }}</a>
+      </div>
+      {% if cursos %}
+      <div class="preview" data-reveal>
+        <img src="/static/arquivo.svg" width="98" height="78" loading="lazy" alt="">
+        <h3>{{ cursos[0].nome }} na {{ cursos[0].escola }}</h3>
+        <small>{{ cursos[0].periodo }} · 1º semestre de 2027</small>
+        {% for curso in cursos %}
+        <a class="campus" href="/?curso={{ curso.id }}&amp;explorar=1#cursos">
+          <strong>{{ curso.cidade }} {{ i('arrow-up-right',18) }}</strong>
+          <span>{{ curso.primeira|br }} primeiras opções · {{ curso.vagas }} vagas</span>
+          <span class="rate"><b style="--size:{{ 100 * curso.taxa / (cursos|map(attribute='taxa')|max) }}%"></b>{{ curso.taxa|br(1) }} por vaga</span>
+        </a>
+        {% endfor %}
+        <small>Procura em 28/11/2026, segundo o Aluno ON. A concorrência não determina a nota de corte. <a href="/dados">Ver fontes</a></small>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if evento %}
+  <section class="home-agenda" aria-label="Próxima etapa">
+    <div class="wrap">
+      <div>{{ i('calendar-days',28) }} <strong>{{ evento.data_inicial }}</strong></div>
+      <div><h3>{{ evento.titulo }}</h3><p>{{ evento.texto }}</p>
+      {% if evento.horas_recurso and evento.ancora in ('gabarito','recurso-gabarito') %}{% include 'orientacao_recurso.html' %}{% endif %}</div>
+      <a href="/agenda#{{ evento.ancora }}" class="link">Ver agenda {{ i('arrow-right',20) }}</a>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="lp-monitoria" id="monitoria" tabindex="-1">
+    <div class="wrap split">
+      <div class="copy" data-reveal>
+        <span class="eyebrow">Monitoria gratuita</span>
+        <h2>Uma dúvida pode virar uma <em>conversa.</em></h2>
+        <p>Estude com outros alunos da rede pública. Leve sua dúvida sobre a prova, a redação ou a escolha do curso.</p>
+        <a class="btn" {% if canais_projeto.estudo.id in ('whatsapp','discord') %}data-grupo-monitoria{% endif %} href="{{ canais_projeto.estudo.url }}" rel="noreferrer">{{ canais_projeto.estudo.rotulo }} {{ i('arrow-up-right',20) }}</a>
+        <details id="comunidade" tabindex="-1"><summary>Mais canais de apoio</summary>
+          {% if canais_projeto.discord and canais_projeto.estudo.id!='discord' %}<a href="{{ canais_projeto.discord.url }}" rel="noreferrer">Entrar pelo Discord</a>{% endif %}
+          <p>O formulário de dúvidas não está disponível sem login.</p>
+          <a href="/estudar/apoio">Ver opções de atendimento</a>
+        </details>
+      </div>
+      <div class="impact" data-reveal>
+        <img src="/static/nuvem.svg" alt="" width="180" height="127" loading="lazy">
+        <strong aria-hidden="true">+200</strong>
+        <p>Em 2026, mais de 200 alunos que passaram pela nossa monitoria foram aprovados.</p>
+        <small>Segundo o balanço informado pelo Meu Provão.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap split" id="duvidas">
+    <div data-reveal>
+      <h2>Antes de <em>começar</em></h2>
+      <a class="btn" href="/simular">Calcular minha nota {{ i('arrow-right',20) }}</a>
+    </div>
+    <div>
+      <details><summary>Como calcular a nota final?</summary><p>Some os acertos dos dois dias de cada série. Informe os três totais e a redação de 0 a 20 no <a href="/simular">simulador</a>. Quem faz <a href="/simular?modo=eja">EJA</a> usa a prova final e a redação.</p></details>
+      <details><summary>Com minha nota, eu passaria?</summary><p>A nota de corte muda por curso, grupo, reserva e chamada. Se não houver um corte confirmado, você verá os dados disponíveis para comparar. Só a lista oficial confirma sua convocação.</p><a href="/simular?modo=boletim">Já tenho minha nota →</a></details>
+      <details><summary>Onde encontro meu boletim?</summary><p>Consulte a <a href="{{ area_estudante }}">Área do Estudante da Vunesp</a>. Para acompanhar as próximas chamadas, veja a <a href="/agenda">agenda de ingresso</a>.</p></details>
+      <details><summary>Posso enviar minha nota?</summary><p>{% if coleta_aberta %}Você pode compartilhar um relato voluntário.{% else %}A coleta de notas está pausada.{% endif %} <a href="/formulario">Confira as condições</a>.</p></details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap"><a href="/" class="brand" aria-label="Meu Provão">{{ marca() }}</a>
+  <a href="/inicio">Meu painel</a><a href="/guias">Todas as ferramentas</a><a href="/estudar">Materiais</a><a href="/sobre">Sobre</a><a href="/prepara" target="_blank" rel="noopener">Prepara+ ↗</a></div>
+</footer>
+</body>
+</html>

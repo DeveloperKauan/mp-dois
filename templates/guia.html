@@ -11,7 +11,7 @@
 'Meu resultado':'Informe a série, a edição e os acertos da prova para ver referências históricas e planejar os próximos estudos.',
 'Salvos':'Compare vagas, concorrência e chamadas dos cursos que você salvou neste aparelho.'
 }[aba] %}
-<title>{% if aba=='Cursos' and not request.query_string %}Calcular nota final e consultar vagas do Provão Paulista{% elif oferta %}{{ oferta.nome }} · {{ oferta.local }}{% else %}{{ aba }}{% endif %} | Meu Provão</title>
+<title>{% if aba=='Cursos' and not request.query_string %}Início{% elif oferta %}{{ oferta.nome }} · {{ oferta.local }}{% else %}{{ aba }}{% endif %} | Meu Provão</title>
 <link rel="canonical" href="{{ url_publica(request.endpoint) }}">
 <meta property="og:description" content="{{ descricao }}">
 {% if aba=='Cursos' %}<script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'WebSite','inLanguage':'pt-BR','name':'Meu Provão','url':url_publica('index_page')}|tojson }}</script>{% endif %}

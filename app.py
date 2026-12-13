@@ -122,6 +122,21 @@ simulacao.configurar(app)
 
 @app.route('/')
 def index_page():
+    # Os links anteriores de busca, paginação e fichas continuam válidos.
+    if request.args.keys() & {'explorar', 'q', 'curso', 'turno', 'uni', 'ordem', 'p'}:
+        return inicio_page()
+    catalogo = guia.base()
+    medicina_usp = ('6a1ee0bdb1bc744f', 'b5f089b5f840a5e8')
+    exemplos = [catalogo[c] for c in medicina_usp if c in catalogo and catalogo[c]['taxa']]
+    valores = dict(p1='55', p2='62', p3='69', red='16')
+    exemplo = simulacao.calcular('regular', valores)
+    return render_template('landing.html', evento=proxima_data(), area_estudante=AREA_ESTUDANTE,
+                           coleta_aberta=coleta_disponivel(app), total=len(catalogo),
+                           cursos=exemplos, valores=valores, exemplo=exemplo)
+
+
+@app.get('/inicio')
+def inicio_page():
     return guia.inicio(evento=proxima_data(), area_estudante=AREA_ESTUDANTE,
                        coleta_aberta=coleta_disponivel(app))
 

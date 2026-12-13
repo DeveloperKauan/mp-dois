@@ -261,10 +261,10 @@ dialog .avisar{bottom:8px}
  .convite h1{font-size:8.6vw}
  .fundo{height:calc(22vw + 16px);mask-image:none}
  .voo{width:35%;right:-2%;top:0}
- .convite p{max-width:none;margin-top:5vw}
+ .convite p{max-width:none;margin-top:calc(17vw - 18px)}
 }
 @media(max-width:520px){
- .convite p{margin-top:5.6vw}
+ .convite p{margin-top:calc(18vw - 4px)}
  .fundo{height:calc(23vw + 17px)}
  .voo{width:38%}
  .convite h1{line-height:1.02}

@@ -12,7 +12,7 @@ class InicioIntegrado(unittest.TestCase):
         self.client = app.app.test_client()
 
     def test_mapa(self):
-        html = self.client.get("/").text
+        html = self.client.get("/inicio").text
         self.assertIn('id="busca"', html)
         self.assertEqual(html.count('data-ficha '), 3)
         self.assertIn('/static/nuno-voo.svg', html)
@@ -85,3 +85,49 @@ class InicioIntegrado(unittest.TestCase):
                     del copia["boletim_relatos"]
                 with patch.object(app, "ler", return_value=copia):
                     self.assertIsNone(app.faixas_inicio())
+
+    def test_apresentacao_separada_do_painel(self):
+        for url in ('/', '/?utm_source=escola'):
+            html = self.client.get(url).text
+            self.assertIn('href="/inicio"', html)
+            self.assertIn('id="simulador"', html)
+            self.assertIn('action="/simular"', html)
+            self.assertNotIn('data-ficha ', html)
+            for ancora in ('conteudo', 'mapa', 'cursos', 'monitoria', 'comunidade', 'duvidas'):
+                self.assertEqual(html.count(f'id="{ancora}"'), 1)
+        painel = self.client.get('/inicio').text
+        self.assertNotIn('landing.js', painel)
+        self.assertIn('href="/salvos"', painel)
+
+    def test_exemplo_usa_os_mesmos_pesos_e_resultado_do_simulador(self):
+        from html.parser import HTMLParser
+
+        campos = {}
+
+        class Controles(HTMLParser):
+            def handle_starttag(self, tag, attrs):
+                dados = dict(attrs)
+                if tag == 'input' and dados.get('type') == 'range':
+                    campos[dados['name']] = dados
+
+        html = self.client.get('/').text
+        Controles().feed(html)
+        self.assertEqual(set(campos), {'p1', 'p2', 'p3', 'red'})
+        valores = {k: c['value'] for k, c in campos.items()}
+        conta = sum(int(c['value']) * int(c['data-peso']) / int(c['max']) for c in campos.values())
+        nota = f'{conta:.2f}'.replace('.', ',')
+        self.assertIn(nota, html)
+        resultado = self.client.post('/simular', data=dict(valores, modo='regular'))
+        self.assertIn(nota, resultado.text)
+        self.assertIn('no-store', resultado.headers['Cache-Control'])
+
+    def test_atalhos_de_cursos_anteriores(self):
+        for url in ('/?explorar=1', '/?q=Bauru', '/?uni=USP', '/?turno=Integral', '/?p=2'):
+            html = self.client.get(url).text
+            self.assertIn('id="busca"', html)
+            self.assertNotIn('landing.js', html)
+        for codigo in ('6a1ee0bdb1bc744f', 'b5f089b5f840a5e8'):
+            self.assertIn(codigo, self.client.get('/').text)
+            ficha = self.client.get('/?curso=' + codigo).text
+            self.assertIn('id="ficha" open', ficha)
+            self.assertIn('/simular?curso=' + codigo, ficha)
