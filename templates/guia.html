@@ -7,7 +7,6 @@
 'Biblioteca':'Baixe provas e gabaritos do Provão Paulista por série e dia de aplicação. Confira seus acertos após a prática.',
 'Dados':'Confira a origem das vagas e das chamadas e compare sua nota com os boletins voluntários de aprovados.',
 'Agenda':'Acompanhe prazos de inscrição, resultados, chamadas e matrícula do Provão Paulista e salve as datas na sua agenda.',
-'Prepara':'Pratique questões com correção e revisão dos erros. Professores podem identificar temas para revisar com a turma.',
 'Meu resultado':'Informe a série, a edição e os acertos da prova para ver referências históricas e planejar os próximos estudos.',
 'Salvos':'Compare vagas, concorrência e chamadas dos cursos que você salvou neste aparelho.'
 }[aba] %}
@@ -66,7 +65,7 @@
  {% if evento.horas_recurso and evento.ancora in ('gabarito','recurso-gabarito') %}{% include "orientacao_recurso.html" %}{% endif %}
 <a href="/agenda#{{ evento.ancora }}">Detalhes do prazo →</a>
 </section>{% endif %}
-<section class="treinar"><div>{{ i('notebook-pen') }} Prepara+</div><img src="/static/cerebro.svg" alt="" width="74" class="guiaMP"><h3>O que revisar hoje?</h3><p>Receba a correção de cada resposta e pratique de novo o que errou.</p><a class="cta" href="/prepara#treino">Começar grátis {{ i('arrow-right',18) }}</a></section>
+<section class="treinar"><div>{{ i('notebook-pen') }} Prepara</div><img src="/static/cerebro.svg" alt="" width="74" class="guiaMP"><h3>Sua semana de estudos</h3><p>Escolha seu tempo e receba um plano que se ajusta às suas dúvidas.</p><a class="cta" href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Montar minha semana {{ i('arrow-right',18) }}</a></section>
 <section class="lp-monitoria" id="monitoria" tabindex="-1">
 <img src="/static/nuvem.svg" alt="" width="74" class="guiaMP"><h3>Monitoria gratuita</h3>
 <p>{% if canais_projeto.estudo.id in ('whatsapp','discord') %}Tire dúvidas sobre sua nota e a escolha do curso.{% else %}O grupo está indisponível. Consulte os canais do projeto.{% endif %}</p>
@@ -164,7 +163,7 @@
 <button class="mais">Usar estes acertos na nota final →</button>
 </form>
 {% endif %}
-{% if serie==3 %}<a href="{{ portal }}">Consultar meu boletim ↗</a> · <a href="/agenda">Ver chamadas</a>{% else %}<a href="/prepara#treino">Começar um treino →</a>{% endif %}
+{% if serie==3 %}<a href="{{ portal }}">Consultar meu boletim ↗</a> · <a href="/agenda">Ver chamadas</a>{% else %}<a href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Planejar meus estudos →</a>{% endif %}
 {% else %}<div class="antes"><img src="/static/nuno-voo.svg" width="155" height="118" alt=""><h2>O que seus acertos mostram?</h2><p>Veja como foi o desempenho de quem acertou um número parecido de questões e o que mirar na próxima etapa.</p><a href="/planejar">Calcular uma meta por série →</a></div>{% endif %}
 </section></div><p><a href="/biblioteca">Provas e gabaritos →</a></p><p>Fonte · Microdados Seduc-SP, 2023 a 2025. <a href="/dados">Metodologia</a></p></section>
 {% elif aba=='Guias' %}{% include 'central.html' %}
@@ -188,7 +187,7 @@
 <small>Meu Provão · {{ notas.data }}</small>
 <div class="campos"><label>Localizar minha nota de 2025<input id="local" inputmode="decimal" autocomplete="off" placeholder="0 a 100"></label><small>Somente neste dispositivo, sem salvar.</small><span role="status" id="faixa"></span></div>
 <script id="faixas" type="application/json">{{ notas.faixas|tojson }}</script>{% else %}<p>Sem amostra disponível.</p>{% endif %}</section></div></section>
-{% else %}{% include 'prepara.html' %}{% endif %}
+{% endif %}
 </main>
 {% include 'rodape.html' %}
 </body></html>

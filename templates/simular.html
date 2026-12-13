@@ -39,7 +39,10 @@
 <table><thead><tr><th>Redação</th><th>Acertos na 3ª série</th></tr></thead><tbody>
 {% for red,acertos in resultado.cenarios %}<tr{% if modo!='meta' and red == resultado.redacao %} class="informada"{% endif %}><td>{{ pontos(red) }}</td><td>{{ acertos if acertos is not none else 'Mais de 90' }}</td></tr>{% endfor %}
 </tbody></table><small>{{ 'Já incluímos o mínimo de ' ~ minimo ~ ' acertos da ' ~ curso.escola ~ '.' if exige_minimo else 'Confira as exigências da instituição no edital.' }}</small>
-{% endif %}{% endif %}</section>
+{% endif %}{% endif %}
+{% if meta and modo != 'boletim' %}
+<a class="extraSim" href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Montar minha semana de estudos no Prepara ↗</a>
+{% endif %}</section>
 {% endmacro %}
 <main id="conteudo" class="sim" tabindex="-1">
 {% if not resultado %}

@@ -4,7 +4,7 @@ from datetime import datetime
 from functools import lru_cache
 from math import ceil
 
-from flask import abort, jsonify, make_response, render_template, request, url_for
+from flask import abort, make_response, render_template, request, url_for
 
 import edicao
 from avisos_home import avisos_ativos
@@ -13,10 +13,9 @@ from analises import chave
 from dados_planejamento import pacote_p2
 from ofertas import catalogo, texto_busca_oferta, historico_da_oferta, relevancia_curso
 from metricas_produto import registrar
-from treino import RODADAS, REVISAO
+from prepara_site import ITENS, configurar as configurar_prepara
 
 ESCOLAS = ('USP', 'UNICAMP', 'UNESP', 'FATEC')
-ITENS = sum(RODADAS + REVISAO, ())
 ORDENS = ('Mais procurados', 'Menor concorrência', 'Maior concorrência', 'Mais vagas', 'Nome do curso')
 
 
@@ -166,18 +165,4 @@ def configurar(app, faixas_boletim):
                               dados=dados, faixa=faixa, oferta=base().get(request.args.get('curso')))
         return privado(tela) if request.method == 'POST' or request.args else tela
 
-    @app.get('/prepara')
-    def prepara():
-        return pagina('Prepara', itens=[dict(tema=q.tema, texto=q.enunciado, opcoes=q.alternativas,
-                                            disciplina=q.disciplina) for q in ITENS])
-
-    @app.post('/prepara/corrigir')
-    def corrigir():
-        request.max_content_length = 512
-        item = request.form.get('item',type=int)
-        resposta = request.form.get('resposta',type=int)
-        if item not in range(len(ITENS)) or resposta not in range(4):
-            return privado((jsonify(erro='Escolha uma alternativa.'),400))
-        registrar('treino_corrigido', 'diagnostico' if item < sum(map(len, RODADAS)) else 'revisao')
-        q = ITENS[item]
-        return privado(jsonify(correta=q.gabarito, explicacao=q.explicacao, tarefa=q.tarefa))
+    configurar_prepara(app)

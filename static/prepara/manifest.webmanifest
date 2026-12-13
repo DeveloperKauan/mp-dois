@@ -1,0 +1,21 @@
+{
+  "id": "/prepara",
+  "lang": "pt-BR",
+  "name": "Prepara · Plano de estudos",
+  "short_name": "Prepara",
+  "description": "Sua semana de estudos, com revisões e caderno pessoal.",
+  "start_url": "/prepara",
+  "scope": "/prepara",
+  "display": "standalone",
+  "background_color": "#FFFAF4",
+  "theme_color": "#FFFAF4",
+  "icons": [
+    {"src": "/static/logo-nuno.svg", "type": "image/svg+xml", "sizes": "any"},
+    {"src": "/static/icone-nuno.png", "type": "image/png", "sizes": "180x180"}
+  ],
+  "shortcuts": [
+    {"name": "Minha semana", "url": "/prepara#week"},
+    {"name": "Meu caderno", "url": "/prepara#progress"},
+    {"name": "Materiais", "url": "/prepara#materiais"}
+  ]
+}

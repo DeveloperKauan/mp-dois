@@ -34,7 +34,7 @@
   }
   function perguntar(){
     const id=fila[pos], q=banco[id];
-    painel.innerHTML='<strong>'+nome[id%4]+' · '+(pos+1)+' de '+fila.length+'</strong><progress max="'+fila.length+'" value="'+pos+'"></progress><h3></h3>';
+    painel.innerHTML='<strong>'+nome[id%4]+' · '+(pos+1)+' de '+fila.length+'</strong><progress aria-label="Questões respondidas" max="'+fila.length+'" value="'+pos+'"></progress><h3></h3>';
     painel.querySelector('h3').textContent=q.texto;
     q.opcoes.forEach((op,j)=>botao('ABCD'[j]+'   '+op,async()=>{
       const botoes=[...painel.querySelectorAll('button')];
@@ -93,9 +93,9 @@
     }
     const n=codigos.length;
     const linhas=temas.map((tema,i)=>({tema,i,erros:codigos.filter(c=>c[i]==='B').length})).sort((a,b)=>b.erros-a.erros);
-    saida.innerHTML='<h2>Prepara+ · '+(demo?'Exemplo · ':'')+n+' respostas</h2><p>Erros por assunto, em ordem de prioridade. Uma questão por assunto é uma indicação inicial.</p>';
+    saida.innerHTML='<h2>Prepara · '+(demo?'Exemplo · ':'')+n+' respostas</h2><p>Erros por assunto, em ordem de prioridade. Uma questão por assunto é uma indicação inicial.</p>';
     linhas.forEach(({tema,i,erros})=>{
-      saida.insertAdjacentHTML('beforeend','<h3>'+tema+' · '+erros+' de '+n+'</h3><progress value="'+erros+'" max="'+n+'"></progress>'+(erros?'<p>'+plano[i]+'</p>':''));
+      saida.insertAdjacentHTML('beforeend','<h3>'+tema+' · '+erros+' de '+n+'</h3><progress aria-label="Erros em '+tema+'" value="'+erros+'" max="'+n+'"></progress>'+(erros?'<p>'+plano[i]+'</p>':''));
     });
     const imprimir=document.createElement('button');
     imprimir.textContent='Imprimir ou salvar em PDF';
@@ -125,7 +125,7 @@
       form.elements.alunos.setCustomValidity('');
       return;
     }
-    texto.value = 'Olá! Quero uma proposta do Prepara+ para nossa instituição ('+dados.get('tipo')+'). Temos '+turmas+(turmas===1?' turma':' turmas')+' e '+alunos+(alunos===1?' estudante':' estudantes')+'. Podemos agendar uma demonstração e conversar sobre valores?';
+    texto.value = 'Olá! Quero uma proposta do Prepara para nossa instituição ('+dados.get('tipo')+'). Temos '+turmas+(turmas===1?' turma':' turmas')+' e '+alunos+(alunos===1?' estudante':' estudantes')+'. Podemos agendar uma demonstração e conversar sobre valores?';
     pedido.hidden = false;
     copiar.textContent = 'Copiar mensagem';
     texto.focus();

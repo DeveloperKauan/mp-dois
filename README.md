@@ -8,9 +8,17 @@ O site reúne dados públicos agregados: distribuição de acertos, escolhas por
 
 A busca inicial aceita curso, cidade e instituição. A ficha leva a `/desempenho`, que envia os acertos por POST para `/planejar` e mantém a oferta escolhida. A página `/salvos` compara até 24 ofertas guardadas no navegador. A central `/guias` também funciona sem JavaScript, com todas as ferramentas à vista.
 
-O piloto `/prepara` usa questões autorais, correção no servidor e revisão dos erros. Em `/prepara#turmas`, os códigos de respostas são processados no navegador do professor. O pedido de proposta é manual e não gera cobrança. O roteiro mensal mantém o progresso no dispositivo. O calendário em `/provao-2026?baixar=ingresso.ics` é uma cópia das datas previstas.
+O roteiro mensal mantém o progresso no dispositivo. O calendário em `/provao-2026?baixar=ingresso.ics` é uma cópia das datas previstas.
 
 O [registro das primeiras versões](documentos/PLANO-PRODUTO.md) documenta a análise dos dados e o plano anterior à reconstrução. Para verificar a interface atual com o servidor local em execução, use `python tests/browser_guia.py http://localhost:5000` em um ambiente com Playwright e Chromium.
+
+## Prepara
+
+A rota `/prepara` abre a aplicação de estudos. Para publicá-la em um serviço separado, use o mesmo repositório e o comando `gunicorn 'prepara_site:criar_app()'`. Configure `PREPARA_URL` no Meu Provão com a URL HTTPS desse serviço. Sem essa variável o portal abre a versão local em outra aba. Cada origem tem seu próprio armazenamento, sem migração automática de rascunhos.
+
+O plano e as anotações só persistem com a opção de salvamento marcada. A prática individual usa exercícios locais e funciona após a instalação do cache em HTTPS ou localhost. O diagnóstico em `/prepara#treino` exige conexão e mantém a correção no servidor. Em `/prepara#turmas`, os professores podem gerar um relatório local e preparar uma mensagem de proposta. O envio é manual e não há cobrança.
+
+Verifique o planejamento com `node --test tests/prepara_planner.test.js`. Para testar o fluxo com Chromium e Playwright, use `python tests/browser_prepara.py http://localhost:8000` com o servidor em execução.
 
 ## Rodar e revisar a atualização
 

@@ -39,5 +39,6 @@ def canais_do_projeto(config):
     contato = _https(config.get("MONITORIA_CONTATO_URL"))
     colaborar = ({"id": "contato", "rotulo": "Abrir canal de colaboração da equipe", "url": contato}
                  if contato else destino("voluntariado"))
-    return dict(estudo=estudo, discord=rede("discord"), instagram=rede("instagram"),
+    return dict(prepara=_https(config.get("PREPARA_URL")) or "/prepara",
+                estudo=estudo, discord=rede("discord"), instagram=rede("instagram"),
                 threads=rede("threads"), colaboracao=colaborar, area_estudante=AREA_ESTUDANTE)

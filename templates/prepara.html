@@ -1,22 +1,48 @@
-<section class="wrap bloco prepara">
-<div class="dupla">
-<div><div class="kicker">✦ Prepara+ &nbsp; / &nbsp; Piloto gratuito</div>
-<h1>O que estudar <em>hoje?</em></h1>
-<p>Resolva quatro questões. Veja a explicação de cada resposta e receba uma sequência de revisão focada nos seus erros.</p>
-<a class="cta" href="#treino">Treinar agora →</a><a class="prof" href="#turmas">Sou professor ou gestor ↓</a></div>
-<div class="painel" id="treino" aria-live="polite">
-<h2>Seu diagnóstico</h2><p>Matemática, português, física e geografia. Escolha uma rodada para começar.</p>
-<noscript><a href="/estudar?treino=1#treino">Fazer treino sem JavaScript</a></noscript>
-</div></div>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaf4">
+<title>Prepara | Seu plano de estudos para o vestibular</title>
+<meta name="description" content="Escolha seu tempo, monte sua semana de estudos e retome o que ficou difícil. Prepare-se para o Provão Paulista, Enem e vestibulares.">
+{% if url_publica is defined %}<link rel="canonical" href="{{ url_publica('prepara') }}">{% endif %}
+<link rel="icon" href="/static/icone-nuno.png">
+<link rel="manifest" href="/static/prepara/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icone-nuno.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fontes/plus-jakarta-sans.woff2">
+<link rel="stylesheet" href="/static/prepara/style.css">
+<script defer src="/static/prepara/conteudo.js"></script>
+<script defer src="/static/prepara/planner.js"></script>
+<script defer src="/static/prepara/app.js"></script>
+</head>
+<body data-portal="{{ portal }}">
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header><div class="wrap bar"><a class="logo" href="/prepara"><img src="/static/logo-nuno.svg" width="43" height="43" alt="">Prepara</a></div></header>
+<main id="main" tabindex="-1">
+<div id="screen">
+  <div class="wrap space"><h1>Quanto tempo você tem hoje?</h1>
+  <p>Escolha seu tempo e organize seus próximos sete dias de estudo.</p>
+  <noscript><p>O planejamento interativo precisa de JavaScript. Para estudar agora, reserve 2 minutos para lembrar, 4 para ver um exemplo, 6 para praticar e 3 para rever.</p>
+  <a href="{{ portal }}/estudar?treino=1#treino">Resolver um treino sem JavaScript</a> · <a href="{{ portal }}/biblioteca">Provas e gabaritos</a></noscript></div>
+</div>
+<div id="turma" class="wrap space" hidden>
+<div class="eyebrow"><i></i>Prepara para escolas</div>
+<h1>Diagnóstico da turma</h1>
+<p>Quatro questões por rodada. A correção do diagnóstico precisa de internet.</p>
+<div class="board">
+<section class="next" id="treino" aria-live="polite">
+<h2>Sou estudante</h2><p>Escolha a rodada combinada com o professor. No final, compartilhe apenas o código de quatro letras.</p>
+</section>
 <section id="turmas" class="painel">
-<div class="kicker">✦ Prepara+ para escolas e cursinhos</div>
+<div class="kicker">✦ Prepara para escolas e cursinhos</div>
 <h2>Planeje a próxima aula com a sua turma</h2>
 <p>Peça a todos que façam a mesma rodada. Reúna somente os códigos de quatro letras que aparecem no fim do diagnóstico. Cada código representa um aluno. Códigos repetidos são válidos.</p>
 <label for="codigos">Códigos da turma</label><textarea id="codigos" placeholder="Ex. ABBA BABA BAAB" maxlength="6000" rows="3"></textarea>
 <small>Use apenas os códigos. Não inclua nomes. O relatório é calculado neste aparelho e se perde ao fechar a página.</small>
 <div class="acoes"><button class="cta" id="gerar">Gerar relatório</button><button id="demo">Usar exemplo</button></div>
 <div id="relatorio" aria-live="polite"></div>
-<div class="licenca"><h3>Leve o Prepara+ para sua escola</h3>
+<div class="licenca"><h3>Leve o Prepara para sua escola</h3>
 <p>Proposta de licença por turma com diagnóstico, atividades de reforço e relatório pedagógico. Valor e condições sob consulta. O piloto acima é aberto e não gera cobrança.</p>
 <form class="campos" id="proposta">
 <label>Tipo de instituição<select name="tipo"><option>Escola</option><option>Cursinho</option><option>Projeto social</option></select></label>
@@ -27,6 +53,13 @@
 <div id="pedido" hidden><p>Revise a mensagem e envie pelo direct do projeto. Nenhuma informação foi enviada automaticamente.</p>
 <textarea aria-label="Pedido de proposta" rows="4"></textarea>
 <button id="copiar">Copiar mensagem</button></div>
-{% if canais_projeto.instagram %}<a class="plus" href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Falar com o projeto no Instagram ↗</a>{% endif %}</div>
-</section></section>
-<script type="application/json" id="itens">{{ itens|tojson }}</script><script defer src="/static/prepara.js"></script>
+{% if canais_projeto.instagram %}<a class="plus" id="contato" href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Falar com o projeto no Instagram ↗</a>{% endif %}</div>
+</section>
+</div></div>
+</main>
+<footer></footer>
+<dialog aria-labelledby="modalTitle"></dialog>
+<div role="status" class="toast"></div>
+<script type="application/json" id="itens">{{ itens|tojson }}</script>
+<script defer src="/static/prepara.js"></script>
+</body></html>

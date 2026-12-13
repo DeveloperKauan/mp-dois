@@ -44,7 +44,7 @@
         <strong>Projeto</strong>
         <a href="/sobre">Sobre nós</a>
         <a href="{{ '/sobre#fontes' if controles_locais else '/dados' }}">Fontes dos dados</a>
-        <a href="/prepara">Prepara+</a>
+        <a href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Prepara</a>
         {% if request.endpoint != 'analises.ficha' and not (request.endpoint == 'analises.estudar_material' and material == 'apoio') %}
         <a href="/estudar/apoio#or-projeto" aria-label="Falar com a equipe do Meu Provão">Falar com a equipe</a>
         {% endif %}

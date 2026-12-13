@@ -22,7 +22,8 @@
  ('Exemplo com 30 acertos','/analises/30-acertos-em-2025','entender números')
 ]),
 ('Estudos', 'book-open', [
- ('Diagnóstico Prepara+','/prepara','treino questões erros correção'),
+ ('Organizar a semana no Prepara',canais_projeto.prepara,'plano estudos revisão vestibular'),
+ ('Diagnóstico Prepara',canais_projeto.prepara ~ '#treino','treino questões erros correção'),
  ('Mesa de estudos','/estudar','materiais disciplinas'),
  ('Provas e gabaritos','/biblioteca','pdf provas antigas'),
  ('Simulado por dia','/estudar/provas','simular acertos'),
@@ -39,14 +40,14 @@
  ('Envio de nota','/formulario','aprovado contribuir'),
  ('Fontes dos dados','/dados','metodologia'),
  ('Sobre o Meu Provão','/sobre','equipe história'),
- ('Prepara+ para turmas','/prepara#turmas','escola professor cursinho relatório')
+ ('Prepara para turmas',canais_projeto.prepara ~ '#turmas','escola professor cursinho relatório')
 ])] %}
 <section class="wrap bloco central">
 <h1>Guias e ferramentas</h1>
 <div hidden id="localizador">{{ i('search',19) }}<input type="search" aria-label="Filtrar ferramentas" placeholder="Ex. redação, chamadas ou EJA" maxlength="72"></div>
 <div class="grupos">{% for nome,icone,links in grupos %}
 <section class="painel"><h2>{{ i(icone,23) }} {{ nome }}</h2>
-{% for texto,url,tags in links %}<a href="{{ url }}" data-tags="{{ tags }}">{{ texto }}{{ i('arrow-right',17) }}</a>{% endfor %}
+{% for texto,url,tags in links %}<a href="{{ url }}" {% if url.startswith(canais_projeto.prepara) %}target="_blank" rel="noopener noreferrer"{% endif %} data-tags="{{ tags }}">{{ texto }}{{ i('arrow-right',17) }}</a>{% endfor %}
 </section>{% endfor %}</div>
 <p id="nada" role="status" hidden>Nenhum resultado. Tente outra palavra.</p>
 </section>
