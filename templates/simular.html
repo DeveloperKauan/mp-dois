@@ -16,36 +16,70 @@
 {% if grupo and incluir_grupo %}<input type="hidden" name="grupo" value="{{ grupo }}">{% endif %}
 {% if curso and incluir_curso %}<input type="hidden" name="curso" value="{{ curso.id }}">{% endif %}
 {% endmacro %}
+{% macro metas() %}
+<section class="papel" id="meta"><h2>{{ 'Quanto falta para a sua meta?' if modo=='boletim' else 'Quantos acertos preciso na 3ª série?' }}</h2>
+{% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
+<form method="post" action="#meta" class="consultar">{{ manter(true,false) }}
+<label>Minha meta de nota final (0 a 100)<input required name="meta" inputmode="decimal" placeholder="Ex. 75" value="{{ form.get('meta','') }}"></label><button class="cta">{{ 'Recalcular' if modo=='meta' else 'Comparar' }}</button></form>
+{% if diferenca is not none %}
+<p role="status"><b>{% if diferenca==0 %}Você atingiu a meta.{% else %}{{ 'Menos de 0,01' if diferenca|abs < 0.01 else pontos(diferenca|abs) }} pontos {{ 'abaixo' if diferenca<0 else 'acima' }} da meta.{% endif %}</b></p>
+{% endif %}
+{% if resultado.cenarios %}
+{% if meta > resultado.teto %}<p class="regra">Com 90 acertos e 20 na redação, sua nota chegaria a <b>{{ pontos(resultado.teto) }}</b>. Experimente uma meta até esse valor.</p>
+{% else %}
+{% if modo!='meta' and resultado.necessarios is not none and resultado.necessarios>acertos %}
+{% set faltam = resultado.necessarios - acertos %}
+<p>Mantendo a redação em {{ pontos(resultado.redacao) }}, você precisa de <b>{{ faltam }} {{ 'acerto a mais' if faltam==1 else 'acertos a mais' }}</b> na 3ª série.</p>
+{% elif modo!='meta' and resultado.necessarios is none %}
+<p>Mesmo com 90 acertos, seria preciso aumentar sua nota de redação para atingir essa meta.</p>
+{% endif %}
+<p>Mínimo de acertos para cada nota de redação</p>
+<table><thead><tr><th>Redação</th><th>Acertos na 3ª série</th></tr></thead><tbody>
+{% for red,acertos in resultado.cenarios %}<tr{% if modo!='meta' and red == resultado.redacao %} class="informada"{% endif %}><td>{{ pontos(red) }}</td><td>{{ acertos if acertos is not none else 'Mais de 90' }}</td></tr>{% endfor %}
+</tbody></table><small>{{ 'Já incluímos o mínimo de ' ~ minimo ~ ' acertos da ' ~ curso.escola ~ '.' if exige_minimo else 'Confira as exigências da instituição no edital.' }}</small>
+{% endif %}{% endif %}</section>
+{% endmacro %}
 <main id="conteudo" class="sim" tabindex="-1">
 {% if not resultado %}
-<div class="cabSim"><div><small>Provão Paulista</small><h1>Minha <em>nota final</em></h1></div><img src="/static/cerebro.svg" alt="" width="100"></div>
+<div class="cabSim"><div><small>Provão Paulista</small><h1>{% if modo=='meta' %}Minha <em>meta</em>{% else %}Minha <em>nota final</em>{% endif %}</h1></div><img src="/static/cerebro.svg" alt="" width="100"></div>
 {% if curso %}<p>{{ curso.nome }} · {{ curso.local }} · {{ curso.turno }}</p>{% endif %}
 <nav aria-label="Escolha o tipo de cálculo" class="tipos">
-{% for k,t in [('regular','3ª série'),('eja','EJA'),('boletim','Boletim'),('historico','2025')] %}
+{% for k,t in [('regular','Nota final'),('meta','Meta'),('eja','EJA'),('boletim','Boletim'),('historico','2025')] %}
 <a href="{{ url_for('simular',modo=k,curso=curso.id if curso else none) }}" {% if modo==k %}aria-current="page"{% endif %}>{{ t }}</a>
 {% endfor %}</nav>
 <form method="post" class="papel" autocomplete="off">
 <input type="hidden" name="modo" value="{{ modo }}">
 {% if curso %}<input type="hidden" name="curso" value="{{ curso.id }}">{% endif %}
 {% if grupo %}<input type="hidden" name="grupo" value="{{ grupo }}">{% endif %}
-{% if form.get('meta') and not erro %}<input type="hidden" name="meta" value="{{ form.meta }}">{% endif %}
+{% if form.get('meta') and not erro and modo!='meta' %}<input type="hidden" name="meta" value="{{ form.meta }}">{% endif %}
 <h2>{{ modos[modo] }}</h2>
 {% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
 {% if modo=='boletim' %}
 <label>Nota final de 0 a 100<input required name="nota" inputmode="decimal" value="{{ form.get('nota','') }}" placeholder="Ex. 72,50"></label>
 {% else %}
-<p>Some os acertos dos dois dias de cada prova. Para uma etapa futura, experimente o valor que pretende alcançar.</p>
+<p>Some os acertos dos dois dias de cada série.{% if modo=='meta' %} Escolha uma meta para ver combinações de acertos e redação.{% endif %}</p>
 <div class="duas">
-{% for k,t in [('p1','1ª série'),('p2','2ª série'),('p3','3ª série'),('red','Redação')] if modo!='eja' or k in ['p3','red'] %}
+{% for k,t in [('p1','1ª série'),('p2','2ª série'),('p3','3ª série'),('red','Redação')] if (modo!='eja' or k in ['p3','red']) and (modo!='meta' or k in ['p1','p2']) %}
 <label>{{ t }}<input name="{{ k }}" required inputmode="{{ 'decimal' if k=='red' else 'numeric' }}" value="{{ form.get(k,'') }}" placeholder="{{ '0 a 20 pontos' if k=='red' else '0 a 90 acertos' }}"></label>
 {% endfor %}</div>
+{% if modo=='meta' %}<label>Meta de nota final (0 a 100)<input required name="meta" inputmode="decimal" placeholder="Ex. 75" value="{{ form.get('meta','') }}"></label>{% endif %}
 <small>{{ 'Fórmula comunitária de 2025.' if modo=='historico' else 'Estimativa proporcional. O boletim pode variar conforme os pesos por área.' }}</small>
 {% endif %}
-<button class="cta">{{ 'Ver cursos' if modo=='boletim' else 'Calcular minha nota' }}</button>
+<button class="cta">{{ 'Ver combinações' if modo=='meta' else 'Ver cursos' if modo=='boletim' else 'Calcular minha nota' }}</button>
 </form>
-<a class="extraSim" href="/desempenho">Só tenho os acertos de uma série</a>
+<a class="extraSim" href="{{ url_for('resultado',curso=curso.id if curso else none) }}">Só tenho os acertos de uma série</a>
 {% else %}
-<section class="placar"><form method="post">{{ manter() }}<button name="acao" value="editar">Editar nota</button></form>
+<section class="placar"><form method="post" action="/simular">{{ manter() }}<button name="acao" value="editar">Editar valores</button></form>
+{% if modo=='meta' %}
+<small>Meta de nota final</small><h1>{{ pontos(meta) }} <span>de 100</span></h1>
+<small>1ª série · {{ form.p1 }} acertos &nbsp; 2ª série · {{ form.p2 }} acertos</small>
+{% if resultado.exemplo %}
+<div class="exemplo"><b>Uma combinação possível</b>
+<div><strong>{{ resultado.exemplo[1] }}</strong> acertos na 3ª série</div>
+<div><strong>{{ resultado.exemplo[0] }}</strong> pontos na redação</div></div>
+{% endif %}
+<small>Estimativa proporcional pelos pesos de 2026.</small>
+{% else %}
 <small>{{ 'Nota informada' if modo=='boletim' else 'Estimativa de estudo · '+modos[modo] }}</small>
 <h1>{{ pontos(resultado.total) }} <span>de 100</span></h1>
 {% if resultado.partes %}
@@ -54,7 +88,10 @@
 <p>Dividimos os acertos de cada ano por 90 e a redação por 20. Multiplicamos cada parte pelo peso acima e somamos antes de arredondar.</p>
 {% if modo!='historico' %}<a href="{{ edital }}">Conferir o edital de 2026</a>{% endif %}</details>
 <small>{{ 'A fórmula da comunidade usa pesos próprios.' if modo=='historico' else 'Esta simulação usa os acertos totais. O cálculo oficial considera as áreas da prova.' }}</small>
-{% endif %}</section>
+{% endif %}{% endif %}
+<nav class="atalhosNota" aria-label="Ações do resultado"><a href="#comparar">{{ 'Ver vagas' if curso else 'Escolher curso' }}</a><a href="#meta">{{ 'Ver combinações' if modo=='meta' else 'Comparar com meta' }}</a></nav>
+</section>
+{% if modo=='meta' %}{{ metas() }}{% endif %}
 <section class="papel" id="comparar">
 <h2>{{ 'Nota de corte e vagas' if curso else 'Qual curso você quer?' }}</h2>
 {% if curso %}
@@ -62,9 +99,11 @@
 <form method="post" class="tipos" action="#comparar">{{ manter(true,true,false) }}
 {% for g in ['', 'A', 'B', 'C'] %}<button name="grupo" value="{{ g }}" aria-pressed="{{ 'true' if grupo==g else 'false' }}">{{ 'Grupo '+g if g else 'Todos' }}</button>{% endfor %}
 </form>
+{% if vagas_grupo is not none %}<p class="regra"><b>Grupo {{ grupo }}</b> · {{ vagas_grupo }} {{ 'vaga inicial' if vagas_grupo==1 else 'vagas iniciais' }} de {{ curso.vagas }} neste turno.</p>
+{% elif not curso.grupo %}<p>Divisão por grupo ainda não confirmada.</p>{% endif %}
 {% if referencias %}<p>Notas relatadas por estudantes. O corte oficial pode ser diferente.</p>{% for referencia in referencias %}{% include 'referencia_oferta.html' %}{% endfor %}
 {% else %}<p><b>Corte ainda indisponível.</b> A nota do último convocado varia por grupo, reserva e chamada. Confira as vagas e acompanhe a lista oficial.</p>{% endif %}
-<div class="numeros"><div><b>{{ curso.vagas }}</b>Vagas</div><div><b>{{ curso.primeira }}</b>1ª opção</div><div><b>{{ curso.taxa|br(1) }}</b>Por vaga</div></div>
+<div class="numeros"><div><b>{{ curso.vagas }}</b>Vagas</div><div><b>{{ curso.primeira|br }}</b>1ª opção</div><div><b>{{ curso.taxa|br(1) if curso.taxa is not none else 'N/D' }}</b>Por vaga</div></div>
 <small>Todos os grupos · Primeiras opções por vaga · Aluno ON, 28/11/2026.</small>
 {% if piso in ['abaixo','atinge'] %}<p class="regra">{{ ('Falta 1 acerto para atingir' if minimo - acertos == 1 else 'Faltam ' ~ (minimo - acertos) ~ ' acertos para atingir') if piso=='abaixo' else 'Você atingiu' }} o mínimo de {{ minimo }} acertos da 3ª série exigido pela {{ curso.escola }}. A convocação depende da classificação.</p>{% endif %}
 {% if curso.grupo %}<details open><summary>Vagas por grupo</summary>
@@ -77,27 +116,27 @@
 {% if outras %}<details><summary>Comparar com outros campi</summary>
 {% for o in outras %}<form method="post" action="#comparar">{{ manter(false) }}<button class="opcao" name="curso" value="{{ o.id }}"><span>{{ o.local }}<small>{{ o.turno }}</small></span><b>{{ o.taxa|br(1) }} por vaga</b></button></form>{% endfor %}</details>{% endif %}
 {% endif %}
-<form method="post" action="#comparar" class="consultar">
+<form method="post" action="#comparar" class="consultar" id="buscarCurso" autocomplete="off">
 {% for k in ['modo','p1','p2','p3','red','nota','meta','grupo'] if form.get(k) %}<input type="hidden" name="{{ k }}" value="{{ form[k][:16] }}">{% endfor %}
 <label>{{ 'Trocar de curso' if curso else 'Busque por curso, cidade ou universidade' }}<input name="q" type="search" minlength="2" maxlength="90" required placeholder="Ex. Medicina Bauru" value="{{ consulta }}"></label>
 <button class="cta" name="acao" value="buscar">Buscar</button></form>
-{% if form.get('acao')=='buscar' %}
+<div id="sugestoesCurso" aria-live="polite" hidden></div>
+{% if not buscando %}<details id="meusCursos" hidden>
+<summary>Usar um curso salvo</summary>
+<form method="post" action="#comparar">{{ manter(false) }}<div></div></form>
+</details>{% endif %}
+{% if buscando %}
+{% if total %}<small>{{ total }} {{ 'opção' if total==1 else 'opções' }} · Selecione o curso e o turno.</small>{% endif %}
 {% for o in opcoes %}<form method="post" action="#comparar">{{ manter(false) }}<button class="opcao" name="curso" value="{{ o.id }}"><span>{{ o.curso }}<small>{{ o.local }} · {{ o.turno }}</small></span><b>{{ o.vagas }} vagas</b></button></form>
 {% else %}<p>Tente apenas a cidade ou o nome do curso.</p>{% endfor %}
-{% if opcoes|length==12 %}<small>Primeiras 12 opções. Inclua a cidade para refinar.</small>{% endif %}
+{% if paginas>1 %}
+<form method="post" class="pags" action="#comparar">{{ manter(false) }}
+{% if pagina>1 %}<button name="pagina" value="{{ pagina-1 }}">← Anterior</button>{% endif %}
+<span>{{ pagina }} de {{ paginas }}</span>
+{% if pagina<paginas %}<button name="pagina" value="{{ pagina+1 }}">Próxima →</button>{% endif %}
+</form>{% endif %}
 {% endif %}</section>
-<section class="papel" id="meta"><h2>{{ 'Quanto falta para a sua meta?' if modo=='boletim' else 'Quantos acertos preciso?' }}</h2>
-{% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
-<form method="post" action="#meta" class="consultar">{{ manter(true,false) }}
-<label>Minha meta de 0 a 100<input required name="meta" inputmode="decimal" placeholder="Ex. 75" value="{{ form.get('meta','') }}"></label><button class="cta">Comparar</button></form>
-{% if diferenca is not none %}
-<p role="status"><b>{% if diferenca==0 %}Você atingiu a meta.{% else %}{{ pontos(diferenca|abs) }} pontos {{ 'abaixo' if diferenca<0 else 'acima' }} da meta.{% endif %}</b></p>
-{% if resultado.cenarios %}
-<p>Veja o mínimo de acertos para cada nota de redação, mantendo as outras séries como você informou.</p>
-<table><thead><tr><th>Redação</th><th>Acertos na 3ª série</th></tr></thead><tbody>
-{% for red,acertos in resultado.cenarios %}<tr><td>{{ pontos(red) }}</td><td>{{ acertos if acertos is not none else 'Exigiria mais de 90' }}</td></tr>{% endfor %}
-</tbody></table><small>{{ 'Já consideramos o mínimo de acertos da instituição.' if piso in ['abaixo','atinge'] else 'Confira as exigências da instituição no edital.' }}</small>
-{% endif %}{% endif %}</section>
-{% if evento %}<a class="extraSim" href="/agenda">{{ evento.data_inicial }} · {{ evento.titulo }}</a>{% endif %}
+{% if modo!='meta' %}{{ metas() }}{% endif %}
+{% if evento %}<a class="extraSim" target="_blank" rel="noopener" href="/agenda#{{ evento.ancora }}">{{ evento.data_inicial }} · {{ evento.titulo }}</a>{% endif %}
 <div class="acoes"><a href="{{ portal }}">Boletim oficial</a><a href="/simular">Nova simulação</a></div>
 {% endif %}</main></body></html>

@@ -51,8 +51,39 @@
  .sim input:not([type=hidden]){padding:12px 6px}
  .cabSim img{width:72px}
 }
-@media(max-width:390px){.sim .duas{grid-template-columns:1fr}}
 .sim .tipos button{flex:auto;padding:10px 6px;min-height:44px;border-radius:11px;font-size:.9rem}
 .sim .tipos button[aria-pressed=true]{background:#211613;color:white}
 .sim .acoes .guardar{width:auto;height:auto;border-radius:12px;padding:12px;margin:0;background:#fff1eb}
 @media(max-width:380px){.sim form.tipos{display:grid;grid-template-columns:1fr 1fr}}
+.sim .atalhosNota{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.sim .atalhosNota a{padding:9px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-size:.94rem}
+.sim .placar :focus-visible{outline-color:white}
+.sim .informada{background:#fff1ce;font-weight:750}
+.sim .papel>small{margin-top:12px}
+.sim #sugestoesCurso:not([hidden]){margin-top:12px}
+.sim #sugestoesCurso:not([hidden]) ~ form{display:none}
+.sim #sugestoesCurso button:focus{background:#fff1ce}
+.sim input::placeholder{color:#71655f;opacity:1}
+@media(max-width:520px){
+ .sim nav.tipos{gap:0}
+ .sim nav.tipos a{font-size:.84rem;padding:12px 4px}
+ .sim .papel{padding:16px}
+ .sim .cabSim h1{font-size:clamp(1.6rem,8vw,2.1rem)}
+ .sim .tipos{margin:14px 0}
+ .sim .duas{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sim input::placeholder{font-size:.84rem}
+}
+@media(max-width:345px){
+ .sim .duas{grid-template-columns:1fr}
+ .sim nav.tipos a{font-size:.8rem}
+}
+.sim .pags{gap:12px;flex-wrap:wrap;margin-bottom:0}
+.sim .pags button{color:var(--vinho);min-height:44px}
+.sim #meusCursos{margin-top:8px}
+.sim #sugestoesCurso:not([hidden]) ~ :is(small,p,details){display:none}
+.sim .exemplo{margin:16px 0;padding:14px 18px;border-radius:14px;background:#fffaf4;color:var(--tinta)}
+.exemplo b{display:block;color:var(--vinho);margin-bottom:6px}
+.exemplo strong{font:800 1.4rem Jakarta,Inter,sans-serif;display:inline-block;min-width:1.5em}
+@media(prefers-reduced-motion:no-preference){
+ .sim .placar{animation:entrar .18s ease-out}
+}

@@ -13,7 +13,7 @@
  <div class="wrap cartaz">
  <div class="convite">
  <h1>Calcule sua<br><em>nota final.</em></h1>
- <p>Veja sua pontuação estimada no <strong>Provão Paulista</strong> e quantos acertos faltam para sua meta.</p><div class="notaActions"><a class="notaHero" href="/simular">Calcular minha nota</a><a href="/simular?modo=boletim">Já tenho a nota</a></div>
+ <p>Estime sua nota no <strong>Provão Paulista</strong> e confira as vagas e as chamadas do seu curso.</p><div class="notaActions"><a class="notaHero" href="/simular">Calcular minha nota</a><a href="/simular?modo=boletim">Já tenho a nota</a></div>
  {{ busca() }}
  <a class="simular" href="/desempenho">{{ i('calculator',19) }} Simular minha nota por série {{ i('arrow-right',18) }}</a>
  </div>
@@ -24,9 +24,9 @@
  <div class="linha"><h2>Por onde começar?</h2><a href="/guias">Ver tudo {{ i('arrow-right',18) }}</a></div>
  <div class="atalhos">
  {% for tipo,titulo,texto,url in [
- ('calcular','Simulador','Veja o que mirar na próxima prova.','/desempenho'),
+ ('calcular','Minha meta','Quantos acertos preciso na 3ª série?','/simular?modo=meta'),
  ('procura','Concorrência','Compare vagas por curso e campus.','/?explorar=1#cursos'),
- ('nota','Notas de aprovação','Consulte notas de quem já passou.','/dados#boletins'),
+ ('nota','Notas de aprovados','Veja os boletins enviados por alunos.','/dados#boletins'),
  ('provas','Provas e gabaritos','Pratique com as provas anteriores.','/biblioteca')] %}
  <a href="{{ url }}">{{ objeto(tipo) }}<h3>{{ titulo }}</h3><p>{{ texto }}</p>{{ i('arrow-up-right',21) }}</a>
  {% endfor %}
@@ -41,7 +41,7 @@
 <input type="hidden" form="busca" name="uni" value="{{ uni }}">
 <input type="hidden" form="busca" name="explorar" value="1">
 <label>{{ i('clock',16) }}<select aria-label="Turno" form="busca" name="turno"><option value="">Turno</option>{% for t in periodos %}<option {% if turno==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
-<label><span aria-hidden="true">⇅</span><select aria-label="Ordenação" name="ordem" form="busca">{% for t in ordens %}<option value="{{ loop.index0 }}" {% if ordem==loop.index0 %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label><span aria-hidden="true">⇅</span><select aria-label="Ordenação" name="ordem" form="busca">{% for t in ordens %}<option value="{{ loop.index0 }}" {% if ordem==loop.index0 %}selected{% endif %}>{{ 'Mais relevantes' if q and loop.first else t }}</option>{% endfor %}</select></label>
 <noscript><button form="busca">Aplicar</button></noscript>
 </div>
 {% if q or turno or uni %}<p class="buscado">Filtros · {{ [q,uni,turno]|select|join(' · ') }} <a href="/?explorar=1#cursos">Limpar ×</a></p>{% endif %}
@@ -53,5 +53,5 @@
 {% else %}<div class="vazio"><h3>Nenhuma oferta encontrada</h3><p>Busque só o curso ou a cidade, sem filtros.</p><a href="/?explorar=1#cursos">Ver todos os cursos</a></div>{% endfor %}</div>
 {% if not pesquisa %}<a class="mais" href="/?explorar=1#cursos">Ver todas as {{ total }} ofertas {{ i('arrow-right',18) }}</a>
 {% elif paginas>1 %}<div class="pags">{% if p>1 %}<a href="{{ link(p=p-1,explorar=1) }}">← Anterior</a>{% endif %} {{ p }} de {{ paginas }} {% if p<paginas %}<a href="{{ link(p=p+1) }}">Próxima →</a>{% endif %}</div>{% endif %}
-<small>Primeiras opções por vaga · <a href="https://alunoon.com.br/provao/">Aluno ON</a> em {{ data }} · <a href="{{ edital }}">Vagas iniciais do edital</a>. A procura não indica a chance de aprovação.{% if not ordem %} A primeira oferta de cada curso aparece antes dos outros turnos e campi.{% endif %}</small>
+<small>Primeiras opções por vaga · <a href="https://alunoon.com.br/provao/">Aluno ON</a> em {{ data }} · <a href="{{ edital }}">Vagas iniciais do edital</a>. A procura não indica a chance de aprovação.{% if q and not ordem %} Os nomes mais próximos da busca aparecem primeiro.{% elif not ordem %} A primeira oferta de cada curso aparece antes dos outros turnos e campi.{% endif %}</small>
 </section>

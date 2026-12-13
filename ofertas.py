@@ -64,6 +64,14 @@ def historico_da_oferta(oferta):
     return vinculo, sorted(item[2].items()) if item else []
 
 
+def relevancia_curso(nome, termos):
+    """Prioriza o curso exato, inclusive quando a busca inclui campus ou cidade."""
+    curso = chave(nome).strip()
+    palavras = curso.split()
+    return (not all(p in termos for p in palavras),
+            -sum(t in palavras for t in termos), -sum(t in curso for t in termos))
+
+
 def buscar_ofertas(busca, ordem="todas", filtros=None):
     termos = tuple(dict.fromkeys(chave(busca).split()))
     restricoes = [(campo, chave(valor)) for campo, valor in (filtros or {}).items()]
@@ -73,11 +81,7 @@ def buscar_ofertas(busca, ordem="todas", filtros=None):
     # Uma faculdade pode ter outro curso no próprio nome. Preservar todos os
     # resultados e a ordem de procura quando o aluno a solicitar explicitamente.
     if termos and ordem == "curso":
-        def relevancia(o):
-            curso = chave(o["curso"].split(" (")[0])
-            palavras = curso.split()
-            return (-sum(t in palavras for t in termos), -sum(t in curso for t in termos))
-        resultados.sort(key=relevancia)
+        resultados.sort(key=lambda o: relevancia_curso(o["curso"].split(" (")[0], termos))
     return resultados
 
 

@@ -1,0 +1,42 @@
+<div class="agendaTopo">
+  <section class="calendario painel" aria-label="Calendário do Provão">
+    {% for mes in calendario %}
+    <input class="escolherMes" type="radio" name="mes" id="{{ mes.id }}" {% if mes.id==mes_ativo %}checked{% endif %}>
+    <label for="{{ mes.id }}">{{ mes.curto }}</label>
+    <div class="folha">
+      <h2>{{ mes.nome }}</h2>
+      <div class="dias">
+        {% for curto, dia in semana %}<small title="{{ dia }}">{{ curto }}</small>{% endfor %}
+        {% for linha in mes.grade %}{% for celula in linha %}
+        {% if not celula %}<span></span>
+        {% elif celula.eventos %}
+          {% set evento = celula.eventos[0] %}
+          <a href="{{ '/provao-2026' if evento.ancora=='aplicacao-extra' }}#{{ evento.ancora }}"
+             {% if celula.dia==hoje %}aria-current="date"{% endif %}
+             aria-label="{{ celula.falada }} · {{ celula.eventos|map(attribute='titulo')|join(' e ') }}">{{ celula.dia.day }}</a>
+        {% else %}<span {% if celula.dia==hoje %}aria-current="date"{% endif %}>{{ celula.dia.day }}</span>
+        {% endif %}
+        {% endfor %}{% endfor %}
+      </div>
+      {% for e in mes.eventos %}
+      <a class="resumoDia" href="{{ '/provao-2026' if e.ancora=='aplicacao-extra' }}#{{ e.ancora }}">
+        <b>{{ e.inicio.day }}{% if e.fim %}–{{ e.fim.day }}{% endif %}</b><span>{{ e.titulo }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </section>
+  <div class="destaqueAgenda">
+    {% if proximo %}
+    <section class="painel proximo">
+      <strong>{{ 'Hoje' if proximo.inicio==hoje else 'Em andamento' if proximo.inicio<hoje else 'Próxima data' }} · {{ proximo.data_inicial }}</strong>
+      <h2>{{ proximo.titulo }}</h2>
+      <p>{{ proximo.texto }}</p>
+      <a href="#{{ proximo.ancora }}">Ver detalhes →</a>
+    </section>
+    {% endif %}
+    <a class="cta" href="/provao-2026?baixar=ingresso.ics">{{ i('calendar-days',18) }} Adicionar à agenda</a>
+    <a href="#datas">Ver todos os prazos ↓</a>
+    {% if avisos %}<a href="#avisos">Avisos e oportunidades ↓</a>{% endif %}
+  </div>
+</div>

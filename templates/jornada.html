@@ -38,7 +38,7 @@
                     {% for numero, cod1, cad1, cod2, cad2 in cadernos.series %}
                     <div class="mesa-dia-{{ numero }}">
                         <div class="mesa-treinar">
-                            <a class="botao" href="{{ cadernos.arquivo(numero,cod1,cad1) }}" type="application/pdf" aria-label="Abrir caderno do 1º dia (PDF), {{ numero }}ª série">Treinar 1º dia <small>PDF</small></a>
+                            <a class="botao" href="{{ cadernos.arquivo(numero,cod1,cad1) }}" type="application/pdf" aria-label="Treinar 1º dia PDF, {{ numero }}ª série">Treinar 1º dia <small>PDF</small></a>
                             <a class="mesa-secundaria" href="{{ url_for('analises.estudar_material', material='provas', serie=numero) }}">Ver os dois dias e os gabaritos</a>
                         </div>
                         <div class="mesa-jafez">

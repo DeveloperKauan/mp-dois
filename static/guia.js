@@ -40,7 +40,7 @@
       b.setAttribute('aria-pressed', salvo);
       b.title = salvo ? 'Remover dos salvos' : 'Salvar curso';
     }
-    dispatchEvent(new Event('mp-salvos'));
+    dispatchEvent(new CustomEvent('mp-salvos', {detail:ids}));
   }
   atualizar();
   window.addEventListener('pageshow',atualizar);

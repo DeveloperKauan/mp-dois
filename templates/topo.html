@@ -15,6 +15,7 @@
  <a href="{{ alvo }}" {% if ferramenta==rotulo %}aria-current="page"{% endif %}>{{ rotulo }}</a>
  {% endif %}
  {% endfor %}
+ <a href="/guias" {% if ferramenta=='Guias' %}aria-current="page"{% endif %}>Guias</a>
  </nav>
  <nav class="conta" aria-label="Acesso rápido">
  <a class="guardados" href="/salvos" aria-label="Cursos salvos">{{ icone('bookmark',22) }}<b id="count" hidden></b></a>

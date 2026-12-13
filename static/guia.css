@@ -120,7 +120,7 @@ th{background:#fff6ec}td:first-child,th:first-child{text-align:left}
 .apoio h3{font-size:1.45rem}
 .apoio .lp-monitoria{background:#ffe9e2 url(pista.svg) bottom right/48% 72% no-repeat;padding-right:24%}
 .apoio .lp-monitoria:has(details[open]){background-image:none;padding-right:30px}
-.apoio a,.painel a:not(.cta,.plus){display:inline-block;padding:6px 0}
+.apoio a:not(.cta),.painel a:not(.cta,.plus){display:inline-block;padding:6px 0}
 .apoio .home-agenda>a:first-child{font-size:14px;margin-bottom:12px}
 .bloco{padding-block:clamp(36px,5vw,76px);min-height:70vh;max-width:1060px}
 .bloco>h1{margin-bottom:24px}
@@ -183,7 +183,7 @@ footer .wrap .assinatura{font-size:18px}
 @media(prefers-reduced-motion:no-preference){
  a,button,.objeto,svg,.cards article{transition:transform .18s,background-color .18s,color .18s,box-shadow .18s,border-color .18s,translate .18s}
  dialog[open],.leitura,.bloco,.atalhos,#sugestao{animation:entrar .22s ease-out}
- @keyframes entrar{from{opacity:.35;transform:translateY(7px)}}
+ @keyframes entrar{from{transform:translateY(7px)}}
 }
 @media(max-width:1050px){
  .wrap{width:91%}.atalhos,.cards{gap:14px}.atalhos a,.cards article{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -292,3 +292,35 @@ dialog .avisar{bottom:8px}
 .apoio .lp-monitoria:has(details[open]){padding-right:24px}
 .dados #boletins{grid-area:1/1}
 @media(max-width:740px){.apoio .lp-monitoria{padding-right:22px;background-size:24% 22%}.lp-monitoria small{max-width:84%}}
+
+/* Agenda: a seleção de mês funciona também sem scripts. */
+.agendaTopo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-block:24px 40px;align-items:start}
+.calendario{display:flex;flex-wrap:wrap;position:relative;gap:4px}
+.escolherMes{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+.calendario label{flex:1;cursor:pointer;border-radius:12px;padding:10px 0;text-align:center;font-size:.91rem;font-weight:750;background:var(--papel)}
+.escolherMes:checked+label{background:var(--tinta);color:white}
+.escolherMes:focus-visible+label{outline:3px solid var(--vermelho);outline-offset:2px}
+.folha{display:none;order:1;flex-basis:100%}
+.escolherMes:checked+label+.folha{display:block}
+.folha h2{font-size:1.3rem;margin:18px 0 10px}
+.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px 2px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.dias :is(span,a){display:grid;place-content:center;padding:6px 0;border-radius:10px;color:var(--suave)}
+.calendario .dias a{color:#fff;background:var(--vermelho)}
+.calendario .dias a:hover{background:var(--vinho)}
+.dias [aria-current]{box-shadow:0 0 0 2px var(--fita);font-weight:800;color:var(--tinta)}
+.calendario a.resumoDia{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--tinta);font-size:.91rem;border-top:1px solid var(--borda)}
+.resumoDia b{color:var(--vinho);min-width:3.5em}
+.destaqueAgenda{display:grid;justify-items:start;gap:14px}
+.proximo{background:linear-gradient(135deg,#ffeddb 90%,var(--fita) 90% 95%,var(--vermelho) 95%);width:100%}
+.proximo strong{color:var(--vinho)}
+.proximo h2{margin-top:12px}
+.evento:target{box-shadow:0 0 0 2px var(--vermelho)}
+.previsoes{margin-top:20px}
+.previsoes b{display:inline-block;color:var(--vinho)}
+@media(max-width:740px){
+ .agendaTopo{grid-template-columns:minmax(0,1fr);gap:16px}
+ .destaqueAgenda{grid-row:1;gap:10px}
+ .calendario{padding:14px}
+ .destaqueAgenda .cta{width:100%}
+ .destaqueAgenda>a:not(.cta){display:none}
+}

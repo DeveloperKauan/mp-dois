@@ -11,7 +11,7 @@ from avisos_home import avisos_ativos
 import planejamento
 from analises import chave
 from dados_planejamento import pacote_p2
-from ofertas import catalogo, texto_busca_oferta, historico_da_oferta
+from ofertas import catalogo, texto_busca_oferta, historico_da_oferta, relevancia_curso
 from metricas_produto import registrar
 from treino import RODADAS, REVISAO
 
@@ -79,8 +79,10 @@ def inicio(**contexto):
         return ( -o['primeira'], o['taxa'] if o['taxa'] is not None else float('inf'),
                  -(o['taxa'] or 0), -o['vagas'], chave(o['curso']) )[ordem]
     lista.sort(key=criterio)
-    if not ordem:
-        # Uma oferta por curso primeiro. A busca específica inclui os demais turnos.
+    if not ordem and termos:
+        lista.sort(key=lambda o: relevancia_curso(o['nome'], termos))
+    elif not ordem:
+        # Sem busca, mostre uma amostra de cursos diferentes.
         vistos, unicos, outros = set(), [], []
         for o in lista:
             (outros if o['nome'] in vistos else unicos).append(o)
@@ -135,8 +137,12 @@ def configurar(app, faixas_boletim):
     def agenda():
         registrar('agenda_consultada', 'pagina')
         eventos, meses = edicao.agenda_edicao()
-        return pagina('Agenda', eventos=eventos, meses=meses, avisos=avisos_ativos(), proximo=edicao.proxima_data(),
-                      hoje=edicao.relogio_brasilia().date())
+        calendario = edicao.calendario_mensal(eventos)
+        hoje = edicao.relogio_brasilia().date()
+        mes_ativo = min(max(hoje.strftime('mes-%Y-%m'), calendario[0]['id']), calendario[-1]['id'])
+        return pagina('Agenda', eventos=eventos, meses=meses, avisos=avisos_ativos(),
+                      proximo=edicao.proxima_data(), hoje=hoje, calendario=calendario,
+                      semana=edicao.SEMANA, mes_ativo=mes_ativo)
 
     @app.route('/desempenho', methods=['GET','POST'])
     def resultado():

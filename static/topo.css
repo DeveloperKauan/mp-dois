@@ -10,7 +10,7 @@
 .cabeca-miolo{width:min(89%,var(--largura));margin:auto;min-height:86px;gap:clamp(20px,4vw,76px);justify-content:space-between}
 .cabeca .assinatura,body .assinatura{color:#1a1210;gap:5px;flex:none;font:italic 900 24px/.84 MontserratMP,Inter,sans-serif;letter-spacing:-.05em;text-align:left}
 body .assinatura img{width:43px;height:43px}
-.destinos{gap:clamp(19px,2.1vw,40px)}
+.destinos{gap:clamp(16px,1.7vw,32px)}
 .conta{gap:20px}
 .cabeca :is(a,button,summary):is(:hover,[aria-current]){color:#c70609;text-decoration:none}
 .cabeca .vip{padding:0 21px;background:#d90a0a;color:white;border-radius:99px;font-weight:750}
@@ -28,7 +28,7 @@ body .assinatura img{width:43px;height:43px}
 .menu-mp svg{color:var(--vermelho)}
 .atalho-mp{position:fixed;top:0;clip-path:inset(100%);left:5%;padding:12px 20px;background:white;z-index:30}
 .atalho-mp:focus{clip-path:none}
-@media(max-width:1120px){.cabeca-miolo{width:94%;gap:12px}.destinos{gap:18px}.cabeca{font-size:14px}.conta{gap:10px}}
+@media(max-width:1180px){.cabeca-miolo{width:94%;gap:12px}.destinos{gap:18px}.cabeca{font-size:14px}.conta{gap:10px}}
 @media(max-width:970px){.destinos{display:none}.menu-mp{display:block}.cabeca-miolo{width:91%;min-height:72px}.cabeca .assinatura{font-size:20px}}
 @media(max-width:780px){
  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}

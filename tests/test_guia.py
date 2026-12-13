@@ -51,3 +51,21 @@ class GuiaTest(unittest.TestCase):
             self.assertIn('no-store', r.headers['Cache-Control'])
         for indice, escolha in [(-1, 0), (16, 2), (0, 'x'), (0, 4)]:
             self.assertEqual(self.c.post('/prepara/corrigir', data=dict(item=indice, resposta=escolha)).status_code, 400)
+
+    def test_busca_prioriza_o_nome_exato(self):
+        for q, nome in [('Medicina', 'Medicina'), ('ciencia de dados', 'Ciência de Dados')]:
+            html = self.c.get('/', query_string={'q': q}).text
+            primeiro = html.split('data-ficha href="', 1)[1].split('">', 1)[1].split('</a>', 1)[0]
+            self.assertEqual(primeiro, nome)
+            opcoes = self.c.post('/api/catalogo', data={'q': q}).json['itens']
+            self.assertEqual(opcoes[0]['curso'].split(' (')[0], nome)
+
+    def test_agenda_com_intervalos_e_previsoes(self):
+        html = self.c.get('/agenda').text
+        for mes in ('mes-2026-12', 'mes-2027-01', 'mes-2027-02'):
+            self.assertIn('for="' + mes + '"', html)
+        self.assertIn('href="/provao-2026#aplicacao-extra"', html)
+        self.assertIn('href="#segunda-chamada"', html)
+        self.assertIn('Previsões sem dia definido', html)
+        self.assertIn('Junho de 2027', html)
+        self.assertNotIn('href=""', html)
