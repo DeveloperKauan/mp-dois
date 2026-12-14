@@ -135,6 +135,18 @@
   </section>
   {% endif %}
 
+  {% if avisos %}
+  <section class="wrap lp-atualizacoes" id="avisos" aria-labelledby="titulo-avisos">
+    <h2 id="titulo-avisos">Avisos e inscrições</h2>
+    <ul>
+      {% for aviso in avisos %}
+      <li><a href="{{ aviso.url }}">{{ aviso.titulo }}{{ i('arrow-up-right',16) }}</a><p>{{ aviso.texto }}</p></li>
+      {% endfor %}
+    </ul>
+    <a class="link" href="/agenda#avisos">Abrir avisos na agenda {{ i('arrow-right',18) }}</a>
+  </section>
+  {% endif %}
+
   <section class="lp-monitoria" id="monitoria" tabindex="-1">
     <div class="wrap split">
       <div class="copy" data-reveal>

@@ -17,6 +17,19 @@ class AvisosHomeTest(unittest.TestCase):
         self.assertEqual(resposta.status_code, 200)
         return resposta.text
 
+    def test_lp_exibe_avisos_ativos_depois_das_ferramentas(self):
+        with patch("app.avisos_ativos", return_value=avisos_ativos(em("2026-12-14T12:00"))):
+            html = app.test_client().get("/").text
+        trecho = html.split('id="avisos"', 1)[1].split("</section>", 1)[0]
+        self.assertLess(html.index('href="/simular"'), html.index('id="avisos"'))
+        self.assertIn("Curso gratuito de programação · USP", trecho)
+        self.assertIn("Unesp-Enem 2027", trecho)
+        self.assertIn("Gabaritos da 3ª série · 2026", trecho)
+        self.assertNotIn("Conferir aplicação extra", trecho)
+        self.assertNotIn("Pediu isenção ou desconto", trecho)
+        with patch("app.avisos_ativos", return_value=avisos_ativos(em("2027-01-15T03:00"))):
+            self.assertNotIn('id="avisos"', app.test_client().get("/").text)
+
     def test_primeira_dobra_e_links_sem_js(self):
         html = self.home_em("2026-12-08T20:00")
         self.assertLess(html.index("Simulador"), html.index('Adicionar à agenda'))
