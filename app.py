@@ -5,6 +5,7 @@ from flask_cors import CORS
 import json
 import os
 
+from avisos_home import avisos_ativos
 from canais_editoriais import canais_do_projeto
 from recursos_editoriais import CADASTRO_EDITORIAL
 
@@ -132,6 +133,7 @@ def index_page():
     valores = dict(p1='55', p2='62', p3='69', red='16')
     exemplo = simulacao.calcular('regular', valores)
     return render_template('landing.html', evento=proxima_data(), area_estudante=AREA_ESTUDANTE,
+                           avisos=avisos_ativos(),
                            coleta_aberta=coleta_disponivel(app), total=len(catalogo),
                            cursos=exemplos, valores=valores, exemplo=exemplo)
 
