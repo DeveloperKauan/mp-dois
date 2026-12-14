@@ -30,6 +30,23 @@ class AvisosHomeTest(unittest.TestCase):
         with patch("app.avisos_ativos", return_value=avisos_ativos(em("2027-01-15T03:00"))):
             self.assertNotIn('id="avisos"', app.test_client().get("/").text)
 
+    def test_avisos_2026_separam_series_e_nao_anunciam_gabarito_definitivo(self):
+        novo = "Provas e gabaritos da 1ª e 2ª séries · 2026"
+        for instante, visivel in (("2026-12-14T19:29", False),
+                                  ("2026-12-14T19:30", True),
+                                  ("2027-01-07T03:00", False)):
+            with self.subTest(instante=instante):
+                with patch("app.avisos_ativos", return_value=avisos_ativos(em(instante))):
+                    html = app.test_client().get("/").text
+                self.assertEqual(novo in html, visivel)
+                if visivel:
+                    aviso = html.split(novo, 1)[1].split("</li>", 1)[0]
+                    self.assertIn("provas principal e extra", aviso)
+                    self.assertIn("código e a versão", aviso)
+                    self.assertIn("Gabaritos da 3ª série · 2026", html)
+                    self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/">'+novo, html)
+                    self.assertNotIn("definitivo", aviso)
+
     def test_primeira_dobra_e_links_sem_js(self):
         html = self.home_em("2026-12-08T20:00")
         self.assertLess(html.index("Simulador"), html.index('Adicionar à agenda'))
