@@ -45,6 +45,12 @@ AVISOS = (
           "Conferir aplicação extra", f"/provao-2026#{APLICACAO_EXTRA.ancora}",
           datetime(2026, 12, 8, tzinfo=BRASILIA),
           datetime(2026, 12, 10, 7, 45, tzinfo=BRASILIA)),
+    Aviso("provao", "Provas e gabaritos da 1ª e 2ª séries · 2026",
+          "A Vunesp publicou os cadernos e gabaritos das provas principal e extra. "
+          "Confira o código e a versão impressos no seu caderno.",
+          "Ver provas e gabaritos na Vunesp", PORTAL,
+          datetime(2026, 12, 14, 16, 30, tzinfo=BRASILIA),
+          datetime(2027, 1, 7, tzinfo=BRASILIA)),
     Aviso("provao", "Gabaritos da 3ª série · 2026",
           "Prova principal e extra de novembro. Confira o código e a versão do seu caderno.",
           "Ver gabaritos na Vunesp", PORTAL,
