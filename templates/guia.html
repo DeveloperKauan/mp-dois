@@ -18,7 +18,7 @@
 <link rel="icon" href="/static/icone-nuno.png"><meta name="theme-color" content="#fffaf4">
 <link rel="preload" as="font" href="/static/fontes/montserrat-900i.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/topo.css"><link rel="stylesheet" href="/static/guia.css"><script defer src="/static/topo.js"></script><script src="/static/guia.js" defer></script>
-<link rel="stylesheet" href="/static/nota.css">{% include 'estilos_comuns.html' %}
+<link rel="stylesheet" href="/static/nota.css">{% if aba=='Agenda' and avisos %}<link rel="stylesheet" href="/static/avisos.css">{% endif %}{% include 'estilos_comuns.html' %}
 </head><body>
 {% macro salvar(o) %}<button type="button" hidden data-save="{{ o.id }}" aria-label="Salvar {{ o.curso }} em {{ o.local }}" aria-pressed="false">{{ i('bookmark',20) }}</button>{% endmacro %}
 {% macro selo(o) %}<span class="uni {{ o.escola }}">{{ {'USP':'USP','UNICAMP':'Unicamp','UNESP':'Unesp','FATEC':'Fatec'}[o.escola] }}</span>{% endmacro %}
@@ -92,24 +92,7 @@
 {% elif aba=='Agenda' %}
 <section class="wrap bloco"><h1>Agenda de ingresso</h1><p>Provão Paulista 2026 · Datas previstas. Confira alterações na <a href="{{ portal }}">Área do Estudante ↗</a></p>
 {% include 'grade_agenda.html' %}
-{% if avisos %}
-            <section class="lp-avisos" id="avisos" aria-labelledby="titulo-avisos">
-                <h2 id="titulo-avisos">Fique de olho</h2>
-                {% if avisos|selectattr("tipo", "equalto", "enem")|first %}
-                <p class="lp-avisos-intro">Vai usar o Enem 2026? Inscreva-se antes da nota sair em 18 de janeiro. Essas inscrições são separadas do Provão Paulista.</p>
-                {% endif %}
-                <div class="cards">
-                    {% for aviso in avisos %}
-                    <article>
-                        <span class="lp-tipo">{{ i('megaphone',17) }} {{ {'provao':'Provão', 'enem':'Enem', 'estudo':'Oportunidade'}[aviso.tipo] }}</span>
-                        <h3>{{ aviso.titulo }}</h3>
-                        <p>{{ aviso.texto }}</p>
-                        <a href="{{ aviso.url }}">{{ aviso.acao }} <span aria-hidden="true">→</span></a>
-                    </article>
-                    {% endfor %}
-                </div>
-            </section>
-            {% endif %}
+{% with avisos_na_home=false %}{% include 'avisos_editoriais.html' %}{% endwith %}
 
 <h2 id="datas">Prazos do Provão</h2>
 {% for passado in [false,true] %}

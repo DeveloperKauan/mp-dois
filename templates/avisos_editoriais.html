@@ -1,0 +1,45 @@
+{# Dados e janelas de publicação continuam em avisos_home.py. Não usar retirar como prazo. #}
+{% from 'ui.html' import icone as i %}
+{% if avisos %}
+<section class="mp-avisos{% if avisos_na_home %} mp-avisos--home wrap{% endif %}" id="avisos" aria-labelledby="titulo-avisos" tabindex="-1">
+  <div class="mp-avisos__cabeca">
+    <p class="mp-avisos__selo">Informações para estudantes</p>
+    <h2 id="titulo-avisos">Avisos e inscrições</h2>
+    <p class="mp-avisos__linha-fina">Acompanhe as informações e consulte a fonte de cada aviso.</p>
+  </div>
+  {% set grupos = [
+    ('provao', 'Provão Paulista', 'megaphone', avisos|selectattr('tipo', 'equalto', 'provao')|list),
+    ('enem', 'Inscrições pelo Enem', 'calendar-days', avisos|selectattr('tipo', 'equalto', 'enem')|list),
+    ('estudo', 'Oportunidades', 'book-open', avisos|selectattr('tipo', 'equalto', 'estudo')|list),
+    ('outros', 'Outros avisos', 'megaphone', avisos|rejectattr('tipo', 'in', ['provao', 'enem', 'estudo'])|list)
+  ] %}
+  <div class="mp-avisos__grupos">
+    {% for tipo, categoria, icone, itens in grupos if itens %}
+    <div class="mp-avisos__grupo mp-avisos__grupo--{{ tipo }}">
+      <div class="mp-avisos__grupo-topo">
+        {{ i(icone,20) }} <h3>{{ categoria }}</h3>
+      </div>
+      {% if tipo == 'enem' %}
+      <p class="mp-avisos__contexto">{% if not avisos_na_home %}Vai usar o Enem 2026? Inscreva-se antes da nota sair em 18 de janeiro. {% endif %}Essas inscrições são separadas do Provão Paulista.</p>
+      {% endif %}
+      <ul class="mp-avisos__lista">
+        {% for aviso in itens %}
+        <li>
+          <article>
+            <h4 id="aviso-{{ tipo }}-{{ loop.index }}">{{ aviso.titulo }}</h4>
+            <p>{{ aviso.texto }}</p>
+            <a class="mp-avisos__acao" href="{{ aviso.url }}" aria-describedby="aviso-{{ tipo }}-{{ loop.index }}"><span>{{ aviso.acao }}</span>{{ i('arrow-up-right',18) }}</a>
+          </article>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+  {% if avisos_na_home %}
+  <div class="mp-avisos__rodape">
+    <a href="/agenda#avisos" class="mp-avisos__agenda">Abrir avisos na agenda {{ i('arrow-right',20) }}</a>
+  </div>
+  {% endif %}
+</section>
+{% endif %}

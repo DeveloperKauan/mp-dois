@@ -16,6 +16,7 @@
   <link rel="icon" href="/static/icone-nuno.png">
   <link rel="preload" href="/static/fontes/montserrat-900i.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/landing.css">
+  {% if avisos %}<link rel="stylesheet" href="/static/avisos.css">{% endif %}
   {% include 'estilos_comuns.html' %}
   <script defer src="/static/landing.js"></script>
   <script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'WebSite','inLanguage':'pt-BR','name':'Meu Provão','url':url_publica('index_page')}|tojson }}</script>
@@ -27,6 +28,7 @@
     <a class="brand" href="/" aria-label="Meu Provão">{{ marca() }}</a>
     <nav id="menu" aria-label="Navegação principal">
       <a href="#simulador">Simulador</a><a href="#cursos">Cursos</a>
+      {% if avisos %}<a href="#avisos">Avisos</a>{% endif %}
       <a href="#monitoria">Monitoria gratuita</a><a href="#duvidas">Dúvidas</a>
     </nav>
     <a href="/inicio" class="btn panel">Meu painel {{ i('arrow-up-right',19) }}</a>
@@ -135,17 +137,7 @@
   </section>
   {% endif %}
 
-  {% if avisos %}
-  <section class="wrap lp-atualizacoes" id="avisos" aria-labelledby="titulo-avisos">
-    <h2 id="titulo-avisos">Avisos e inscrições</h2>
-    <ul>
-      {% for aviso in avisos %}
-      <li><a href="{{ aviso.url }}">{{ aviso.titulo }}{{ i('arrow-up-right',16) }}</a><p>{{ aviso.texto }}</p></li>
-      {% endfor %}
-    </ul>
-    <a class="link" href="/agenda#avisos">Abrir avisos na agenda {{ i('arrow-right',18) }}</a>
-  </section>
-  {% endif %}
+  {% with avisos_na_home=true %}{% include 'avisos_editoriais.html' %}{% endwith %}
 
   <section class="lp-monitoria" id="monitoria" tabindex="-1">
     <div class="wrap split">

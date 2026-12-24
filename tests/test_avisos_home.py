@@ -44,7 +44,8 @@ class AvisosHomeTest(unittest.TestCase):
                     self.assertIn("provas principal e extra", aviso)
                     self.assertIn("código e a versão", aviso)
                     self.assertIn("Gabaritos da 3ª série · 2026", html)
-                    self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/">'+novo, html)
+                    self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/"', aviso)
+                    self.assertIn("Ver provas e gabaritos na Vunesp", aviso)
                     self.assertNotIn("definitivo", aviso)
 
     def test_primeira_dobra_e_links_sem_js(self):
