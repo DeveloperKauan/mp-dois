@@ -6,6 +6,7 @@
 {% from 'partes/vaga.html' import quadro %}
 {% from 'partes/monitoria.html' import entrar %}
 {% from 'partes/figuras.html' import figura %}
+{% from 'partes/quadrinhos.html' import historia %}
 {% set grupo = canais_projeto.estudo %}
 {% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
 {% set onde = {'whatsapp':'no WhatsApp','discord':'no Discord'}.get(grupo.id, '') %}
@@ -18,6 +19,7 @@
 <link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/figuras.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/lousa.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/quadrinhos.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/landing.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/vaga.js') }}"></script>
 <script defer src="{{ estatico('mp/lousa.js') }}"></script>
@@ -33,6 +35,13 @@
 <p class="heroi-prova">{{ figura('matricula') }}<span><b>+200 alunos</b> aprovados em 2026</span></p>
 </div>
 {{ lousa() }}
+</div></section>
+
+<section class="secao projeto" id="projeto" aria-labelledby="titulo-projeto" tabindex="-1"><div class="miolo">
+<h2 id="titulo-projeto">O que é o Meu Provão?</h2>
+{{ historia() }}
+<div class="projeto-fim"><p>Hoje, universitários voluntários dão as aulas e tiram as dúvidas. Somos independentes, sem ligação com a Vunesp ou com a Secretaria da Educação. O número de aprovados é do balanço do próprio projeto.</p>
+<a class="elo" href="/sobre">Quem somos{{ icone('arrow-right', 18) }}</a></div>
 </div></section>
 
 <section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas" tabindex="-1"><div class="miolo">

@@ -1,0 +1,41 @@
+{% from 'partes/nuno.html' import personagem %}
+{# O que é o Meu Provão, contado em quatro quadrinhos. O texto de cada quadro é texto de verdade; o desenho é só desenho.
+   .q-moldura é a tinta em volta e .q-fundo é o que fica preso dentro dela. O resto pode sair do quadro. #}
+{% set _tinta, _papel = '#1a1210', '#fffaf4' %}
+
+{# A placa da rua: cada seta é uma universidade. #}
+{% macro _placa() -%}
+<svg class="q-placa" viewBox="0 0 300 440" role="img" aria-label="Placa apontando para USP, Unesp, Unicamp, Fatec e Univesp">
+<path d="M139 6h24l3 440h-30z" fill="#8a0b0b" stroke="{{ _tinta }}" stroke-width="11" stroke-linejoin="round"/>
+{% for nome, y, lado, giro, fundo, cor in (('USP', 58, 1, -4, '#ee080b', '#fff'), ('Unesp', 132, -1, 3, _papel, _tinta), ('Unicamp', 206, 1, -2, _tinta, _papel), ('Fatec', 280, -1, 4, '#ff511c', '#fff'), ('Univesp', 354, 1, -3, _papel, _tinta)) %}
+<g transform="translate(150 {{ y }}) rotate({{ giro }})"><g class="q-seta" style="--i:{{ loop.index0 }}"><path d="{{ 'M-92-31 78-31 118 0 78 31-92 31z' if lado > 0 else 'M92-31-78-31-118 0-78 31 92 31z' }}" fill="{{ fundo }}" stroke="{{ _tinta }}" stroke-width="11" stroke-linejoin="round"/>
+<text x="{{ -6 if lado > 0 else 6 }}" y="13" text-anchor="middle" fill="{{ cor }}">{{ nome }}</text></g></g>
+{%- endfor %}</svg>
+{%- endmacro %}
+
+{# A etiqueta de preço, pendurada por um fio que vem de fora do quadro. Com antes, ela chega com um preço e vira para o outro. #}
+{% macro _etiqueta(preco, fundo, antes=none) -%}
+<svg class="q-etiqueta" viewBox="0 0 260 230" aria-hidden="true" focusable="false"><g class="q-pendulo">
+<path d="M130-420V60" stroke="{{ _tinta if antes else _papel }}" stroke-width="7"/>
+<g class="q-vira"><path class="q-cartao" d="M130 14 246 76 236 220 24 220 14 76z" fill="{{ fundo }}" stroke="{{ _tinta }}" stroke-width="13" stroke-linejoin="round"/><circle cx="130" cy="56" r="13" fill="{{ _tinta }}"/>
+{% if antes %}<text class="q-antes" x="126" y="170" text-anchor="middle">{{ antes }}</text>{% endif %}<text{% if antes %} class="q-agora"{% endif %} x="126" y="170" text-anchor="middle">{{ preco }}</text></g></g></svg>
+{%- endmacro %}
+
+{% macro historia() -%}
+<ol class="tirinha">
+<li class="quadrinho q1 surge"><div class="q-moldura"><div class="q-fundo"></div></div>
+<p class="q-legenda">O Provão Paulista leva aluno de escola pública para a universidade.</p>
+{{ _placa() }}<span class="q-quem nuno-toque" style="--olhar-x:15px;--olhar-y:-13px" aria-hidden="true">{{ personagem('arquivo', 'raro', sombra=false) }}</span></li>
+<li class="quadrinho q2 surge" style="--espera:70ms"><div class="q-moldura"><div class="q-fundo">{{ _etiqueta('R$$$', _papel) }}</div></div>
+<p class="q-legenda">Só que cursinho costuma custar caro.</p>
+<span class="q-quem nuno-toque" style="--olhar-x:4px;--olhar-y:-16px" aria-hidden="true">{{ personagem('nuvem', 'raro', sombra=false) }}</span></li>
+<li class="quadrinho q3 surge" style="--espera:140ms"><div class="q-moldura"><div class="q-fundo">{{ _etiqueta('R$ 0', '#f7b500', antes='R$$$') }}</div></div>
+<p class="q-legenda">Então estudantes da USP criaram um de graça.</p>
+<span class="q-quem nuno-toque" aria-hidden="true">{{ personagem('cerebro', 'oculos', sombra=false) }}</span></li>
+<li class="quadrinho q4 surge" style="--espera:210ms"><div class="q-moldura"><div class="q-fundo">
+<div class="q-papeis" aria-hidden="true">{% for x, y, g, c in ((7,13,20,'raio'),(57,9,-30,'papel'),(94,30,48,'laranja'),(63,34,12,'raio'),(88,44,36,'pista'),(9,72,-42,'laranja'),(30,80,18,'raio'),(52,46,-14,'papel'),(5,91,30,'papel'),(96,74,-36,'papel'),(44,94,24,'raio'),(22,90,-20,'pista'),(93,93,14,'laranja'),(54,72,40,'pista'),(39,69,-28,'papel'),(70,90,66,'raio')) %}<i style="left:{{ x }}%;top:{{ y }}%;--g:{{ g }}deg;--i:{{ loop.index0 }};background:var(--{{ c }})"></i>{% endfor %}</div></div></div>
+<p class="q-legenda"><svg class="q-numero" viewBox="0 0 250 92" aria-hidden="true" focusable="false"><text x="6" y="78">+200</text></svg><span><span class="so-leitor">+200 </span>alunos da monitoria foram aprovados em 2026.</span></p>
+<svg class="q-grito" viewBox="0 0 280 180" aria-hidden="true" focusable="false"><path d="m34 66-26-30 48 4 6-30 36 22 26-26 24 26 42-24 6 32 52-8-20 32 40 22-38 20 18 34-50-4-8 26-26-14-34 26-22-30-32 22-12-26-50 8 12-34-32-22z" fill="{{ _papel }}" stroke="{{ _tinta }}" stroke-width="10" stroke-linejoin="round"/><text x="136" y="104" text-anchor="middle" transform="rotate(-6 136 90)">Passei!</text></svg>
+<span class="q-quem nuno-toque formado" aria-hidden="true">{{ personagem('nuvem', 'riso', sombra=false, capelo=true) }}</span></li>
+</ol>
+{%- endmacro %}

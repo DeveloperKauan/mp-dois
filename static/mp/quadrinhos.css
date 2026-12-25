@@ -1,0 +1,107 @@
+/* O projeto contado em quadrinhos. --e e --d dizem quanto a borda da esquerda e a da direita são inclinadas. */
+.tirinha{--c:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 11px;margin-top:34px}
+.quadrinho{--e:0px;--d:0px;position:relative;min-height:248px;margin-left:calc(var(--e)*-1)}
+.q-moldura,.q-fundo{clip-path:polygon(var(--e) 0,100% 0,calc(100% - var(--d)) 100%,0 100%)}
+.q-moldura{position:absolute;inset:0;background:var(--tinta)}
+.q-fundo{position:absolute;inset:5px;background:var(--fundo)}
+.q-legenda{position:relative;z-index:2;margin:-9px 0 0 calc(var(--e) + 10px);max-width:none;padding:8px 12px 10px;border:4px solid var(--tinta);border-radius:3px;background:var(--papel);color:var(--tinta);font-size:1.02rem;font-weight:800;line-height:1.24;letter-spacing:-.012em;text-wrap:balance;transform:rotate(var(--giro,-1deg))}
+.q-quem{position:absolute;display:block}
+.q-quem .nuno{width:100%;height:auto}
+.q-placa,.q-etiqueta,.q-grito,.q-papeis{position:absolute;display:block;overflow:visible}
+.tirinha text{font:italic 900 40px/1 var(--titulo);letter-spacing:-.05em}
+/* Retícula de gibi: pontos que somem para um canto. */
+.q-fundo::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,var(--ponto,transparent) 30%,transparent 33%) 0 0/11px 11px;-webkit-mask:linear-gradient(var(--rumo,200deg),#000 8%,transparent 62%);mask:linear-gradient(var(--rumo,200deg),#000 8%,transparent 62%)}
+
+/* 1. A placa */
+.q1{--fundo:#ffc21a;--ponto:#f09c00}
+.q1 .q-legenda{width:52%}
+.q-placa{right:8px;bottom:5px;width:44%;max-width:210px;height:calc(100% + 13px)}
+.q1 .q-quem{left:14px;bottom:8px;width:39%}
+/* 2. O preço */
+.q2,.q3{min-height:310px}
+.q2{--fundo:#33211b;--ponto:#5a3c31;--rumo:20deg;--giro:1deg}
+.q-etiqueta{left:50%;top:var(--alto,104px);width:62%;max-width:150px;transform:translateX(-50%)}
+.q-etiqueta text{font-size:80px;letter-spacing:-.07em;fill:var(--tinta)}
+.q2 .q-quem{left:10px;bottom:6px;width:71%}
+/* 3. De graça */
+.q3{--fundo:repeating-conic-gradient(from 4deg at 50% 62%,#ee080b 0 11deg,#c8060a 11deg 22deg)}
+.q3 .q-legenda{margin-right:8px}
+.q3 .q-quem{right:8px;bottom:6px;width:72%}
+.q-antes{opacity:0}
+/* 4. Passei */
+.q4{--fundo:repeating-conic-gradient(from 2deg at 70% 72%,#1e7b4f 0 10deg,#2b9462 10deg 20deg)}
+.q-papeis{inset:0}
+.q-papeis i{position:absolute;width:15px;height:9px;transform:rotate(var(--g))}
+.q4 .q-legenda{width:50%}
+.q-numero{display:block;width:100%;max-width:168px;height:auto;margin:-2px 0 3px -3px;overflow:visible}
+.q-numero text{font-size:92px;letter-spacing:-.07em;fill:var(--raio);stroke:var(--tinta);stroke-width:13;stroke-linejoin:round;paint-order:stroke}
+.q-grito{z-index:1;right:4px;top:-18px;width:44%;max-width:200px}
+.q-grito text{font-size:51px;fill:var(--pista)}
+.q4 .q-quem{right:13px;bottom:8px;width:46%}
+.formado .n-sinais{display:none}
+
+.projeto h2{max-width:none}
+.projeto-fim{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 40px;margin-top:26px}
+.projeto-fim p{max-width:62ch;font-size:1.06rem}
+
+@media (min-width:621px){
+.quadrinho,.q2,.q3{min-height:320px}
+.tirinha{--c:30px;column-gap:13px}
+.q-legenda{font-size:1.1rem}
+.q1,.q3{--e:0px;--d:var(--c)}.q2,.q4{--e:var(--c);--d:0px}
+.q-quem{max-width:210px}
+.q2 .q-legenda,.q3 .q-legenda{width:fit-content;max-width:78%}
+.q2 .q-quem{left:26px}.q3 .q-quem{right:26px}.q2 .q-etiqueta{left:74%}.q3 .q-etiqueta{left:27%}.q4 .q-quem{max-width:236px}
+}
+@media (max-width:620px){.q1,.q4{grid-column:1/-1}.q2{--d:var(--c)}.q3{--e:var(--c)}}
+@media (max-width:359px){.q-legenda{padding:6px 8px 8px;font-size:.93rem}.q-etiqueta{--alto:122px}}
+@media (min-width:961px){
+.tirinha{--c:36px;grid-template-columns:1.3fr 1fr 1fr 1.3fr;margin-top:44px}
+.quadrinho,.q2,.q3{min-height:452px}
+.quadrinho:not(:first-child){--e:var(--c)}.quadrinho:not(:last-child){--d:var(--c)}
+.q-legenda,.q2 .q-legenda,.q3 .q-legenda{max-width:none;font-size:1.16rem}
+.q1 .q-legenda{width:80%}.q2 .q-legenda,.q3 .q-legenda{width:auto;margin-right:12px}.q3 .q-legenda{margin-right:4px}
+.q-placa{right:26px;width:58%;height:80%}
+.q1 .q-quem{left:12px;bottom:10px;width:44%}
+.q2 .q-etiqueta,.q3 .q-etiqueta{left:50%;top:128px;width:60%}
+.q2 .q-quem{left:18px;bottom:12px;width:66%}.q3 .q-quem{right:42px;bottom:12px;width:73%}
+.q4 .q-legenda{width:47%}
+.q4 .q-quem{right:18px;bottom:16px;width:74%;max-width:none}
+.q-grito{right:-16px;top:-30px;width:46%}
+}
+
+/* Cada quadro se conta sozinho quando chega à tela: as setas abrem, o preço cai, a etiqueta vira e o Nuno passa. */
+@media (prefers-reduced-motion:no-preference){
+.js .quadrinho.surge{translate:none;transform:scale(.9) rotate(var(--giro,-1deg));transform-origin:50% 100%}
+.js .quadrinho.surge.visto{transform:none;transition:transform .6s var(--mola) var(--espera,0s)}
+.js .quadrinho:not(.visto) :is(.q-seta,.q-quem,.q-etiqueta,.q-grito,.q-numero,.q-papeis){opacity:0}
+.visto .q-seta{transform-origin:0 0;animation:q-abre .5s var(--mola) calc(.2s + var(--i)*.1s) backwards}
+.visto .q-quem{animation:q-sobe .7s var(--mola) .3s backwards}
+.visto .q-pendulo{transform-origin:130px -420px;animation:q-cai .55s cubic-bezier(.5,0,.9,.7) .25s backwards,q-balanca 1.900s ease-in-out .8s,q-embala 3.200s ease-in-out 2.700s infinite}
+.q2.visto .q-quem{animation:q-sobe .6s var(--mola) .1s backwards,q-susto .7s ease-out .78s}
+.q3.visto .q-pendulo{animation:q-embala 3.200s ease-in-out infinite}
+.q3.visto .q-vira{transform-box:fill-box;transform-origin:50% 50%;animation:q-vira .6s ease-in-out .75s both}
+.q3.visto .q-cartao{animation:q-pinta .6s step-end .75s backwards}
+.q3.visto .q-antes{animation:q-antes .6s step-end .75s backwards}.q3.visto .q-agora{animation:q-agora .6s step-end .75s backwards}
+.q3.visto .q-quem{animation-delay:1.080s}
+.q4.visto .q-numero{transform-origin:20% 60%;animation:q-bate .5s cubic-bezier(.3,1.4,.5,1) .3s backwards}
+.q4.visto .q-quem{animation:q-pulao .95s ease-out .55s backwards}
+.q4.visto .n-capelo{animation:q-capelo 5s cubic-bezier(.3,.6,.5,1) 1.500s infinite}
+.q4.visto .q-grito{transform-origin:40% 90%;animation:q-grita .55s var(--mola) 1.050s backwards}
+.q4.visto .q-papeis i{animation:q-chuva 1.100s cubic-bezier(.3,.6,.5,1) calc(.7s + var(--i)*45ms) backwards}
+}
+@keyframes q-abre{from{transform:scaleX(0) rotate(9deg)}}
+@keyframes q-sobe{from{transform:translateY(46%) scale(.8,1.1);opacity:0}30%{opacity:1}}
+@keyframes q-cai{from{transform:translateY(-420px)}}
+@keyframes q-balanca{0%{transform:none}14%{transform:rotate(3.400deg)}36%{transform:rotate(-2.600deg)}58%{transform:rotate(1.700deg)}80%{transform:rotate(-.800deg)}100%{transform:none}}
+@keyframes q-embala{0%,100%{transform:none}25%{transform:rotate(.900deg)}75%{transform:rotate(-.900deg)}}
+@keyframes q-susto{0%,100%{transform:none}18%{transform:scale(1.1,.82)}44%{transform:translateY(-7%) scale(.95,1.06)}70%{transform:scale(1.03,.96)}}
+@keyframes q-vira{0%,100%{transform:none}50%{transform:scaleX(0)}70%{transform:scale(1.14)}}
+@keyframes q-pinta{0%{fill:#fffaf4}50%{fill:#f7b500}}
+@keyframes q-antes{0%{opacity:1}50%{opacity:0}}
+@keyframes q-agora{0%{opacity:0}50%{opacity:1}}
+@keyframes q-bate{from{transform:scale(2.300) rotate(-9deg);opacity:0}}
+@keyframes q-pulao{0%{transform:translateY(70%) scale(.9,1.1);opacity:0}12%{opacity:1}42%{transform:translateY(-24%) scale(.94,1.08);animation-timing-function:cubic-bezier(.5,0,.9,.5)}68%{transform:scale(1.1,.88)}84%{transform:translateY(-5%) scale(.98,1.03)}100%{transform:none}}
+@keyframes q-capelo{0%,26%,100%{transform:none}4%{transform:translateY(6px)}12%{transform:translateY(-120px) rotate(150deg)}20%{transform:translateY(6px) rotate(360deg);animation-timing-function:step-end}21%{transform:none}}
+@keyframes q-grita{from{transform:scale(0) rotate(-24deg)}}
+@keyframes q-chuva{from{transform:translateY(-230px) rotate(calc(var(--g)*7));opacity:0}30%{opacity:1}}
