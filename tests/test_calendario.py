@@ -116,9 +116,9 @@ class CaminhoDaCapaTest(unittest.TestCase):
         for dia, tem_data in (((2026, 12, 25), True), ((2027, 2, 15), False)):
             with self.subTest(dia=dia), no_dia(*dia):
                 trecho = c.get("/").text.split('id="prazos"', 1)[1].split("</section>", 1)[0]
-                self.assertEqual('class="prazo-falta"' in trecho, tem_data)
+                self.assertEqual('class="dia-falta"' in trecho, tem_data)
                 self.assertEqual("Saiu a sua nota" in trecho, not tem_data)
-                self.assertEqual(len(re.findall(r'<li class="prazo[ "]', trecho)), 3)
+                self.assertEqual(len(re.findall(r'<li class="dia[ "]', trecho)), 3)
 
 
 class AgendaTest(unittest.TestCase):

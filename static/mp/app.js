@@ -447,6 +447,7 @@ const NOMES = {
   'mp.favoritos.2026.v1': ['Cursos salvos', v => `${v.length} ${v.length === 1 ? 'curso' : 'cursos'}`],
   'mp.nota.v2': ['Nota da calculadora', () => 'acertos e meta'],
   'mp.monitoria.v1': ['Monitoria', () => 'você já abriu o grupo'],
+  'mp.turma.v1': ['Carteirinha do cursinho', () => 'sua série e por onde quer começar'],
   'mp.agenda.2026.v1': ['Datas e papéis', v => `${v.length} ${v.length === 1 ? 'item marcado' : 'itens marcados'}`],
   'mp.treino.v1': ['Treino', v => `${Object.keys(v).length} ${Object.keys(v).length === 1 ? 'rodada feita' : 'rodadas feitas'}`],
   'mp.novidades.v1': ['Novidades', () => 'quais você já viu'],

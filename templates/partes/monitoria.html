@@ -1,10 +1,9 @@
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/nuno.html' import personagem %}
+{% from 'partes/nuno.html' import personagem, rosto %}
 
-{# Botão para o grupo. Sem grupo ativo, leva para a página de atendimento. #}
-{% macro entrar(canais, origem, texto=none, classe='bt') -%}
-{% set grupo = canais.estudo %}{% set ativo = grupo.id in ('whatsapp', 'discord') %}
-<a class="{{ classe }}{{ ' bt-zap' if grupo.id == 'whatsapp' }}" href="{{ grupo.url if ativo else '/monitoria#contatos' }}"{% if ativo %} data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer"{% endif %}>{{ icone('whatsapp' if grupo.id == 'whatsapp' else 'message-circle', 24) }}{{ (texto or {'whatsapp':'Entrar no grupo do WhatsApp','discord':'Entrar pelo Discord'}[grupo.id]) if ativo else 'Ver como falar com a equipe' }}</a>
+{# O convite do site inteiro. Abre a carteirinha do cursinho (partes/turma.html); o endereço do grupo só aparece lá, no fim. #}
+{% macro estudar(origem, classe='') -%}
+<a class="bt bt-estudar{{ ' ' ~ classe if classe }}" href="/monitoria" data-abre="turma" data-origem="{{ origem }}"><span class="bt-rosto">{{ rosto('aberto', classe='nuno-vivo') }}</span><span>Quero estudar de graça</span></a>
 {%- endmacro %}
 
 {# A mensagem pronta: a pessoa escolhe o assunto, ajusta o texto, copia e cola no grupo. Nada sai do aparelho. #}
@@ -23,13 +22,12 @@
 {%- endmacro %}
 
 {# O fim de cada página: a turma e o convite. #}
-{% macro convite(canais, origem='rodape') -%}
-{% set ativo = canais.estudo.id in ('whatsapp', 'discord') %}
-<section class="convite" aria-labelledby="titulo-convite"><div class="miolo convite-grade">
+{% macro convite(canais, origem='rodape', titulo='Estude com a gente, de graça', texto='O Meu Provão é um cursinho gratuito: tem aula, questão resolvida e gente para tirar a sua dúvida até a matrícula.', id='') -%}
+<section class="convite"{% if id %} id="{{ id }}" tabindex="-1"{% endif %} aria-labelledby="titulo-convite"><div class="miolo convite-grade">
 <div class="turma convite-turma" aria-hidden="true">{{ personagem('cerebro', 'feliz') }}{{ personagem('nuvem', 'riso') }}{{ personagem('arquivo', 'aberto') }}</div>
-<div class="convite-texto"><h2 id="titulo-convite">Travou? Pergunta pra turma</h2>
-<p>{% if ativo %}Na monitoria gratuita, universitários ajudam com a prova, a nota, o curso e a matrícula.{% else %}O grupo da monitoria gratuita está indisponível agora. Veja os outros canais do projeto.{% endif %}</p></div>
-<div class="acoes">{{ entrar(canais, origem, classe='bt bt-papel bt-g') }}
-{% if ativo %}<a class="convite-elo" href="/monitoria" data-abre="levar">Levar minha dúvida pronta</a>{% endif %}</div>
+<div class="convite-texto"><h2 id="titulo-convite">{{ titulo }}</h2>
+<p>{{ texto }}</p></div>
+<div class="acoes">{{ estudar(origem) }}
+<a class="convite-elo" href="/monitoria" data-abre="levar" data-origem="{{ origem }}">Só tenho uma dúvida</a></div>
 </div></section>
 {%- endmacro %}

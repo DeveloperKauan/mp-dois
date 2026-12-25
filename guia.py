@@ -22,18 +22,15 @@ LIMITE_SALVOS = 24
 
 # A capa conta o caminho até a vaga nas palavras de quem vai viver cada data: o que acontece e no que o grupo ajuda.
 CAMINHO = {
-    "resultado-vunesp": ("Seu boletim sai", "Achou um erro na nota? São só 2 dias para contestar.",
-                         "entender a nota e ver se vale contestar", "boletim"),
+    "resultado-vunesp": ("Seu boletim sai", "Achou um erro na nota? São só 2 dias para contestar.", "boletim"),
     "recurso-desempenho": ("Último dia para contestar a nota", "Depois de hoje, o pedido não é mais lido.",
-                           "conferir a folha de respostas antes de enviar", "contestar a nota"),
-    "listas-vunesp": ("Sai a 1ª chamada", "É a primeira lista de quem conseguiu a vaga.",
-                      "decidir se aceita ou espera a próxima lista", "1ª chamada"),
+                           "contestar a nota"),
+    "listas-vunesp": ("Sai a 1ª chamada", "É a primeira lista de quem conseguiu a vaga.", "1ª chamada"),
     "segunda-chamada": ("Sai a 2ª chamada", "A lista anda. Quem ainda não foi chamado continua na disputa.",
-                        "acompanhar a lista e não desistir cedo", "2ª chamada"),
-    "terceira-chamada": ("Sai a 3ª chamada", "É a última lista antes da espera.", "entender o que muda depois dela",
-                         "3ª chamada"),
+                        "2ª chamada"),
+    "terceira-chamada": ("Sai a 3ª chamada", "É a última lista antes da espera.", "3ª chamada"),
     "lista-de-chamada": ("Abre a lista de espera", "Você escolhe um curso só, entre os que já tinha marcado.",
-                         "pensar em qual curso colocar", "lista de espera"),
+                         "lista de espera"),
 }
 
 
@@ -65,7 +62,7 @@ def matricula_aberta(hoje):
 def caminho_ate_a_vaga(hoje):
     """As datas que ainda vêm, com a contagem de cada uma. Fora do período de resultados, a lista fica vazia."""
     passos = [dict(inicio=e.inicio, fim=e.ultimo_dia_na_grade, titulo=CAMINHO[e.ancora][0],
-                   texto=CAMINHO[e.ancora][1], ajuda=CAMINHO[e.ancora][2], curto=CAMINHO[e.ancora][3])
+                   texto=CAMINHO[e.ancora][1], curto=CAMINHO[e.ancora][2])
               for e in edicao.agenda_edicao()[0] if e.ancora in CAMINHO and e.ultimo_dia_na_grade >= hoje
               and not (e.ancora == "recurso-desempenho" and hoje <= e.inicio)]
     if passos and (vez := matricula_da_vez(hoje)):
@@ -73,7 +70,6 @@ def caminho_ate_a_vaga(hoje):
         passos.append(dict(inicio=abre, fim=fecha, numero="28 horas", titulo="de pré-matrícula na USP",
                            texto=f"Vai de {abre.day} de {edicao.MESES[abre.month - 1]}, às 8h, até o dia {fecha.day}, ao meio-dia. "
                                  "Quem perde o prazo fica sem a vaga.",
-                           ajuda="separar os papéis antes de a lista sair" if hoje < vez["sai"] else "conferir os papéis antes de enviar",
                            curto="matrícula na USP"))
     passos.sort(key=lambda p: p["inicio"])
     for p in passos:

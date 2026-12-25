@@ -79,8 +79,7 @@
 <p class="vaga-numero"><b data-valor-final="{{ o.taxa|round(1) }}">{{ numero(o.taxa) }}</b> <span>{{ 'pessoa' if o.taxa|round(1) <= 1 else 'pessoas' }} <span class="sem-quebra">por vaga</span>{% if selo %}<small>{{ selo }}</small>{% endif %}</span></p>
 <p class="vaga-frase">{{ frase_da_vaga(o.taxa) }}</p>
 <div class="acoes">{{ quero(o) }}
-<a class="elo" href="/ofertas/2026/{{ o.id }}">Ver o curso{{ icone('arrow-right', 18) }}</a>
-{{ perguntar(o) }}</div>
+<a class="elo" href="/ofertas/2026/{{ o.id }}">Ver o curso{{ icone('arrow-right', 18) }}</a></div>
 {% if outros %}<div class="vaga-outras"><h4>O mesmo curso em outro lugar</h4>
 {% set maior = [o.taxa, outros|map(attribute='taxa')|max]|max %}<ul>{% for x in outros %}<li><a href="/ofertas/2026/{{ x.id }}" data-troca-vaga="{{ x.id }}"><span><b>{{ x.universidade }} {{ x.onde }}</b> {{ x.quando }}</span><b class="vaga-outra-taxa">{{ numero(x.taxa) }}</b><i class="nivel" style="--v:{{ '%.3f'|format(x.taxa / maior) }}" aria-hidden="true"></i></a></li>
 {% endfor %}</ul></div>{% endif %}

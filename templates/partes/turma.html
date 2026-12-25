@@ -1,0 +1,29 @@
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem, rosto %}
+{% from 'partes/figuras.html' import figura %}
+{# A carteirinha do cursinho. Dois toques, nenhum obrigatório, e no fim o único botão que abre o grupo.
+   As escolhas ficam só neste aparelho e viram a apresentação que a pessoa cola no grupo. Quem anima é static/mp/turma.js. #}
+{% macro turma(canais) -%}
+{% set grupo = canais.estudo %}{% set ativo = grupo.id in ('whatsapp', 'discord') %}
+{% set discord = canais.discord if grupo.id == 'whatsapp' %}
+<dialog class="folha folha-turma" id="turma" aria-labelledby="turma-titulo">
+<form method="dialog"><button class="folha-fechar" aria-label="Fechar">{{ icone('x', 22) }}</button></form>
+<h2 id="turma-titulo">Faça sua carteirinha</h2>
+<div class="carteira-palco"><div class="carteira" data-carteira>
+<p class="carteira-topo">{{ rosto('feliz') }}<b>Cursinho Meu Provão</b></p>
+<div class="carteira-foto" aria-hidden="true">{{ personagem('nuvem', 'aberto', sombra=false, capelo=true) }}<b class="carteira-selo">É da turma</b></div>
+<dl class="carteira-campos"><div><dt>Turma</dt><dd data-campo="serie"><i></i><span class="so-leitor">Ainda não escolhida</span></dd></div>
+<div><dt>Começo por</dt><dd data-campo="foco"><i></i><span class="so-leitor">Ainda não escolhido</span></dd></div>
+<div><dt>Mensalidade</dt><dd>R$&nbsp;0,00</dd></div><div><dt>Válida até</dt><dd>Passar</dd></div></dl></div></div>
+<div class="turma-perguntas" data-so-js hidden>
+<fieldset class="turma-series"><legend>Em que série você está?</legend>
+{% for valor, nome in (('1', '1ª'), ('2', '2ª'), ('3', '3ª'), ('familia', 'Sou mãe ou pai')) %}<label class="escolha"><input type="radio" name="turma-serie" value="{{ valor }}"><span>{{ nome }}{% if loop.index < 4 %}<span class="so-leitor"> série</span>{% endif %}</span></label>{% endfor %}</fieldset>
+<fieldset class="turma-focos"><legend>Por onde quer começar?</legend>
+{% for valor, nome, fig in (('aulas', 'Aulas', 'aulas'), ('questoes', 'Questões', 'questoes'), ('redacao', 'Redação', 'redacao'), ('apoio', 'Apoio', 'duvidas')) %}<label><input type="radio" name="turma-foco" value="{{ valor }}"><span>{{ figura(fig) }}{{ nome }}</span></label>{% endfor %}</fieldset></div>
+<div class="turma-entra">
+{% if ativo %}<a class="bt bt-g{{ ' bt-zap' if grupo.id == 'whatsapp' }}" href="{{ grupo.url }}" data-turma-ir data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">{{ icone('whatsapp' if grupo.id == 'whatsapp' else 'message-circle', 26) }}Entrar na turma</a>
+<p class="miudo" role="status" data-turma-aviso>Abre o grupo {{ 'no WhatsApp' if grupo.id == 'whatsapp' else 'no Discord' }}. É de graça e dá para sair quando quiser.</p>
+{% if discord %}<p class="miudo">Não quer mostrar seu número? <a href="{{ discord.url }}" data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">Use o Discord</a></p>{% endif %}
+{% else %}<a class="bt bt-g" href="/monitoria#contatos">Ver como falar com a equipe</a><p class="miudo">O grupo está indisponível agora.</p>{% endif %}</div>
+</dialog>
+{%- endmacro %}

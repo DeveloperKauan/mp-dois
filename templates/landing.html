@@ -1,37 +1,37 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/nuno.html' import personagem, rosto %}
+{% from 'partes/nuno.html' import personagem %}
 {% from 'partes/lousa.html' import lousa %}
-{% from 'partes/anel.html' import anel %}
 {% from 'partes/vaga.html' import quadro %}
-{% from 'partes/monitoria.html' import entrar %}
+{% from 'partes/monitoria.html' import estudar, convite %}
 {% from 'partes/figuras.html' import figura %}
 {% from 'partes/quadrinhos.html' import historia %}
+{% from 'partes/boleto.html' import boleto %}
 {% set grupo = canais_projeto.estudo %}
 {% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
 {% set onde = {'whatsapp':'no WhatsApp','discord':'no Discord'}.get(grupo.id, '') %}
 {% set discord = canais_projeto.discord if grupo.id == 'whatsapp' %}
 {% set sem_ajuda = true %}
-{% block titulo %}Monitoria gratuita, nota e cursos do Provão Paulista{% endblock %}
-{% block descricao %}Universitários ajudam de graça com prova, nota, curso e matrícula. Veja também quantas pessoas disputam cada vaga na USP, Unicamp, Unesp e Fatec.{% endblock %}
+{% block titulo %}Cursinho gratuito para o Provão Paulista{% endblock %}
+{% block descricao %}Aulas, questões resolvidas e apoio até a matrícula, com universitários voluntários. Veja também quantas pessoas disputam cada vaga na USP, Unicamp, Unesp e Fatec.{% endblock %}
 {% block classe %}pagina-capa{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/anel.css') }}">
-<link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
-<link rel="stylesheet" href="{{ estatico('mp/figuras.css') }}">
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/lousa.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/quadrinhos.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/boleto.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/landing.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/vaga.js') }}"></script>
 <script defer src="{{ estatico('mp/lousa.js') }}"></script>
+<script defer src="{{ estatico('mp/boleto.js') }}"></script>
 <script defer src="{{ estatico('mp/landing.js') }}"></script>{% endblock %}
-{% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"WebSite","name":"Meu Provão","url":url_publica('index_page'),"inLanguage":"pt-BR","description":"Monitoria gratuita, calculadora de nota e guia de cursos do Provão Paulista."}|tojson }}</script>{% endblock %}
+{% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"WebSite","name":"Meu Provão","url":url_publica('index_page'),"inLanguage":"pt-BR","description":"Cursinho gratuito para o Provão Paulista, com aulas, questões resolvidas, calculadora de nota e guia de cursos."}|tojson }}</script>{% endblock %}
 
 {% block conteudo %}
 <section class="heroi" aria-labelledby="chamada"><div class="miolo heroi-grade">
 <div class="heroi-texto">
 <h1 id="chamada"><span class="heroi-grande"><span>Cursinho</span> <span>de graça</span></span> <span class="heroi-fim">para o Provão Paulista</span></h1>
 <p class="heroi-sub">No Meu Provão, universitários voluntários dão aula, resolvem questões e ajudam você até a matrícula.</p>
-<div class="heroi-acao"><a class="bt bt-raio" href="/monitoria" data-abre="turma" data-origem="capa"><span class="bt-rosto">{{ rosto('aberto', classe='nuno-vivo') }}</span><span>Quero estudar de graça</span></a></div>
+<div class="heroi-acao">{{ estudar('capa') }}</div>
 <p class="heroi-prova">{{ figura('matricula') }}<span><b>+200 alunos</b> aprovados em 2026</span></p>
 </div>
 {{ lousa() }}
@@ -42,6 +42,14 @@
 {{ historia() }}
 <div class="projeto-fim"><p>Hoje, universitários voluntários dão as aulas e tiram as dúvidas. Somos independentes, sem ligação com a Vunesp ou com a Secretaria da Educação. O número de aprovados é do balanço do próprio projeto.</p>
 <a class="elo" href="/sobre">Quem somos{{ icone('arrow-right', 18) }}</a></div>
+</div></section>
+
+<section class="secao cobranca" id="simulador" aria-labelledby="titulo-boleto" tabindex="-1"><div class="miolo cobranca-grade">
+<div class="cobranca-texto"><h2 id="titulo-boleto">Olha o boleto do seu cursinho</h2>
+<p>Tudo o que um cursinho tem, aqui tem. <span class="sem-quebra">Só muda o preço.</span></p>
+{{ estudar('home', 'bt-tinta') }}
+{% if canais_projeto.prepara.startswith('https') %}<p class="cobranca-irmao">Quer um cursinho digital com trilhas de estudo? <a href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Conheça o Prepara</a>, nosso projeto irmão.</p>{% endif %}</div>
+{{ boleto() }}
 </div></section>
 
 <section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas" tabindex="-1"><div class="miolo">
@@ -59,76 +67,40 @@
 <p class="miudo apagado vagas-fonte">Quem marcou o curso como 1ª opção até {{ data }}, segundo o <a href="https://alunoon.com.br/provao/">Aluno ON</a>, dividido pelas vagas do edital. <a href="/cursos-e-vagas">Ver os {{ total }} cursos</a></p>
 </div></section>
 
-<section class="secao prazos" id="prazos" aria-labelledby="titulo-prazos" tabindex="-1"><div class="miolo prazos-grade">
-<div class="prazos-texto">
-<h2 id="titulo-prazos">{{ 'O mais difícil você já fez. Agora é não perder o prazo' if caminho else 'Depois da prova, ainda são três passos até a vaga' }}</h2>
-<p>{% if caminho %}Depois da prova, tudo acontece em poucos dias.{% else %}Da nota até a matrícula, cada passo tem uma regra.{% endif %}{% if grupo_ativo %} No grupo, dá para tirar a dúvida antes de {{ 'o prazo acabar' if caminho else 'decidir' }}.{% endif %}</p>
-<div class="acoes">{{ entrar(canais_projeto, 'home', 'Entrar no grupo grátis', 'bt bt-g') }}<a class="elo" href="/agenda">Ver todas as datas{{ icone('arrow-right', 18) }}</a></div>
-</div>
-<ol class="prazos-lista">
+<section class="secao prazos" id="prazos" aria-labelledby="titulo-prazos" tabindex="-1"><div class="miolo">
+<div class="prazos-topo"><div><h2 id="titulo-prazos">{{ 'O mais difícil você já fez. Agora é não perder o prazo' if caminho else 'Depois da prova, ainda são três passos até a vaga' }}</h2>
+<p>{{ 'Entre a nota e a matrícula, tudo acontece em poucos dias.' if caminho else 'Da nota até a matrícula, cada passo tem uma regra.' }}</p></div>
+<a class="elo" href="/agenda">Ver todas as datas{{ icone('arrow-right', 18) }}</a></div>
+<ol class="dias">
 {% for p in caminho[:3] or [
- {'titulo': 'Saiu a sua nota', 'texto': 'Confira se ela bate com os seus acertos. O prazo para contestar é de poucos dias.', 'ajuda': 'entender o boletim e comparar com outras pessoas'},
- {'titulo': 'Saiu a lista', 'texto': 'São três chamadas e depois uma lista de espera.', 'ajuda': 'decidir se aceita a vaga ou espera a próxima'},
- {'titulo': 'Chegou a matrícula', 'texto': 'Quem perde o prazo da universidade fica sem a vaga.', 'ajuda': 'conferir os papéis antes de enviar'}] %}
-<li class="prazo{{ ' prazo-ja' if loop.first and caminho }}{{ ' prazo-curto' if p.numero }} surge" style="--espera:{{ loop.index0 * 60 }}ms">
-<span class="prazo-dia">{% if p.dia %}<b>{{ p.dia }}</b><small>{{ p.mes }}</small>{% else %}<b>{{ loop.index }}</b>{% endif %}</span>
-<div>{% if loop.first and p.falta %}<p class="prazo-falta">{{ p.falta }}</p>{% endif %}
-{% if p.numero %}<h3><b>{{ p.numero }}</b> {{ p.titulo }}</h3>{% else %}<h3>{{ p.titulo }}</h3>{% endif %}
-<p>{{ p.texto }}</p>
-{% if grupo_ativo %}<p class="prazo-grupo">{{ icone('whatsapp' if grupo.id == 'whatsapp' else 'message-circle', 20) }}<span>No grupo: {{ p.ajuda }}.</span></p>{% endif %}</div></li>
-{% endfor %}
-{% if caminho|length > 3 %}<li class="prazo-depois surge"><p>E, se não for de primeira, ainda tem</p>
-<ul>{% for p in caminho[3:6] %}<li><b>{{ p.inicio.day }}/{{ p.inicio.month }}</b><span>{{ p.curto }}</span></li>{% endfor %}</ul></li>{% endif %}</ol>
+ {'titulo': 'Saiu a sua nota', 'texto': 'Confira se ela bate com os seus acertos. O prazo para contestar é de poucos dias.'},
+ {'titulo': 'Saiu a lista', 'texto': 'São três chamadas e depois uma lista de espera.'},
+ {'titulo': 'Chegou a matrícula', 'texto': 'Quem perde o prazo da universidade fica sem a vaga.'}] %}
+<li class="dia{{ ' dia-ja' if loop.first and caminho }} surge" style="--espera:{{ loop.index0 * 90 }}ms">
+<span class="folhinha"{% if p.dia %} data-antes="{{ p.dia - 1 if p.dia > 1 else 31 }}"{% endif %}>{% if p.dia %}<b>{{ p.dia }}</b><small>{{ p.mes }}</small>{% else %}<b>{{ loop.index }}</b><small>º passo</small>{% endif %}</span>
+<div>{% if loop.first and p.falta %}<p class="dia-falta">{{ p.falta }}</p>{% endif %}
+<h3>{% if p.numero %}<b>{{ p.numero }}</b> {% endif %}{{ p.titulo|escape|replace('pré-matrícula', '<span class="sem-quebra">pré-matrícula</span>'|safe) }}</h3>
+<p>{{ p.texto }}</p></div></li>
+{% endfor %}</ol>
+{% if caminho|length > 3 or novidades %}<div class="prazos-fim">
+{% if caminho|length > 3 %}<div class="prazos-depois"><p>E, se não for de primeira, ainda tem</p>
+<ul>{% for p in caminho[3:6] %}<li><b>{{ p.inicio.day }}/{{ p.inicio.month }}</b><span>{{ p.curto }}</span></li>{% endfor %}</ul></div>{% endif %}
+{% if novidades %}<a class="aviso-novo" id="avisos" href="/novidades">{{ icone('newspaper', 30) }}<span><b>{{ novidades[0].titulo }}</b><span>Ver as novidades dos vestibulares</span></span></a>{% endif %}</div>{% endif %}
 </div></section>
 
-{% if grupo_ativo %}<section class="secao fundo-tinta passos" id="monitoria" aria-labelledby="titulo-passos" tabindex="-1"><div class="miolo">
-<h2 id="titulo-passos">Como funciona o grupo</h2>
-<ol class="passos-lista">
-<li class="surge"><b aria-hidden="true">1</b><div><h3>Toque em entrar</h3><p>{% if grupo.id == 'whatsapp' %}O WhatsApp abre com o convite{% else %}O convite abre na hora{% endif %}, sem cadastro e sem formulário.</p></div></li>
-<li class="surge" style="--espera:90ms"><b aria-hidden="true">2</b><div><h3>Leia ou pergunte</h3><p>Dá para só acompanhar. Para perguntar, <a href="/monitoria" data-abre="levar" data-origem="home">o site escreve a mensagem</a> com você.</p></div></li>
-<li class="surge" style="--espera:180ms"><b aria-hidden="true">3</b><div><h3>Quem já entrou responde</h3><p>Universitários voluntários e outros estudantes ajudam quando podem, de graça.</p></div></li>
-</ol>
-<div class="passos-fim"><p>O Meu Provão nasceu com estudantes da USP para ajudar quem vem da escola pública. <a href="/sobre">Quem somos</a></p>
-<p class="passos-seguro">{{ icone('lock', 22) }}<span>Ninguém pede RG, CPF, senha ou dinheiro.</span></p></div>
-</div></section>{% endif %}
-
-<section class="secao" id="simulador" aria-labelledby="titulo-site" tabindex="-1"><div class="miolo">
-<div class="secao-topo"><h2 id="titulo-site">Neste site, também de graça</h2></div>
-<div class="bento">
-<a class="peca peca-nota" href="/calculadora"><span><b>Sua nota, matéria por matéria</b><span>Some as três provas e a redação e veja quanto falta para a sua meta.</span></span>
-<span class="peca-anel" data-anel-capa="72.8">{{ anel([{'chave':'1','de':25,'v':0.68},{'chave':'2','de':25,'v':0.74},{'chave':'3','de':30,'v':0.71},{'chave':'red','de':20,'v':0.8}], '72,8', 'exemplo', atributos='data-anel-numero') }}</span></a>
-<a class="peca peca-treino" href="/estudar"><b>Treino com correção na hora</b>
-<span class="peca-questao" aria-hidden="true"><span>30% de 40 alunos são</span><i>10</i><i class="certa">12{{ icone('check', 16) }}</i><i>13</i></span></a>
-<a class="peca peca-provas" href="/estudar/provas"><b>Provas e gabaritos</b><span class="peca-nuno">{{ personagem('arquivo', 'feliz', sombra=false) }}</span></a>
-<a class="peca peca-redacao" href="/estudar/redacao"><b>Redação do começo ao fim</b><svg viewBox="0 0 160 74" aria-hidden="true" focusable="false"><path pathLength="1" d="M6 14h132"/><path pathLength="1" d="M6 34h148"/><path pathLength="1" d="M6 54h86"/></svg></a>
-<a class="peca peca-semana" href="/prepara"><b>Plano da semana</b><span class="peca-dias" aria-hidden="true">{% for d, v in (('S', 0.5), ('T', 0.8), ('Q', 0.35), ('Q', 1), ('S', 0.6), ('S', 0.9), ('D', 0.2)) %}<i style="--v:{{ v }};--i:{{ loop.index0 }}">{{ d }}</i>{% endfor %}</span></a>
-{% if novidades %}<a class="peca peca-novas" href="/novidades" id="avisos"><span><b>Novidades dos vestibulares</b><span>{{ novidades[0].titulo }}</span></span>{{ icone('newspaper', 34) }}</a>{% endif %}
-{% if canais_projeto.prepara.startswith('https') %}<a class="peca peca-prepara" href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer"><span><b>Prepara, o cursinho digital</b><span>Nosso projeto irmão, com aulas e trilhas de estudo.</span></span>{{ icone('arrow-up-right', 22) }}</a>{% endif %}
-</div>
-</div></section>
-
-<section class="secao fundo-areia" id="familia" aria-labelledby="titulo-familia" tabindex="-1"><div class="miolo familia-grade">
-<h2 id="titulo-familia">Para mães e pais</h2>
-<div class="familia-nuno nuno-toque" aria-hidden="true">{{ personagem('arquivo', 'oculos', sombra=false) }}</div>
-<div class="familia-texto"><p>O Provão Paulista dá vaga na USP, Unesp, Unicamp, Fatec e Univesp para quem estuda em escola pública de São Paulo. Ele vale desde a 1ª série{% if grupo_ativo %}, e você também pode perguntar no grupo{% endif %}.</p>
-<div class="acoes"><a class="bt bt-2" href="/monitoria" data-abre="levar" data-assunto="familia" data-origem="home">{{ icone('message-circle', 21) }}Escrever minha pergunta</a><a class="elo" href="/estudar/edital">Entender as regras{{ icone('arrow-right', 18) }}</a></div></div>
-</div></section>
-
-<section class="secao antes" aria-labelledby="titulo-antes"><div class="miolo antes-grade">
-<h2 id="titulo-antes">{{ 'Antes de entrar no grupo' if grupo_ativo else 'Perguntas comuns' }}</h2>
+<section class="secao fundo-areia antes" id="monitoria" aria-labelledby="titulo-antes" tabindex="-1"><div class="miolo antes-grade">
+<div class="antes-topo"><h2 id="titulo-antes">Antes de entrar</h2><div class="antes-quem nuno-toque" data-antes-quem aria-hidden="true">{{ personagem('arquivo', 'aberto', sombra=false) }}</div></div>
 <div>
-<details class="dobra"><summary>É de graça mesmo?</summary><div class="dobra-corpo"><p>Sim. Ninguém paga para entrar, perguntar ou usar o site. Se alguém cobrar em nome da monitoria, não pague.</p></div></details>
-<details class="dobra"><summary>Vocês garantem a minha vaga?</summary><div class="dobra-corpo"><p>Não, e desconfie de quem promete. A lista depende da nota de todo mundo que quer o mesmo curso. O que a monitoria faz é ajudar você a entender a sua nota, escolher melhor e não perder prazo.</p></div></details>
-<details class="dobra"><summary>Minha nota foi baixa. {{ 'Vale a pena entrar?' if grupo_ativo else 'Ainda dá?' }}</summary><div class="dobra-corpo"><p>{{ 'Vale' if grupo_ativo else 'Dá' }}. São três chamadas e depois uma lista de espera. Em 2026, {{ cem }} de cada 100 cursos chamaram mais gente do que tinham de vagas. <a href="/cursos-e-vagas?aba=chamadas">Ver quantos foram chamados</a></p></div></details>
-{% if grupo.id == 'whatsapp' %}<details class="dobra"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros.{% if discord %} Se preferir não mostrar o seu, <a href="{{ discord.url }}" data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">use o Discord</a>, onde aparece só o nome que você escolher.{% endif %}</p></div></details>{% endif %}
-{% if grupo_ativo %}<details class="dobra"><summary>Ainda estou na 1ª ou na 2ª série. Posso entrar?</summary><div class="dobra-corpo"><p>Pode. Essas duas provas já valem metade da nota final, então ajuda começar cedo.</p></div></details>{% endif %}
+<details class="dobra" data-humor="riso"><summary>É de graça mesmo?</summary><div class="dobra-corpo"><p>Sim. Ninguém paga para estudar, perguntar ou usar o site. Se alguém cobrar em nome do Meu Provão, não pague.</p></div></details>
+<details class="dobra" data-humor="oculos"><summary>Quem dá as aulas?</summary><div class="dobra-corpo"><p>Universitários voluntários. O Meu Provão nasceu com estudantes da USP para ajudar quem vem da escola pública. <a href="/sobre">Conheça o projeto</a></p></div></details>
+{% if grupo_ativo %}<details class="dobra" data-humor="feliz"><summary>Como eu começo?</summary><div class="dobra-corpo"><p>Faça a sua carteirinha em dois toques e entre no grupo da turma {{ onde }}. É lá que você se apresenta, pergunta das próximas aulas e manda a questão que travou. Ninguém pede RG, CPF, senha ou dinheiro.</p></div></details>{% endif %}
+<details class="dobra" id="familia" data-humor="feliz"><summary>Sou mãe ou pai. Isso serve para mim?</summary><div class="dobra-corpo"><p>Serve. O Provão Paulista dá vaga na USP, Unesp, Unicamp, Fatec e Univesp para quem estuda em escola pública de São Paulo, e vale desde a 1ª série. Você também pode perguntar.</p>
+<p><a href="/monitoria" data-abre="levar" data-assunto="familia" data-origem="home">Escrever a minha pergunta</a> ou <a href="/estudar/edital">entender as regras da prova</a></p></div></details>
+<details class="dobra" data-humor="foco"><summary>Ainda estou na 1ª ou na 2ª série. Já vale a pena?</summary><div class="dobra-corpo"><p>Vale. Essas duas provas já são metade da nota final, então ajuda começar cedo.</p></div></details>
+<details class="dobra" data-humor="raro"><summary>Vocês garantem a minha vaga?</summary><div class="dobra-corpo"><p>Não, e desconfie de quem promete. A lista depende da nota de todo mundo que quer o mesmo curso. O que a gente faz é ajudar você a estudar, entender a sua nota, escolher melhor e não perder prazo.</p></div></details>
+<details class="dobra" data-humor="forca"><summary>Minha nota foi baixa. Ainda dá?</summary><div class="dobra-corpo"><p>Dá. São três chamadas e depois uma lista de espera. Em 2026, {{ cem }} de cada 100 cursos chamaram mais gente do que tinham de vagas. <a href="/cursos-e-vagas?aba=chamadas">Ver quantos foram chamados</a></p></div></details>
+{% if grupo.id == 'whatsapp' %}<details class="dobra" data-humor="escuro"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros.{% if discord %} Se preferir não mostrar o seu, <a href="{{ discord.url }}" data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">use o Discord</a>, onde aparece só o nome que você escolher.{% endif %}</p></div></details>{% endif %}
 </div></div></section>
 
-<section class="convite capa-fim" id="comunidade" aria-labelledby="titulo-fim" tabindex="-1"><div class="miolo convite-grade">
-<div class="turma convite-turma" aria-hidden="true">{{ personagem('cerebro', 'feliz', sombra=false) }}{{ personagem('nuvem', 'riso', sombra=false) }}{{ personagem('arquivo', 'feliz', sombra=false) }}</div>
-<div class="convite-texto"><h2 id="titulo-fim">Ano que vem, quem responde pode ser você</h2>
-<p>Tire a sua dúvida hoje. Quando passar, volte para ajudar quem vem depois.</p></div>
-<div class="acoes">{{ entrar(canais_projeto, 'rodape', 'Entrar no grupo grátis', 'bt bt-papel bt-g') }}
-{% if discord %}<a class="convite-elo" href="{{ discord.url }}" data-grupo-monitoria data-origem-monitoria="rodape" target="_blank" rel="noopener noreferrer">Prefiro o Discord</a>{% else %}<a class="convite-elo" href="/monitoria">Como funciona a monitoria</a>{% endif %}</div>
-</div></section>
+{{ convite(canais_projeto, 'rodape', 'Ano que vem, quem dá aula pode ser você', 'Estude com a gente agora. Quando passar, volte para ensinar quem vem depois.', id='comunidade') }}
 {% endblock %}

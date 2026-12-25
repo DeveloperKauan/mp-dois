@@ -56,6 +56,13 @@ time,.num{font-variant-numeric:tabular-nums}
 .bt-2{--fundo:#fff;--sola:var(--linha-forte);--cor:var(--tinta);outline:1.5px solid var(--linha-forte);outline-offset:-1.5px}
 .bt-2:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
 .bt-papel{--fundo:var(--papel);--sola:#e0b9a6;--cor:var(--tinta)}
+/* O convite para o cursinho: amarelo, com o Nuno espiando de dentro dele. */
+.bt-estudar{--fundo:var(--raio);--sola:#b87e00;--cor:var(--tinta);min-height:70px;padding:9px 30px 9px 11px;gap:14px;border-radius:19px;font-size:min(1.34rem,5vw);font-weight:800;box-shadow:0 7px 0 var(--sola)}
+@media (hover:hover){.bt-estudar:hover{box-shadow:0 9px 0 var(--sola)}}
+.bt-estudar:active{transform:translateY(7px);box-shadow:0 0 0 var(--sola)}
+.bt-rosto{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--pista);overflow:hidden}
+.bt-rosto svg{width:46px;margin-left:-4px}
+@media (max-width:620px){.bt-estudar{padding-right:20px}}
 .bt-perigo{--fundo:#fff;--sola:#e3a79c;--cor:var(--vinho);outline:1.5px solid #e3a79c;outline-offset:-1.5px}
 .bt-p{min-height:42px;padding:8px 16px;font-size:.95rem;border-radius:11px;box-shadow:0 3px 0 var(--sola)}
 @media (hover:hover){.bt-p:hover{box-shadow:0 4px 0 var(--sola)}}

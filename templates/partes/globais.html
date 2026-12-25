@@ -1,4 +1,5 @@
 {% from 'partes/monitoria.html' import mensagem %}
+{% from 'partes/turma.html' import turma %}
 <div class="recado" role="status" data-recado hidden></div>
 
 <dialog class="folha folha-curso" id="escolher-curso" aria-labelledby="escolher-titulo">
@@ -10,6 +11,8 @@
 <ul class="sugestoes sugestoes-fixas" data-sugestoes hidden></ul></div>
 <p class="folha-dica">Ainda não sabe? <a href="/cursos-e-vagas">Veja todos os cursos</a> e volte quando quiser.</p>
 </dialog>
+
+{{ turma(canais_projeto) }}
 
 <dialog class="folha folha-levar" id="levar" aria-labelledby="levar-titulo">
 <form method="dialog"><button class="folha-fechar" aria-label="Fechar">{{ icone('x', 22) }}</button></form>

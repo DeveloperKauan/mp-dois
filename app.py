@@ -101,10 +101,6 @@ import disputa
 from chamadas import panorama
 
 
-# O exemplo da conversa: o mesmo curso, no mesmo campus, de dia e à noite.
-ENFERMAGEM_RIBEIRAO = ("940d4f59533cbcfa", "1291c1c11f008753")
-
-
 @app.route('/')
 def index_page():
     # Links antigos de busca, filtro e ficha, inclusive os que circulam nas redes.
@@ -112,11 +108,10 @@ def index_page():
         return redirect(cursos_pagina.endereco_antigo(request.args), 302)
     agora, cursos, listas = relogio_brasilia(), disputa.cursos(), panorama()
     destaque = min(cursos.values(), key=lambda o: o["posicao"])
-    exemplo = [cursos[i] for i in ENFERMAGEM_RIBEIRAO if i in cursos]
     return render_template(
         'landing.html', agora=agora, total=len(cursos), caminho=guia.caminho_ate_a_vaga(agora.date()),
         cem=round(100 * listas["andaram"] / listas["ligados"]),
-        novidades=novidades.principais(agora, 3), enfermagem=exemplo if len(exemplo) == 2 else None,
+        novidades=novidades.principais(agora, 1),
         destaque=destaque, outros=disputa.em_outros_lugares(destaque),
         atalhos=[(nome, max(itens, key=lambda o: o["primeira"])["id"]) for nome in disputa.CONHECIDOS
                  if (itens := [o for o in cursos.values() if o["rotulo"].split(",")[0] == nome])],

@@ -30,10 +30,13 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)e.viewTransition.ready.cat
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*\\?*"}},{"not":{"href_matches":"/static/*"}},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
 <link rel="stylesheet" href="{{ estatico('mp/base.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/nuno.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/figuras.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/turma.css') }}">
 {% block estilos %}{% endblock %}
 <script defer src="{{ estatico('mp/app.js') }}"></script>
 <script defer src="{{ estatico('mp/vivo.js') }}"></script>
 <script defer src="{{ estatico('mp/levar.js') }}"></script>
+<script defer src="{{ estatico('mp/turma.js') }}"></script>
 {% block scripts %}{% endblock %}
 </head>
 <body class="{% block classe %}{% endblock %}">

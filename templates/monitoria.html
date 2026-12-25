@@ -1,28 +1,41 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import personagem %}
-{% from 'partes/monitoria.html' import entrar, mensagem %}
+{% from 'partes/figuras.html' import figura %}
+{% from 'partes/monitoria.html' import estudar, mensagem %}
 {% set grupo = canais_projeto.estudo %}{% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
 {% set discord = canais_projeto.discord if grupo.id == 'whatsapp' %}
 {% set sem_ajuda = true %}
-{% block titulo %}Monitoria gratuita do Provão Paulista{% endblock %}
-{% block descricao %}Grupo gratuito para tirar dúvidas do Provão Paulista com universitários: prova, nota, escolha do curso, chamadas e matrícula. Veja também com quem falar em cada caso.{% endblock %}
+{% block titulo %}Monitoria: o cursinho gratuito do Provão Paulista{% endblock %}
+{% block descricao %}Aulas, questões resolvidas, redação e tira-dúvidas do Provão Paulista com universitários voluntários, de graça. Veja também com quem falar sobre nota e matrícula.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/monitoria.css') }}">{% endblock %}
-{% macro no_discord(texto, origem='capa') %}<a href="{{ canais_projeto.discord.url }}" data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer"{% if origem == 'capa' %} class="elo"{% endif %}>{{ texto }}</a>{% endmacro %}
 
 {% block conteudo %}
 <section class="capa mon-capa"><div class="miolo mon-grade">
 <div class="mon-texto">
-<h1>Monitoria gratuita do Provão</h1>
-<p class="capa-texto">{% if grupo_ativo %}Um grupo {{ 'no WhatsApp' if grupo.id == 'whatsapp' else 'no Discord' }} onde universitários e outros estudantes ajudam com a prova, a nota, o curso e a matrícula.{% else %}O grupo está indisponível agora. Veja como falar com a equipe do projeto.{% endif %}</p>
-<div class="acoes">{{ entrar(canais_projeto, 'capa', classe='bt bt-g') }}{% if discord %}{{ no_discord('Prefiro o Discord') }}{% endif %}</div>
+<h1>O cursinho gratuito do Provão</h1>
+<p class="capa-texto">{% if grupo_ativo %}Na monitoria do Meu Provão, universitários voluntários dão aula, resolvem questões e tiram dúvidas. A turma se encontra {{ 'no WhatsApp' if grupo.id == 'whatsapp' else 'no Discord' }}.{% else %}O grupo está indisponível agora. Veja como falar com a equipe do projeto.{% endif %}</p>
+<div class="acoes">{{ estudar('capa') }}{% if grupo_ativo %}<noscript><a class="elo" href="{{ grupo.url }}" data-grupo-monitoria data-origem-monitoria="capa" target="_blank" rel="noopener noreferrer">Abrir o grupo da turma</a></noscript>{% endif %}</div>
 <ul class="mon-certezas">
-<li>{{ icone('check', 20) }}De graça e sem cadastro no site</li>
+<li>{{ icone('check', 20) }}De graça, sem cadastro e sem mensalidade</li>
 <li>{{ icone('check', 20) }}Dá para entrar só para ler</li>
 <li>{{ icone('check', 20) }}Mães, pais e responsáveis também podem perguntar</li></ul>
 </div>
 <div class="turma mon-turma capa-pula" aria-hidden="true">{{ personagem('cerebro', 'oculos') }}{{ personagem('nuvem', 'feliz') }}{{ personagem('arquivo', 'feliz') }}</div>
 </div></section>
+
+<section class="secao fundo-areia" id="cursinho" aria-labelledby="titulo-cursinho" tabindex="-1"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-cursinho">O que tem no cursinho</h2></div>
+<ul class="mon-tem">
+{% for id, fig, nome, texto, para, acao in [
+ ('aulas', 'aulas', 'Aulas', 'Universitários explicam o que cai na prova. Os próximos dias e matérias, você pergunta no grupo.' if grupo_ativo else 'Universitários explicam o que cai na prova.', '/estudar', 'Revisar uma matéria agora'),
+ ('questoes', 'questoes', 'Questões resolvidas', 'Mande a questão que travou e diga até onde você foi. A conta sai passo a passo.', '/estudar', 'Treinar agora'),
+ ('redacao', 'redacao', 'Redação', 'Escreva aqui no site com um tema que já caiu e peça uma opinião para a turma.', '/estudar/redacao', 'Escrever uma redação'),
+ ('duvidas', 'duvidas', 'Tira-dúvidas da nota', 'Como a conta funciona, quanto cada matéria vale no seu curso e se a nota faz sentido.', '/calculadora', 'Calcular a minha nota'),
+ ('curso', 'matricula', 'Curso e faculdade', 'Como é o curso, o campus e a vida na USP, na Unesp, na Unicamp ou na Fatec.', '/cursos-e-vagas', 'Ver candidatos por vaga'),
+ ('matricula', 'plano', 'Chamada e matrícula', 'Onde sai a lista, o que separar de documento e o que muda se você recusar.', '/agenda', 'Ver as datas')] %}
+<li class="surge" id="{{ id }}" tabindex="-1" style="--espera:{{ loop.index0 % 3 * 80 }}ms">{{ figura(fig) }}<div><h3>{{ nome }}</h3><p>{{ texto }}</p><a class="elo" href="{{ para }}">{{ acao }}{{ icone('arrow-right', 18) }}</a></div></li>
+{% endfor %}</ul></div></section>
 
 <section class="mon-prova" aria-label="Resultado da monitoria"><div class="miolo">
 <p class="mon-numero"><b data-conta>+200</b></p>
@@ -36,14 +49,6 @@
 <div class="mon-dica" aria-hidden="true">{{ personagem('arquivo', 'pisca', 'nuno-toque') }}</div></div>
 <div class="mon-celular">{{ mensagem(canais_projeto, 'estudar', 'pagina') }}</div>
 </section>
-
-<section class="secao fundo-areia" aria-labelledby="titulo-assuntos"><div class="miolo">
-<div class="secao-topo"><h2 id="titulo-assuntos">O que dá para perguntar</h2></div>
-<ul class="mon-assuntos">
-<li>{{ personagem('cerebro', 'foco', 'nuno-toque') }}<div><h3>Prova e nota</h3><p>Uma questão que travou, a redação, quanto cada matéria vale no curso que você quer.</p><a class="elo" href="/estudar">Treinar agora{{ icone('arrow-right', 18) }}</a></div></li>
-<li>{{ personagem('nuvem', 'aberto', 'nuno-toque') }}<div><h3>Curso e faculdade</h3><p>Como é o curso, o campus e a vida na USP, na Unesp, na Unicamp ou na Fatec.</p><a class="elo" href="/cursos-e-vagas">Ver candidatos por vaga{{ icone('arrow-right', 18) }}</a></div></li>
-<li>{{ personagem('arquivo', 'oculos', 'nuno-toque') }}<div><h3>Chamada e matrícula</h3><p>Onde sai a lista, o que separar de documento e o que muda se você recusar.</p><a class="elo" href="/agenda">Ver as datas{{ icone('arrow-right', 18) }}</a></div></li>
-</ul></div></section>
 
 {# Quem chega de "Pedir uma correção", na página de um curso, já encontra a mensagem com o curso certo. #}
 {% if correcao %}<section class="miolo secao mon-corrige" id="or-corrigir" aria-labelledby="titulo-corrigir" tabindex="-1">
@@ -78,11 +83,11 @@ Link da fonte oficial:</textarea></label>
 </div></section>
 
 <section class="secao fundo-areia" aria-labelledby="titulo-antes"><div class="miolo"><div class="secao-topo"><h2 id="titulo-antes">Antes de entrar</h2></div>
-<details class="dobra"><summary>Quem responde?</summary><div class="dobra-corpo"><p>Universitários voluntários do Meu Provão e outros estudantes do grupo. Eles respondem quando podem, então não há hora marcada.</p></div></details>
-{% if grupo.id == 'whatsapp' %}<details class="dobra"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros. {% if canais_projeto.discord %}Se preferir não mostrar o seu, {{ no_discord('use o Discord', 'estudar') }}, onde aparece só o nome que você escolher.{% endif %}</p></div></details>{% endif %}
+<details class="dobra"><summary>Quem dá as aulas e responde?</summary><div class="dobra-corpo"><p>Universitários voluntários do Meu Provão. No grupo, outros estudantes também ajudam. As dúvidas são respondidas por quem pode na hora, então não há horário marcado para elas.</p></div></details>
+{% if grupo.id == 'whatsapp' %}<details class="dobra"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros. {% if canais_projeto.discord %}Se preferir não mostrar o seu, <a href="{{ canais_projeto.discord.url }}" data-grupo-monitoria data-origem-monitoria="estudar" target="_blank" rel="noopener noreferrer">use o Discord</a>, onde aparece só o nome que você escolher.{% endif %}</p></div></details>{% endif %}
 <details class="dobra"><summary>Dá para perguntar sem entrar no grupo?</summary><div class="dobra-corpo"><p>O formulário de dúvidas não está disponível sem login.{% if canais_projeto.instagram %} Se não quiser entrar no grupo, <a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">mande uma mensagem no Instagram</a> do projeto.{% endif %}</p></div></details>
 <details class="dobra"><summary>O que eu não devo mandar no grupo?</summary><div class="dobra-corpo"><p>RG, CPF, foto do boletim, senha da Área do Estudante e endereço. Ninguém da monitoria pede esses dados nem cobra pela ajuda.</p></div></details>
 <details class="dobra"><summary>A monitoria resolve problema com a Vunesp?</summary><div class="dobra-corpo"><p>Ela ajuda a entender o caminho. Resultado, recurso e lista ficam na <a href="{{ canais_projeto.area_estudante }}">Área do Estudante da Vunesp</a>, e a matrícula é com a universidade que chamou.</p></div></details>
-<div class="acoes mon-fim">{{ entrar(canais_projeto, 'rodape', classe='bt bt-g') }}</div>
+<div class="acoes mon-fim">{{ estudar('rodape') }}</div>
 </div></section>
 {% endblock %}

@@ -1,13 +1,7 @@
 /* Página inicial: o topo acompanha a capa, a busca de vagas troca a cena e cada seção se monta quando chega à tela. */
 (() => {
 'use strict';
-const MP = window.MP, {$, $$, alvo, calmo} = MP;
-const aoVer = (el, fn, limite = .3) => {
-  if (!el) return;
-  if (!('IntersectionObserver' in window)) return fn(true);
-  const obs = new IntersectionObserver(es => fn(es.at(-1).isIntersecting, obs), {threshold: limite});
-  obs.observe(el);
-};
+const MP = window.MP, {$, $$, alvo} = MP;
 
 /* ── O topo fica vermelho enquanto a capa está atrás dele ── */
 const corDoNavegador = $('meta[name=theme-color]');
@@ -35,16 +29,11 @@ marca($('[data-vaga]', palco)?.dataset.vaga);
 document.addEventListener('mp-curso', e => { if (e.detail) palco.mpTroca(e.detail.id); });
 if (alvo.le()) palco.mpTroca(alvo.le().id);
 
-/* ── As peças do site se montam uma vez, quando chegam à tela ── */
-const bento = $('.bento'), anel = $('[data-anel-capa] [data-anel]');
-if (bento) aoVer(bento, (visivel, obs) => {
-  if (!visivel) return;
-  obs?.disconnect();
-  bento.classList.add('visto');
-  if (calmo()) return;
-  MP.anelEntra(anel);
-  const numero = $('[data-anel-numero]', anel);
-  numero.dataset.valor = 0;
-  MP.numero(numero, +anel.closest('[data-anel-capa]').dataset.anelCapa, 1, 1250);
-}, .18);
+/* ── Perguntas: o Arquivo reage a cada resposta que se abre ── */
+const quem = $('[data-antes-quem] .nuno');
+for (const dobra of $$('.antes .dobra[data-humor]')) dobra.addEventListener('toggle', () => {
+  if (!dobra.open) return;
+  MP.humor(quem, dobra.dataset.humor);
+  MP.pula(quem, 12);
+});
 })();
