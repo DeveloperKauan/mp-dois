@@ -55,7 +55,7 @@ folha.addEventListener('mp-abriu', e => {
   folha.scrollTop = 0;
 });
 ir?.addEventListener('click', () => {
-  navigator.clipboard?.writeText(apresentacao()).then(() => { aviso.textContent = 'Apresentação copiada. No grupo, toque no campo de texto e cole.'; }, () => {});
+  MP.copia(apresentacao()).then(() => { aviso.textContent = 'Apresentação copiada. No grupo, toque no campo de texto e cole.'; }, () => { aviso.textContent = `No grupo, conte quem é você: “${apresentacao()}”`; });
 });
 pinta();
 })();

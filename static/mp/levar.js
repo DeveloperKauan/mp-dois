@@ -40,7 +40,7 @@ for (const caixa of $$('[data-mensagem]')) {
   texto.addEventListener('input', () => { mexeu = true; ajusta(); });
   caixa.addEventListener('change', e => { if (e.target.type === 'radio') { escolheu = true; escreve(); } });
   ir?.addEventListener('click', () => {
-    navigator.clipboard?.writeText(texto.value).then(
+    MP.copia(texto.value).then(
       () => { aviso.textContent = 'Mensagem copiada. No grupo, toque no campo de texto e cole.'; recado('Mensagem copiada. É só colar no grupo.'); },
       () => { aviso.textContent = 'Não deu para copiar sozinho. Selecione o texto acima, copie e cole no grupo.'; });
   });
@@ -65,7 +65,7 @@ if (copia) {
   const campo = $('#modelo-correcao');
   copia.hidden = false;
   copia.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(campo.value); recado('Modelo copiado. Agora é só colar na mensagem.'); }
+    try { await MP.copia(campo.value); recado('Modelo copiado. Agora é só colar na mensagem.'); }
     catch { campo.select(); recado('Não deu para copiar sozinho. O texto está selecionado: copie e cole na mensagem.'); }
   });
 }

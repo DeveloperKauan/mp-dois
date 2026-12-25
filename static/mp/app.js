@@ -512,6 +512,22 @@ abre();
 document.addEventListener('change', e => { if (e.target.matches('[data-envia]')) e.target.form.requestSubmit(); });
 
 /* ── Copiar e compartilhar ── */
+/* Dentro de outra página (o navegador de um aplicativo, uma prévia) a cópia moderna é negada. A antiga ainda funciona lá. */
+const copiaAntiga = texto => {
+  const foco = document.activeElement, campo = Object.assign(document.createElement('textarea'), {value: texto, readOnly: true});
+  campo.style.cssText = 'position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;font-size:16px';
+  ($('dialog[open]') || document.body).append(campo);
+  campo.focus({preventScroll: true});
+  campo.setSelectionRange(0, texto.length);
+  const foi = document.execCommand('copy');
+  campo.remove();
+  foco?.focus({preventScroll: true});
+  return foi;
+};
+MP.copia = async texto => {
+  if ((!navigator.clipboard || self !== top) && copiaAntiga(texto)) return;
+  await navigator.clipboard.writeText(texto);
+};
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-compartilha]');
   if (!b) return;
@@ -519,7 +535,7 @@ document.addEventListener('click', async e => {
   const conteudo = {title: b.dataset.titulo || document.title, url};
   try {
     if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share(conteudo);
-    else { await navigator.clipboard.writeText(url); MP.recado('Link copiado.'); }
+    else { await MP.copia(url); MP.recado('Link copiado.'); }
   } catch (erro) { if (erro.name !== 'AbortError') MP.recado('Não deu para copiar. Use o endereço da barra do navegador.'); }
 });
 })();

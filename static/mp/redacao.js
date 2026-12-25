@@ -69,7 +69,7 @@ baixar.addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 });
 copiar.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(inteiro()); MP.recado('Texto copiado.'); }
+  try { await MP.copia(inteiro()); MP.recado('Texto copiado.'); }
   catch { texto.select(); MP.recado('Não deu para copiar sozinho. O texto está selecionado: use a opção de copiar do aparelho.'); }
 });
 limpar.addEventListener('click', () => {
