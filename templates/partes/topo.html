@@ -1,11 +1,11 @@
 {% set aqui = request.path %}
 {% set rotas = [
- ('Cursos', '/cursos-e-vagas', 'graduation-cap', aqui.startswith(('/cursos-e-vagas', '/ofertas/')) or aqui == '/estudar/leituras'),
- ('Nota', '/calculadora', 'calculator', aqui.startswith(('/calculadora', '/simular', '/planejar', '/nota-final', '/analises'))),
- ('Estudar', '/estudar', 'book-open', aqui.startswith(('/estudar', '/prepara')) and aqui not in ('/estudar/apoio', '/estudar/leituras')),
+ ('Cursos', '/cursos-e-vagas', 'graduation-cap', aqui.startswith(('/cursos-e-vagas', '/ofertas/'))),
+ ('Nota', '/calculadora', 'calculator', aqui.startswith(('/calculadora', '/simular', '/planejar', '/analises'))),
+ ('Estudar', '/estudar', 'book-open', aqui.startswith(('/estudar', '/prepara'))),
  ('Novidades', '/novidades', 'newspaper', aqui in ('/novidades', '/agenda', '/provao-2026')),
 ] %}
-{% set na_monitoria = aqui in ('/monitoria', '/estudar/apoio') %}
+{% set na_monitoria = aqui == '/monitoria' %}
 {% macro atual(alvo, ativa) %}{% if ativa %} aria-current="{{ 'page' if aqui == alvo else 'true' }}"{% endif %}{% endmacro %}
 {% macro novidade(alvo) %}{% if alvo == '/novidades' %} data-novidade="{{ ultima_novidade }}"{% endif %}{% endmacro %}
 <header class="topo">
@@ -15,7 +15,7 @@
 {% for nome, alvo, simbolo, ativa in rotas %}<a href="{{ alvo }}"{{ novidade(alvo) }}{{ atual(alvo, ativa) }}>{{ nome }}</a>
 {% endfor %}</nav>
 <div class="topo-acoes">
-<a class="meu-curso" href="/inicio" data-meu-curso{{ atual('/inicio', aqui in ('/inicio', '/salvos')) }}>{{ icone('flag', 20) }}<span data-meu-curso-nome>Meu curso</span></a>
+<a class="meu-curso" href="/inicio" data-meu-curso{{ atual('/inicio', aqui == '/inicio') }}>{{ icone('flag', 20) }}<span data-meu-curso-nome>Meu curso</span></a>
 <a class="bt bt-p topo-monitoria" href="/monitoria"{{ atual('/monitoria', na_monitoria) }}>{{ icone('message-circle', 19) }}Monitoria grátis</a>
 </div>
 </div>

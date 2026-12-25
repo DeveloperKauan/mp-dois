@@ -3,41 +3,38 @@
 {% from 'partes/nuno.html' import personagem %}
 {% from 'partes/curso.html' import raia_curso %}
 {% from 'partes/vaga.html' import quero %}
-{% block titulo %}Compare seus cursos salvos{% endblock %}
-{% block descricao %}Compare os cursos que você salvou: candidatos por vaga, vagas, chamados em 2026 e a sua nota com o peso de cada área.{% endblock %}
+{% block titulo %}Lista de cursos do Provão Paulista para comparar{% endblock %}
+{% block descricao %}Compare os cursos desta lista: candidatos por vaga, vagas, chamados em 2026 e a sua nota com o peso de cada área.{% endblock %}
 {% block canonica %}{{ url_publica('salvos') }}{% endblock %}
 {% block estilos %}{% for folha in ('cursos', 'salvos') %}<link rel="stylesheet" href="{{ estatico('mp/' ~ folha ~ '.css') }}">{% endfor %}{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/salvos.js') }}"></script>{% endblock %}
 
 {% block conteudo %}
-<section class="salvos-capa"><div class="miolo">
-<a class="elo salvos-volta" href="/inicio">{{ icone('arrow-left', 20) }}Meu painel</a>
-<h1>Compare seus cursos</h1>
-<p class="capa-texto" data-explica>Do mais disputado ao mais tranquilo. Escolha um para ser o seu e o site inteiro acompanha.</p>
-<div class="salvos-arquivo capa-nuno" aria-hidden="true">{{ personagem('arquivo', 'feliz', sombra=false) }}</div>
+<section class="capa"><div class="miolo">
+<div class="capa-grade"><div><h1>Uma lista de cursos para você</h1>
+<p class="capa-texto">Do mais disputado ao mais tranquilo. Salve os que interessam e eles ficam no seu aparelho, junto com a sua nota.</p></div>
+<div class="capa-nuno">{{ personagem('arquivo', 'feliz', sombra=false) }}</div></div>
 </div></section>
 
-<section class="miolo salvos" data-salvos{% if lista %} data-lista-na-url{% endif %} aria-label="Lista de cursos">
+<section class="miolo secao salvos" data-salvos data-lista-na-url aria-label="Lista de cursos">
 {% if cursos %}
-<div class="salvos-topo"><h2 role="status" data-quantos>{{ cursos|length }} {{ 'curso' if cursos|length == 1 else 'cursos' }}</h2>
+<div class="salvos-topo"><h2 role="status" data-quantos>{{ cursos|length }} {{ 'curso' if cursos|length == 1 else 'cursos' }}<span class="salvos-meus"> {{ 'salvo' if cursos|length == 1 else 'salvos' }}</span></h2>
 <div class="acoes"><button type="button" class="bt bt-p" data-guardar hidden>{{ icone('bookmark') }}Salvar a lista</button>
 <button type="button" class="bt bt-2 bt-p" data-compartilha="/salvos?ids={{ cursos|map(attribute='id')|join(',') }}" data-titulo="Cursos do Provão Paulista" data-mandar>{{ icone('send') }}Mandar a lista</button></div></div>
-<ol class="cursos{{ ' em-pessoas' if maior <= 40 }}" data-lista>
-{% for o in cursos %}{% call raia_curso(o) %}
+<ol class="cursos" data-lista>
+{% for o in cursos %}{% call raia_curso(o, maior=maior if cursos|length > 1) %}
 <div class="curso-extra"><dl>
 <div><dt>{{ 'vaga' if o.vagas == 1 else 'vagas' }}</dt><dd>{{ o.vagas }}</dd></div>
 <div><dt>{% if o.chamados %}{{ 'chamado' if o.chamados.total == 1 else 'chamados' }} em 2026{% else %}sem dado de chamadas{% endif %}</dt><dd>{{ o.chamados.total if o.chamados else '?' }}</dd></div>
 <div class="curso-minha" data-nota-area="{{ o.area or '' }}"><dt><a href="/calculadora?curso={{ o.id }}" data-minha-legenda>calcular a sua nota</a></dt><dd data-minha-nota>?</dd></div>
 </dl>{{ quero(o, 'bt bt-2 bt-p') }}</div>
 {% endcall %}{% endfor %}</ol>
-<p class="miudo apagado salvos-nota">{% if maior <= 40 %}Cada bolinha vermelha é uma pessoa em uma sala de 40.{% else %}Cada quadradinho é uma sala com 40 alunos querendo a mesma vaga.{% endif %} A sua nota é a estimativa da calculadora, com o peso que cada curso dá às matérias.</p>
+<p class="miudo apagado salvos-nota">A sua nota é a estimativa da calculadora, com o peso que cada curso dá às matérias.</p>
 <div class="acoes"><a class="bt bt-2" href="/cursos-e-vagas">{{ icone('plus') }}Procurar outro curso</a></div>
 {% else %}
-<div class="vazio" data-vazio><div>
-<h2>{{ 'Essa lista não tem cursos' if lista else 'A pasta ainda está vazia' }}</h2>
-<p>Toque na fitinha {{ icone('bookmark', 20, 'na-linha') }} de um curso para guardar aqui. Cabem {{ limite }}.</p>
-<div class="acoes"><a class="bt" href="/cursos-e-vagas">{{ icone('search') }}Procurar cursos</a></div></div></div>
-<p class="salvos-carrega" data-carrega role="status" hidden>Buscando seus cursos</p>
+<h2>Essa lista não tem cursos</h2>
+<p>O link pode ter chegado cortado. Peça para mandarem de novo ou procure os cursos por aqui.</p>
+<div class="acoes"><a class="bt" href="/cursos-e-vagas">{{ icone('search') }}Procurar cursos</a></div>
 {% endif %}
 </section>
 {% endblock %}

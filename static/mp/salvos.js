@@ -3,7 +3,7 @@
 'use strict';
 const {$, $$, alvo, salvos, calmo, recado} = window.MP;
 const br = v => v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
-let caixa = $('[data-salvos]');
+const caixa = $('[data-salvos]');
 const daUrl = caixa.hasAttribute('data-lista-na-url');
 
 function notas() {
@@ -28,19 +28,23 @@ function visita() {
     if (juntos.length > 24) return recado('Cabem 24 cursos. Tire alguns antes de salvar esta lista.');
     if (salvos.define(juntos)) { recado('Lista salva neste aparelho.'); guardar.hidden = true; }
   };
-  $('[data-explica]').textContent = 'Esta lista veio por um link. Salve os cursos neste aparelho para comparar depois.';
 }
 
+/* Só o curso escolhido não é uma comparação: o convite para salvar outros continua. */
+const nada = caixa.innerHTML;
+const comparaveis = () => { const ids = salvos.ids(); return ids.length === 1 && ids[0] === alvo.le()?.id ? [] : ids; };
+let pedido = 0;
 async function busca() {
-  const ids = salvos.ids(), carrega = $('[data-carrega]', caixa), vazio = $('[data-vazio]', caixa);
-  if (carrega && ids.length) { vazio.hidden = true; carrega.hidden = false; }
+  const ids = comparaveis(), minha = ++pedido;
+  if (!ids.length) { if ($('[data-lista]', caixa)) caixa.innerHTML = nada; return; }
+  const carrega = $('[data-carrega]', caixa), vazio = $('[data-vazio]', caixa);
+  if (carrega) { vazio.hidden = true; carrega.hidden = false; }
   try {
-    const r = await fetch('/salvos' + (ids.length ? '?ids=' + ids.join(',') : ''));
+    const r = await fetch('/salvos?ids=' + ids.join(','));
     if (!r.ok) throw new Error(r.status);
-    const nova = document.adoptNode($('[data-salvos]', new DOMParser().parseFromString(await r.text(), 'text/html')));
-    nova.removeAttribute('data-lista-na-url');
-    caixa.replaceWith(nova);
-    caixa = nova;
+    const nova = $('[data-salvos]', new DOMParser().parseFromString(await r.text(), 'text/html'));
+    if (minha !== pedido) return;
+    caixa.replaceChildren(...document.adoptNode(nova).childNodes);
     $$('[data-quero]', caixa).forEach(b => b.hidden = false);
     salvos.pinta();
     alvo.pinta();
@@ -50,7 +54,7 @@ async function busca() {
   }
 }
 if (daUrl) { notas(); visita(); }
-else if (salvos.ids().length) busca();
+else busca();
 
 document.addEventListener('mp-salvos', () => {
   if (daUrl) return visita();
@@ -59,5 +63,7 @@ document.addEventListener('mp-salvos', () => {
   saem.forEach(li => li.classList.add('saindo'));
   setTimeout(busca, 260);
 });
-addEventListener('storage', e => { if (!daUrl && e.key === 'mp.favoritos.2026.v1') busca(); });
+/* a nota ou o curso mudaram em outra aba */
+addEventListener('storage', e => { if (!daUrl && /^mp\.(favoritos|curso|nota)/.test(e.key)) busca(); });
+if (!daUrl) document.addEventListener('mp-curso', busca);
 })();

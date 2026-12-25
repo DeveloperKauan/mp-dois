@@ -41,7 +41,7 @@ Se estiver tudo certo, ele responde "19 notícias certas.". Se não, diz em port
 | `fonte` | sim | Quem publicou: "Vunesp", "Fuvest", "Comvest". |
 | `link` | sim | A página oficial em que está tudo o que o resumo diz. |
 | `prazo` | não | Só para inscrição ou prazo aberto. `ate` aceita hora (`2027-01-08 12:00`). A notícia entra em "Ainda dá tempo" e sai de lá quando vence. |
-| `datas` | não | Dias que entram em "O que vem pela frente". `o_que` tem até 50 letras. Para um período, use também `ate`. |
+| `datas` | não | Dias que entram em "E os outros vestibulares?", na página de datas. `o_que` tem até 50 letras. Para um período, use também `ate`. |
 | `no_site` | não | Um botão para uma página do Meu Provão que ajuda com o assunto. O link começa com `/`. |
 | `sai_em` | não | Dia em que a notícia deixa de aparecer. |
 

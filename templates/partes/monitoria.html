@@ -4,7 +4,7 @@
 {# Botão para o grupo. Sem grupo ativo, leva para a página de atendimento. #}
 {% macro entrar(canais, origem, texto=none, classe='bt') -%}
 {% set grupo = canais.estudo %}{% set ativo = grupo.id in ('whatsapp', 'discord') %}
-<a class="{{ classe }}" href="{{ grupo.url if ativo else '/estudar/apoio' }}"{% if ativo %} data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer"{% endif %}>{{ icone('message-circle', 22) }}{{ (texto or {'whatsapp':'Entrar no grupo do WhatsApp','discord':'Entrar pelo Discord'}[grupo.id]) if ativo else 'Ver como falar com a equipe' }}</a>
+<a class="{{ classe }}{{ ' bt-zap' if grupo.id == 'whatsapp' }}" href="{{ grupo.url if ativo else '/monitoria#contatos' }}"{% if ativo %} data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer"{% endif %}>{{ icone('whatsapp' if grupo.id == 'whatsapp' else 'message-circle', 24) }}{{ (texto or {'whatsapp':'Entrar no grupo do WhatsApp','discord':'Entrar pelo Discord'}[grupo.id]) if ativo else 'Ver como falar com a equipe' }}</a>
 {%- endmacro %}
 
 {# A mensagem pronta: a pessoa escolhe o assunto, ajusta o texto, copia e cola no grupo. Nada sai do aparelho. #}
@@ -16,8 +16,8 @@
 {% for valor, nome in [('nota','Minha nota'),('curso','Meu curso'),('questao','Uma questão'),('datas','Datas e matrícula'),('familia','Sou pai ou mãe')] %}
 <label class="escolha"><input type="radio" name="assunto-{{ id }}" value="{{ valor }}"{% if loop.first %} checked{% endif %}><span>{{ nome }}</span></label>{% endfor %}</fieldset>{% endif %}
 <label class="mensagem-balao"><span class="so-leitor">Sua mensagem</span><textarea rows="3" maxlength="700" data-mensagem-texto>Oi! Quero entender minha nota do Provão. Podem me ajudar com a conta?</textarea></label>
-<div class="acoes">{% if ativo %}<a class="bt bt-g" href="{{ grupo.url }}" data-mensagem-ir data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer">{{ icone('copy', 22) }}{{ 'Copiar e abrir o WhatsApp' if grupo.id == 'whatsapp' else 'Copiar e abrir o Discord' }}</a>
-{% else %}<a class="bt bt-g" href="/estudar/apoio">Ver como falar com a equipe</a>{% endif %}</div>
+<div class="acoes">{% if ativo %}<a class="bt bt-g{{ ' bt-zap' if grupo.id == 'whatsapp' }}" href="{{ grupo.url }}" data-mensagem-ir data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer">{{ icone('whatsapp' if grupo.id == 'whatsapp' else 'copy', 24) }}{{ 'Copiar e abrir o WhatsApp' if grupo.id == 'whatsapp' else 'Copiar e abrir o Discord' }}</a>
+{% else %}<a class="bt bt-g" href="/monitoria#contatos">Ver como falar com a equipe</a>{% endif %}</div>
 <p class="miudo apagado" role="status" data-mensagem-aviso>A mensagem fica no seu aparelho até você colar no grupo. Não mande RG, CPF, boletim ou senha.</p>
 </div>
 {%- endmacro %}
@@ -26,10 +26,10 @@
 {% macro convite(canais, origem='rodape') -%}
 {% set ativo = canais.estudo.id in ('whatsapp', 'discord') %}
 <section class="convite" aria-labelledby="titulo-convite"><div class="miolo convite-grade">
-<div class="convite-turma" aria-hidden="true">{{ personagem('cerebro', 'feliz', 'convite-cerebro') }}{{ personagem('arquivo', 'aberto', 'convite-arquivo') }}{{ personagem('nuvem', 'riso', 'convite-nuvem') }}</div>
+<div class="turma convite-turma" aria-hidden="true">{{ personagem('cerebro', 'feliz') }}{{ personagem('nuvem', 'riso') }}{{ personagem('arquivo', 'aberto') }}</div>
 <div class="convite-texto"><h2 id="titulo-convite">Travou? Pergunta pra turma</h2>
-<p>{% if ativo %}Na monitoria gratuita, universitários ajudam com a prova, a nota, o curso e a matrícula.{% else %}O grupo da monitoria gratuita está indisponível agora. Veja os outros canais do projeto.{% endif %}</p>
+<p>{% if ativo %}Na monitoria gratuita, universitários ajudam com a prova, a nota, o curso e a matrícula.{% else %}O grupo da monitoria gratuita está indisponível agora. Veja os outros canais do projeto.{% endif %}</p></div>
 <div class="acoes">{{ entrar(canais, origem, classe='bt bt-papel bt-g') }}
-{% if ativo %}<a class="convite-elo" href="/monitoria" data-abre="levar">Levar minha dúvida pronta</a>{% endif %}</div></div>
+{% if ativo %}<a class="convite-elo" href="/monitoria" data-abre="levar">Levar minha dúvida pronta</a>{% endif %}</div>
 </div></section>
 {%- endmacro %}

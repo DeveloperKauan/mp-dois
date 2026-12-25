@@ -1,4 +1,5 @@
 """Início, cursos salvos, agenda e fontes. Só dados de cursos e agregados saem do servidor."""
+from datetime import date
 from functools import lru_cache
 
 from flask import make_response, redirect, render_template, request, url_for
@@ -17,6 +18,11 @@ ESCOLAS = ("USP", "UNICAMP", "UNESP", "FATEC")
 _PERIODOS = {"matutino": "Manhã", "vespertino": "Tarde", "noturno": "Noite", "noite": "Noite", "integral": "Integral",
              "manhã": "Manhã", "tarde": "Tarde", "ead": "EaD"}
 LIMITE_SALVOS = 24
+
+
+def situacao_do_dia(hoje):
+    """Depois do boletim, a situação que mais gente vive naquele dia já vem aberta."""
+    return "errada" if hoje < date(2027, 1, 18) else "chamado" if hoje < date(2027, 1, 26) else "espera"
 
 
 @lru_cache(maxsize=1)
@@ -48,6 +54,12 @@ def _escolhidos():
     return [disputa.cursos()[i] for i in ids if i in disputa.cursos()][:LIMITE_SALVOS]
 
 
+def quem_somos():
+    import disputa
+    return render_template("sobre.html", relatos=faixas_de_relatos(), panorama=disputa.panorama(), alunos=provas_comparadas(),
+                           cobertura=edicao.cobertura_vagas_por_grupo(), sed=SED, fonte_temas=FONTE_TEMAS_ANTIGOS)
+
+
 def configurar(app):
     @app.get("/inicio")
     def inicio_page():
@@ -56,22 +68,25 @@ def configurar(app):
         evento, agora = edicao.proxima_data(), edicao.relogio_brasilia()
         hoje = agora.date()
         return render_template("inicio.html", evento=evento, hoje=hoje, agora=agora, conhecidos=disputa.CONHECIDOS,
-                               novidades=novidades.principais(agora, 3),
+                               novidades=novidades.principais(agora, 3), limite=LIMITE_SALVOS,
                                dias=max(0, (evento.inicio - hoje).days) if evento else None)
 
     @app.get("/salvos")
     def salvos():
+        if "ids" not in request.args:
+            return redirect(url_for("inicio_page", _anchor="salvos"), 301)
         cursos = _escolhidos()
         if len(cursos) == 2:
             registrar("comparacao_exibida", "duas_ofertas")
-        pagina = render_template("salvos.html", cursos=sorted(cursos, key=lambda o: o["posicao"]), limite=LIMITE_SALVOS,
-                                 lista="ids" in request.args, areas=areas_curso(),
-                                 maior=max([o["taxa"] for o in cursos] or [0]))
-        return sem_guardar(pagina) if "ids" in request.args else pagina
+        return sem_guardar(render_template("salvos.html", cursos=sorted(cursos, key=lambda o: o["posicao"]), areas=areas_curso(),
+                                           maior=max([o["taxa"] for o in cursos] or [0])))
 
     @app.get("/agenda")
     def agenda():
+        from chamadas import panorama
+        from novidades import outros_vestibulares
         registrar("agenda_consultada", "pagina")
+        p = panorama()
         datas, sem_dia = edicao.agenda_edicao()
         hoje = edicao.relogio_brasilia().date()
         proximo = edicao.proxima_data(datas=datas)
@@ -83,17 +98,18 @@ def configurar(app):
                                passadas=[e for e in eventos if e.ultimo_dia_na_grade < hoje],
                                proximas=[e for e in eventos if e.ultimo_dia_na_grade >= hoje],
                                meses=[m for m in calendario if m["id"] >= ultimo] or calendario[-1:],
-                               semana=edicao.SEMANA, portal=edicao.PORTAL, area=edicao.AREA_ESTUDANTE)
+                               semana=edicao.SEMANA, portal=edicao.PORTAL, area=edicao.AREA_ESTUDANTE,
+                               situacao=situacao_do_dia(hoje), outros=outros_vestibulares(), andou=dict(p, cem=round(100 * p["andaram"] / p["ligados"])))
 
     @app.get("/monitoria")
     def monitoria():
-        return render_template("monitoria.html")
+        import disputa
+        return render_template("monitoria.html", correcao=disputa.cursos().get(request.args.get("correcao", "")),
+                               relatos_disponiveis=app.config.get("PROVAO_RELATOS_DISPONIVEIS", False))
 
     @app.get("/dados")
     def dados_publicos():
-        import disputa
-        return render_template("dados.html", relatos=faixas_de_relatos(), panorama=disputa.panorama(), alunos=provas_comparadas(),
-                               cobertura=edicao.cobertura_vagas_por_grupo(), sed=SED, fonte_temas=FONTE_TEMAS_ANTIGOS)
+        return redirect(url_for("sobre_page", _anchor="fontes"), 301)
 
     # Páginas que viraram parte de outras.
     for antigo, destino in (("/guias", "analises.jornada"), ("/desempenho", "analises.painel")):

@@ -18,11 +18,6 @@ disciplinas = dict(lp="Português", li="Inglês", bio="Biologia", fis="Física",
                    mat="Matemática", geo="Geografia", his="História", fil="Filosofia", soc="Sociologia")
 ANOS = ("2023", "2024", "2025")
 SERIES = tuple(f"EM-{n}ª série" for n in (1, 2, 3))
-EDITAIS = {
-    "2023": "https://saresp.vunesp.com.br/sumarioexecutivo.pdf",
-    "2024": "https://midiasstoragesec.blob.core.windows.net/001/2024/08/edital-provo-paulista-1_compressed.pdf",
-    "2025": "/static/SEED2503_224_20250730141547.pdf",
-}
 SED = ("https://dados.educacao.sp.gov.br/dataset/microdados-de-alunos-do-sistema-de-avalia"
        "%C3%A7%C3%A3o-de-rendimento-escolar-do-estado-de-s%C3%A3o-paulo")
 
@@ -183,7 +178,7 @@ def recorte(ano, numero):
 @lru_cache(maxsize=1)
 def provas_comparadas():
     """Quantas provas entram nas comparações, somando os três anos e as três séries."""
-    return sum(recorte(ano, serie)["total"] for ano in EDITAIS for serie in (1, 2, 3))
+    return sum(recorte(ano, serie)["total"] for ano in ANOS for serie in (1, 2, 3))
 
 
 def contorno(hist, largura=1000, altura=200):
@@ -202,33 +197,35 @@ def a_cada_cem(posicao):
     return inteiros
 
 
-@analises.route("/analises", methods=("GET", "POST"))
-def painel():
+def comparacao_de_acertos(origem, enviado=False):
+    """O que a tela mostra dos acertos: a turma escolhida e, depois do envio, a posição nela."""
     from nota import MATERIAS
     from regras_provao import decimal_valido
-    origem = request.form if request.method == "POST" else request.args
+    ano = origem.get("ano", "") if origem.get("ano", "") in ANOS else "2025"
+    r = recorte(ano, numero_da_serie(origem.get("serie", "")) or 3)
+    digitado = origem.get("acertos", "")[:4] if enviado else ""
+    acertos = decimal_valido(digitado, r["limite"], True) if enviado else None
+    posicao = None if acertos is None else comparacao(acertos, r["hist"], r["acumulada"], r["total"])
+    return dict(r=r, anos=ANOS, acertos=acertos, posicao=posicao, materias=MATERIAS, digitado=digitado, sed=SED,
+                erro=f"Use um número inteiro de 0 a {r['limite']}." if enviado and acertos is None else None,
+                cem=a_cada_cem(posicao) if posicao else None,
+                provas={a: {n: {k: recorte(a, n)[k] for k in ("hist", "limite", "total", "quartis", "medias", "fora", "contorno")}
+                            for n in (1, 2, 3)} for a in ANOS})
+
+
+@analises.route("/analises", methods=("GET", "POST"))
+def painel():
+    from boletim import comparacao_da_nota
     if request.method == "GET":
         # Buscas de cursos e de chamadas já moraram nesta página.
         if request.args.get("aba") == "chamadas" or "oferta" in request.args:
             return listas(302)
         if request.args.get("aba") == "ofertas" or "q" in request.args:
             return redirect(url_for("analises.cursos", q=request.args.get("q", "")[:90] or None), 302)
-    ano = origem.get("ano", "") if origem.get("ano", "") in ANOS else "2025"
-    numero = numero_da_serie(origem.get("serie", "")) or 3
-    r = recorte(ano, numero)
-    erro = posicao = acertos = None
-    if request.method == "POST":
-        acertos = decimal_valido(request.form.get("acertos", ""), r["limite"], True)
-        if acertos is None:
-            erro = f"Use um número inteiro de 0 a {r['limite']}."
-        else:
-            posicao = comparacao(acertos, r["hist"], r["acumulada"], r["total"])
-    pagina = render_template(
-        "analises.html", r=r, anos=ANOS, erro=erro, acertos=acertos, posicao=posicao, materias=MATERIAS,
-        cem=a_cada_cem(posicao) if posicao else None, digitado=request.form.get("acertos", "")[:4], sed=SED, edital=EDITAIS[ano],
-        provas={a: {n: {k: recorte(a, n)[k] for k in ("hist", "limite", "total", "quartis", "medias", "fora", "redacao", "registros", "contorno")}
-                    for n in (1, 2, 3)} for a in ANOS})
-    return pagina, 400 if erro else 200
+    enviado = request.method == "POST"
+    turma, nota = comparacao_de_acertos(request.form if enviado else request.args, enviado), comparacao_da_nota()
+    modo = "nota" if nota["relatos"] and nota["faltam"] <= 0 and not enviado and "serie" not in request.args else "acertos"
+    return render_template("analises.html", modo=modo, **turma, **nota), 400 if turma["erro"] else 200
 
 
 @analises.get("/chamadas-anteriores")

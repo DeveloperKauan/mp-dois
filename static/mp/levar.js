@@ -58,4 +58,15 @@ for (const caixa of $$('[data-mensagem]')) {
   sugere();
   escreve();
 }
+
+/* O modelo para pedir uma correção em um curso */
+const copia = $('[data-copia-modelo]');
+if (copia) {
+  const campo = $('#modelo-correcao');
+  copia.hidden = false;
+  copia.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(campo.value); recado('Modelo copiado. Agora é só colar na mensagem.'); }
+    catch { campo.select(); recado('Não deu para copiar sozinho. O texto está selecionado: copie e cole na mensagem.'); }
+  });
+}
 })();

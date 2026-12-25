@@ -1,8 +1,8 @@
-/* Um caminho de passos: a faixa corre pela esquerda e o personagem para no passo aberto. Usado nas datas e nas regras. */
-.rota{--eixo:26px;--meio:46px;--rosto:74px;position:relative}
+/* Um caminho de passos: a linha se enche até o passo aberto. Usado nas datas e nas regras. */
+.rota{--eixo:20px;--meio:46px;position:relative}
 .rota>h2{margin-bottom:14px}
 .passo{position:relative;padding-left:calc(var(--eixo)*2 + 16px)}
-.passo::before{content:"";position:absolute;left:calc(var(--eixo) - 4px);top:var(--meio);bottom:calc(var(--meio)*-1);width:9px;background:linear-gradient(var(--pista),var(--pista)) no-repeat 0 0/100% 0 #e6d5c6;transition:background-size .5s cubic-bezier(.5,.02,.2,1)}
+.passo::before{content:"";position:absolute;left:calc(var(--eixo) - 2.5px);top:var(--meio);bottom:calc(var(--meio)*-1);width:5px;background:linear-gradient(var(--pista),var(--pista)) no-repeat 0 0/100% 0 #e6d5c6;transition:background-size .5s cubic-bezier(.5,.02,.2,1)}
 .rota>ol>.passo:last-child::before{display:none}
 .passo.andou::before{background-size:100% 100%}
 .passo>details{position:relative;border-radius:20px;transition:background .25s}
@@ -12,10 +12,11 @@
 .passo>details[open]::before{content:"";position:absolute;left:-10px;top:calc(var(--meio) - 11px);width:22px;height:22px;background:#fff;border:solid var(--linha);border-width:0 0 2px 2px;border-radius:0 0 0 5px;rotate:45deg}
 .passo-no{position:absolute;z-index:1;left:calc((var(--eixo) + 16px)*-1);top:var(--meio);display:grid;place-items:center;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px #cdb8a5;color:transparent;transition:background .3s,box-shadow .3s}
 .passo.andou .passo-no{background:var(--pista);box-shadow:inset 0 0 0 4px var(--pista)}
+.passo:has(>details[open]) .passo-no{background:#fff;box-shadow:inset 0 0 0 7px var(--pista),0 0 0 6px #f6c9bf}
+@media (prefers-reduced-motion:no-preference){.passo:has(>details[open]) .passo-no{animation:aqui 2.4s ease-in-out infinite}}
+@keyframes aqui{50%{box-shadow:inset 0 0 0 7px var(--pista),0 0 0 11px #f6c9bf55}}
 .passo:has([data-evento]:checked) .passo-no{background:var(--gramado);box-shadow:none;color:#fff}
 .passo-no .ic{stroke-width:4}
-.rota-nuno{position:absolute;z-index:3;left:calc((var(--eixo) + 16px)*-1);top:var(--meio);width:var(--rosto);margin:calc(var(--rosto)*-.36) 0 0 calc(var(--rosto)*-.53);pointer-events:none}
-.rota-nuno svg{display:block;width:100%;height:auto}
 .passo-nome>b{display:block;font-size:1.2rem;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
 .passo-nome>small{display:block;margin-top:1px;font-weight:600;color:var(--apagado);text-wrap:balance}
 details[open]>summary .passo-nome>b{font:italic 900 clamp(1.45rem,1.2rem + .8vw,1.8rem)/1.08 var(--titulo);letter-spacing:-.035em}
@@ -45,10 +46,9 @@ details[open]>summary .noticia-selo b{color:var(--pista)}
 .passo>details[open]::details-content{height:auto}
 }
 @media (max-width:760px){
-.rota{--eixo:14px;--rosto:56px}
+.rota{--eixo:14px}
 .passo{padding-left:calc(var(--eixo)*2 + 14px)}
 .passo-no{left:calc((var(--eixo) + 14px)*-1);width:22px;height:22px;margin:-11px 0 0 -11px}
-.rota-nuno{left:calc((var(--eixo) + 14px)*-1)}
 .passo>details>summary{grid-template-columns:54px minmax(0,1fr);gap:12px;padding:12px 10px 12px 8px}
 .passo-nome>b{font-size:1.1rem}
 .passo-corpo{padding:2px 16px 18px}

@@ -1,12 +1,4 @@
-/* Cursos salvos: a mesma raia da lista, com o que muda de um para o outro logo embaixo. O Arquivo cuida da pasta. */
-.salvos-capa{padding-top:clamp(14px,2vw,26px)}
-.salvos-capa .miolo{position:relative}
-.salvos-volta .ic{transition:transform .2s var(--sai)}
-@media (hover:hover){.salvos-volta:hover .ic{transform:translateX(-3px)}}
-.salvos-capa h1{margin-top:6px}
-.salvos-capa .capa-texto{max-width:44ch}
-.salvos-arquivo{left:auto;right:var(--lado);bottom:-26px;width:clamp(150px,19vw,250px);translate:none}
-.salvos{padding-block:clamp(26px,3.4vw,44px) clamp(30px,4vw,60px)}
+/* Cursos salvos: a mesma linha da lista de cursos, com o que muda de um para o outro logo embaixo. */
 .salvos-topo{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .salvos-topo h2{font-size:clamp(1.5rem,1.2rem + 1.2vw,2.1rem)}
 .salvos .curso{transition:opacity .25s,transform .35s var(--sai)}
@@ -22,13 +14,14 @@
 .curso-minha dt a::after{content:"";position:absolute;inset:-8px -10px}
 .salvos .curso:has([data-quero][aria-pressed=true]){margin-block:-2px;padding-inline:16px;border-color:transparent;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--tinta);z-index:1}
 .salvos-nota{margin:18px 0 22px}
-.salvos .vazio{grid-template-columns:1fr;border-bottom:0}
-.salvos .vazio h2{font-size:clamp(1.6rem,1.3rem + 1.2vw,2.2rem)}
+.salvos-vazio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px clamp(20px,4vw,52px);align-items:center}
+.salvos-vazio p{margin-top:10px}.salvos-vazio .acoes{margin-top:18px}
+.salvos-arquivo{width:clamp(96px,13vw,176px)}.salvos-arquivo svg{display:block;width:100%;height:auto}
+[data-lista-na-url] .salvos-meus{display:none}
 .na-linha{display:inline-block;vertical-align:-3px;color:var(--pista)}
 .salvos-carrega{font-weight:700;color:var(--apagado)}
 @media (max-width:760px){
-.salvos-capa h1{max-width:8ch}
-.salvos-arquivo{width:136px;top:26px;bottom:auto;right:10px}
+.salvos-vazio{align-items:start}.salvos-vazio .acoes .bt{width:100%}
 .salvos-topo .acoes{width:100%}.salvos-topo .bt{flex:1}
 .curso-extra{padding-right:0;gap:14px 20px}
 .curso-extra dl{display:grid;grid-template-columns:.62fr 1.2fr 1.2fr;gap:8px 12px;width:100%}

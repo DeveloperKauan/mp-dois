@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from tempo import BRASILIA, MESES, SEMANA
+from tempo import BRASILIA, MESES
 
 ARQUIVO = Path(__file__).with_name("conteudo") / "novidades.json"
 VESTIBULARES = {"provao": "Provão Paulista", "usp": "USP e Fuvest", "unicamp": "Unicamp", "unesp": "Unesp",
@@ -59,7 +59,10 @@ class Marco:
     o_que: str
     sobre: str
     link: str
-    ultimo_dia: bool = False
+
+    @property
+    def mes(self):
+        return MESES[self.dia.month - 1][:3]
 
     @property
     def vestibular(self):
@@ -169,7 +172,7 @@ def _montar(item):
         ate = ler_momento(marco["ate"])[0] if "ate" in marco else None
         if ate and ate <= dia:
             raise ValueError("ate precisa ser depois de dia")
-        marcos.append(Marco(dia, hora, ate, marco["o_que"], item["sobre"], f"#{item['id']}"))
+        marcos.append(Marco(dia, hora, ate, marco["o_que"], item["sobre"], f"/novidades#{item['id']}"))
     if no_site := item.get("no_site"):
         if not isinstance(no_site, dict) or no_site.keys() != {"texto", "link"} or not re.match(r"/(?!/)", str(no_site["link"])):
             raise ValueError('no_site precisa de "texto" e de "link" começando com /')
@@ -240,25 +243,19 @@ def manchete(agora=None):
     return next((n for n in lista if n.sobre == "provao" and (agora.date() - n.data).days < 15), None) or next(iter(lista), None)
 
 
-def pela_frente(agora=None):
-    """Os próximos dias que importam, juntando o calendário do Provão com o das outras seleções."""
-    import edicao
+def outros_vestibulares(agora=None):
+    """Listas, resultados e inscrições das outras seleções, do dia mais perto para o mais longe.
 
+    As datas do Provão já têm o caminho delas na mesma página, com o que fazer em cada uma."""
     agora = agora or _agora()
-    hoje = agora.date()
-    marcos = [Marco(e.inicio, None, e.fim, e.ancora, "provao", f"/agenda#{e.ancora}")
-              for e in edicao.agenda_edicao()[0] if e.ingresso == 2027]
+    hoje, marcos = agora.date(), []
     for n in visiveis(agora):
+        if n.sobre == "provao":
+            continue
         marcos.extend(n.datas)
-        if n.aberta(agora) and n.sobre != "provao":
-            marcos.append(Marco(n.prazo_dia, n.prazo_hora, None, n.prazo_para, n.sobre, f"#{n.id}", True))
-    dias = {}
-    for m in marcos:
-        if (m.ate or m.dia) >= hoje:
-            dias.setdefault(max(m.dia, hoje), []).append(m)
-    return [{"dia": dia, "semana": SEMANA[dia.weekday()][1], "mes": MESES[dia.month - 1], "faltam": (dia - hoje).days,
-             "marcos": sorted(dias[dia], key=lambda m: (m.sobre != "provao", m.ultimo_dia, m.hora or time()))}
-            for dia in sorted(dias)]
+        if n.aberta(agora):
+            marcos.append(Marco(n.prazo_dia, n.prazo_hora, None, f"Último dia para {n.prazo_para}", n.sobre, f"/novidades#{n.id}"))
+    return sorted((m for m in marcos if (m.ate or m.dia) >= hoje), key=lambda m: (max(m.dia, hoje), m.hora or time()))
 
 
 def configurar(app):
@@ -280,7 +277,7 @@ def configurar(app):
         filtro = filtro if filtro in VESTIBULARES else ""
         capa, evento, hoje = manchete(agora), edicao.proxima_data(), agora.date()
         return render_template("novidades.html", agora=agora, hoje=hoje, capa=capa, lista=lista, filtro=filtro,
-                               abertas=abertas(agora), dias=pela_frente(agora), evento=evento,
+                               abertas=abertas(agora), evento=evento,
                                dias_para=max(0, (evento.inicio - hoje).days) if evento else None,
                                vestibulares=[(v, nome) for v, nome in VESTIBULARES.items() if any(n.sobre == v for n in lista)],
                                dia_falado=dia_falado)

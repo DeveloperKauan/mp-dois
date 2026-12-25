@@ -1,4 +1,4 @@
-/* Meu painel: em que passo você está, o curso com a escola acesa e de onde vem a nota. */
+/* Meu curso: em que passo você está, a escola acesa, de onde vem a nota e os cursos salvos. */
 .pn-capa{padding-block:clamp(26px,4vw,52px) clamp(44px,6vw,84px);overflow-x:clip}
 .pn-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.84fr);gap:32px clamp(36px,6vw,92px);align-items:start}
 .pn-texto h1{font-size:clamp(2.2rem,1.4rem + 3.2vw,3.7rem);max-width:none}
@@ -31,43 +31,21 @@
 .pn-troca{position:absolute;z-index:2;right:0;bottom:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 13px;border:0;border-radius:22px;background:var(--areia);color:var(--tinta);font-weight:750;font-size:.95rem;transition:background .15s,transform .15s var(--sai)}
 @media (hover:hover){.pn-troca:hover{background:#ecdccb}}.pn-troca:active{transform:scale(.95)}
 
-/* A nota em quatro partes, cada uma do tamanho do que vale */
+/* A nota: o anel e, ao lado, o que veio de cada prova */
+.pn-rumo .trilha{--cor:var(--pista)}
 .pn-nota-grade{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px clamp(36px,6vw,88px);align-items:center}
-.pn-peito{position:relative;padding-top:104px}
-.pn-peito .peito{min-width:236px;padding:22px 28px 17px;transform:rotate(-2deg)}
-.pn-peito .peito::before,.pn-peito .peito::after{background:var(--areia)}
-.pn-peito .peito-numero{font-size:5rem}
-.pn-cerebro{position:absolute;top:0;left:50%;width:168px;translate:-50% 0}
+.pn-anel{width:clamp(220px,25vw,300px)}
+.pn-soma-topo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:20px}
 .pn-soma h2+p{margin-top:12px}
-.partes-nota{display:flex;gap:7px;margin-block:26px 22px}
-.partes-nota li{flex:var(--peso) 1 0;min-width:0}
-.partes-nota a{display:grid;gap:1px;color:var(--tinta);line-height:1.3;text-decoration:none}
-.partes-nota i{position:relative;height:46px;margin:0 6px 9px 7px;background:#e6cfc0;overflow:hidden;transform:skewX(-14deg);transition:transform .2s var(--sai)}
-.partes-nota i::before{content:"";position:absolute;inset:0;background:var(--pista);transform:scaleX(var(--v,0));transform-origin:0 50%;transition:transform .8s var(--sai) calc(var(--i)*.14s)}
-@media (hover:hover){.partes-nota a:hover i{transform:skewX(-14deg) translateY(-3px)}
-.partes-nota a:hover b{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.2em}}
-.partes-nota span{font-size:.95rem;font-weight:600;color:var(--apagado);font-variant-numeric:tabular-nums}
-.partes-nota .tem span{color:var(--tinta)}
-.partes-nota:not(.visto) i::before{transform:scaleX(0)}
-
-/* Os outros cursos guardados */
-.pn-salvos{padding-bottom:0}
-.pn-salvos-topo{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
-.pn-salvos .curso-extra{display:block;padding:12px 58px 18px 0}
-.pn-salvos .curso-extra dl{display:none}
-.pn-salvos[hidden]+.secao.agora{padding-top:clamp(52px,7.4vw,100px)}
+.pn-cerebro{width:clamp(96px,11vw,150px)}
+.pn-cerebro svg{display:block;width:100%;height:auto}
+.pn-soma .acoes{margin-top:20px}
+.fundo-areia .somas li{border-color:#e2cfbd}
 
 @media (max-width:900px){
 .pn-grade{grid-template-columns:minmax(0,1fr);gap:34px}
-.pn-nota-grade{grid-template-columns:minmax(0,1fr);gap:22px}
-.pn-peito{display:flex;align-items:end;padding-top:0}
-.pn-peito .peito{min-width:0;padding:16px 24px 13px}
-.pn-peito .peito-numero{font-size:3.8rem}
-.pn-cerebro{position:static;width:132px;margin-left:8px;translate:none}
-.partes-nota{gap:3px;margin-inline:-6px}
-.partes-nota i{height:38px;margin-inline:5px}
-.partes-nota a>:not(i){padding-left:4px}
-.partes-nota b{font-size:.95rem}.partes-nota span{font-size:.86rem}
+.pn-nota-grade{grid-template-columns:minmax(0,1fr);gap:26px}
+.pn-anel{width:min(236px,64vw);margin-inline:auto}
 }
 /* com a mensagem pronta na tela, o convite do fim da página seria o mesmo pedido duas vezes */
 body:has([data-momento=pronto],[data-momento=turma]) .convite{display:none}

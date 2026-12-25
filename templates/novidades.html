@@ -3,7 +3,7 @@
 {% from 'partes/nuno.html' import personagem, rosto %}
 {% from 'partes/abas.html' import abas %}
 {% from 'partes/novidades.html' import etiqueta, linhas %}
-{% from 'partes/passos.html' import titulo_passo, proxima %}
+{% from 'partes/passos.html' import proxima %}
 {% block titulo %}Novidades: prazos e listas dos vestibulares paulistas{% endblock %}
 {% block descricao %}Prazos de inscrição, resultados e mudanças no Provão Paulista, na Fuvest, na Unicamp, na Unesp, na Fatec e no Sisu, com o link da página oficial.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/novidades.css') }}">{% endblock %}
@@ -41,24 +41,9 @@
 
 {% if abertas %}<section class="miolo nov-prazos" aria-labelledby="titulo-prazos">
 <div><h2 id="titulo-prazos">Ainda dá tempo</h2>
-{{ linhas(abertas, agora) }}</div>
+{{ linhas(abertas, agora) }}
+<p class="nov-outras"><a class="elo" href="/agenda#outros-vestibulares">{{ icone('calendar-days', 20) }}Datas dos outros vestibulares</a></p></div>
 {% if evento %}{{ proxima(evento, dias_para, hoje) }}{% endif %}
-</section>{% endif %}
-
-{% if dias %}<section class="frente" aria-labelledby="titulo-frente" data-frente>
-<div class="miolo frente-topo"><h2 id="titulo-frente">O que vem pela frente</h2>
-<div class="frente-setas" data-so-js hidden><button type="button" class="icone-bt" data-passo="-1" aria-label="Datas anteriores">{{ icone('arrow-left', 24) }}</button><button type="button" class="icone-bt" data-passo="1" aria-label="Próximas datas">{{ icone('arrow-right', 24) }}</button></div></div>
-<div class="frente-cena">
-<div class="frente-rolo" tabindex="0" role="region" aria-labelledby="titulo-frente" data-rolo>
-<ol>
-{% for d in dias %}<li class="dia" data-dia>
-<h3><b>{{ d.dia.day }}</b><span>{{ d.mes }}<small>{{ 'hoje' if d.faltam == 0 else 'amanhã' if d.faltam == 1 else d.semana }}</small></span></h3>
-<ul>{% for m in d.marcos %}<li><a href="{{ m.link }}">{{ etiqueta(m.sobre, m.vestibular) }}<span>{% if m.ultimo_dia %}Último dia para {{ m.o_que }}{% elif m.link.startswith('/agenda#') %}{{ titulo_passo(m.o_que) }}{% else %}{{ m.o_que }}{% endif %}{% if m.quando %}, {{ m.quando }}{% endif %}</span></a></li>
-{% endfor %}</ul></li>
-{% endfor %}</ol>
-</div>
-<div class="frente-nuno" aria-hidden="true">{{ personagem('nuvem', 'aberto', sombra=false, fita=true) }}</div>
-</div>
 </section>{% endif %}
 
 <section class="secao miolo" id="noticias" aria-labelledby="titulo-noticias" tabindex="-1">
@@ -70,6 +55,6 @@
 {% if lista %}<ol class="noticias">{% for n in lista[:9] %}{{ noticia(n) }}{% endfor %}</ol>
 {% if lista|length > 9 %}<details class="noticias-antigas"{% if filtro %} open{% endif %}><summary><span>Ver as mais antigas</span>{{ icone('chevron-down', 20) }}</summary><ol class="noticias">{% for n in lista[9:] %}{{ noticia(n) }}{% endfor %}</ol></details>{% endif %}
 {% else %}<p>Nenhuma notícia por enquanto. As datas do Provão estão <a href="/agenda">nesta página</a>.</p>{% endif %}
-<p class="miudo apagado nov-nota">As datas podem mudar depois que a notícia sai. Antes de se inscrever ou fazer matrícula, confirme na página oficial. Viu algo errado aqui? <a href="/estudar/apoio">Fale com a equipe</a>.</p>
+<p class="miudo apagado nov-nota">As datas podem mudar depois que a notícia sai. Antes de se inscrever ou fazer matrícula, confirme na página oficial. Viu algo errado aqui? <a href="/monitoria#or-projeto">Fale com a equipe</a>.</p>
 </section>
 {% endblock %}

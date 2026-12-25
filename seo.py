@@ -9,8 +9,8 @@ from ofertas import catalogo
 
 DOMINIO_PADRAO = "https://mp-dois.onrender.com"
 PUBLICAS = (
-    "index_page", "analises.calculadora", "analises.cursos", "analises.nota_final", "agenda",
-    "analises.painel", "analises.materia_30", "analises.jornada", "monitoria", "novidades", "prepara", "dados_publicos", "sobre_page",
+    "index_page", "analises.calculadora", "analises.cursos", "agenda",
+    "analises.painel", "analises.materia_30", "analises.jornada", "monitoria", "novidades", "prepara", "sobre_page",
 )
 # Endereço com busca, filtro ou escolha de alguém não entra nos buscadores.
 PARAMETROS_DE_USO = {"explorar", "curso", "uni", "turno", "area", "p", "ids", "acertos", "pontos", "nota", "ano", "serie",

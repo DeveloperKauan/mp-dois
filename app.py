@@ -275,7 +275,7 @@ def redacao_fluxo_pausado():
 # ── Novas páginas — Frente 3 ─────────────────────────────────────────────────
 @app.route('/sobre')
 def sobre_page():
-    return render_template('sobre.html')
+    return guia.quem_somos()
 
 @app.route('/vestibulares')
 def vestibulares_page():

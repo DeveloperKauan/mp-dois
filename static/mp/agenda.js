@@ -67,4 +67,23 @@ const doCurso = () => { const c = alvo.le(); return c && abas.find(a => painel(a
 mostra(doLink() || doCurso() || abas[0]);
 addEventListener('hashchange', () => { const a = doLink(); if (a) { mostra(a); document.getElementById(location.hash.slice(1)).scrollIntoView(); } });
 if (doLink()) document.getElementById(decodeURIComponent(location.hash.slice(1))).scrollIntoView({behavior: 'instant'});
+
+/* ── O que aconteceu com você: no celular começa tudo fechado, e tocar de novo fecha ── */
+const sortes = $('[data-sortes]'), pequena = matchMedia('(max-width:860px)');
+if (sortes) {
+  const opcoes = $$('input', sortes), HUMOR = {errada: 'pensa', chamado: 'riso', outro: 'pensa', espera: 'aberto'};
+  if (pequena.matches) opcoes.forEach(o => o.checked = false);
+  let aberta = opcoes.find(o => o.checked) || null;
+  sortes.addEventListener('click', e => {
+    const o = e.target.closest('input');
+    if (!o) return;
+    if (o === aberta && pequena.matches) { o.checked = false; aberta = null; return; }
+    aberta = o;
+    const svg = $('svg', o.parentElement);
+    humor(svg, 'feliz');
+    setTimeout(() => humor(svg, HUMOR[o.value]), 900);
+    if (o.value === 'chamado') { const r = svg.getBoundingClientRect(); festeja(r.left + r.width / 2, r.top + 8); }
+    if (pequena.matches) requestAnimationFrame(() => o.parentElement.scrollIntoView({block: 'start', behavior: calmo() ? 'auto' : 'smooth'}));
+  });
+}
 })();

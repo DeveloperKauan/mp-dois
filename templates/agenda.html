@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone, escola %}
-{% from 'partes/nuno.html' import personagem, rosto %}
+{% from 'partes/nuno.html' import personagem %}
 {% from 'partes/abas.html' import abas %}
 {% from 'partes/passos.html' import titulo_passo, contagem %}
 {% from 'partes/pasta.html' import folha %}
@@ -34,7 +34,7 @@
 <div class="acoes"><a class="bt bt-p" href="{{ portal }}">Ver no portal do Provão{{ icone('arrow-up-right', 18) }}</a></div>
 {% elif e.ancora == 'resultado-vunesp' %}
 <p>Entre na Área do Estudante e veja sua nota da prova e da redação da 3ª série. Guarde uma cópia da tela.</p>
-<div class="acoes"><a class="bt bt-p" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="/nota-final">Entender meu boletim</a></div>
+<div class="acoes"><a class="bt bt-p" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="/analises#boletim">Comparar com quem passou</a></div>
 {% elif e.ancora == 'recurso-desempenho' %}
 <p>Se a nota da prova ou da redação parece errada, você só tem <strong>estes dois dias</strong> para reclamar. Abra Área do Estudante, depois Recurso.</p>
 <div class="acoes"><a class="bt bt-p" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="/monitoria" data-abre="levar" data-assunto="nota" data-origem="capa">Tirar dúvida</a></div>
@@ -51,8 +51,8 @@
 {% macro passo(e, agora=false) %}
 {% set falta, prazo = (e.inicio - hoje).days, ((e.fim - e.inicio).days + 1) if e.fim else 1 %}
 <li class="passo">
-<details name="rota" id="{{ e.ancora }}" data-humor="{{ {'recurso-gabarito': 'pensa', 'resposta-gabarito': 'oculos', 'gabarito': 'oculos', 'resultado-vunesp': 'feliz', 'recurso-desempenho': 'pensa', 'listas-vunesp': 'riso', 'segunda-chamada': 'riso', 'terceira-chamada': 'riso', 'lista-de-chamada': 'forca'}.get(e.ancora, 'aberto') }}"{% if agora %} open{% endif %}>
-<summary><i class="passo-no" aria-hidden="true">{{ icone('check', 15) }}</i>{% if agora %}<i class="rota-nuno" aria-hidden="true" data-rota-nuno>{{ rosto('feliz') }}</i>{% endif %}
+<details name="rota" id="{{ e.ancora }}"{% if agora %} open{% endif %}>
+<summary><i class="passo-no" aria-hidden="true">{{ icone('check', 15) }}</i>
 <time class="noticia-selo" datetime="{{ e.inicio }}"><b>{{ e.inicio.day }}</b><small>{% if e.fim %}{{ e.separador.strip() }} {{ e.fim.day }} {% endif %}{{ e.mes[:3] }}</small></time>
 <span class="passo-nome"><b role="heading" aria-level="3">{{ titulo_passo(e.ancora) }}</b><small>{% if prazo > 1 and falta > 1 %}daqui a {{ falta }} dias, com {{ prazo }} dias de prazo{% elif prazo > 1 and e.fim >= hoje %}{{ prazo }} dias de prazo{% else %}{{ e.semana }}{% if falta == 0 %}, é hoje{% elif falta == 1 %}, é amanhã{% elif falta > 1 %}, daqui a {{ falta }} dias{% endif %}{% endif %}</small></span></summary>
 <div class="passo-corpo">{{ corpo(e) }}
@@ -63,6 +63,13 @@
 {% macro janelas(linhas, verbo) %}
 <table class="prazos"><thead><tr><th scope="col">Lista</th><th scope="col">Sai em</th><th scope="col">{{ verbo }}</th></tr></thead><tbody>
 {% for nome, sai, sai_texto, quando in linhas %}<tr><th scope="row">{{ nome }}</th><td>{{ data(sai, sai_texto) }}</td><td>{{ quando }}</td></tr>{% endfor %}</tbody></table>
+{% endmacro %}
+
+{# Uma situação: quem escolhe vê os passos ao lado (no celular, logo abaixo). Funciona sem JavaScript. #}
+{% macro sorte(id, titulo, quem, humor, pergunta) %}
+<div class="sorte"><label class="sorte-escolha"><input type="radio" name="sorte" value="{{ id }}"{% if id == situacao %} checked{% endif %}><span class="sorte-quem">{{ personagem(quem, humor, sombra=false) }}</span><b>{{ titulo }}</b>{{ icone('chevron-down', 24) }}</label>
+<div class="sorte-corpo" role="region" aria-label="{{ titulo }}">{{ caller() }}
+<a class="bt bt-2 sorte-pergunta" href="/monitoria" data-abre="levar" data-assunto="datas" data-origem="resultado" data-texto="{{ pergunta }}">{{ icone('message-circle', 22) }}Tirar dúvida na monitoria</a></div></div>
 {% endmacro %}
 
 {% block conteudo %}
@@ -83,7 +90,7 @@
 {% if passadas %}<details class="rota-antes"><summary><span>{{ passadas|length }} {{ 'data já passou' if passadas|length == 1 else 'datas já passaram' }}</span>{{ icone('chevron-down', 20) }}</summary>
 <ol>{% for e in passadas %}{{ passo(e) }}{% endfor %}</ol></details>{% endif %}
 <ol>{% for e in proximas %}{{ passo(e, proximo and e.ancora == proximo.ancora) }}{% endfor %}
-<li class="passo"><details name="rota" id="meses-sem-dia" data-humor="dorme"{% if not proximo %} open{% endif %}><summary><i class="passo-no" aria-hidden="true"></i>{% if not proximo %}<i class="rota-nuno" aria-hidden="true" data-rota-nuno>{{ rosto('dorme') }}</i>{% endif %}
+<li class="passo"><details name="rota" id="meses-sem-dia"{% if not proximo %} open{% endif %}><summary><i class="passo-no" aria-hidden="true"></i>
 <span class="noticia-selo"><b>?</b><small>sem dia</small></span><span class="passo-nome"><b role="heading" aria-level="3">O que ainda vem em 2027</b><small>de {{ meses_sem_dia[0].data_falada.split(' ')[0]|lower }} a {{ meses_sem_dia[-1].data_falada.split(' ')[0]|lower }}</small></span></summary>
 <div class="passo-corpo"><dl class="meses">{% for m in meses_sem_dia %}<div><dt><time datetime="{{ m.mes }}">{{ m.data_falada.split(' ')[0] }}</time></dt><dd>{{ {'2027-03': 'Abre a escolha de cursos do 2º semestre', '2027-04': 'Sai a chamada do 2º semestre', '2027-05': 'Sai o resultado da 1ª e da 2ª séries', '2027-06': 'Prazo para contestar a nota da 1ª e da 2ª séries'}.get(m.mes, m.texto) }}</dd></div>{% endfor %}</dl>
 <p>O edital só diz o mês. Quando a Vunesp marcar o dia, a data entra aqui.</p></div></details></li></ol>
@@ -99,6 +106,37 @@
 <p class="miudo apagado">São as datas previstas no edital. Se a Vunesp mudar alguma, salve o calendário de novo.</p>
 </aside>
 </div>
+
+<section class="secao" id="o-que-fazer" aria-labelledby="titulo-sorte" tabindex="-1"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-sorte">O que aconteceu com você?</h2></div>
+<div class="sortes" role="radiogroup" aria-labelledby="titulo-sorte" data-sortes>
+{% call sorte('errada', 'Minha nota parece errada', 'cerebro', 'pensa', 'Oi! Saiu o meu boletim e a nota parece errada. Alguém me ajuda a conferir antes de eu mandar o recurso?') %}
+<ol class="sorte-passos"><li><b>Compare com a sua folha de respostas.</b> O edital diz que a imagem dela sai junto com o resultado.</li>
+<li><b>Abra a Área do Estudante e toque em Recurso.</b> Explique o que está errado: pedido sem explicação nem é analisado.</li>
+<li><b>Mande em 7 ou 8 de janeiro.</b> Depois desses dois dias, ninguém mais lê.</li></ol>
+<div class="acoes"><a class="bt" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="{{ edital_provao }}#page=24">Regra no edital, item 15</a></div>
+{% endcall %}
+{% call sorte('chamado', 'Fui chamado e quero a vaga', 'nuvem', 'riso', 'Oi! Fui chamado pelo Provão! Quem já fez a matrícula me ajuda a conferir os papéis e o prazo?') %}
+<ol class="sorte-passos"><li><b>Veja o prazo da sua universidade.</b> Ele é curto. Na 1ª chamada, a USP dá de 20/1 às 8h até 21/1 às 12h. A Fatec, de 19 a 21/1.</li>
+<li><b>Peça os papéis na secretaria da escola.</b> São dois: histórico escolar e certificado de conclusão.</li>
+<li><b>Faça a matrícula no site da universidade.</b> Quando você confirma, seu nome sai das próximas listas do Provão.</li></ol>
+<div class="acoes"><a class="bt" href="#matricula-2027">Ver prazos e papéis</a></div>
+{% endcall %}
+{% call sorte('outro', 'Fui chamado, mas queria outro curso', 'nuvem', 'pensa', 'Oi! Fui chamado pelo Provão, mas não é o curso que eu mais queria. Vale a pena recusar e esperar a próxima lista?') %}
+<div class="sorte-duas"><div><h3>{{ icone('circle-check', 26) }}Se você aceitar</h3><p>A vaga é sua. Seu nome sai de todas as listas seguintes, até da lista do curso que você queria mais.</p></div>
+<div><h3>{{ icone('rotate-ccw', 26) }}Se você recusar</h3><p>Você continua na disputa pelas suas outras opções. Mas ninguém garante que vai ser chamado de novo.</p></div></div>
+<p>Antes de decidir, olhe com a família quantas pessoas a lista do outro curso chamou em 2026.</p>
+<div class="acoes"><a class="bt" href="/cursos-e-vagas?aba=chamadas">Ver quanto a lista andou</a><a class="elo" href="{{ edital_provao }}#page=23">Regra no edital, itens 14.4 a 14.6</a></div>
+{% endcall %}
+{% call sorte('espera', 'Ainda não fui chamado', 'arquivo', 'aberto', 'Oi! Ainda não fui chamado pelo Provão. O que eu faço para não perder a próxima lista e a lista de espera?') %}
+<p class="sorte-calma"><b>{{ andou.cem }}</b><span>de cada 100 cursos chamaram mais gente do que tinham de vagas em 2026. A lista anda.</span></p>
+<ol class="sorte-passos"><li><b>Procure seu nome de novo em 26 de janeiro e em 2 de fevereiro.</b> São a 2ª e a 3ª chamada.</li>
+<li><b>Depois da 3ª, escolha um só curso para a lista de espera.</b> É de 10 a 14 de fevereiro, no portal do Provão. Precisa ser um dos que você já tinha marcado.</li>
+<li><b>Fique de olho em março.</b> É quando abre a escolha de cursos do 2º semestre.</li></ol>
+<div class="acoes"><a class="bt" href="{{ portal }}">Procurar meu nome{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="/cursos-e-vagas?aba=chamadas">Ver quanto a lista andou</a></div>
+{% endcall %}
+</div>
+</div></section>
 
 <section class="secao fundo-areia" id="matricula-2027" aria-labelledby="titulo-matricula" tabindex="-1"><div class="miolo">
 <div class="papeis">
@@ -142,11 +180,21 @@
 </div></div>
 </div></section>
 
+{% if outros %}<section class="secao" id="outros-vestibulares" aria-labelledby="titulo-outros" tabindex="-1"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-outros">E os outros vestibulares?</h2>
+<p>Quem fez o Provão também pode estar na Fuvest, na Unicamp, na Unesp, na Fatec ou no Sisu. Estes são os próximos dias.</p></div>
+{% macro outra(m) %}<li><a class="raia-elo" href="{{ m.link }}"><span class="noticia-selo"><b>{{ m.dia.day }}</b><small>{{ m.mes }}</small></span>
+<span><b>{{ m.o_que }}</b><small>{{ m.vestibular }}{% if m.quando %}, {{ m.quando }}{% endif %}</small></span>{{ icone('chevron-right', 22) }}</a></li>{% endmacro %}
+<ul class="raias ag-outras">{% for m in outros[:6] %}{{ outra(m) }}{% endfor %}</ul>
+{% if outros|length > 6 %}<details class="ag-mais"><summary><span>Ver mais {{ outros|length - 6 }} {{ 'data' if outros|length == 7 else 'datas' }}</span>{{ icone('chevron-down', 20) }}</summary><ul class="raias ag-outras">{% for m in outros[6:] %}{{ outra(m) }}{% endfor %}</ul></details>{% endif %}
+</div></section>{% endif %}
+
 <section class="miolo secao" id="perguntas" aria-labelledby="titulo-perguntas">
 <h2 id="titulo-perguntas">Perguntas desta reta final</h2>
 <div class="ag-perguntas">
 <details class="dobra"><summary>Já sei meus acertos. Dá para saber se passei?</summary><div class="dobra-corpo"><p>Ainda não. A lista depende da nota de todo mundo que quer o mesmo curso, do tipo de escola e das vagas. Você pode <a href="/calculadora">estimar sua nota</a> e ver <a href="/cursos-e-vagas">quantas pessoas disputam o curso</a>.</p></div></details>
 <details class="dobra"><summary>Não fui chamado na 1ª lista. Acabou?</summary><div class="dobra-corpo"><p>Não. No ingresso passado, quase todos os cursos chamaram mais gente nas listas seguintes. <a href="/cursos-e-vagas?aba=chamadas">Veja quantos foram chamados em cada lista</a> e confira o portal nas próximas datas.</p></div></details>
+<details class="dobra"><summary>Fiz a prova da 1ª ou da 2ª série. Quando sai o meu resultado?</summary><div class="dobra-corpo"><p>Só em <strong>maio de 2027</strong>, sem dia marcado ainda. O boletim de janeiro é da 3ª série.</p></div></details>
 <details class="dobra"><summary>Como sei qual é o meu grupo de vagas?</summary><div class="dobra-corpo"><p>Depende da escola: A é a rede estadual, C são as Etecs e B são as outras públicas e a EJA. <a href="/estudar/edital#grupos">Ver os três grupos</a>.</p></div></details>
 <details class="dobra"><summary>Fiz a prova, mas não escolhi os cursos. E agora?</summary><div class="dobra-corpo"><p>Pelo edital, a escolha para o 1º semestre de 2027 terminou em 27 de novembro de 2026. Quem não escolheu não concorre a essas vagas. Em março está prevista a escolha para o 2º semestre: confira na Vunesp quem pode participar.</p></div></details>
 <details class="dobra"><summary>De onde vêm as datas?</summary><div class="dobra-corpo"><p>Do <a href="{{ EDITAL }}#page=27">cronograma do edital de 2026</a> e da <a href="{{ retificacao_provao }}">retificação</a>. São previsões e podem mudar. O que vale é o <a href="{{ portal }}">portal do Provão</a>.</p></div></details></div>

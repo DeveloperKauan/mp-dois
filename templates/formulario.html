@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/nuno.html' import nuno %}
+{% from 'partes/nuno.html' import personagem %}
 {% block titulo %}Compartilhe sua nota de aprovado{% endblock %}
 {% block descricao %}Conte a sua nota final para a pesquisa do Meu Provão.{% endblock %}
 {% block canonica %}{% endblock %}
@@ -9,12 +9,12 @@
 {% macro erro(campo) %}{% if erros.get(campo) %}<p class="rel-erro" id="erro-{{ campo }}">{{ icone('circle-alert', 18) }}{{ erros[campo] }}</p>{% endif %}{% endmacro %}
 {% set primeiro_erro = ('grupo', 'cota', 'nota', 'confirmado')|select('in', erros)|first|default('') %}
 {% macro invalido(campo) %}{% if erros.get(campo) %} aria-invalid="true" aria-describedby="erro-{{ campo }}"{% if campo == primeiro_erro %} autofocus{% endif %}{% endif %}{% endmacro %}
-{% set equipe = '/estudar/apoio#or-projeto' %}
+{% set equipe = '/monitoria#or-projeto' %}
 {% block conteudo %}
-<section class="capa"><div class="miolo">
+<section class="capa"><div class="miolo capa-grade"><div>
 <h1>{{ 'Notas de aprovados' if estado == 'desligado' else 'Conte sua nota de aprovado' }}</h1>
 <p class="capa-texto">Sua nota ajuda quem está escolhendo um curso. Não pedimos o seu nome nem mostramos a sua nota sozinha.</p>
-</div><div class="capa-pista"><div class="miolo"><div class="capa-nuno">{{ nuno('acena', fita=true) }}</div></div></div></section>
+</div><div class="capa-nuno" aria-hidden="true">{{ personagem('nuvem', 'feliz') }}</div></div></section>
 <section class="secao"><div class="miolo relato">
 {% if estado == 'confirmado' %}
 <div class="pilha" role="status"><h2 id="titulo-confirmado">Relato enviado</h2>
@@ -24,7 +24,7 @@
 {% elif estado in ('desligado', 'origem') %}
 <div class="pilha"><h2 id="titulo-pausa">{{ 'Envio indisponível por enquanto' if estado == 'desligado' else 'Não foi possível aceitar este formulário' }}</h2>
 <p>{{ 'A coleta está pausada. Você ainda pode ver as notas que outros aprovados contaram e comparar os cursos.' if estado == 'desligado' else 'Abra o formulário pelo site antes de tentar de novo.' }}</p>
-<div class="acoes">{% if estado == 'desligado' %}<a class="bt" href="/nota-final">Comparar com a minha nota</a><a class="bt bt-2" href="/cursos-e-vagas">Ver os cursos</a>{% else %}<a class="bt" href="/formulario">Abrir o formulário</a>{% endif %}<a class="elo" href="{{ equipe }}">Falar com a equipe</a></div></div>
+<div class="acoes">{% if estado == 'desligado' %}<a class="bt" href="/analises#boletim">Comparar com a minha nota</a><a class="bt bt-2" href="/cursos-e-vagas">Ver os cursos</a>{% else %}<a class="bt" href="/formulario">Abrir o formulário</a>{% endif %}<a class="elo" href="{{ equipe }}">Falar com a equipe</a></div></div>
 {% elif estado in ('incerto', 'conflito', 'indisponivel') or erros.get('operacao') %}
 <div class="pilha"><h2 id="titulo-pendencia">{{ 'O envio ainda não foi confirmado' if estado == 'incerto' else 'Esta tentativa tem dados diferentes' if estado == 'conflito' else 'Envio indisponível por enquanto' if estado == 'indisponivel' else 'Abra uma nova tentativa' }}</h2>
 <p role="alert">{% if estado == 'incerto' %}O envio pode ter sido gravado. Confirme este mesmo relato, sem começar outro.{% elif estado == 'conflito' %}Já existe um relato diferente nesta tentativa. Nada foi trocado. Peça ajuda à equipe para não enviar duas vezes.{% elif estado == 'indisponivel' %}Esta tentativa não foi gravada. Você pode tentar de novo sem preencher tudo outra vez.{% else %}{{ erros.operacao }}{% endif %}</p>

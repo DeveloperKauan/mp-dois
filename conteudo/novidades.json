@@ -59,7 +59,7 @@
     "fonte": "Edital do Provão",
     "link": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=27",
     "prazo": {"ate": "2027-01-08", "para": "contestar a nota da 3ª série do Provão"},
-    "no_site": {"texto": "Entender o meu boletim", "link": "/nota-final"}
+    "no_site": {"texto": "Ver o que fazer em cada caso", "link": "/agenda#o-que-fazer"}
   },
   {
     "id": "enem-2026-e-sisu-2027",

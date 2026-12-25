@@ -1,8 +1,8 @@
-/* Um caminho de passos: um passo aberto por vez, e o personagem desce pela faixa até ele.
+/* Um caminho de passos: um passo aberto por vez, e a linha se enche até ele.
    Cada passo é um <details>; sem JavaScript, eles continuam abrindo e fechando. */
 (() => {
 'use strict';
-const {$, $$, calmo, humor} = MP;
+const {$, $$, calmo} = MP;
 
 /* A linha tocada fica debaixo do dedo enquanto a de cima fecha. */
 const segura = el => {
@@ -16,24 +16,14 @@ const segura = el => {
 };
 
 for (const rota of $$('[data-rota]')) {
-  const guia = $('[data-rota-nuno]', rota), passos = $$('.passo', rota);
-  if (!guia) continue;
-  const dobra = p => $('details', p), svg = $('svg', guia);
-  let onde = passos.findIndex(p => p.contains(guia));
+  const passos = $$('.passo', rota), dobra = p => $('details', p);
+  let onde = passos.findIndex(p => dobra(p).open);
+  if (onde < 0) continue;
 
   const vai = (i, quieto) => {
-    const antes = guia.getBoundingClientRect(), d = dobra(passos[i]), subiu = i < onde;
-    $('summary', d).append(guia);
     onde = i;
     passos.forEach((p, k) => p.classList.toggle('andou', k < i));
-    rota.dispatchEvent(new CustomEvent('mp-passo', {detail: {id: d.id, quieto}}));
-    if (quieto || calmo()) { humor(svg, d.dataset.humor); return; }
-    const dy = antes.top - guia.getBoundingClientRect().top;
-    humor(svg, 'foco');
-    svg.classList.add('voando');
-    const corre = guia.animate([{transform: `translateY(${dy}px)`}, {transform: `translateY(${dy * .4}px) rotate(${subiu ? -20 : 20}deg)`, offset: .45}, {transform: 'none'}],
-      {duration: Math.min(820, 420 + Math.abs(dy) * .6), easing: 'cubic-bezier(.5,.02,.2,1)'});
-    corre.onfinish = () => { svg.classList.remove('voando'); humor(svg, dobra(passos[onde]).dataset.humor); };
+    rota.dispatchEvent(new CustomEvent('mp-passo', {detail: {id: dobra(passos[i]).id, quieto}}));
   };
 
   /* Quem vem de um link: o passo abre e a tela vai até ele, sem o vaivém das alturas. */

@@ -1,7 +1,7 @@
-/* Novidades: mostra o que é novo para você, filtra sem recarregar e faz o Nuno correr até as próximas datas. */
+/* Novidades: mostra o que é novo para você e filtra sem recarregar. */
 (() => {
 'use strict';
-const {$, $$, calmo, humor} = MP, CHAVE = 'mp.novidades.v1';
+const {$, $$, calmo} = MP, CHAVE = 'mp.novidades.v1';
 
 /* Nova é a notícia que ainda não estava aqui na sua última visita. Na primeira, nenhuma leva a marca. */
 const noticias = $$('[data-noticia]'), vistas = MP.le(CHAVE), id = n => n.dataset.noticia;
@@ -44,33 +44,4 @@ filtro?.addEventListener('click', e => {
   aviso.textContent = `${certas.length} ${certas.length === 1 ? 'notícia' : 'notícias'}`;
   history.replaceState(null, '', sobre ? `?vestibular=${sobre}` : location.pathname);
 });
-
-/* A linha do tempo: o Nuno fica, as datas passam por ele. O que ficou para trás ganha a cor da faixa. */
-const frente = $('[data-frente]');
-if (frente) {
-  const rolo = $('[data-rolo]', frente), nuno = $('.frente-nuno', frente), svg = $('svg', nuno);
-  const setas = $$('[data-passo]', frente), dias = $$('[data-dia]', rolo);
-  let antes = rolo.scrollLeft, para;
-  const olha = () => {
-    const x = rolo.scrollLeft, nariz = nuno.getBoundingClientRect().right - nuno.offsetWidth * .3;
-    if (Math.abs(x - antes) > 1 && !calmo()) {
-      svg.classList.add('voando');
-      nuno.classList.toggle('vira', x < antes);
-      humor(svg, 'foco');
-      clearTimeout(para);
-      para = setTimeout(() => { svg.classList.remove('voando'); nuno.classList.remove('vira'); humor(svg, 'aberto'); }, 170);
-    }
-    antes = x;
-    for (const d of dias) d.classList.toggle('foi', d.getBoundingClientRect().left < nariz);
-    setas[0].disabled = x < 4;
-    setas[1].disabled = x > rolo.scrollWidth - rolo.clientWidth - 4;
-  };
-  rolo.addEventListener('scroll', olha, {passive: true});
-  addEventListener('resize', olha);
-  for (const b of setas) b.addEventListener('click', () => {
-    const passo = dias[1] ? dias[1].offsetLeft - dias[0].offsetLeft : rolo.clientWidth / 2;
-    rolo.scrollBy({left: b.dataset.passo * passo * (innerWidth > 1100 ? 2 : 1), behavior: calmo() ? 'auto' : 'smooth'});
-  });
-  olha();
-}
 })();

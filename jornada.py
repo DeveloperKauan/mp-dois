@@ -1,8 +1,8 @@
 """Estudar: treino rápido com correção, provas e gabaritos, redação e os textos de orientação."""
-from flask import abort, current_app, redirect, render_template, request, url_for
+from flask import abort, redirect, render_template, request, url_for
 
 from analises import a_cada_cem, analises, comparacao, numero_da_serie, recorte
-from edicao import AREA_ESTUDANTE, PORTAL, agenda_edicao
+from edicao import PORTAL, agenda_edicao
 from estudo_editorial import guias
 from metricas_produto import registrar
 from nota import ITENS, MATERIAS
@@ -19,33 +19,38 @@ MATERIAIS_ESTUDO = {
     "redacao": ("Oficina de redação", "Oficina de redação para o Provão Paulista",
                 "Escreva com um tema que já caiu no Provão, veja se o texto tem o tamanho certo e confira os quatro critérios da correção.", "redacao.html"),
     "edital": ("Regras do Provão", "Regras do Provão Paulista 2026: grupos, pesos e mínimo de acertos",
-               "Entenda as regras do edital de 2026 em português claro: grupos A, B e C, pesos, mínimo de acertos e lista de espera.", "edital.html"),
-    "leituras": ("Entenda o candidato por vaga", "O que o candidato por vaga diz e o que ele não diz",
-                 "Veja como ler o número de candidatos por vaga do Provão Paulista e por que ele não é a sua chance de passar.", "leituras.html"),
-    "vestibulares": ("Provão, Fuvest ou Enem", "Provão Paulista, Fuvest ou Enem: qual prova fazer?",
-                     "Compare Provão Paulista, Fuvest e Enem: quem pode fazer, como é a prova e o que cada nota vale.", "vestibulares.html"),
-    "apoio": ("Onde tirar dúvidas", "Onde tirar dúvidas sobre o Provão Paulista",
-              "Saiba com quem falar: monitoria gratuita para estudar e Área do Estudante para resultado, recurso e matrícula.", "apoio.html"),
+               "Entenda as regras do edital de 2026 em português claro: grupos A, B e C, pesos, mínimo de acertos, listas e a diferença para a Fuvest e o Enem.", "edital.html"),
 }
-SECOES_LEGADAS = {"estudos": "provas", **{s: s for s in MATERIAIS_ESTUDO if s != "provas"}}
+# Textos que eram páginas próprias e hoje fazem parte de outra: onde estão e em que ponto da página.
+MUDARAM = {"leituras": ("analises.cursos", "como-ler"), "vestibulares": ("analises.estudar_material", "vestibulares"),
+           "apoio": ("monitoria", None)}
+SECOES_LEGADAS = {"estudos": "provas", **{s: s for s in (*MATERIAIS_ESTUDO, *MUDARAM) if s != "provas"}}
 
 
 def serie_pedida():
     return numero_da_serie(request.values.get("serie"))
 
 
+def _mudou(secao):
+    """Sem âncora própria no destino, o navegador conserva a que veio no link."""
+    destino, ancora = MUDARAM[secao]
+    estado = {"material": "edital"} if secao == "vestibulares" else {}
+    codigo = request.args.get("correcao", "") if secao == "apoio" else ""
+    if len(codigo) == 16 and all(c in "0123456789abcdef" for c in codigo):
+        estado["correcao"], ancora = codigo, "or-corrigir"
+    return redirect(url_for(destino, _anchor=ancora, **estado), code=301)
+
+
 def redirecionar_guia(secao):
-    """Endereços antigos de estudo. O navegador conserva a âncora sozinho."""
+    """Endereços antigos de estudo."""
     material = SECOES_LEGADAS[secao]
+    if material in MUDARAM:
+        return _mudou(material)
     estado = {}
     if material == "provas" and (serie := serie_pedida()):
         estado["serie"] = serie
     elif material == "redacao" and request.args.get("vestibular") in {"provao", "fuvest", "enem"}:
         estado["vestibular"] = request.args["vestibular"]
-    elif material == "apoio":
-        codigo = request.args.get("correcao", "")
-        if len(codigo) == 16 and all(c in "0123456789abcdef" for c in codigo):
-            estado["correcao"] = codigo
     return redirect(url_for("analises.estudar_material", material=material, **estado), code=301)
 
 
@@ -110,6 +115,8 @@ def _conferir_simulado(serie):
 
 @analises.route("/estudar/<material>", methods=["GET", "POST"])
 def estudar_material(material):
+    if material in MUDARAM and request.method == "GET":
+        return _mudou(material)
     if material not in MATERIAIS_ESTUDO:
         abort(404)
     if request.method == "POST" and material != "provas":
@@ -132,16 +139,9 @@ def estudar_material(material):
                      materias=MATERIAS, recursos=next((e for e in agenda_edicao()[0] if e.ancora == "resposta-gabarito"), None))
     elif material == "redacao":
         dados.update(temas=TEMAS_DE_REDACAO, tema_do_site=TEMA_DO_SITE)
-    elif material == "apoio":
-        from ofertas import catalogo
-        import disputa
-        codigo = request.args.get("correcao", "")
-        dados.update(correcao=disputa.cursos().get(codigo) if codigo in catalogo() else None, area_estudante=AREA_ESTUDANTE,
-                     relatos_disponiveis=current_app.config.get("PROVAO_RELATOS_DISPONIVEIS", False))
-    elif material in ("edital", "leituras"):
-        import disputa
+    elif material == "edital":
         pesos, areas, piso = regra_informativa_2026()
-        dados.update(pesos=pesos, areas=areas, minimo=piso["minimo"], exemplo=disputa.comparacoes(("Psicologia",))[0]["campi"])
+        dados.update(pesos=pesos, areas=areas, minimo=piso["minimo"])
     nome, titulo, descricao, pagina = MATERIAIS_ESTUDO[material]
     return render_template("estudo/" + pagina, material=material, materiais=MATERIAIS_ESTUDO, nome=nome,
                            titulo_estudo=titulo, descricao_estudo=descricao, **dados), status

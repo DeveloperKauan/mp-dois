@@ -2,65 +2,102 @@
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import personagem %}
 {% from 'partes/abas.html' import abas %}
-{% from 'partes/morro.html' import morro, chao, partes_cem %}
+{% from 'partes/morro.html' import morro, partes_cem %}
 {% from 'partes/cartaz.html' import cartaz %}
-{% block titulo %}Compare seus acertos no Provão Paulista com os de toda a turma{% endblock %}
-{% block descricao %}Veja quantos alunos acertaram menos que você no Provão Paulista de 2023, 2024 e 2025, na prova inteira e em cada matéria.{% endblock %}
+{% block titulo %}Compare sua nota do Provão Paulista com a turma e com aprovados{% endblock %}
+{% block descricao %}Veja quantos alunos acertaram menos que você no Provão de 2023, 2024 e 2025, matéria por matéria, e compare a nota do boletim com a de quem passou.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/raias.css') }}"><link rel="stylesheet" href="{{ estatico('mp/cem.css') }}"><link rel="stylesheet" href="{{ estatico('mp/analises.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/raias.js') }}"></script><script defer src="{{ estatico('mp/cartaz.js') }}"></script><script defer src="{{ estatico('mp/analises.js') }}"></script>{% endblock %}
 
+{# O que a nota quer dizer perto dos relatos. Uma frase por faixa: o servidor ou o navegador mostra a certa. #}
+{% macro leitura(i) %}
+{% set f = relatos.faixas[i] %}{% set fim = relatos.faixas|length - 1 %}{% set menos = relatos.faixas[:i]|sum(attribute='n') %}
+<p data-leitura="{{ i }}"{% if faixa != i %} hidden{% endif %}>{% if i == 0 %}<b>{{ f.n }} dos {{ relatos.n }}</b> entraram com menos de {{ f.ate }}, como a sua nota.
+{%- elif i == fim %}<b>{{ f.n }} dos {{ relatos.n }}</b> tinham {{ f.de }} ou mais, como você. Os outros <b>{{ menos }}</b> entraram com menos.
+{%- else %}<b>{{ f.n }} dos {{ relatos.n }}</b> tinham de {{ f.de }} a {{ f.ate }}, como você. Outros <b>{{ menos }}</b> entraram com menos.{% endif %}</p>
+{% endmacro %}
+
 {% block conteudo %}
 {% set tem = posicao is not none %}
-<form method="post" action="/analises#comparar" data-comparador novalidate autocomplete="off">
-<script type="application/json" data-provas>{{ provas|tojson }}</script>
-
-<section class="capa capa-morro" id="comparar" tabindex="-1" data-raia><div class="miolo">
+<div class="comparador" id="comparar" tabindex="-1">
+<section class="capa capa-comparar"><div class="miolo">
 {{ abas('nota', 'analises') }}
-<div class="morro-topo">
-<h1 data-titulo>{% if not tem %}Quantos alunos ficaram atrás de você?{% elif cem[0] < 10 %}Dá para subir esse morro{% else %}Você ficou na frente de <b>{{ cem[0] }}</b> de cada 100 alunos{% endif %}</h1>
-<div class="morro-conta">
-<fieldset class="escolhas"><legend>Qual prova você fez?</legend>{% for n in (1, 2, 3) %}<label class="escolha"><input type="radio" name="serie" value="{{ n }}"{% if n == r.numero %} checked{% endif %}><span>{{ n }}ª série</span></label>{% endfor %}</fieldset>
+<h1>Como você foi no Provão?</h1>
+{% if relatos %}<fieldset class="modos"><legend class="so-leitor">O que você já tem</legend>
+{% for valor, nome, detalhe, simbolo in [('acertos', 'Sei quantas acertei', 'Compare com a turma toda', 'list-checks'), ('nota', 'Tenho a nota final', 'Compare com quem passou', 'file-check')] %}
+<label class="escolha"><input type="radio" name="comparar" id="modo-{{ valor }}" value="{{ valor }}"{% if modo == valor %} checked{% endif %}><span>{{ icone(simbolo, 24) }}<span><b>{{ nome }}</b><small>{{ detalhe }}</small></span></span></label>{% endfor %}</fieldset>{% endif %}
+</div></section>
+
+<form method="post" action="/analises#comparar" class="so-acertos" data-comparador novalidate autocomplete="off">
+<script type="application/json" data-provas>{{ provas|tojson }}</script>
+<section class="miolo comparar-turma" data-raia aria-label="Compare com a turma toda">
 <div class="morro-campos">
+<fieldset class="escolhas"><legend>Qual prova você fez?</legend>{% for n in (1, 2, 3) %}<label class="escolha"><input type="radio" name="serie" value="{{ n }}"{% if n == r.numero %} checked{% endif %}><span>{{ n }}ª série</span></label>{% endfor %}</fieldset>
 <p><label for="acertos">Quantas acertou?</label><span class="contador"><input id="acertos" name="acertos" inputmode="numeric" maxlength="2" placeholder="?" value="{{ digitado }}" data-max="{{ r.limite }}" data-passo="1" data-nome="acertos na prova"{% if erro %} aria-invalid="true" aria-describedby="erro-acertos"{% endif %}></span></p>
 <p><label for="ano">Turma de</label><select id="ano" name="ano">{% for a in anos|reverse %}<option value="{{ a }}"{% if a == r.ano %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></p>
-<button class="bt bt-p" data-sem-js>Comparar</button></div>
+<button class="bt bt-p" data-sem-js>Comparar</button>
+</div>
 <p class="morro-veio" data-veio hidden>{{ icone('calculator', 20) }}<span>São os acertos da sua calculadora.</span> <button type="button" data-limpa>Começar do zero</button></p>
 <p class="morro-erro" id="erro-acertos" role="alert" data-erro{% if not erro %} hidden{% endif %}>{{ erro }}</p>
-</div></div>
 <p class="so-leitor" role="status" data-fala></p>
-<div class="morro-cena"><p class="morro-dica" data-so-js data-dica hidden>Arraste o Nuno morro acima</p>
-{{ morro(r, acertos) }}</div></div>
-{{ chao(r) }}
-<div class="miolo morro-saida" data-cem{% if not tem %} hidden{% endif %}><div><h2>De cada 100 alunos</h2>
-{{ partes_cem(cem) }}</div>
+<figure class="morro-cena">
+<p class="morro-dica" data-so-js data-dica hidden>Toque no gráfico ou digite quantas acertou</p>
+{{ morro(r, acertos) }}
+<figcaption>Quanto mais alto, mais alunos fizeram aquele total.</figcaption></figure>
+<div class="saida" data-cem{% if not tem %} hidden{% endif %}>
+<div class="saida-nuno" data-saida-nuno aria-hidden="true">{{ personagem('nuvem', 'aberto' if not tem else 'forca' if cem[0] < 10 else 'riso' if cem[0] >= 90 else 'feliz', 'nuno-toque', sombra=false) }}</div>
+<h2 data-titulo>{% if tem and cem[0] >= 10 %}Você ficou na frente de <b>{{ cem[0] }}</b> de cada 100 alunos{% else %}Daqui dá para crescer bastante{% endif %}</h2>
+<div class="saida-partes">{{ partes_cem(cem) }}</div>
 <div class="acoes"><a class="bt" href="/monitoria" data-abre="levar" data-assunto="nota" data-origem="resultado" data-leva-morro>{{ icone('message-circle', 22) }}Perguntar na monitoria</a>
 <button type="button" class="bt bt-2" data-abre="cartaz-acertos" data-so-js hidden>{{ icone('share-2') }}Compartilhar</button><a class="elo" href="/calculadora">Transformar acertos em nota</a></div></div>
 </section>
 
 <section class="secao" id="materias" aria-labelledby="titulo-materias" tabindex="-1"><div class="miolo">
 <div class="secao-topo"><h2 id="titulo-materias">E em cada matéria?</h2>
-<p><span data-so-js hidden>Toque na barra para marcar quantas você acertou. </span>O risco preto é a média da turma.</p></div>
+<p><span data-so-js hidden>Marque quantas você acertou. </span>O tracinho preto é a média da turma.</p></div>
 <div class="comparadas">{% set da_serie = dict() %}{% for m in r.medias %}{% set _ = da_serie.update({m.chave: m}) %}{% endfor %}
 {% for chave, x in materias.items() %}{% set m = da_serie.get(chave) %}
-<div class="materia comparada vazia" data-raia data-materia="{{ chave }}" style="--itens:{{ m.itens if m else 8 }};--m:{{ '%.3f'|format(m.media / m.itens) if m else 0 }}"{% if not m %} hidden{% endif %}>
+<div class="materia comparada vazia" data-raia data-materia="{{ chave }}" style="--m:{{ '%.3f'|format(m.media / m.itens) if m else 0 }}"{% if not m %} hidden{% endif %}>
 <label for="m-{{ chave }}">{{ icone(x.icone, 22) }}<span><b>{{ x.nome }}</b><small data-lugar>{% if m %}média {{ m.media|br(1) }} de {{ m.itens }}{% endif %}</small></span></label>
 <div class="pistinha" aria-hidden="true"><i></i><b></b></div>
 <div class="contador"><input id="m-{{ chave }}" inputmode="numeric" maxlength="2" placeholder="0" data-max="{{ m.itens if m else 8 }}" data-passo="1" data-nome="{{ x.nome }}"></div></div>{% endfor %}</div>
-<div class="materias-resumo" data-resumo hidden><div class="materias-cerebro" aria-hidden="true">{{ personagem('cerebro', 'feliz', 'nuno-toque', sombra=false) }}</div>
-<div><p class="materias-fala" data-resumo-texto role="status"></p>
-<div class="acoes"><a class="bt" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="resultado" data-leva-materia>{{ icone('message-circle', 22) }}<span></span></a><a class="elo" href="/estudar">Treinar questões</a></div></div></div>
+<div class="saida saida-materias" data-resumo hidden><div class="saida-nuno" aria-hidden="true">{{ personagem('cerebro', 'feliz', 'nuno-toque', sombra=false) }}</div>
+<p class="materias-fala" data-resumo-texto role="status"></p>
+<div class="acoes"><a class="bt" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="resultado" data-leva-materia>{{ icone('message-circle', 22) }}<span></span></a><a class="elo" href="/estudar">Treinar questões</a></div></div>
 </div></section>
 </form>
+
+{% if relatos %}{% set quantos = relatos.faixas|map(attribute='n')|list %}{% set onde = faixa if faixa is not none else quantos.index(relatos.pico) %}
+<section class="so-nota miolo" id="boletim" tabindex="-1" aria-label="Compare com quem passou"><div class="boletim-grade">
+<form method="post" action="/nota-final#sua-nota" class="boletim-conta" id="sua-nota" data-boletim novalidate autocomplete="off">
+<label class="campo" for="nota-boletim">Qual foi a sua nota final?</label>
+<div class="boletim-campo"><input id="nota-boletim" name="nota" inputmode="decimal" maxlength="6" placeholder="Ex.: 72,4" value="{{ digitada }}"{% if erro_nota %} aria-invalid="true" aria-describedby="erro-nota"{% endif %}><button class="bt">Comparar</button></div>
+<button type="button" class="boletim-usa" data-usa hidden>{{ icone('calculator', 18) }}<span></span></button>
+<p class="morro-erro" id="erro-nota" role="alert" data-erro{% if not erro_nota %} hidden{% endif %}>Use a nota final do boletim, de 0 a 100.</p>
+<div class="boletim-fala"><div class="saida-nuno" data-nota-nuno aria-hidden="true">{{ personagem('nuvem', 'aberto' if faixa is none else 'forca' if faixa == 0 else 'riso' if faixa == relatos.faixas|length - 1 else 'feliz', 'nuno-toque', sombra=false) }}</div>
+<div class="boletim-leitura" role="status" data-leituras>
+<p data-leitura="-1"{% if faixa is not none %} hidden{% endif %}>{% if faltam > 1 %}O boletim sai em 7 de janeiro, daqui a {{ faltam }} dias. {% elif faltam == 1 %}O boletim sai amanhã, 7 de janeiro. {% endif %}Aqui você compara com <b>{{ relatos.n }} pessoas</b> que passaram em 2026 e contaram a nota para a gente.</p>
+{% for f in relatos.faixas %}{{ leitura(loop.index0) }}{% endfor %}</div></div>
+<div class="acoes" data-boletim-leva{% if faixa is none %} hidden{% endif %}><a class="bt" href="/monitoria" data-abre="levar" data-assunto="nota" data-origem="resultado" data-texto="Oi! Saiu a minha nota do Provão: {{ digitada or '___' }}. O que dá para fazer com ela agora?">{{ icone('message-circle', 22) }}Perguntar o que fazer com ela</a></div>
+<a class="elo" href="/agenda#o-que-fazer">{{ icone('calendar-days', 20) }}O que fazer depois do boletim</a>
+</form>
+<figure class="aprovados" data-aprovados{% if faixa is not none %} data-faixa="{{ faixa }}"{% endif %} style="--x:{{ '%.3f'|format(lugar if lugar is not none else onde + 0.5) }};--h:{{ '%.3f'|format(relatos.faixas[onde].n / relatos.pico) }}">
+<div class="aprovados-cena"><ol>{% for f in relatos.faixas %}<li data-de="{{ f.de }}" data-ate="{{ f.ate }}" style="--h:{{ '%.3f'|format(f.n / relatos.pico) }}"{% if faixa is not none and loop.index0 <= faixa %} class="{{ 'aqui' if loop.index0 == faixa else 'menos' }}"{% endif %}><i><b>{{ f.n }}</b></i><span>{{ texto_faixa(f) }}</span></li>{% endfor %}</ol>
+<span class="aprovados-voce" data-voce-nota aria-hidden="true"{% if nota is none %} hidden{% endif %}><b>{{ 'Você: ' ~ digitada if nota is not none }}</b></span></div>
+<figcaption>Quantos aprovados de 2026 tinham cada nota. É referência, não nota de corte: mistura cursos, cidades e grupos, e naquele ano os pesos eram outros. A sua nota não fica guardada.</figcaption>
+</figure></div></section>{% endif %}
+</div>
 
 <section class="secao fundo-areia" aria-labelledby="titulo-fonte"><div class="miolo grade-2">
 <div class="pilha"><h2 id="titulo-fonte">De onde vêm os números</h2>
 <p>A Secretaria da Educação publica quantas questões cada aluno acertou, sem o nome de ninguém. São escolas estaduais e municipais de São Paulo.</p>
-<p>Na prova que você escolheu, entraram <strong data-total>{{ r.total|br }}</strong> alunos: quem fez os dois dias e tem o número de acertos publicado.</p>
+<p>Na prova da <span data-prova>{{ r.numero }}ª série de {{ r.ano }}</span>, entraram <strong data-total>{{ r.total|br }}</strong> alunos: quem fez os dois dias e tem o número de acertos publicado.</p>
 <p data-fora{% if not r.fora %} hidden{% endif %}>Nesses dados, <span data-fora-texto>{% for f in r.fora %}{{ f.nome }} conta {{ f.contam }} das {{ f.itens }} questões{{ ' e ' if not loop.last }}{% endfor %}</span>. Por isso o total vai até <span data-limite>{{ r.limite }}</span>, e não até 90.</p>
 <div class="acoes"><a class="elo" href="{{ sed }}">Ver os dados na Secretaria{{ icone('arrow-up-right', 18) }}</a></div></div>
 <div>
+<details class="dobra"><summary>Isso mostra se eu vou passar?</summary><div class="dobra-corpo"><p>Não dá para afirmar. Não achamos nota de corte oficial do Provão, e ela mudaria por curso, por grupo e por lista. O que dá para olhar é <a href="/cursos-e-vagas">quanta gente quer cada vaga</a> e <a href="/cursos-e-vagas?aba=chamadas">quantas pessoas foram chamadas em 2026</a>.</p></div></details>
+<details class="dobra"><summary>Por que meus acertos não viram nota aqui?</summary><div class="dobra-corpo"><p>Porque falta a redação e o peso de cada matéria no seu curso. A <a href="/calculadora">calculadora</a> junta tudo e faz uma estimativa. A nota que vale é a do boletim.</p></div></details>
 <details class="dobra"><summary>E os dados da prova de 2026?</summary><div class="dobra-corpo"><p>Ainda não foram publicados. Por enquanto, compare com as turmas de 2023, 2024 e 2025. Cada prova tem um nível de dificuldade, então use como referência.</p></div></details>
-<details class="dobra"><summary>Isso mostra se eu vou passar?</summary><div class="dobra-corpo"><p>Não. Aqui só entram os acertos, sem a redação e sem os pesos do seu curso. Além disso, muita gente da turma não disputa a mesma vaga que você. Para a nota, use a <a href="/calculadora">calculadora</a>. Para a disputa, veja os <a href="/cursos-e-vagas">candidatos por vaga</a>.</p></div></details>
 <details class="dobra"><summary>Fiz 30 acertos na 3ª série de 2025. Isso é bom?</summary><div class="dobra-corpo"><p>Foi bem no meio da turma. <a href="{{ url_for('analises.materia_30') }}">Veja a conta completa</a>.</p></div></details>
 <details class="dobra"><summary>Vocês guardam o que eu coloco aqui?</summary><div class="dobra-corpo"><p>Não. A comparação acontece no seu aparelho.</p></div></details>
 </div></div></section>
