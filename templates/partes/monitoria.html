@@ -1,0 +1,34 @@
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
+
+{# Botão para o grupo. Sem grupo ativo, leva para a página de atendimento. #}
+{% macro entrar(canais, origem, texto=none, classe='bt') -%}
+{% set grupo = canais.estudo %}{% set ativo = grupo.id in ('whatsapp', 'discord') %}
+<a class="{{ classe }}" href="{{ grupo.url if ativo else '/estudar/apoio' }}"{% if ativo %} data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer"{% endif %}>{{ icone('message-circle', 22) }}{{ (texto or {'whatsapp':'Entrar no grupo do WhatsApp','discord':'Entrar pelo Discord'}[grupo.id]) if ativo else 'Ver como falar com a equipe' }}</a>
+{%- endmacro %}
+
+{# A mensagem pronta: a pessoa escolhe o assunto, ajusta o texto, copia e cola no grupo. Nada sai do aparelho. #}
+{% macro mensagem(canais, origem, id) -%}
+{% set grupo = canais.estudo %}{% set ativo = grupo.id in ('whatsapp', 'discord') %}
+<div class="mensagem" data-mensagem>
+<fieldset class="escolhas mensagem-assuntos"><legend class="so-leitor">Sobre o que é a dúvida</legend>
+{% for valor, nome in [('nota','Minha nota'),('curso','Meu curso'),('questao','Uma questão'),('datas','Datas e matrícula'),('familia','Sou pai ou mãe')] %}
+<label class="escolha"><input type="radio" name="assunto-{{ id }}" value="{{ valor }}"{% if loop.first %} checked{% endif %}><span>{{ nome }}</span></label>{% endfor %}</fieldset>
+<label class="mensagem-balao"><span class="so-leitor">Sua mensagem</span><textarea rows="5" maxlength="700" data-mensagem-texto>Oi! Quero entender minha nota do Provão. Podem me ajudar com a conta?</textarea></label>
+<div class="acoes">{% if ativo %}<a class="bt bt-g" href="{{ grupo.url }}" data-mensagem-ir data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer">{{ icone('copy', 22) }}{{ 'Copiar e abrir o WhatsApp' if grupo.id == 'whatsapp' else 'Copiar e abrir o Discord' }}</a>
+{% else %}<a class="bt bt-g" href="/estudar/apoio">Ver como falar com a equipe</a>{% endif %}</div>
+<p class="miudo apagado" role="status" data-mensagem-aviso>A mensagem fica no seu aparelho até você colar no grupo. Não mande RG, CPF, boletim ou senha.</p>
+</div>
+{%- endmacro %}
+
+{# O fim de cada página: a turma e o convite. #}
+{% macro convite(canais, origem='rodape') -%}
+{% set ativo = canais.estudo.id in ('whatsapp', 'discord') %}
+<section class="convite" aria-labelledby="titulo-convite"><div class="miolo convite-grade">
+<div class="convite-turma" aria-hidden="true">{{ personagem('cerebro', 'feliz', 'convite-cerebro') }}{{ personagem('arquivo', 'aberto', 'convite-arquivo') }}{{ personagem('nuvem', 'riso', 'convite-nuvem') }}</div>
+<div class="convite-texto"><h2 id="titulo-convite">Travou? Pergunta pra turma</h2>
+<p>{% if ativo %}Na monitoria gratuita, universitários ajudam com a prova, a nota, o curso e a matrícula.{% else %}O grupo da monitoria gratuita está indisponível agora. Veja os outros canais do projeto.{% endif %}</p>
+<div class="acoes">{{ entrar(canais, origem, classe='bt bt-papel bt-g') }}
+{% if ativo %}<a class="convite-elo" href="/monitoria" data-abre="levar">Levar minha dúvida pronta</a>{% endif %}</div></div>
+</div></section>
+{%- endmacro %}

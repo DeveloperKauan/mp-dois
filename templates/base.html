@@ -21,7 +21,7 @@
 <link rel="expect" href="#conteudo" blocking="render">
 <script>
 document.documentElement.classList.add('js');
-/* Entre duas páginas, o Nuno corre da posição antiga para a nova. */
+/* Entre duas páginas, o Nuno voa da posição antiga para a nova e a faixa vai junto. */
 addEventListener('pagehide',()=>{try{const n=document.querySelector('.capa-nuno');if(n)sessionStorage['mp.nuno.x']=n.getBoundingClientRect().left}catch{}});
 addEventListener('pagereveal',e=>{
   const n=document.querySelector('.capa-nuno'),s=n&&n.querySelector('svg');
@@ -29,10 +29,9 @@ addEventListener('pagereveal',e=>{
   let antes=NaN;try{antes=+sessionStorage['mp.nuno.x']}catch{}
   const andou=n.getBoundingClientRect().left-antes;
   if(!(Math.abs(andou)>24))return;
-  const classe=s.getAttribute('class');
-  s.setAttribute('class','nuno nuno-corre');
+  s.classList.add('voando');
   if(andou<0)n.classList.add('vira');
-  e.viewTransition.finished.finally(()=>{s.setAttribute('class',classe);n.classList.remove('vira')});
+  e.viewTransition.finished.finally(()=>{s.classList.remove('voando');n.classList.remove('vira')});
 });
 </script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*\\?*"}},{"not":{"href_matches":"/static/*"}},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
@@ -40,6 +39,8 @@ addEventListener('pagereveal',e=>{
 <link rel="stylesheet" href="{{ estatico('mp/nuno.css') }}">
 {% block estilos %}{% endblock %}
 <script defer src="{{ estatico('mp/app.js') }}"></script>
+<script defer src="{{ estatico('mp/vivo.js') }}"></script>
+<script defer src="{{ estatico('mp/levar.js') }}"></script>
 {% block scripts %}{% endblock %}
 </head>
 <body class="{% block classe %}{% endblock %}">

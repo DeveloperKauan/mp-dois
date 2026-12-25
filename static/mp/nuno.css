@@ -1,90 +1,32 @@
-/* Nuno articulado. --passo controla a cadência; --olhar-x/y, a direção do olhar. */
-.nuno{display:block;overflow:visible;--passo:.56s}
-.nuno .n-sombra{opacity:.13;transform-origin:268px 500px}
-.nuno .n-feliz,.nuno .n-fechado{opacity:0}
-.nuno .n-olhar{transform:translate(var(--olhar-x,0),var(--olhar-y,0));transition:transform .18s ease-out}
-.nuno .n-olhos{transform-origin:380px 172px}
-.nuno .n-ponta-1{transform-origin:196px 160px}
-.nuno .n-ponta-2{transform-origin:176px 206px}
-.nuno .n-mochila{transform-origin:250px 250px}
-.nuno .n-cabeca{transform-origin:270px 250px}
-.nuno .n-raios{transform-origin:420px 110px}
-.nuno-feliz .n-aberto,.nuno-festa .n-aberto,.nuno-pula .n-aberto,.nuno-fechado .n-aberto{opacity:0}
-.nuno-feliz .n-feliz,.nuno-festa .n-feliz,.nuno-pula .n-feliz,.nuno-fechado .n-fechado{opacity:1}
-
-/* Pose de corrida congelada: também serve de imagem sem movimento. */
-.nuno-corre .n-coxa.n-a{transform:rotate(46deg)}
-.nuno-corre .n-canela.n-a{transform:rotate(44deg)}
-.nuno-corre .n-coxa.n-b{transform:rotate(-62deg)}
-.nuno-corre .n-canela.n-b{transform:rotate(38deg)}
-.nuno-corre .n-pe.n-b{transform:rotate(6deg)}
-.nuno-corre .n-braco.n-a{transform:rotate(-24deg)}
-.nuno-corre .n-ante.n-a{transform:rotate(-70deg)}
-.nuno-corre .n-braco.n-b{transform:rotate(38deg)}
-.nuno-corre .n-ante.n-b{transform:rotate(-78deg)}
-.nuno-parado .n-braco.n-a,.nuno-acena .n-braco.n-a{transform:rotate(10deg)}
-.nuno-parado .n-ante.n-a,.nuno-acena .n-ante.n-a{transform:rotate(-34deg)}
-.nuno-parado .n-braco.n-b{transform:rotate(-12deg)}
-.nuno-acena .n-braco.n-b{transform:rotate(-82deg) scale(1.34)}
-.nuno-acena .n-ante.n-b{transform:rotate(-50deg)}
-.nuno-pensa .n-braco.n-a{transform:rotate(-30deg) scale(1.16)}
-.nuno-pensa .n-ante.n-a{transform:rotate(-88deg)}
-.nuno-pensa .n-braco.n-b{transform:rotate(-12deg)}
-.nuno-pensa .n-cabeca{transform:rotate(-4deg)}
-.nuno-festa .n-braco.n-a,.nuno-pula .n-braco.n-a{transform:rotate(98deg) scale(1.28)}
-.nuno-festa .n-ante.n-a,.nuno-pula .n-ante.n-a{transform:rotate(12deg)}
-.nuno-festa .n-braco.n-b,.nuno-pula .n-braco.n-b{transform:rotate(-80deg) scale(1.42)}
-.nuno-festa .n-ante.n-b,.nuno-pula .n-ante.n-b{transform:rotate(-26deg)}
-.nuno-pula .n-coxa.n-a{transform:rotate(38deg)}
-.nuno-pula .n-canela.n-a{transform:rotate(52deg)}
-.nuno-pula .n-coxa.n-b{transform:rotate(-58deg)}
-.nuno-pula .n-canela.n-b{transform:rotate(66deg)}
+/* A turma do Nuno. O humor é uma classe (humor-feliz, humor-pensa…); a física da faixa fica em vivo.js. */
+.nuno{display:block;overflow:visible}
+.nuno .n-sombra{opacity:.16;transform-origin:282px 462px}
+.nuno .n-corpo{transform-origin:290px 300px}
+.nuno .n-ponta,.nuno .n-tras{transform-origin:190px 280px}
+.nuno .n-olhos{transform:translate(var(--olhar-x,0),var(--olhar-y,0));transition:transform .18s ease-out}
+.nuno .n-olhos>*{display:none}
+.humor-aberto .h-aberto,.humor-feliz .h-feliz,.humor-riso .h-riso,.humor-forca .h-forca,.humor-pisca .h-pisca,.humor-dorme .h-dorme,
+.humor-foco .h-foco,.humor-pensa .h-pensa,.humor-raro .h-raro,.humor-oculos .h-oculos,.humor-escuro .h-escuro{display:inline}
+.nuno .n-sinais>*{display:none}
+.nuno.com-raios .n-raios,.humor-forca .n-raios,.humor-riso .n-raios,.humor-pensa .n-duvida,.humor-dorme .n-sono{display:inline}
+.nuno .h-aberto,.nuno .h-pensa{transform-box:fill-box;transform-origin:center}
 
 @media (prefers-reduced-motion:no-preference){
-.nuno .n-aberto{transform-box:fill-box;transform-origin:center;animation:n-pisca 5.2s infinite}
-.nuno-corre .n-corpo{animation:n-quique calc(var(--passo)/2) ease-in-out infinite}
-.nuno-corre .n-sombra{animation:n-sombra calc(var(--passo)/2) ease-in-out infinite}
-.nuno-corre .n-coxa{animation:n-coxa var(--passo) linear infinite}
-.nuno-corre .n-canela{animation:n-canela var(--passo) linear infinite}
-.nuno-corre .n-pe{animation:n-pe var(--passo) linear infinite}
-.nuno-corre .n-braco{animation:n-braco var(--passo) ease-in-out infinite}
-.nuno-corre .n-ante{animation:n-ante var(--passo) ease-in-out infinite}
-.nuno-corre .n-b{animation-delay:calc(var(--passo)/-2)}
-.nuno-corre .n-mochila{animation:n-mochila calc(var(--passo)/2) ease-in-out infinite}
-.nuno-corre .n-cabeca{animation:n-cabeca calc(var(--passo)/2) ease-in-out infinite}
-.nuno-corre .n-ponta-1{animation:n-fita calc(var(--passo)*.72) ease-in-out infinite alternate}
-.nuno-corre .n-ponta-2{animation:n-fita calc(var(--passo)*.72) ease-in-out -.14s infinite alternate}
-.nuno-parado .n-corpo,.nuno-acena .n-corpo,.nuno-pensa .n-corpo,.nuno-rosto .n-corpo{animation:n-respira 3.4s ease-in-out infinite;transform-origin:268px 500px}
-.nuno-rosto .n-corpo{transform-origin:268px 270px}
-.nuno-parado .n-ponta-1,.nuno-acena .n-ponta-1,.nuno-pensa .n-ponta-1,.nuno-rosto .n-ponta-1{animation:n-fita-leve 2.6s ease-in-out infinite alternate}
-.nuno-parado .n-ponta-2,.nuno-acena .n-ponta-2,.nuno-pensa .n-ponta-2,.nuno-rosto .n-ponta-2{animation:n-fita-leve 2.6s ease-in-out -.9s infinite alternate}
-.nuno-acena .n-ante.n-b{animation:n-acena .62s ease-in-out infinite alternate}
-.nuno-pensa .n-cabeca{animation:n-pensa 4.6s ease-in-out infinite}
-.nuno-festa .n-corpo{animation:n-salto .62s cubic-bezier(.3,0,.4,1) infinite alternate}
-.nuno-festa .n-sombra{animation:n-sombra-salto .62s cubic-bezier(.3,0,.4,1) infinite alternate}
-.nuno-festa .n-braco.n-a{animation:n-viva-a .31s ease-in-out infinite alternate}
-.nuno-festa .n-braco.n-b{animation:n-viva-b .31s ease-in-out infinite alternate}
-.nuno-festa .n-raios{animation:n-raios .62s ease-out infinite}
-.nuno-pula .n-corpo{animation:n-pulo .72s cubic-bezier(.2,.7,.4,1) both}
+.nuno:not(.nuno-rosto) .n-corpo{animation:n-boia 4.2s ease-in-out infinite}
+.nuno .n-sombra{animation:n-sombra 4.2s ease-in-out infinite}
+.nuno:not(.vivo) .n-ponta,.nuno:not(.vivo) .n-tras{animation:n-fita 1.5s ease-in-out infinite alternate}
+.nuno .h-aberto{animation:n-pisca 5.4s infinite}
+.nuno .n-raios path{transform-box:fill-box;transform-origin:0 100%;animation:n-raio .5s cubic-bezier(.3,1.6,.5,1) both}
+.nuno .n-raios path:nth-child(2){animation-delay:.06s}.nuno .n-raios path:nth-child(3){animation-delay:.12s}
+.nuno .n-duvida{transform-box:fill-box;transform-origin:30% 100%;animation:n-duvida 2.4s ease-in-out infinite}
+.nuno .n-sono path{animation:n-sono 2.6s ease-in-out infinite}.nuno .n-sono path+path{animation-delay:.35s}
+.nuno.mudou .n-corpo{animation:n-troca .42s cubic-bezier(.3,1.4,.5,1)}
 }
-@keyframes n-pisca{0%,46%,49%,100%{transform:scaleY(1)}47.5%{transform:scaleY(.08)}}
-@keyframes n-quique{0%,100%{transform:translateY(9px)}50%{transform:translateY(-15px)}}
-@keyframes n-sombra{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.78)}}
-@keyframes n-coxa{0%{transform:rotate(-40deg)}14%{transform:rotate(-16deg)}30%{transform:rotate(18deg)}44%{transform:rotate(46deg)}56%{transform:rotate(38deg)}70%{transform:rotate(-14deg)}84%{transform:rotate(-64deg)}100%{transform:rotate(-40deg)}}
-@keyframes n-canela{0%{transform:rotate(14deg)}14%{transform:rotate(30deg)}30%{transform:rotate(16deg)}44%{transform:rotate(18deg)}56%{transform:rotate(74deg)}70%{transform:rotate(112deg)}84%{transform:rotate(72deg)}100%{transform:rotate(14deg)}}
-@keyframes n-pe{0%{transform:rotate(10deg)}14%{transform:rotate(-14deg)}30%{transform:rotate(-4deg)}44%{transform:rotate(26deg)}56%{transform:rotate(30deg)}84%{transform:rotate(-6deg)}100%{transform:rotate(10deg)}}
-@keyframes n-braco{0%,100%{transform:rotate(46deg)}50%{transform:rotate(-40deg)}}
-@keyframes n-ante{0%,100%{transform:rotate(-58deg)}50%{transform:rotate(-96deg)}}
-@keyframes n-mochila{0%,100%{transform:rotate(-2deg) translateY(3px)}50%{transform:rotate(3deg) translateY(-3px)}}
-@keyframes n-cabeca{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
-@keyframes n-fita{0%{transform:rotate(-9deg) skewY(5deg)}100%{transform:rotate(10deg) skewY(-7deg)}}
-@keyframes n-fita-leve{0%{transform:rotate(-3deg)}100%{transform:rotate(4deg)}}
-@keyframes n-respira{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
-@keyframes n-acena{0%{transform:rotate(-74deg)}100%{transform:rotate(-18deg)}}
-@keyframes n-pensa{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(1deg)}}
-@keyframes n-salto{0%{transform:translateY(0) scaleY(.95)}12%{transform:translateY(0) scaleY(.95)}100%{transform:translateY(-74px) scaleY(1.02)}}
-@keyframes n-sombra-salto{0%{transform:scaleX(1)}100%{transform:scaleX(.62)}}
-@keyframes n-viva-a{0%{transform:rotate(86deg) scale(1.28)}100%{transform:rotate(108deg) scale(1.28)}}
-@keyframes n-viva-b{0%{transform:rotate(-68deg) scale(1.42)}100%{transform:rotate(-90deg) scale(1.42)}}
-@keyframes n-raios{0%{transform:scale(.4);opacity:0}30%{opacity:1}100%{transform:scale(1.18)}}
-@keyframes n-pulo{0%{transform:translateY(0) scaleY(.9)}45%{transform:translateY(-110px) scaleY(1.04)}80%{transform:translateY(0) scaleY(.94)}100%{transform:none}}
+@keyframes n-boia{0%,100%{transform:translateY(5px) rotate(-.8deg)}50%{transform:translateY(-12px) rotate(1.1deg)}}
+@keyframes n-sombra{0%,100%{transform:scaleX(1);opacity:.18}50%{transform:scaleX(.86);opacity:.11}}
+@keyframes n-fita{from{transform:rotate(-2.6deg) skewY(2deg)}to{transform:rotate(3.4deg) skewY(-2.4deg)}}
+@keyframes n-pisca{0%,46%,49.5%,72%,75%,100%{transform:scaleY(1)}47.6%,73.4%{transform:scaleY(.07)}}
+@keyframes n-raio{from{transform:scale(0)}}
+@keyframes n-duvida{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg) translateY(-5px)}}
+@keyframes n-sono{0%,100%{transform:none;opacity:1}50%{transform:translate(5px,-9px);opacity:.55}}
+@keyframes n-troca{0%{transform:scale(1)}30%{transform:scale(1.08,.86)}62%{transform:scale(.95,1.07) translateY(-14px)}100%{transform:scale(1)}}

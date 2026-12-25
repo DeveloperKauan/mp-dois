@@ -62,7 +62,7 @@
 <p class="capa-texto">{{ proximo.semana|capitalize }}, {{ proximo.inicio.day }} de {{ proximo.mes }} de {{ proximo.inicio.year }}. Aqui está o que fazer nesse dia e em todos os outros, até a matrícula.</p>
 {% else %}<h1>As datas de 2026 já passaram</h1><p class="capa-texto">Veja abaixo o que aconteceu em cada uma e o que ainda vem em 2027.</p>{% endif %}
 <div class="acoes"><a class="bt" href="{{ url_for('analises.edicao_atual', baixar='ingresso.ics') }}" download>{{ icone('calendar-days') }}Salvar no calendário</a></div></div>
-<div class="capa-pista"><div class="miolo"><div class="capa-nuno" style="--onde:78%">{{ nuno('acena' if proximo and dias < 2 else 'parado', raios=false) }}</div></div></div>
+<div class="capa-pista"><div class="miolo"><div class="capa-nuno" style="--onde:78%">{{ nuno('acena' if proximo and dias < 2 else 'parado', fita=true) }}</div></div></div>
 </section>
 
 <div class="miolo caminho-grade">

@@ -96,6 +96,62 @@ addEventListener('storage', e => { if (!e.key || e.key === FAVORITOS) salvos.pin
 addEventListener('pageshow', () => salvos.pinta());
 salvos.pinta();
 
+/* ── O curso que a pessoa quer: escolhido uma vez, o site inteiro acompanha ── */
+const CURSO = 'mp.curso.v1';
+const alvo = MP.alvo = {
+  le() {
+    const o = MP.le(CURSO);
+    return o && /^[0-9a-f]{16}$/.test(o.id) && typeof o.nome === 'string' && typeof o.lugar === 'string' ? o : null;
+  },
+  define(o, quieto) {
+    const novo = o && {id: o.id, nome: o.nome, lugar: o.lugar, escola: o.escola, taxa: o.taxa, area: o.area || ''};
+    if (!MP.grava(CURSO, novo)) { MP.recado('Este navegador bloqueou o armazenamento. Não deu para guardar o curso.'); return false; }
+    const ids = salvos.ids();
+    if (novo && !ids.includes(novo.id) && ids.length < LIMITE) salvos.define([novo.id, ...ids]);
+    alvo.pinta(!!novo);
+    document.dispatchEvent(new CustomEvent('mp-curso', {detail: novo}));
+    if (novo && !quieto) MP.recado(`${novo.nome} é o seu curso agora.`, {nome: 'Ver', href: '/inicio'});
+    return true;
+  },
+  pinta(bateu) {
+    const o = alvo.le();
+    for (const el of $$('[data-meu-curso]')) {
+      const nome = $('[data-meu-curso-nome]', el);
+      nome.textContent = o ? o.nome.split(',')[0] : 'Meu curso';
+      el.classList.toggle('escolhido', !!o);
+      if (o) el.setAttribute('aria-label', `Meu curso: ${o.nome}, ${o.lugar}`); else el.removeAttribute('aria-label');
+      if (bateu) { el.classList.remove('bateu'); void el.offsetWidth; el.classList.add('bateu'); }
+    }
+    for (const b of $$('[data-quero]')) {
+      const sim = o?.id === b.dataset.quero;
+      b.setAttribute('aria-pressed', sim);
+      const t = $('span', b);
+      if (t) t.textContent = sim ? 'É o seu curso' : 'Quero este curso';
+    }
+  },
+};
+addEventListener('pageshow', () => alvo.pinta());
+addEventListener('storage', e => { if (e.key === CURSO) alvo.pinta(); });
+alvo.pinta();
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-quero]');
+  if (b) {
+    if (b.getAttribute('aria-pressed') === 'true') alvo.define(null); else alvo.define(JSON.parse(b.dataset.curso));
+    return;
+  }
+  /* sem curso escolhido, "Meu curso" abre a escolha em vez de uma página vazia */
+  const chip = e.target.closest('[data-meu-curso]');
+  if (chip && !alvo.le() && !e.metaKey && !e.ctrlKey && !chip.hasAttribute('aria-current')) { e.preventDefault(); MP.abre('escolher-curso', chip); }
+});
+
+/* ── Um ponto na aba Novidades enquanto a última notícia não foi vista neste aparelho ── */
+for (const a of $$('[data-novidade]')) {
+  const vistas = MP.le('mp.novidades.v1', []), id = a.dataset.novidade;
+  if (!id || a.hasAttribute('aria-current') || Array.isArray(vistas) && vistas.includes(id)) continue;
+  a.dataset.ponto = '';
+  a.append(Object.assign(document.createElement('span'), {className: 'so-leitor', textContent: ', tem notícia nova'}));
+}
+
 /* ── Topo ganha uma linha quando a página rola ── */
 const topo = $('.topo');
 if (topo) {
@@ -118,11 +174,17 @@ MP.surgir(document);
 addEventListener('beforeprint', () => $$('.surge').forEach(i => i.classList.add('visto')));
 
 /* ── Janelas ── */
+MP.abre = (id, origem) => {
+  const d = document.getElementById(id);
+  if (!d?.showModal) return false;
+  d.showModal();
+  d.dispatchEvent(new CustomEvent('mp-abriu', {detail: origem}));
+  return true;
+};
 document.addEventListener('click', e => {
   const abre = e.target.closest('[data-abre]');
   if (abre) {
-    const d = document.getElementById(abre.dataset.abre);
-    if (d?.showModal) { e.preventDefault(); d.showModal(); d.dispatchEvent(new CustomEvent('mp-abriu', {detail: abre})); }
+    if (MP.abre(abre.dataset.abre, abre)) e.preventDefault();
     return;
   }
   if (e.target.matches('dialog.folha')) {
@@ -131,7 +193,7 @@ document.addEventListener('click', e => {
   }
 });
 
-/* ── Nuno: olha para onde você aponta, corre entre as abas e pula no toque ── */
+/* ── A turma olha para onde você aponta e pula no toque. A faixa e os humores ficam em vivo.js ── */
 let olharEm;
 function olha(x, y) {
   cancelAnimationFrame(olharEm);
@@ -140,11 +202,11 @@ function olha(x, y) {
       const r = n.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || !r.width) continue;
       const rosto = n.classList.contains('nuno-rosto');
-      const cx = r.left + r.width * (rosto ? .75 : .69), cy = r.top + r.height * (rosto ? .59 : .33);
+      const cx = r.left + r.width * (rosto ? .78 : .72), cy = r.top + r.height * (rosto ? .59 : .57);
       const espelho = n.closest('.vira') ? -1 : 1;
       const dx = (x - cx) * espelho, dy = y - cy, d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / 160);
-      n.style.setProperty('--olhar-x', (dx / d * f * (dx > 0 ? 9 : 26)).toFixed(1) + 'px');
-      n.style.setProperty('--olhar-y', (dy / d * f * 10).toFixed(1) + 'px');
+      n.style.setProperty('--olhar-x', (dx / d * f * (dx > 0 ? 16 : 34)).toFixed(1) + 'px');
+      n.style.setProperty('--olhar-y', (dy / d * f * 17).toFixed(1) + 'px');
     }
   });
 }
@@ -157,14 +219,16 @@ if (!calmo.matches) {
     olha(r.left + r.width / 2, r.top + r.height / 2);
   });
 }
+const HUMOR_DA_POSE = {corre: 'aberto', parado: 'aberto', acena: 'feliz', pula: 'forca', festa: 'riso'};
 MP.pose = (svg, pose) => {
   if (!svg) return;
-  svg.setAttribute('class', svg.getAttribute('class').replace(/nuno-(corre|parado|acena|pula|festa|pensa)/, 'nuno-' + pose));
+  svg.classList.toggle('voando', pose === 'corre');
+  MP.humor?.(svg, HUMOR_DA_POSE[pose] || pose);
 };
 let saltos = 0;
 document.addEventListener('click', e => {
-  const n = e.target.closest('.capa-nuno, .nuno-toque');
-  if (!n || calmo.matches) return;
+  const n = e.target.closest('.capa-nuno, .nuno-toque, .convite-turma .nuno');
+  if (!n || calmo.matches || e.target.closest('a,button')) return;
   const r = n.getBoundingClientRect();
   n.animate([{transform: 'none'}, {transform: 'translateY(-44px)', easing: 'cubic-bezier(.4,0,.8,.4)'}, {transform: 'none'}],
     {duration: 520, easing: 'cubic-bezier(.2,.7,.4,1)'});
@@ -267,14 +331,40 @@ MP.sugere = (campo, lista, escolhe) => {
     else if (e.key === 'Escape') { e.preventDefault(); fecha(); }
     else if (e.key === 'Enter' && ativo >= 0) { e.preventDefault(); const o = itens[ativo]; fecha(); escolhe(o); }
   });
-  campo.addEventListener('blur', () => setTimeout(fecha, 120));
+  campo.addEventListener('blur', () => { if (!lista.matches('.sugestoes-fixas')) setTimeout(fecha, 120); });
   campo.addEventListener('focus', () => {
     if (itens.length && campo.value.trim().length > 1) mostra();
     /* No celular o teclado cobre a metade de baixo: o campo sobe para as sugestões caberem. */
-    if (innerWidth <= 860) setTimeout(() => campo.scrollIntoView({block: 'start', behavior: calmo.matches ? 'auto' : 'smooth'}), 220);
+    if (innerWidth <= 860 && !campo.closest('dialog')) setTimeout(() => campo.scrollIntoView({block: 'start', behavior: calmo.matches ? 'auto' : 'smooth'}), 220);
   });
 };
+const escolher = $('#escolher-curso');
+if (escolher) {
+  const campo = $('[data-escolher-texto]', escolher);
+  MP.sugere(campo, $('[data-sugestoes]', escolher), o => { escolher.close(); campo.value = ''; alvo.define(o); });
+  escolher.addEventListener('mp-abriu', () => { campo.value = ''; if (matchMedia('(pointer:fine)').matches) campo.focus(); });
+}
 for (const f of $$('[data-busca]')) MP.sugere($('input[type=search]', f), $('[data-sugestoes]', f), o => location.assign(o.url));
+
+/* ── Uma fala curta do Nuno, na hora em que a ajuda faz sentido. Uma vez por visita e por assunto ── */
+MP.fala = (chave, texto, assunto = 'nota', origem = 'resultado') => {
+  const ditas = MP.le('mp.falas.v1', [], 'sessionStorage');
+  if (ditas.includes(chave) || $('.fala') || $('dialog[open]')) return;
+  MP.grava('mp.falas.v1', [...ditas, chave], 'sessionStorage');
+  const el = document.createElement('div'), b = document.createElement('a'), x = document.createElement('button');
+  el.className = 'fala';
+  el.setAttribute('role', 'status');
+  Object.assign(b, {textContent: texto, href: '/monitoria'});
+  Object.assign(b.dataset, {abre: 'levar', assunto, origem});
+  Object.assign(x, {type: 'button', innerHTML: '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>'});
+  x.setAttribute('aria-label', 'Dispensar');
+  el.append(b, x);
+  document.body.append(el);
+  const sai = () => { el.classList.add('saindo'); setTimeout(() => el.remove(), 260); };
+  x.onclick = sai;
+  b.addEventListener('click', () => setTimeout(sai, 60));
+  setTimeout(() => { if (!el.matches(':hover,:focus-within')) sai(); }, 11000);
+};
 
 /* ── Sem internet: segura o envio e explica ── */
 addEventListener('offline', () => MP.recado('Sem conexão. Deixe a página aberta e tente de novo quando a internet voltar.'));
@@ -287,10 +377,12 @@ document.addEventListener('submit', e => {
 
 /* ── Dados neste aparelho ── */
 const NOMES = {
+  'mp.curso.v1': ['Meu curso', v => v.nome || ''],
   'mp.favoritos.2026.v1': ['Cursos salvos', v => `${v.length} ${v.length === 1 ? 'curso' : 'cursos'}`],
   'mp.nota.v2': ['Nota da calculadora', () => 'acertos e meta'],
   'mp.agenda.2026.v1': ['Agenda', v => `${v.length} ${v.length === 1 ? 'etapa marcada' : 'etapas marcadas'}`],
   'mp.treino.v1': ['Treino', v => `${Object.keys(v).length} ${Object.keys(v).length === 1 ? 'rodada feita' : 'rodadas feitas'}`],
+  'mp.novidades.v1': ['Novidades', () => 'quais você já viu'],
   'meu-provao.cenario.v1': ['Cenário antigo da calculadora', () => 'da versão anterior'],
 };
 const nossas = () => Object.keys(localStorage).filter(k => k in NOMES || k.startsWith('mp.roteiro.v1.'));

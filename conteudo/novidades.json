@@ -1,0 +1,212 @@
+[
+  {
+    "id": "provao-2027-lista-de-espera",
+    "data": "2027-02-10",
+    "sobre": "provao",
+    "titulo": "Ainda sem vaga? A lista de espera do Provão vai até 14 de fevereiro",
+    "resumo": "Entre no portal do Provão e escolha um só curso entre os que você já tinha marcado. Depois disso, cada universidade chama pela própria lista, e é preciso continuar olhando o site delas.",
+    "fonte": "Edital do Provão",
+    "link": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=23",
+    "prazo": {"ate": "2027-02-14", "para": "entrar na lista de espera do Provão"},
+    "no_site": {"texto": "Ver como funciona", "link": "/agenda#lista-de-chamada"}
+  },
+  {
+    "id": "provao-2027-terceira-chamada",
+    "data": "2027-02-02",
+    "sobre": "provao",
+    "titulo": "3ª chamada do Provão é a última em que todas chamam juntas",
+    "resumo": "O edital prevê a lista para 2 de fevereiro, no portal da Vunesp. Se o seu nome não estiver nela, ainda existe a lista de espera: a escolha do curso é de 10 a 14 de fevereiro.",
+    "fonte": "Edital do Provão",
+    "link": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=27",
+    "no_site": {"texto": "Fui chamado, e agora?", "link": "/agenda#matricula-2027"}
+  },
+  {
+    "id": "provao-2027-segunda-chamada",
+    "data": "2027-01-26",
+    "sobre": "provao",
+    "titulo": "2ª chamada do Provão: procure o seu nome de novo",
+    "resumo": "O edital prevê a lista para 26 de janeiro, no portal da Vunesp. As vagas de quem não fez a matrícula vão para os próximos da fila. Quem já se matriculou pelo Provão sai das listas seguintes.",
+    "fonte": "Edital do Provão",
+    "link": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=27",
+    "no_site": {"texto": "Fui chamado, e agora?", "link": "/agenda#matricula-2027"}
+  },
+  {
+    "id": "sisu-2027-inscricao-aberta",
+    "data": "2027-01-19",
+    "sobre": "enem",
+    "titulo": "Sisu recebe inscrições de 19 a 23 de janeiro",
+    "resumo": "A inscrição é gratuita e feita no Portal Único de Acesso, com a nota do Enem de 2024, 2025 ou 2026. O horário limite é 23h59 do último dia. O resultado sai em 29 de janeiro, e a lista de espera fica aberta até 2 de fevereiro.",
+    "fonte": "Governo Federal",
+    "link": "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2026/12/inscricoes-do-sisu-2027-comecam-dia-19-de-janeiro",
+    "prazo": {"ate": "2027-01-23 23:59", "para": "se inscrever no Sisu"}
+  },
+  {
+    "id": "provao-2027-primeira-chamada",
+    "data": "2027-01-18",
+    "sobre": "provao",
+    "titulo": "1ª chamada do Provão: procure o seu nome na lista",
+    "resumo": "O edital prevê a lista para 18 de janeiro, no portal da Vunesp. É você quem precisa procurar o próprio nome. Se ele estiver lá, faça a matrícula no prazo da universidade: na USP são só dois dias. Se não estiver, ainda há mais duas listas.",
+    "fonte": "Edital do Provão",
+    "link": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=27",
+    "no_site": {"texto": "Fui chamado, e agora?", "link": "/agenda#matricula-2027"}
+  },
+  {
+    "id": "provao-2026-nota-e-recurso",
+    "data": "2027-01-07",
+    "sobre": "provao",
+    "titulo": "Nota da 3ª série: só dá para contestar em 7 e 8 de janeiro",
+    "resumo": "O edital prevê a nota para 7 de janeiro, na Área do Estudante da Vunesp. Se a nota da prova ou da redação parecer errada, abra Recurso na mesma página e explique o motivo. Guarde também uma cópia da tela com a sua nota.",
+    "fonte": "Edital do Provão",
+    "link": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf#page=27",
+    "prazo": {"ate": "2027-01-08", "para": "contestar a nota da 3ª série do Provão"},
+    "no_site": {"texto": "Entender o meu boletim", "link": "/nota-final"}
+  },
+  {
+    "id": "enem-2026-e-sisu-2027",
+    "data": "2026-12-18",
+    "sobre": "enem",
+    "titulo": "Nota do Enem sai em 18 de janeiro, e o Sisu abre no dia seguinte",
+    "resumo": "O Sisu usa a nota do Enem para preencher vagas em universidades públicas de todo o país. Pode participar quem fez a prova em 2024, 2025 ou 2026 e não zerou a redação. O sistema escolhe sozinho a edição que dá a melhor média em cada curso. Treineiros não participam.",
+    "fonte": "Governo Federal",
+    "link": "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2026/12/inscricoes-do-sisu-2027-comecam-dia-19-de-janeiro",
+    "datas": [
+      {"dia": "2027-01-18", "o_que": "Sai a nota do Enem 2026"},
+      {"dia": "2027-01-19", "ate": "2027-01-23", "o_que": "Inscrição no Sisu"},
+      {"dia": "2027-01-29", "o_que": "Sai o resultado do Sisu"},
+      {"dia": "2027-01-29", "ate": "2027-02-02", "o_que": "Lista de espera do Sisu"}
+    ]
+  },
+  {
+    "id": "provao-2026-gabaritos",
+    "data": "2026-12-14",
+    "sobre": "provao",
+    "titulo": "Provas e gabaritos de 2026 das três séries já estão no ar",
+    "resumo": "A Vunesp publicou os cadernos e os gabaritos da prova principal e da extra. Antes de conferir, olhe o código impresso no pé da página do seu caderno: cada versão tem um gabarito diferente.",
+    "fonte": "Vunesp",
+    "link": "https://provaopaulistaseriado.vunesp.com.br/",
+    "no_site": {"texto": "Abrir o gabarito certo", "link": "/estudar/provas"}
+  },
+  {
+    "id": "fuvest-2028-segunda-fase",
+    "data": "2026-12-10",
+    "sobre": "usp",
+    "titulo": "Fuvest muda a 2ª fase para quem termina a escola em 2027",
+    "resumo": "No próximo vestibular, o primeiro dia terá a redação e 8 questões de linguagens, iguais para todo mundo. No segundo dia serão 10 questões, e cada curso vai usar um de seis tipos de prova. Hoje são 22 tipos. Veja qual o seu curso vai cobrar antes de montar o plano de estudo.",
+    "fonte": "Jornal da USP",
+    "link": "https://jornal.usp.br/universidade/fuvest-informa-mudancas-na-2a-fase-do-vestibular-a-partir-do-proximo-ano/"
+  },
+  {
+    "id": "enem-usp-2027",
+    "data": "2026-12-08",
+    "sobre": "usp",
+    "titulo": "USP tem 1.500 vagas para quem fez o Enem 2026",
+    "resumo": "O ENEM-USP é separado do Provão e só usa a nota do Enem 2026. Sem isenção, a taxa é de R$ 50 e pode ser paga até 11 de janeiro. Também se inscreveu na Fuvest 2027? Mantenha os mesmos cursos e a ordem, exceto se você não foi chamado para a 2ª fase ou se esses cursos não têm vagas no ENEM-USP.",
+    "fonte": "Fuvest",
+    "link": "https://www.fuvest.br/enem-usp/",
+    "prazo": {"ate": "2027-01-08 12:00", "para": "se inscrever no ENEM-USP"}
+  },
+  {
+    "id": "provao-2027-datas-confirmadas",
+    "data": "2026-12-08",
+    "sobre": "provao",
+    "titulo": "Listas do Provão saem em 18 e 26 de janeiro e em 2 de fevereiro",
+    "resumo": "A Secretaria da Educação confirmou as datas das três chamadas e prevê para março a escolha de cursos do segundo semestre. Antes das listas, em 7 de janeiro, sai a nota da 3ª série.",
+    "fonte": "Agência SP",
+    "link": "https://www.agenciasp.sp.gov.br/educacao/educacao-de-sp-divulga-gabarito-do-provao-paulista-confira-proximas-etapas/",
+    "no_site": {"texto": "Ver o que fazer em cada data", "link": "/agenda"}
+  },
+  {
+    "id": "fatec-2027-vestibular",
+    "data": "2026-12-08",
+    "sobre": "fatec",
+    "titulo": "Vestibular da Fatec: resultado em 18 de janeiro, às 15h",
+    "resumo": "A primeira lista sai junto com o resultado, e a matrícula é pela internet, de 19 a 21 de janeiro. As outras duas listas saem em 26 de janeiro e em 3 de fevereiro. Quem concorre à Fatec pelo Provão segue o calendário do Provão.",
+    "fonte": "Vestibular Fatec",
+    "link": "https://vestibular.fatec.sp.gov.br/calendario/",
+    "datas": [
+      {"dia": "2027-01-18 15:00", "o_que": "Resultado e 1ª lista do vestibular"},
+      {"dia": "2027-01-26 15:00", "o_que": "2ª lista do vestibular"},
+      {"dia": "2027-02-03 15:00", "o_que": "3ª lista do vestibular"}
+    ]
+  },
+  {
+    "id": "fuvest-2027-primeira-chamada",
+    "data": "2026-12-07",
+    "sobre": "usp",
+    "titulo": "Fuvest divulga a 1ª chamada em 26 de janeiro",
+    "resumo": "As provas da 2ª fase já aconteceram, e as questões com as respostas esperadas estão no site da Fuvest. A primeira lista de aprovados sai em 26 de janeiro de 2027.",
+    "fonte": "Fuvest",
+    "link": "https://www.fuvest.br/fuvest-2027-questoes-do-segundo-dia-de-provas-da-2a-fase-ja-estao-disponiveis-no-site/",
+    "datas": [
+      {"dia": "2027-01-26", "o_que": "Sai a 1ª chamada da Fuvest"}
+    ]
+  },
+  {
+    "id": "unesp-2027-resultado",
+    "data": "2026-12-07",
+    "sobre": "unesp",
+    "titulo": "Vestibular da Unesp: resultado em 27 de janeiro",
+    "resumo": "A matrícula da primeira chamada começa no dia seguinte, às 10h, e vai até 23h59 de 1º de fevereiro. A segunda chamada sai em 3 de fevereiro. São 65.706 inscritos para 5.850 vagas.",
+    "fonte": "Agência SP",
+    "link": "https://www.agenciasp.sp.gov.br/educacao/vestibular-unesp-2027-divulga-nesta-segunda-feira-7-o-resultado-da-primeira-fase/",
+    "datas": [
+      {"dia": "2027-01-27", "o_que": "Sai o resultado do vestibular"},
+      {"dia": "2027-02-03 10:00", "o_que": "2ª chamada do vestibular"}
+    ]
+  },
+  {
+    "id": "provao-2027-matricula-usp",
+    "data": "2026-12-03",
+    "sobre": "provao",
+    "titulo": "Passou na USP pelo Provão? A pré-matrícula dura pouco mais de um dia",
+    "resumo": "Quem for chamado em 18 de janeiro faz a pré-matrícula entre 20 de janeiro, às 8h, e 21 de janeiro, ao meio-dia. Depois precisa voltar, entre 26 de fevereiro e 3 de março, para efetivar. Quem perde um dos dois prazos fica sem a vaga. Vale pedir os documentos na escola desde já.",
+    "fonte": "Resolução da USP",
+    "link": "https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=20",
+    "no_site": {"texto": "Ver os prazos de matrícula", "link": "/agenda#matricula-2027"}
+  },
+  {
+    "id": "unicamp-2027-vagas-olimpicas",
+    "data": "2026-12-01",
+    "sobre": "unicamp",
+    "titulo": "Unicamp tem 136 vagas para quem se destacou em olimpíadas",
+    "resumo": "Valem prêmios e bons resultados de 2025 ou 2026 nas competições de conhecimento que estão na lista do edital. Podem participar estudantes de escola pública e particular, e a inscrição é gratuita.",
+    "fonte": "Portal Unicamp",
+    "link": "https://www.unicamp.br/noticias/2026/12/01/unicamp-abre-inscricoes-gratuitas-para-as-vagas-olimpicas-2027/",
+    "prazo": {"ate": "2027-01-08", "para": "se inscrever nas Vagas Olímpicas da Unicamp"},
+    "datas": [
+      {"dia": "2027-01-15", "o_que": "Lista de habilitados nas Vagas Olímpicas"}
+    ]
+  },
+  {
+    "id": "unicamp-2027-primeira-chamada",
+    "data": "2026-11-29",
+    "sobre": "unicamp",
+    "titulo": "Unicamp divulga a 1ª chamada em 25 de janeiro",
+    "resumo": "A matrícula é pela internet e dura dois dias, 26 e 27 de janeiro. A segunda fase deste ano teve a menor abstenção em 18 anos.",
+    "fonte": "Portal Unicamp",
+    "link": "https://www.unicamp.br/noticias/2026/11/29/vestibular-2027-segunda-fase-registra-menor-abstencao-em-18-anos/",
+    "datas": [
+      {"dia": "2027-01-25", "o_que": "Sai a 1ª chamada da Unicamp"}
+    ]
+  },
+  {
+    "id": "unesp-enem-2027",
+    "data": "2026-11-23",
+    "sobre": "unesp",
+    "titulo": "Unesp tem 726 vagas para quem fez o Enem 2025 ou 2026",
+    "resumo": "As vagas são em cursos de 23 cidades. É uma seleção separada do Provão e do vestibular da Unesp, e a inscrição é no site da Vunesp.",
+    "fonte": "Vunesp",
+    "link": "https://www.vunesp.com.br/VNSP2604",
+    "prazo": {"ate": "2027-01-14", "para": "se inscrever no Unesp-Enem"}
+  },
+  {
+    "id": "provao-2026-procura",
+    "data": "2026-11-18",
+    "sobre": "provao",
+    "titulo": "Ciências biomédicas é o curso mais disputado do Provão 2026",
+    "resumo": "São 375 pessoas por vaga. Psicologia tem 370 e fisioterapia, 311. Na média de cada universidade, são 71 por vaga na USP, 65 na Unicamp, 41 na Unesp e 16 nas Fatecs. A conta é da Secretaria da Educação, feita quando 82% dos alunos da 3ª série da rede estadual já tinham escolhido.",
+    "fonte": "Agência SP",
+    "link": "https://www.agenciasp.sp.gov.br/educacao/provao-paulista-82-dos-estudantes-da-rede-estadual-de-sp-ja-escolheram-seus-cursos-analise-e-desenvolvimento-de-sistemas-lidera-ranking/",
+    "no_site": {"texto": "Ver a disputa do seu curso", "link": "/cursos-e-vagas"}
+  }
+]

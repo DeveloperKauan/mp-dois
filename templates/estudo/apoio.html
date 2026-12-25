@@ -5,7 +5,7 @@
 {% set grupo_ativo = canal and canal.id in ('whatsapp', 'discord') %}
 {% block chamada %}Com quem eu falo?{% endblock %}
 {% block abertura %}Dúvida de estudo é com a gente. Nota, chamada e matrícula, só quem resolve é a Vunesp e a universidade.{% endblock %}
-{% block pose %}{{ nuno('acena', raios=false) }}{% endblock %}
+{% block pose %}{{ nuno('acena', fita=true) }}{% endblock %}
 
 {% block corpo %}
 {% if correcao %}

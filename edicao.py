@@ -7,6 +7,7 @@ from flask import Response, redirect, request, url_for
 
 from analises import analises
 from dados_planejamento import pacote_p2
+from tempo import BRASILIA, MESES, SEMANA
 
 EDITAL_2026 = ("https://stcdndev.blob.core.windows.net/lib/SEED2602/"
                "Edital-n-10---Provo-Paulista-2026-d8543432b23b459c88a1a77a19a6b83d.pdf")
@@ -14,13 +15,6 @@ PORTAL = "https://provaopaulistaseriado.vunesp.com.br/"
 AREA_ESTUDANTE = PORTAL + "aluno"
 RETIFICACAO_2026 = ("https://stcdndev.blob.core.windows.net/lib/SEED2602/"
                     "SEED2602---RETIFICAO-DO-EDITAL-N-10_2026-de-04-de-agosto-0f622681333c4cacaafe443228b87469.pdf")
-
-BRASILIA = ZoneInfo("America/Sao_Paulo")
-
-MESES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho",
-         "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
-SEMANA = (("Seg", "segunda-feira"), ("Ter", "terça-feira"), ("Qua", "quarta-feira"),
-          ("Qui", "quinta-feira"), ("Sex", "sexta-feira"), ("Sáb", "sábado"), ("Dom", "domingo"))
 
 
 def data_curta(data):

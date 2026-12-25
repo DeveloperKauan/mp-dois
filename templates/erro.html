@@ -12,5 +12,5 @@
 <h1>{{ 'Você saiu da pista' if perdido else 'A pista está fechada' }}</h1>
 <p class="capa-texto">{{ 'Não encontramos essa página. O endereço pode ter mudado, mas o caminho de volta é curto.' if perdido else 'Esta página saiu do ar. Tente de novo daqui a pouco.' }}</p>
 <div class="acoes">{% if perdido %}<a class="bt bt-g" href="/cursos-e-vagas">{{ icone('search', 22) }}Encontrar meu curso</a><a class="bt bt-2 bt-g" href="/">Voltar ao início</a>{% else %}<a class="bt bt-g" href="/">Voltar ao início</a>{% endif %}</div>
-</div><div class="capa-pista"><div class="miolo"><div class="capa-nuno">{{ nuno('pensa', raios=false) }}</div></div></div><div class="fim-da-pista" aria-hidden="true"><i></i><i></i><i></i></div></section>
+</div><div class="capa-pista"><div class="miolo"><div class="capa-nuno">{{ nuno('pensa', fita=true) }}</div></div></div><div class="fim-da-pista" aria-hidden="true"><i></i><i></i><i></i></div></section>
 {% endblock %}

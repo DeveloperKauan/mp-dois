@@ -1,23 +1,26 @@
 {% set aqui = request.path %}
 {% set rotas = [
- ('Início', '/inicio', 'house', aqui in ('/inicio', '/salvos', '/nota-final')),
- ('Calculadora', '/calculadora', 'calculator', aqui.startswith(('/calculadora', '/simular', '/planejar'))),
  ('Cursos', '/cursos-e-vagas', 'graduation-cap', aqui.startswith(('/cursos-e-vagas', '/ofertas/'))),
- ('Estudar', '/estudar', 'book-open', aqui.startswith(('/estudar', '/prepara', '/analises'))),
- ('Agenda', '/agenda', 'calendar-days', aqui in ('/agenda', '/provao-2026')),
+ ('Nota', '/calculadora', 'calculator', aqui.startswith(('/calculadora', '/simular', '/planejar', '/nota-final', '/analises'))),
+ ('Estudar', '/estudar', 'book-open', aqui.startswith(('/estudar', '/prepara')) and aqui != '/estudar/apoio'),
+ ('Novidades', '/novidades', 'newspaper', aqui in ('/novidades', '/agenda', '/provao-2026')),
 ] %}
+{% set na_monitoria = aqui in ('/monitoria', '/estudar/apoio') %}
+{% macro atual(alvo, ativa) %}{% if ativa %} aria-current="{{ 'page' if aqui == alvo else 'true' }}"{% endif %}{% endmacro %}
+{% macro novidade(alvo) %}{% if alvo == '/novidades' %} data-novidade="{{ ultima_novidade }}"{% endif %}{% endmacro %}
 <header class="topo">
 <div class="topo-miolo">
 <a class="marca" href="/" aria-label="Meu Provão, página inicial"><span class="marca-selo">{{ rosto() }}</span><span class="marca-nome">Meu Provão</span></a>
 <nav class="rotas" aria-label="Navegação principal">
-{% for nome, alvo, simbolo, ativa in rotas %}<a href="{{ alvo }}"{% if ativa %} aria-current="{{ 'page' if aqui == alvo else 'true' }}"{% endif %}>{{ nome }}</a>
+{% for nome, alvo, simbolo, ativa in rotas %}<a href="{{ alvo }}"{{ novidade(alvo) }}{{ atual(alvo, ativa) }}>{{ nome }}</a>
 {% endfor %}</nav>
 <div class="topo-acoes">
-<a class="topo-salvos" href="/salvos" data-link-salvos aria-label="Cursos salvos">{{ icone('bookmark', 22) }}<b data-salvos-total hidden></b></a>
-{% if not aqui.startswith('/calculadora') %}<a class="bt bt-p topo-calcular" href="/calculadora">Calcular nota</a>{% endif %}
+<a class="meu-curso" href="/inicio" data-meu-curso{{ atual('/inicio', aqui in ('/inicio', '/salvos')) }}>{{ icone('bookmark', 20) }}<span data-meu-curso-nome>Meu curso</span></a>
+<a class="bt bt-p topo-monitoria" href="/monitoria"{{ atual('/monitoria', na_monitoria) }}>{{ icone('message-circle', 19) }}Monitoria grátis</a>
 </div>
 </div>
 </header>
 <nav class="barra" aria-label="Atalhos no celular">
-{% for nome, alvo, simbolo, ativa in rotas %}<a href="{{ alvo }}"{% if ativa %} aria-current="{{ 'page' if aqui == alvo else 'true' }}"{% endif %}>{{ icone(simbolo, 23) }}<span>{{ 'Nota' if nome == 'Calculadora' else nome }}</span></a>
+{% for nome, alvo, simbolo, ativa in rotas %}{% if loop.index == 3 %}<a class="barra-monitoria" href="/monitoria"{{ atual('/monitoria', na_monitoria) }}><i>{{ rosto(classe='nuno-vivo') }}</i><span>Monitoria</span></a>
+{% endif %}<a href="{{ alvo }}"{{ novidade(alvo) }}{{ atual(alvo, ativa) }}>{{ icone(simbolo, 23) }}<span>{{ nome }}</span></a>
 {% endfor %}</nav>

@@ -1,18 +1,12 @@
-{% set grupo = canais_projeto.estudo %}
-{% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
-<footer class="rodape">
-<div class="rodape-chao" aria-hidden="true"><div class="miolo">{{ nuno('acena', raios=false) }}</div></div>
+{% from 'partes/monitoria.html' import convite %}
+{% if not sem_ajuda %}{{ convite(canais_projeto) }}{% endif %}
+<footer class="rodape{{ ' rodape-colado' if not sem_ajuda }}">
 <div class="rodape-corpo"><div class="miolo">
-{% if not sem_ajuda %}<div class="rodape-ajuda">
-<div><h2>Ninguém corre sozinho</h2>
-<p>{% if grupo_ativo %}Na monitoria gratuita você tira dúvidas sobre notas, cursos e chamadas com quem já passou por isso.{% else %}O grupo da monitoria gratuita está indisponível agora. Veja os outros canais do projeto.{% endif %}</p></div>
-<a class="bt bt-papel" href="{{ grupo.url }}"{% if grupo_ativo %} data-grupo-monitoria data-origem-monitoria="rodape" target="_blank" rel="noopener noreferrer"{% endif %}>{{ icone('message-circle') }}{{ {'whatsapp':'Entrar pelo WhatsApp', 'discord':'Entrar pelo Discord'}.get(grupo.id, 'Ver canais de apoio') }}</a>
-</div>{% endif %}
-<nav class="rodape-mapa{{ ' rodape-mapa-primeiro' if sem_ajuda }}" aria-label="Mapa do site">
+<nav class="rodape-mapa" aria-label="Mapa do site">
+<div><h3>Seu curso</h3><a href="/cursos-e-vagas">Candidatos por vaga</a><a href="/cursos-e-vagas?aba=chamadas">Chamados em 2026</a><a href="/salvos" data-link-salvos>Cursos salvos</a></div>
 <div><h3>Sua nota</h3><a href="/calculadora">Calcular por matéria</a><a href="/nota-final">Boletim e chamadas</a><a href="/analises">Comparar meus acertos</a></div>
-<div><h3>Seu curso</h3><a href="/cursos-e-vagas">Cursos e vagas</a><a href="/salvos" data-link-salvos>Cursos salvos</a><a href="/cursos-e-vagas?aba=chamadas">Chamadas de 2026</a></div>
-<div><h3>Seu treino</h3><a href="/estudar">Estudar</a><a href="/estudar/provas">Provas e gabaritos</a><a href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Prepara, plano semanal</a><a href="/agenda">Agenda</a></div>
-<div><h3>O projeto</h3><a href="/sobre">Quem somos</a><a href="/dados">Fontes dos dados</a><a href="/estudar/apoio">Falar com a equipe</a>{% if canais_projeto.instagram %}<a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Instagram</a>{% endif %}</div>
+<div><h3>Seu estudo</h3><a href="/estudar">Treinar com questões</a><a href="/estudar/provas">Provas e gabaritos</a><a href="/estudar/redacao">Redação</a><a href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Prepara, plano semanal</a></div>
+<div><h3>O projeto</h3><a href="/monitoria">Monitoria gratuita</a><a href="/novidades">Novidades</a><a href="/agenda">Datas do Provão</a><a href="/sobre">Quem somos</a><a href="/dados">Fontes dos dados</a><a href="/estudar/apoio">Falar com a equipe</a>{% if canais_projeto.instagram %}<a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Instagram</a>{% endif %}</div>
 </nav>
 <div class="rodape-base">
 <p>Projeto independente, feito por universitários, sem vínculo oficial com a Vunesp ou a Secretaria da Educação.</p>

@@ -94,6 +94,8 @@ def contexto_canais():
 
 import guia
 guia.configurar(app)
+import novidades
+novidades.configurar(app)
 import disputa
 import nota
 from treino import RODADAS

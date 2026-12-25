@@ -84,6 +84,10 @@ def configurar(app):
                                meses=[m for m in calendario if m["id"] >= ultimo] or calendario[-1:],
                                semana=edicao.SEMANA, portal=edicao.PORTAL, area=edicao.AREA_ESTUDANTE)
 
+    @app.get("/monitoria")
+    def monitoria():
+        return render_template("monitoria.html")
+
     @app.get("/dados")
     def dados_publicos():
         import disputa

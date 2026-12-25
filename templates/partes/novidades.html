@@ -1,0 +1,16 @@
+{# Peças das notícias usadas em mais de uma tela. O texto vem de conteudo/novidades.json. #}
+{% from 'partes/ui.html' import icone %}
+
+{% macro etiqueta(sobre, nome) -%}
+<span class="escola escola-{{ sobre }}">{{ nome }}</span>
+{%- endmacro %}
+
+{# "14 dias" quando há prazo aberto; senão, o dia da notícia. #}
+{% macro linhas(lista, agora) %}
+<ul class="raias noticias-curtas">
+{% for n in lista %}{% set aberta = n.aberta(agora) %}{% set faltam = n.faltam(agora) if aberta %}
+<li><a class="raia-elo" href="/novidades#{{ n.id }}">
+<span class="noticia-selo{{ ' noticia-prazo' if aberta }}">{% if aberta %}<b>{{ faltam if faltam else 'Hoje' }}</b>{% if faltam %}<small>{{ 'dia' if faltam == 1 else 'dias' }}</small>{% endif %}{% else %}<b>{{ n.data.day }}</b><small>{{ n.mes }}</small>{% endif %}</span>
+<span><b>{{ n.titulo }}</b><small>{% if aberta %}Até {{ n.prazo_falado }}{% else %}{{ n.vestibular }}{% endif %}</small></span>{{ icone('chevron-right', 22) }}</a></li>
+{% endfor %}</ul>
+{% endmacro %}

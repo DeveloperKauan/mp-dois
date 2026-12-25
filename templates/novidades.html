@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno, rosto %}
+{% from 'partes/novidades.html' import etiqueta %}
+{% from 'partes/passos.html' import titulo_passo %}
+{% block titulo %}Novidades: prazos e listas dos vestibulares paulistas{% endblock %}
+{% block descricao %}Prazos de inscrição, resultados e mudanças no Provão Paulista, na Fuvest, na Unicamp, na Unesp, na Fatec e no Sisu, com o link da página oficial.{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/novidades.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ estatico('mp/novidades.js') }}"></script>{% endblock %}
+
+{% macro fora(n, classe='elo') %}<a class="{{ classe }}" href="{{ n.link }}">Ler na página oficial<span class="so-leitor">: {{ n.titulo }}</span>{{ icone('arrow-up-right', 18) }}</a>{% endmacro %}
+
+{% macro noticia(n) %}
+<li class="noticia" id="{{ n.id }}" data-noticia data-sobre="{{ n.sobre }}" tabindex="-1"{% if filtro and n.sobre != filtro %} hidden{% endif %}>
+<time class="noticia-selo" datetime="{{ n.data }}"><b>{{ n.data.day }}</b><small>{{ n.mes }}</small></time>
+<article aria-labelledby="t-{{ n.id }}">
+<p class="noticia-sobre">{{ etiqueta(n.sobre, n.vestibular) }}<span class="noticia-nova" data-nova hidden>Nova</span></p>
+<h3 id="t-{{ n.id }}">{{ n.titulo }}</h3>
+<p>{{ n.resumo }}</p>
+{% if n.vence %}<p class="noticia-ate">{{ icone('clock', 18) }}{% if n.aberta(agora) %}<strong>Até {{ n.prazo_falado }}</strong>{% else %}<span>O prazo acabou em {{ dia_falado(n.prazo_dia, hoje) }}</span>{% endif %}</p>{% endif %}
+<div class="noticia-acoes">{% if n.site_link %}<a class="bt bt-2 bt-p" href="{{ n.site_link }}">{{ n.site_texto }}</a>{% endif %}{{ fora(n) }}
+<button type="button" class="icone-bt" data-compartilha="/novidades#{{ n.id }}" data-titulo="{{ n.titulo }}" aria-label="Compartilhar: {{ n.titulo }}">{{ icone('share-2', 21) }}</button></div>
+<p class="miudo apagado">Fonte: {{ n.fonte }}</p>
+</article></li>
+{% endmacro %}
+
+{% block conteudo %}
+<section class="capa capa-novidades"><div class="miolo capa-jornal">
+<div><h1>Novidades dos vestibulares paulistas</h1>
+<p class="capa-texto">Prazos, listas e mudanças que valem para quem quer uma vaga pública em São Paulo. Toda notícia traz o link da página oficial.</p></div>
+{% if capa %}<article class="jornal" aria-labelledby="manchete">
+<header><b aria-hidden="true">Extra!</b><time datetime="{{ capa.data }}">{{ dia_falado(capa.data, hoje) }}</time></header>
+<h2 id="manchete"><a href="#{{ capa.id }}">{{ capa.titulo }}</a></h2>
+<p>{{ capa.resumo }}</p>
+<i aria-hidden="true"></i>
+</article>{% endif %}
+</div>
+<div class="capa-pista"><div class="miolo"><div class="capa-nuno">{{ nuno('acena', fita=true) }}</div></div></div>
+</section>
+
+{% if abertas %}<section class="secao miolo" aria-labelledby="titulo-prazos">
+<div class="secao-topo"><h2 id="titulo-prazos">Ainda dá tempo</h2></div>
+<ol class="corridas">
+{% for n in abertas %}{% set faltam = n.faltam(agora) %}
+<li class="corrida-prazo surge{{ ' corrida-urgente' if faltam < 4 }}" style="--p:{{ '%.3f'|format(n.percurso(agora)) }}">
+<p class="corrida-dias"><b>{{ faltam if faltam else 'Hoje' }}</b>{% if faltam %} {{ 'dia' if faltam == 1 else 'dias' }}{% endif %}</p>
+<div class="corrida-texto"><h3>{{ 'para' if faltam else 'é o último dia para' }} {{ n.prazo_para }}</h3>
+<p>Até {{ n.prazo_falado }}. <a href="#{{ n.id }}">Entenda<span class="so-leitor">: {{ n.titulo }}</span></a></p></div>
+<a class="bt bt-p" href="{{ n.link }}">Página oficial<span class="so-leitor"> para {{ n.prazo_para }}</span>{{ icone('arrow-up-right', 18) }}</a>
+<div class="corrida-raia" aria-hidden="true"><i>{{ rosto() }}</i></div>
+</li>
+{% endfor %}</ol></section>{% endif %}
+
+{% if dias %}<section class="frente" aria-labelledby="titulo-frente" data-frente>
+<div class="miolo frente-topo"><h2 id="titulo-frente">O que vem pela frente</h2>
+<div class="frente-setas" data-so-js hidden><button type="button" class="icone-bt" data-passo="-1" aria-label="Datas anteriores">{{ icone('arrow-left', 24) }}</button><button type="button" class="icone-bt" data-passo="1" aria-label="Próximas datas">{{ icone('arrow-right', 24) }}</button></div></div>
+<div class="frente-cena">
+<div class="frente-rolo" tabindex="0" role="region" aria-labelledby="titulo-frente" data-rolo>
+<ol>
+{% for d in dias %}<li class="placa-dia">
+<div class="placa-corpo">
+<h3><b>{{ d.dia.day }}</b><span>{{ d.mes }}<small>{{ 'hoje' if d.faltam == 0 else 'amanhã' if d.faltam == 1 else d.semana }}</small></span></h3>
+<ul>{% for m in d.marcos %}<li><a href="{{ m.link }}">{{ etiqueta(m.sobre, m.vestibular) }}<span>{% if m.ultimo_dia %}Último dia para {{ m.o_que }}{% elif m.link.startswith('/agenda#') %}{{ titulo_passo(m.o_que) }}{% else %}{{ m.o_que }}{% endif %}{% if m.quando %}, {{ m.quando }}{% endif %}</span></a></li>
+{% endfor %}</ul></div></li>
+{% endfor %}
+<li class="placa-fim" aria-hidden="true"></li></ol>
+</div>
+<div class="frente-nuno" aria-hidden="true">{{ nuno('parado', raios=false) }}</div>
+</div>
+</section>{% endif %}
+
+<section class="secao miolo" id="noticias" aria-labelledby="titulo-noticias" tabindex="-1">
+<div class="secao-topo"><h2 id="titulo-noticias">Todas as notícias</h2></div>
+{% if vestibulares|length > 1 %}<nav class="filtro" aria-label="Escolher o vestibular" data-filtro>
+<a href="/novidades#noticias" data-sobre=""{% if not filtro %} aria-current="true"{% endif %}>Todas</a>
+{% for chave, nome in vestibulares %}<a href="/novidades?vestibular={{ chave }}#noticias" data-sobre="{{ chave }}"{% if filtro == chave %} aria-current="true"{% endif %}>{{ nome }}</a>
+{% endfor %}</nav><p class="so-leitor" role="status" data-filtro-aviso></p>{% endif %}
+{% if lista %}<ol class="noticias">{% for n in lista[:14] %}{{ noticia(n) }}{% endfor %}</ol>
+{% if lista|length > 14 %}<details class="dobra noticias-antigas"{% if filtro %} open{% endif %}><summary>Ver as mais antigas</summary><ol class="noticias">{% for n in lista[14:] %}{{ noticia(n) }}{% endfor %}</ol></details>{% endif %}
+{% else %}<p>Nenhuma notícia por enquanto. As datas do Provão estão na <a href="/agenda">agenda</a>.</p>{% endif %}
+<p class="nota novidades-nota">{{ icone('newspaper', 22) }}<span>As datas podem mudar depois que a notícia sai. Antes de se inscrever ou fazer matrícula, confirme na página oficial. Viu algo errado aqui? <a href="/estudar/apoio">Fale com a equipe</a>.</span></p>
+</section>
+{% endblock %}

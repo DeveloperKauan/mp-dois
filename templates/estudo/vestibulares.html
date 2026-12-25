@@ -3,7 +3,7 @@
 {% from 'partes/nuno.html' import nuno %}
 {% block chamada %}Provão, Fuvest ou Enem?{% endblock %}
 {% block abertura %}Você não precisa escolher um só. São três caminhos para a faculdade, cada um com a sua inscrição.{% endblock %}
-{% block pose %}{{ nuno('pensa', raios=false) }}{% endblock %}
+{% block pose %}{{ nuno('pensa', fita=true) }}{% endblock %}
 {% set linhas = [
  ('Quem pode fazer', 'users', 'Quem estuda em escola pública, do 1º ao 3º ano, ou está concluindo a EJA.', 'Qualquer pessoa. A vaga vale para quem termina ou já terminou o ensino médio.', 'Qualquer pessoa. A nota vale para quem termina ou já terminou o ensino médio.'),
  ('Como é', 'file-text', 'Uma prova por ano, nos três anos. A redação só entra no último.', 'Duas fases. Quem passa da primeira faz a segunda, com redação e perguntas para escrever a resposta.', 'Dois dias de prova, com redação.'),
