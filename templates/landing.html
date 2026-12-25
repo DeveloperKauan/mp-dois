@@ -7,10 +7,6 @@
 {% from 'partes/figuras.html' import figura %}
 {% from 'partes/quadrinhos.html' import historia %}
 {% from 'partes/boleto.html' import boleto %}
-{% set grupo = canais_projeto.estudo %}
-{% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
-{% set onde = {'whatsapp':'no WhatsApp','discord':'no Discord'}.get(grupo.id, '') %}
-{% set discord = canais_projeto.discord if grupo.id == 'whatsapp' %}
 {% set sem_ajuda = true %}
 {% block titulo %}Cursinho gratuito para o Provão Paulista{% endblock %}
 {% block descricao %}Aulas, questões resolvidas e apoio até a matrícula, com universitários voluntários. Veja também quantas pessoas disputam cada vaga na USP, Unicamp, Unesp e Fatec.{% endblock %}
@@ -54,20 +50,20 @@
 <section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas" tabindex="-1"><div class="miolo">
 <div class="vagas-topo">
 <div><h2 id="titulo-vagas">Quanta gente quer a mesma vaga que você?</h2>
-<p>Procure o seu curso. São {{ total }} opções na USP, Unesp, Unicamp, Fatec e Univesp.</p></div>
+<p>São {{ total }} cursos na USP, Unesp, Unicamp, Fatec e Univesp.</p></div>
 <div>
 <form action="/cursos-e-vagas" role="search" data-vaga-busca>
 <label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
 <ul class="sugestoes" data-sugestoes hidden></ul>
 </form>
-<p class="vagas-atalhos"><span class="so-leitor">Cursos muito procurados: </span>{% for nome, id in atalhos %}<a href="/ofertas/2026/{{ id }}" data-troca-vaga="{{ id }}">{{ nome }}</a>{% endfor %}</p></div>
+<p class="vagas-atalhos desliza"><span class="so-leitor">Cursos muito procurados: </span>{% for nome, id in atalhos %}<a href="/ofertas/2026/{{ id }}" data-troca-vaga="{{ id }}">{{ nome }}</a>{% endfor %}</p></div>
 </div>
-<div data-vaga-palco aria-live="polite">{{ quadro(destaque, outros, 'o curso mais disputado') }}</div>
+<div data-vaga-palco aria-live="polite">{{ quadro(destaque, outros, 'É o curso mais disputado.') }}</div>
 <p class="miudo apagado vagas-fonte">Quem marcou o curso como 1ª opção até {{ data }}, segundo o <a href="https://alunoon.com.br/provao/">Aluno ON</a>, dividido pelas vagas do edital. <a href="/cursos-e-vagas">Ver os {{ total }} cursos</a></p>
 </div></section>
 
 <section class="secao prazos" id="prazos" aria-labelledby="titulo-prazos" tabindex="-1"><div class="miolo">
-<div class="prazos-topo"><div><h2 id="titulo-prazos">{{ 'O mais difícil você já fez. Agora é não perder o prazo' if caminho else 'Depois da prova, ainda são três passos até a vaga' }}</h2>
+<div class="prazos-topo"><div><h2 id="titulo-prazos">{{ 'Agora é não perder o prazo' if caminho else 'Depois da prova, são três passos até a vaga' }}</h2>
 <p>{{ 'Entre a nota e a matrícula, tudo acontece em poucos dias.' if caminho else 'Da nota até a matrícula, cada passo tem uma regra.' }}</p></div>
 <a class="elo" href="/agenda">Ver todas as datas{{ icone('arrow-right', 18) }}</a></div>
 <ol class="dias">
@@ -92,13 +88,11 @@
 <div>
 <details class="dobra" data-humor="riso"><summary>É de graça mesmo?</summary><div class="dobra-corpo"><p>Sim. Ninguém paga para estudar, perguntar ou usar o site. Se alguém cobrar em nome do Meu Provão, não pague.</p></div></details>
 <details class="dobra" data-humor="oculos"><summary>Quem dá as aulas?</summary><div class="dobra-corpo"><p>Universitários voluntários. O Meu Provão nasceu com estudantes da USP para ajudar quem vem da escola pública. <a href="/sobre">Conheça o projeto</a></p></div></details>
-{% if grupo_ativo %}<details class="dobra" data-humor="feliz"><summary>Como eu começo?</summary><div class="dobra-corpo"><p>Faça a sua carteirinha em dois toques e entre no grupo da turma {{ onde }}. É lá que você se apresenta, pergunta das próximas aulas e manda a questão que travou. Ninguém pede RG, CPF, senha ou dinheiro.</p></div></details>{% endif %}
 <details class="dobra" id="familia" data-humor="feliz"><summary>Sou mãe ou pai. Isso serve para mim?</summary><div class="dobra-corpo"><p>Serve. O Provão Paulista dá vaga na USP, Unesp, Unicamp, Fatec e Univesp para quem estuda em escola pública de São Paulo, e vale desde a 1ª série. Você também pode perguntar.</p>
 <p><a href="/monitoria" data-abre="levar" data-assunto="familia" data-origem="home">Escrever a minha pergunta</a> ou <a href="/estudar/edital">entender as regras da prova</a></p></div></details>
 <details class="dobra" data-humor="foco"><summary>Ainda estou na 1ª ou na 2ª série. Já vale a pena?</summary><div class="dobra-corpo"><p>Vale. Essas duas provas já são metade da nota final, então ajuda começar cedo.</p></div></details>
 <details class="dobra" data-humor="raro"><summary>Vocês garantem a minha vaga?</summary><div class="dobra-corpo"><p>Não, e desconfie de quem promete. A lista depende da nota de todo mundo que quer o mesmo curso. O que a gente faz é ajudar você a estudar, entender a sua nota, escolher melhor e não perder prazo.</p></div></details>
 <details class="dobra" data-humor="forca"><summary>Minha nota foi baixa. Ainda dá?</summary><div class="dobra-corpo"><p>Dá. São três chamadas e depois uma lista de espera. Em 2026, {{ cem }} de cada 100 cursos chamaram mais gente do que tinham de vagas. <a href="/cursos-e-vagas?aba=chamadas">Ver quantos foram chamados</a></p></div></details>
-{% if grupo.id == 'whatsapp' %}<details class="dobra" data-humor="escuro"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros.{% if discord %} Se preferir não mostrar o seu, <a href="{{ discord.url }}" data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">use o Discord</a>, onde aparece só o nome que você escolher.{% endif %}</p></div></details>{% endif %}
 </div></div></section>
 
 {{ convite(canais_projeto, 'rodape', 'Ano que vem, quem dá aula pode ser você', 'Estude com a gente agora. Quando passar, volte para ensinar quem vem depois.', id='comunidade') }}
