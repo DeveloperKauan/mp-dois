@@ -4,7 +4,6 @@ A procura conta quem marcou o curso como 1ª opção (Aluno ON, 28/11/2026) e as
 """
 from collections import Counter, defaultdict
 from functools import lru_cache
-from math import log10
 from statistics import median
 
 from analises import chave, ler
@@ -15,8 +14,6 @@ from ofertas import area_da_oferta
 
 NOMES = {"USP": "USP", "UNESP": "Unesp", "UNICAMP": "Unicamp", "FATEC": "Fatec"}
 QUANDO = {"Integral": "integral", "Noite": "à noite", "Manhã": "de manhã", "Tarde": "à tarde", "EaD": "a distância"}
-# A pista vai de 0,4 a 1.000 pessoas por vaga. A cada marca, a disputa fica dez vezes maior.
-PISTA = (0.4, 1000)
 # O tamanho de uma sala de aula, para o número caber na cabeça.
 SALA = 40
 
@@ -39,12 +36,6 @@ def chamados(codigo):
     return dict(codigo=linha["codigo"], vagas=vagas, total=acumulado, alem=max(0, acumulado - vagas), listas=passos,
                 ultima=max((p["lista"] for p in passos if p["novos"]), default=1),
                 por_vaga=acumulado / vagas)
-
-
-def lugar_na_pista(taxa):
-    """Posição de 0 a 100 na pista de disputa."""
-    inicio, fim = map(log10, PISTA)
-    return 100 * (min(max(log10(max(taxa, PISTA[0])), inicio), fim) - inicio) / (fim - inicio)
 
 
 def _onde(o):
@@ -91,7 +82,7 @@ def cursos():
     dados = {}
     for posicao, o in enumerate(ordem, 1):
         por_escola[o["escola"]] += 1
-        dados[o["id"]] = dict(o, area=area_da_oferta(o["id"]), lugar=lugar_na_pista(o["taxa"]),
+        dados[o["id"]] = dict(o, area=area_da_oferta(o["id"]),
                               posicao=posicao, posicao_escola=por_escola[o["escola"]],
                               chamados=chamados(o["id"]), escolhas=sum(o["opcoes"]))
     return dados

@@ -73,13 +73,6 @@ def panorama():
                                  key=lambda c: (-c["chamados"]["por_vaga"], c["rotulo"]))[:8])
 
 
-def escala(totais):
-    """Quantas pessoas por coluna e quantas colunas cabem na raia mais cheia (uma a mais para a 1ª lista)."""
-    total = max(totais, default=0)
-    por = 3 if total <= 60 else 5 if total <= 120 else 10
-    return dict(por=por, maior=max(total // por + 3, 12))
-
-
 def pagina_de_chamadas():
     def escolhido(campo, permitidos):
         valor = request.args.get(campo, "")
@@ -109,5 +102,5 @@ def pagina_de_chamadas():
     return dict(consulta=consulta, semestre=semestre, grupo=grupo, escola_atual=escola, codigo=codigo, grupos=GRUPOS,
                 escolas=ESCOLAS, achados=visiveis, total=len(achados), chamados=sum(x["total"] for x in achados),
                 panorama=geral, filtrada=filtrada,
-                escala=escala([x["total"] for x in visiveis] or [c["chamados"]["total"] for c in geral["destaques"]]),
+                maior=max([x["total"] for x in visiveis] or [c["chamados"]["total"] for c in geral["destaques"]]),
                 sem_grupo_na_fuvest=grupo and semestre != "2" and escola in ("", "USP"))

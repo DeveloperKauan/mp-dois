@@ -1,50 +1,50 @@
-/* Página de um curso */
-.capa-curso{padding-top:clamp(14px,2vw,26px)}
-.curso-volta{color:var(--apagado);font-weight:650;text-decoration:none}
-.curso-volta:hover{color:var(--pista)}.curso-volta:hover .ic{transform:translateX(-3px)}
-.curso-cabeca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px clamp(24px,5vw,72px);align-items:end;margin-top:14px}
-.curso-cabeca h1{max-width:17ch;font-size:clamp(2.2rem,1.2rem + 3.9vw,4.4rem)}
-.curso-cabeca h1.longo{max-width:26ch;font-size:clamp(1.65rem,1.1rem + 1.9vw,2.6rem);line-height:1.04}
-.curso-cabeca .capa-texto{margin-top:14px}
-.curso-cabeca .acoes{margin-top:20px}
-.curso-peito{padding:20px 34px 17px;transform:rotate(2deg)}
-.curso-peito .peito-numero{font-size:clamp(4.4rem,2.8rem + 6vw,8rem)}
-.curso-peito .peito-legenda{font-size:1.02rem}
-.largada-curta{--raia:58px;--nomes:0px;margin-top:4px}
-.largada-curta .largada-marcas span::before{height:calc(var(--raia) + 24px)}
-.largada-curta .traco{opacity:.86;stroke-width:2px}.largada-curta .traco-apagado{opacity:.3}
-.largada-curta .largada-raia .largada-campo{cursor:auto}
-@media (max-width:860px){
-.largada-curta{--raia:52px}.largada-curta .largada-raia svg:not(.nuno),.largada-curta .largada-raia .largada-mira{inset:3px auto 0 0;top:3px;height:calc(100% - 3px)}
-.largada-curta .largada-raia svg:not(.nuno){inset:3px 0 0}
-.curso-cabeca{grid-template-columns:1fr}.curso-peito{justify-self:start;padding:14px 26px 12px}.capa-curso .capa-texto{padding-right:0}
+/* Página de um curso: o número e a cena primeiro, uma pergunta para a monitoria, e o resto só para quem quiser. */
+.ficha{padding-top:clamp(6px,1vw,14px)}
+.ficha-topo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ficha-botoes .bt{white-space:nowrap}
+.ficha-botoes{display:flex;align-items:center;gap:6px}
+.ficha-grade{display:grid;grid-template:"nome cena" auto "acao cena" 1fr/minmax(0,1.12fr) minmax(0,.86fr);gap:0 clamp(32px,5vw,64px);margin-top:clamp(10px,2vw,26px)}
+.ficha-nome{grid-area:nome}.ficha .vaga-cena{grid-area:cena;align-self:center}.ficha-acao{grid-area:acao}
+.ficha h1{font-size:clamp(2.6rem,1.4rem + 4.4vw,4.8rem);max-width:12ch}
+.ficha h1.longo{font-size:clamp(2.1rem,1.2rem + 2.9vw,3.5rem);max-width:17ch}
+.ficha h1.muito-longo{font-size:clamp(1.6rem,1.1rem + 1.9vw,2.5rem);max-width:24ch;line-height:1.04}
+.ficha-lugar{margin-top:12px;font-size:1.12rem}
+.ficha .vaga-numero{margin-top:clamp(16px,2vw,24px);gap:clamp(12px,1.6vw,20px)}
+.ficha .vaga-numero>span{max-width:none;padding-bottom:0;font-size:1.25rem}
+.ficha .vaga-numero small{font-size:1rem}
+.ficha .vaga-numero b{font-size:clamp(5.4rem,2.6rem + 10vw,10.4rem);view-transition-name:numero}
+.ficha-acao .acoes{margin-top:20px;gap:14px}
+.ficha-fatos{display:grid;gap:10px;margin-top:26px;padding-top:20px;border-top:2px solid var(--linha);max-width:560px}
+.ficha-fatos li{display:grid;grid-template-columns:auto 1fr;gap:12px;line-height:1.4}
+.ficha-fatos .ic{color:var(--pista);margin-top:1px}
+.ficha-mais{margin-top:clamp(40px,5.4vw,72px);padding-block:clamp(40px,5.4vw,72px)}
+.ficha-duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(48px,6vw,92px);align-items:start}
+.ficha-duas h2{margin-bottom:20px;font-size:clamp(1.6rem,1.3rem + 1.1vw,2.2rem)}
+.ficha-duas .cursos+.miudo,.ficha-duas .escada+.miudo{margin-top:16px}
+.ficha-duas .acoes{margin-top:18px}
+.ficha-duas .escada{margin-top:22px}
+.ficha-duas .curso,.ficha-duas .curso:first-child{border-color:var(--linha-forte)}
+.ficha-duas .curso-atual,.ficha-duas .curso-atual:first-child{border-color:transparent}
+.ficha-dobras .dobra>summary small{display:block;margin-top:2px;font-weight:600;font-size:.97rem;letter-spacing:0}
+@media (max-width:900px){
+.ficha-grade{grid-template:"nome" auto "cena" auto "acao" auto/minmax(0,1fr);gap:0}
+.ficha .vaga-cena{max-width:none;margin-top:44px;margin-bottom:18px}
+.ficha .v-cena{--alto:.88}
+.ficha .v-sala~.v-nuno{bottom:52%}
+.ficha .vaga-cena:has(.v-sala){margin-top:22px}
+.ficha-duas{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:520px){.ficha-acao .bt{width:100%}.ficha-botoes .bt{padding-inline:12px;gap:7px}.ficha-topo{gap:4px}}
 
-.fila{margin-bottom:12px}
-.fila-folgada .turma i:not(.livre,.sobra),.fila .turma i:first-child:not(.livre){background:radial-gradient(ellipse 9% 15% at 40% 42%,var(--tinta) 97%,transparent),radial-gradient(ellipse 9% 15% at 66% 42%,var(--tinta) 97%,transparent),var(--raio)}
-.turma .livre{background:none;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--linha-forte)}
-.numeros{display:grid;grid-template-columns:repeat(4,auto);gap:22px clamp(20px,4vw,56px);justify-content:start;margin:30px 0 22px}
-.numeros dt{font-size:.94rem;font-weight:650;color:var(--apagado);line-height:1.35;max-width:19ch}
-.numeros div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px}
-.numeros dd{font:italic 900 clamp(1.8rem,3vw,2.6rem)/1 var(--titulo);letter-spacing:-.04em}
-@media (max-width:760px){.numeros{grid-template-columns:1fr 1fr}}
-
-.curso-pesos{align-items:center}
-.pesos-curtos{display:grid;gap:3px}
-.pesos-curtos li:not(.pesos-legenda){position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px;padding:10px 16px;font-weight:700;line-height:1.25}
-.pesos-curtos li:not(.pesos-legenda)::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--areia);border-radius:5px}
-.pesos-curtos li:not(.pesos-legenda)::after{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:calc(var(--v)*100%);background:#fbc9bd;border-radius:5px}
-.pesos-curtos{isolation:isolate}
-.pesos-curtos li:first-child::after{background:var(--pista)!important}.pesos-curtos li:first-child{color:#fff}
+.pesos-curtos{display:grid;gap:3px;isolation:isolate}
+.pesos-curtos li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:10px 16px;font-weight:700;line-height:1.25}
+.pesos-curtos li::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--areia);border-radius:5px}
+.pesos-curtos li::after{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:calc(var(--v)*100%);background:#fbc9bd;border-radius:5px}
+.pesos-curtos li:first-child::after{background:var(--pista)}.pesos-curtos li:first-child{color:#fff}
 .pesos-curtos span{display:flex;align-items:center;gap:11px}
 .pesos-curtos b{font:italic 900 1.5rem/1 var(--titulo);letter-spacing:-.035em}
-.pesos-legenda{margin-top:8px;font-size:.9rem;color:var(--apagado)}
 
 .vagas-grupo{max-width:760px}
 .vagas-grupo th small{font-weight:600;margin-left:6px;white-space:nowrap}
 .vagas-grupo td{font:italic 900 1.7rem/1.1 var(--titulo);letter-spacing:-.03em}
-.vagas-grupo+*,.rolagem+.miudo{margin-top:14px}
-.outros-fim{margin-top:24px}
-
-
-@media (max-width:760px){.largada-curta{margin-top:22px}.vagas-grupo th small{display:block;margin-left:0}}
+@media (max-width:760px){.vagas-grupo th small{display:block;margin-left:0}}

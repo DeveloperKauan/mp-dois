@@ -1,20 +1,15 @@
-/* Página de um curso: a fila chega, e o cartaz fica pronto para enviar. */
+/* Página de um curso e listas de chamada: a lista anda quando chega à tela, e a volta leva para a busca de onde a pessoa veio. */
 (() => {
 'use strict';
-const {$, $$, calmo} = window.MP;
-$$('[data-so-js]').forEach(el => el.hidden = false);
+const {$, $$, calmo, nota} = window.MP;
 
-/* A turma chega aos poucos, da esquerda para a direita, quando a seção aparece. */
-const blocos = $$('[data-fila], .listas');
-const chega = bloco => {
-  const gente = $$('i', bloco), passo = Math.min(70, 1100 / gente.length);
-  gente.forEach((i, n) => i.style.setProperty('--a', Math.round(n * passo + Math.random() * 160) + 'ms'));
-  bloco.classList.add('chegou');
-};
-if (calmo() || !('IntersectionObserver' in window)) blocos.forEach(b => b.classList.add('chegou'));
+const escadas = $$('[data-escada]');
+if (calmo() || !('IntersectionObserver' in window)) escadas.forEach(e => e.classList.add('visto'));
 else {
-  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { obs.unobserve(e.target); chega(e.target); } }), {threshold: .15});
-  blocos.forEach(b => obs.observe(b));
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { obs.unobserve(e.target); e.target.classList.add('visto'); }
+  }), {threshold: .3});
+  escadas.forEach(e => obs.observe(e));
 }
 
 /* Volta para a busca de onde a pessoa veio, com os filtros dela. */
@@ -23,7 +18,18 @@ if (volta) try {
   const de = new URL(document.referrer);
   if (de.origin === location.origin && de.pathname === '/cursos-e-vagas' && de.search) {
     volta.href = de.pathname + de.search;
-    volta.lastChild.textContent = 'Voltar para a busca';
+    $('span', volta).textContent = 'Voltar';
   }
 } catch { /* veio de fora do site */ }
+
+/* Quem já fez a conta vê quanto ela dá com o peso deste curso. */
+const minha = $('[data-minha-nota]');
+const pinta = () => {
+  const r = minha && nota();
+  if (!r) return;
+  const v = r.areas[minha.dataset.area] ?? r.nota;
+  $('span', minha).textContent = `${r.completa ? 'Minha nota aqui' : 'Minha nota até agora'}: ${v.toLocaleString('pt-BR', {maximumFractionDigits: 1})}`;
+};
+pinta();
+addEventListener('pageshow', pinta);
 })();

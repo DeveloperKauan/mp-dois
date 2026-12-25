@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone, escola %}
 {% from 'partes/nuno.html' import nuno %}
-{% from 'partes/curso.html' import listas, turma, gente_em_listas, abas_da_disputa %}
+{% from 'partes/curso.html' import escada, duas_partes %}
 {% set um = achados[0] if total == 1 else none %}
-{% set geral = panorama.semestres['1'] %}
 {% block titulo %}Quem foi chamado em 2026 no Provão Paulista{% endblock %}
 {% block descricao %}Pesquise quantas pessoas cada curso da USP, Unesp, Unicamp, Fatec e Univesp chamou em cada lista do Provão Paulista no ingresso de 2026.{% endblock %}
 {% block canonica %}{{ url_publica('analises.cursos', aba='chamadas') }}{% endblock %}
@@ -20,17 +19,17 @@
 
 {% block conteudo %}
 <section class="capa capa-cursos"><div class="miolo">
-{{ abas_da_disputa('chamadas') }}
+<a class="elo curso-volta" href="/cursos-e-vagas">{{ icone('arrow-left', 20) }}Cursos</a>
 <h1>Quem foi chamado em 2026</h1>
 <p class="capa-texto">Veja quantos nomes cada curso chamou, lista por lista, no ingresso passado. Assim você sabe quando ainda vale esperar.</p></div>
 <div class="capa-pista"><div class="miolo"><div class="capa-nuno" style="--onde:84%">{{ nuno('acena', fita=true) }}</div></div></div>
 </section>
 
-<section class="miolo resultado" id="resultado-chamadas" aria-labelledby="titulo-resultado" tabindex="-1">
+<section class="miolo resultado resultado-simples" id="resultado-chamadas" aria-labelledby="titulo-resultado" tabindex="-1">
 <form id="procura" class="procura" action="/cursos-e-vagas#resultado-chamadas" role="search">
 <input type="hidden" name="aba" value="chamadas">
 <label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso, cidade ou código</span><input type="search" name="oferta" value="{{ consulta or codigo }}" placeholder="Curso, cidade ou código" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
-<button class="bt bt-g">Procurar</button>
+<button class="bt bt-g procura-ir">Procurar</button>
 </form>
 <div class="filtros filtros-busca">
 {{ filtro('instituicao', 'Universidade', escolas.items(), 'Todas as universidades', escola_atual) }}
@@ -48,25 +47,27 @@
 {% if um %}
 <p class="chamada-lugar">{{ escola(um.escola) }} {{ um.onde or 'código ' ~ um.codigo }}, {{ um.semestre }}º semestre de 2026{% if grupo %}, só as vagas para {{ {'A':'escola estadual','C':'Etec','B':'outra escola pública ou EJA'}[grupo] }}{% endif %}</p>
 <p class="chamada-resumo">{% if um.curso and um.semestre == '1' and not grupo and um.curso.chamados.alem %}Eram {{ um.curso.chamados.vagas }} vagas e {{ um.total }} nomes foram chamados até a {{ um.passos[-1].lista }}ª lista.{% else %}{{ um.total }} {{ 'nome foi chamado' if um.total == 1 else 'nomes foram chamados' }}{% if um.passos|length > 1 %} até a {{ um.passos[-1].lista }}ª lista{% endif %}.{% endif %}</p>
-{{ listas(um.passos) }}
+{{ escada(um.passos, um.curso.chamados.vagas if um.curso and um.semestre == '1' and not grupo) }}
 <div class="acoes">{% if um.curso %}<a class="bt" href="/ofertas/2026/{{ um.curso.id }}">{{ icone('users-round') }}Ver quantos querem a vaga agora</a>{% endif %}
 <a class="elo" href="{{ url_for('analises.cursos', aba='chamadas', oferta=um.nome.split(',')[0], _anchor='resultado-chamadas') }}">Ver {{ um.nome.split(',')[0] }} em outros lugares{{ icone('arrow-right', 18) }}</a></div>
 {% elif achados %}
-<ol class="cursos" style="--maior:{{ escala.maior }};--por:{{ escala.por }}">
-{% for x in achados %}<li class="curso"><a class="curso-elo" href="{{ lista_de(x) }}">
-<span class="curso-nome"><b>{{ x.nome }}</b><span>{{ escola(x.escola) }} {{ x.onde or 'código ' ~ x.codigo }}</span><small>{{ x.semestre }}º semestre, {{ contagem(x.passos) }}</small></span>
-{{ gente_em_listas(x.passos, escala.por) }}
-<span class="curso-taxa"><b>{{ x.total }}</b> {{ 'chamado' if x.total == 1 else 'chamados' }}</span></a></li>
+<ol class="cursos">
+{% for x in achados %}<li class="curso curso-so"><a class="curso-elo" href="{{ lista_de(x) }}">
+<span class="curso-nome"><b>{{ x.nome }}</b><span class="curso-lugar">{{ escola(x.escola) }} {{ x.onde or 'código ' ~ x.codigo }}</span></span>
+<span class="curso-taxa"><b>{{ x.total }}</b> {{ 'chamado' if x.total == 1 else 'chamados' }}</span>
+<small class="curso-vagas">{{ x.semestre }}º semestre, {{ contagem(x.passos) }}</small>
+{{ duas_partes(x.passos, maior) }}</a></li>
 {% endfor %}</ol>
-<p class="miudo apagado cursos-fim">{% if total > achados|length %}Mostrando {{ achados|length }} de {{ total|br }}. Escreva a cidade ou escolha um filtro para achar o seu. {% endif %}Cada ponto é um nome: os escuros na 1ª lista, os verdes nas seguintes.</p>
+<p class="miudo apagado partes-legenda">{% if total > achados|length %}Mostrando {{ achados|length }} de {{ total|br }}. Escreva a cidade ou escolha um filtro para achar o seu. {% endif %}A parte preta é a 1ª lista. A verde são as seguintes.</p>
 {% elif not filtrada %}
-<ol class="cursos" style="--maior:{{ escala.maior }};--por:{{ escala.por }}">
-{% for c in panorama.destaques %}<li class="curso"><a class="curso-elo" href="{{ url_for('analises.cursos', aba='chamadas', semestre=1, instituicao=c.escola, codigo=c.chamados.codigo, _anchor='resultado-chamadas') }}">
-<span class="curso-nome"><b>{{ c.rotulo }}</b><span>{{ escola(c.escola) }} {{ c.onde }}, {{ c.quando }}</span><small>{{ c.chamados.vagas }} vagas, {{ contagem(c.chamados.listas) }}</small></span>
-{{ gente_em_listas(c.chamados.listas, escala.por) }}
-<span class="curso-taxa"><b>{{ c.chamados.total }}</b> chamados</span></a></li>
+<ol class="cursos">
+{% for c in panorama.destaques %}<li class="curso curso-so"><a class="curso-elo" href="{{ url_for('analises.cursos', aba='chamadas', semestre=1, instituicao=c.escola, codigo=c.chamados.codigo, _anchor='resultado-chamadas') }}">
+<span class="curso-nome"><b>{{ c.rotulo }}</b><span class="curso-lugar">{{ escola(c.escola) }} {{ c.onde }}, {{ c.quando }}</span></span>
+<span class="curso-taxa"><b>{{ c.chamados.total }}</b> chamados</span>
+<small class="curso-vagas">{{ c.chamados.vagas }} vagas, {{ contagem(c.chamados.listas) }}</small>
+{{ duas_partes(c.chamados.listas, maior) }}</a></li>
 {% endfor %}</ol>
-<p class="miudo apagado cursos-fim">Cada ponto é um nome: os escuros na 1ª lista, os verdes nas seguintes. Só entram cursos com 5 vagas ou mais.</p>
+<p class="miudo apagado partes-legenda">A parte preta é a 1ª lista. A verde são as seguintes. Só entram cursos com 5 vagas ou mais.</p>
 {% else %}
 <div class="vazio">{{ nuno('pensa', raios=false) }}<div><h3>Tente só uma parte do nome</h3>
 <p>Escreva o curso e a cidade, como “pedagogia marília”. Se você tem o código do curso, ele também funciona.</p>
@@ -80,7 +81,7 @@
 <p>Olhamos {{ panorama.ligados }} cursos de USP, Unesp, Unicamp e Fatec. Em <strong>{{ panorama.andaram }}</strong> deles, foram chamados mais nomes do que vagas.</p></div>
 <div class="grade-2 andou">{% for s, passos in panorama.semestres.items() %}
 <div><h3>{{ s }}º semestre de 2026</h3><p class="miudo apagado">{{ 'USP, Unesp, Unicamp e Fatec' if s == '1' else 'Fatec e Univesp' }}</p>
-<ol class="andou-listas" style="--maior:{{ geral[0].novos }}">{% for p in passos %}<li style="--p:{{ p.novos }}"><span>{{ p.lista }}ª lista</span><i></i><b>{% if not loop.first %}+{% endif %}{{ p.novos|br }}</b></li>{% endfor %}</ol></div>
+{{ escada(passos) }}</div>
 {% endfor %}</div>
 <p>Quem é chamado e não faz a matrícula abre lugar para o próximo da fila. Por isso vale acompanhar todas as listas.</p>
 <div class="acoes"><a class="bt bt-g" href="/agenda">{{ icone('calendar-days', 22) }}Ver as datas de 2027</a></div>

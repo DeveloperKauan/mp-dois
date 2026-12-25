@@ -1,90 +1,116 @@
-/* Cartaz para compartilhar: desenhado no navegador, nada é enviado. */
+/* Cartaz para compartilhar: desenhado no navegador com os mesmos desenhos da página. Nada é enviado. */
 (() => {
 'use strict';
 const {$, recado} = window.MP;
 const tela = $('[data-cartaz]');
 if (!tela) return;
-const C = {pista: '#d90a0a', vinho: '#8a0b0b', papel: '#fffaf4', tinta: '#1a1210', raio: '#f7b500', apagado: '#6a5850', ceu: '#fff1dc'};
+const C = {pista: '#d90a0a', papel: '#fffaf4', tinta: '#1a1210', apagado: '#6a5850'};
+const L = tela.width, A = tela.height, M = 72, PE = 104;
+const titulo = tam => `italic 900 ${tam}px Montserrat`, texto = (tam, peso = 700) => `${peso} ${tam}px Jakarta`;
 
-/* O Nuno da página vira imagem, com a pose que está no CSS e sem os movimentos. */
-async function figura(pose) {
-  const css = await fetch($('link[href*="nuno.css"]').href).then(r => r.text());
-  const svg = $('.nuno:not(.nuno-rosto)').cloneNode(true);
-  svg.setAttribute('class', 'nuno nuno-' + pose);
-  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  svg.setAttribute('width', 1040);
-  svg.setAttribute('height', 1040);
-  const estilo = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-  estilo.textContent = css.split('@media')[0];
-  svg.prepend(estilo);
+/* Um SVG da página vira imagem, com o rosto que está no CSS e sem os movimentos. */
+let regras;
+async function figura(svg, largura, sobra = 0) {
+  regras ||= fetch($('link[href*="nuno.css"]').href).then(r => r.text()).then(t => t.split('@media')[0]);
+  const css = await regras, copia = svg.cloneNode(true), [x, y, w, h] = svg.getAttribute('viewBox').split(' ').map(Number);
+  const estilo = document.createElementNS('http://www.w3.org/2000/svg', 'style'), escala = largura / w;
+  copia.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  copia.setAttribute('viewBox', `${x - sobra} ${y - 20} ${w + sobra + 20} ${h + 40}`);
+  copia.setAttribute('width', (w + sobra + 20) * escala);
+  copia.setAttribute('height', (h + 40) * escala);
+  /* a fonte da página não chega à imagem: estes textos são escritos no cartaz */
+  copia.querySelectorAll('text').forEach(t => t.remove());
+  estilo.textContent = css;
+  copia.prepend(estilo);
   const img = new Image();
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copia));
   await img.decode();
-  return img;
+  return {img, desenha: (ctx, px, py) => ctx.drawImage(img, px - sobra * escala, py - 20 * escala)};
 }
-function linhas(ctx, texto, largura) {
+function linhas(ctx, frase, largura) {
   const saida = [''];
-  for (const p of texto.split(' ')) {
+  for (const p of frase.split(' ')) {
     const teste = (saida.at(-1) + ' ' + p).trim();
     if (ctx.measureText(teste).width > largura && saida.at(-1)) saida.push(p); else saida[saida.length - 1] = teste;
   }
   return saida;
 }
-const carinha = (ctx, x, y, r, cor, olhos = '#fff') => {
-  ctx.fillStyle = cor; ctx.beginPath(); ctx.ellipse(x, y, r, r * .95, 0, 0, 7); ctx.fill();
-  if (r < 5) return;
-  ctx.fillStyle = olhos;
-  for (const dx of [-.16, .36]) { ctx.beginPath(); ctx.ellipse(x + r * dx, y - r * .14, r * .13, r * .25, 0, 0, 7); ctx.fill(); }
-};
+const escreve = (ctx, fonte, cor, espaco = 0) => { ctx.font = fonte; ctx.fillStyle = cor; ctx.letterSpacing = espaco + 'px'; };
+
+/* Título, lugar e o número grande com a legenda ao lado. Devolve onde o bloco termina. */
+function cabeca(ctx, d, maior) {
+  let tam = 112, nome;
+  do { tam -= 4; escreve(ctx, titulo(tam), C.tinta, -tam * .035); nome = linhas(ctx, d.titulo, L - M * 2); }
+  while (tam > 40 && (nome.length > 2 || nome.length * tam > 150));
+  let y = M + tam * .74;
+  nome.forEach((l, i) => ctx.fillText(l, M, y + i * tam * .98));
+  y += (nome.length - 1) * tam * .98 + 56;
+  escreve(ctx, texto(39, 650), C.apagado);
+  ctx.fillText(d.linha, M, y);
+  let n = maior;
+  do { n -= 10; escreve(ctx, titulo(n), C.pista, -n * .06); } while (ctx.measureText(d.numero).width > L * .56);
+  y += 34 + n * .71;
+  ctx.fillText(d.numero, M - n * .035, y);
+  const x = M + ctx.measureText(d.numero).width + n * .06;
+  escreve(ctx, texto(46, 800), C.tinta, -1);
+  const legenda = linhas(ctx, d.legenda, L - M - x).slice(0, 4);
+  legenda.forEach((l, i) => ctx.fillText(l, x, y - (legenda.length - 1 - i) * 54));
+  return y;
+}
+/* A escola à noite ou a sala vista do fundo, de borda a borda */
+async function comCena(ctx, d) {
+  const cena = $('[data-cena]'), svg = $(':scope > svg', cena), noite = svg.classList.contains('v-predio');
+  const lado = 724, x = L - lado - 6, y = A - PE - lado, u = lado / 600, topo = y + 74 * u;
+  const [desenho, nuno] = await Promise.all([figura(svg, lado), figura($('.v-nuno svg', cena), lado * (noite ? .29 : .27))]);
+  ctx.fillStyle = noite ? '#2a1512' : '#ffc21a';
+  ctx.fillRect(0, topo, L, A - topo);
+  ctx.fillStyle = noite ? '#8a0b0b' : '#e6a200';
+  ctx.beginPath();
+  if (noite) { ctx.moveTo(0, y + 512 * u); ctx.lineTo(x + 4, y + 508 * u); ctx.lineTo(L, y + 499 * u); }
+  else { ctx.moveTo(0, y + 314 * u); ctx.lineTo(L, y + 304 * u); }
+  ctx.lineTo(L, A); ctx.lineTo(0, A); ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, topo, L, A - topo); ctx.clip();
+  desenho.desenha(ctx, x, y);
+  ctx.restore();
+  escreve(ctx, titulo((noite ? 42 : 62) * u), C.papel, -2);
+  if (noite) ctx.fillText('1 vaga', x + 352 * u, y + 580 * u);
+  else { ctx.textAlign = 'center'; ctx.fillText('1 vaga', x + 304 * u, y + 148 * u); ctx.textAlign = 'left'; }
+  nuno.desenha(ctx, noite ? x + lado * .58 : x + lado * .68, noite ? y - 6 : y + 186 * u);
+  /* a conta em salas, no céu ao lado da escola */
+  escreve(ctx, texto(39, 750), noite ? C.papel : C.tinta, -.4);
+  const frase = linhas(ctx, d.frase, noite ? 318 : 300);
+  let fy = topo + 84;
+  for (const l of frase) { ctx.fillText(l, M, fy); fy += 50; }
+  escreve(ctx, texto(29, 650), noite ? '#d9c6b8' : '#4a3306');
+  for (const l of linhas(ctx, d.rodape, 270)) { ctx.fillText(l, M, fy + 18); fy += 38; }
+}
+/* Sem cena, o Nuno atravessa o cartaz puxando a faixa. */
+async function comNuno(ctx, d) {
+  const largura = 600, x = L - largura - 22, y = A - PE - 520;
+  const nuno = await figura($('[data-cartaz-nuno]').content.firstElementChild, largura, 520);
+  nuno.desenha(ctx, x, y);
+  escreve(ctx, texto(40, 750), C.tinta, -.4);
+  linhas(ctx, d.rodape, L - M * 2).forEach((l, i, todas) => ctx.fillText(l, M, A - PE - 46 - (todas.length - 1 - i) * 52));
+}
 
 let pronto;
 async function desenha() {
-  const d = JSON.parse(tela.dataset.cartaz), ctx = tela.getContext('2d'), L = tela.width, A = tela.height, m = 76;
-  await Promise.all([document.fonts.load('italic 900 200px Montserrat'), document.fonts.load('700 40px Jakarta')]);
-  const nuno = await figura(d.pose || 'corre');
-  ctx.fillStyle = C.papel; ctx.fillRect(0, 0, L, A);
-
-  /* Título */
-  ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.tinta;
-  let corpo = 92, titulo;
-  do { ctx.font = `italic 900 ${corpo}px Montserrat`; ctx.letterSpacing = '-3px'; titulo = linhas(ctx, d.titulo, L - m * 2); corpo -= 6; } while (titulo.length > 2 && corpo > 46);
-  corpo += 6;
-  let y = m + corpo * .82;
-  for (const l of titulo.slice(0, 3)) { ctx.fillText(l, m, y); y += corpo; }
-  ctx.letterSpacing = '0px'; ctx.font = '650 40px Jakarta'; ctx.fillStyle = C.apagado;
-  ctx.fillText(d.linha, m, y - corpo + 66); y += -corpo + 66;
-
-  /* Número grande */
-  ctx.fillStyle = C.pista; ctx.letterSpacing = '-16px';
-  let tam = 330; ctx.font = `italic 900 ${tam}px Montserrat`;
-  while (ctx.measureText(d.numero).width > L - m * 2 && tam > 150) { tam -= 10; ctx.font = `italic 900 ${tam}px Montserrat`; }
-  y += tam * .86; ctx.fillText(d.numero, m - 14, y);
-  ctx.letterSpacing = '-1px'; ctx.font = '800 50px Jakarta'; ctx.fillStyle = C.tinta;
-  y += d.numero.includes(',') ? 104 : 78; ctx.fillText(d.legenda, m, y);
-
-  const chao = A - 214;
-  /* A fila: uma pessoa por carinha, até onde couber */
-  if (d.pessoas) {
-    const larg = L - m * 2, alt = chao - 70 - (y + 44), area = larg * alt * .52;
-    const passo = Math.max(9, Math.min(64, Math.sqrt(area / Math.max(d.pessoas, 1)))), cols = Math.floor(larg * .62 / passo) || 1;
-    for (let i = 0; i < d.pessoas; i++) {
-      const px = m + passo / 2 + (i % cols) * passo, py = y + 60 + passo / 2 + Math.floor(i / cols) * passo;
-      if (py + passo / 2 > chao - 14) break;
-      carinha(ctx, px, py, passo * .43, i || d.turma ? C.pista : C.raio, i || d.turma ? '#fff' : C.tinta);
-    }
-  }
-
-  /* Pista, com o Nuno na posição certa */
-  ctx.fillStyle = C.pista; ctx.fillRect(0, chao, L, A - chao);
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, chao + 12, L, 5); ctx.fillRect(0, chao + 86, L, 5);
-  ctx.fillStyle = C.vinho; ctx.fillRect(0, A - 14, L, 14);
-  const tn = 470;
-  ctx.drawImage(nuno, L - tn - 8, chao - tn + 58, tn, tn);
-  ctx.fillStyle = '#fff'; ctx.letterSpacing = '0px'; ctx.font = '750 37px Jakarta';
-  ctx.fillText(d.rodape, m, chao + 62);
-  ctx.font = 'italic 900 54px Montserrat'; ctx.letterSpacing = '-2px'; ctx.fillText('Meu Provão', m, chao + 160);
-  ctx.letterSpacing = '0px'; ctx.font = '700 33px Jakarta'; ctx.textAlign = 'right';
-  ctx.fillText(location.host.replace(/^www\./, ''), L - m, chao + 158); ctx.textAlign = 'left';
+  const d = JSON.parse(tela.dataset.cartaz), ctx = tela.getContext('2d');
+  await Promise.all([document.fonts.load(titulo(200)), document.fonts.load(texto(40))]);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = C.papel;
+  ctx.fillRect(0, 0, L, A);
+  cabeca(ctx, d, d.cena ? 330 : 400);
+  await (d.cena ? comCena : comNuno)(ctx, d);
+  ctx.fillStyle = C.pista;
+  ctx.fillRect(0, A - PE, L, PE);
+  escreve(ctx, titulo(50), '#fff', -2);
+  ctx.fillText('Meu Provão', M, A - 34);
+  escreve(ctx, texto(33), '#fff');
+  ctx.textAlign = 'right';
+  ctx.fillText(location.host.replace(/^www\./, ''), L - M, A - 36);
+  ctx.textAlign = 'left';
 }
 const garante = () => pronto ||= desenha().catch(e => { pronto = null; throw e; });
 tela.closest('dialog').addEventListener('mp-abriu', () => { pronto = null; garante().catch(() => recado('Não deu para montar a imagem. O link continua funcionando.')); });

@@ -22,9 +22,9 @@
 <script>
 document.documentElement.classList.add('js');
 /* Entre duas páginas, o Nuno voa da posição antiga para a nova e a faixa vai junto. */
-addEventListener('pagehide',()=>{try{const n=document.querySelector('.capa-nuno');if(n)sessionStorage['mp.nuno.x']=n.getBoundingClientRect().left}catch{}});
+addEventListener('pagehide',()=>{try{const n=document.querySelector('.capa-nuno,[data-nuno-voa]');if(n)sessionStorage['mp.nuno.x']=n.getBoundingClientRect().left}catch{}});
 addEventListener('pagereveal',e=>{
-  const n=document.querySelector('.capa-nuno'),s=n&&n.querySelector('svg');
+  const n=document.querySelector('.capa-nuno,[data-nuno-voa]'),s=n&&n.querySelector('svg');
   if(!e.viewTransition||!s||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   let antes=NaN;try{antes=+sessionStorage['mp.nuno.x']}catch{}
   const andou=n.getBoundingClientRect().left-antes;

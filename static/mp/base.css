@@ -110,7 +110,6 @@ time,.num{font-variant-numeric:tabular-nums}
 .barra-monitoria svg{width:47px;margin-left:-5px}
 .barra-monitoria:active i{transform:translateY(4px);box-shadow:0 0 0 var(--vinho),0 0 0 5px #fff}
 .barra .barra-monitoria[aria-current]::before{display:none}.barra-monitoria[aria-current] i{background:var(--vinho);box-shadow:0 4px 0 var(--vinho-fundo),0 0 0 5px #fff}
-body{padding-bottom:var(--barra)}
 }
 @media (max-width:340px){.barra a span{font-size:.69rem}}
 @media (max-width:1000px) and (min-width:861px){.meu-curso:not([aria-current]) span{max-width:96px}}
@@ -299,11 +298,13 @@ td{font-variant-numeric:tabular-nums}
 .noticias-curtas .raia-elo{padding-block:15px}
 .noticias-curtas .raia-elo>span>b{text-wrap:pretty}
 
-/* Salas: cada quadradinho é uma sala de aula com 40 alunos. O último enche só até onde dá. */
-.salas{--lado-sala:13px;--vao-sala:4px;display:block;width:calc(var(--s)*(var(--lado-sala) + var(--vao-sala)));max-width:100%;min-width:3px;height:var(--lado-sala);background:repeating-linear-gradient(90deg,var(--cor-sala,var(--pista)) 0 var(--lado-sala),transparent var(--lado-sala) calc(var(--lado-sala) + var(--vao-sala)));border-radius:2px}
+/* Medida: quanta gente disputa a vaga. Cada quadradinho é uma sala com 40 alunos; em-pessoas troca para uma bolinha por pessoa em uma sala de 40 lugares. */
+.medida{--q:9px;--v:3px;display:block;width:max(3px,calc(var(--n)/40*(var(--q) + var(--v))));max-width:100%;height:var(--q);background:repeating-linear-gradient(90deg,var(--pista) 0 var(--q),transparent 0 calc(var(--q) + var(--v)))}
+.em-pessoas .medida{width:100%;max-width:340px;height:8px;background:linear-gradient(90deg,var(--pista) calc(var(--n)*2.5%),var(--linha) 0);-webkit-mask:radial-gradient(circle,#000 0 2.9px,transparent 3.4px) 0 0/2.5% 100%;mask:radial-gradient(circle,#000 0 2.9px,transparent 3.4px) 0 0/2.5% 100%}
+.fundo-areia .em-pessoas .medida{background:linear-gradient(90deg,var(--pista) calc(var(--n)*2.5%),#dccab9 0)}
 
 /* Convite: o fim de cada página leva à monitoria */
-.convite{position:relative;margin-top:clamp(96px,13vw,170px);background:var(--pista);color:#fff}
+.convite{position:relative;margin-top:clamp(40px,5vw,72px);background:var(--pista);color:#fff}
 .convite :focus-visible{outline-color:#fff}
 .convite-grade{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px clamp(24px,5vw,72px);align-items:center;padding-block:clamp(40px,5vw,66px)}
 .convite-texto h2{font-size:clamp(2.1rem,1.5rem + 2.6vw,3.5rem)}
@@ -313,13 +314,13 @@ td{font-variant-numeric:tabular-nums}
 .convite-elo:hover{color:#fff;text-decoration-thickness:3px}
 .convite-turma{position:relative;order:2;align-self:end;height:clamp(180px,22vw,290px)}
 .convite-turma .nuno{position:absolute;width:52%}
-.convite-turma .n-sombra{display:none}
+.convite-turma .n-sombra,.convite-turma .n-sinais{display:none}
 .convite-cerebro{left:0;bottom:30%}.convite-arquivo{right:0;bottom:37%}.convite-turma .convite-nuvem{left:16%;bottom:-6%;width:64%}
 @media (max-width:760px){.convite{margin-top:120px}.convite-grade{grid-template-columns:minmax(0,1fr);padding-top:0;gap:4px}.convite-turma{order:0;height:176px;margin-top:-84px;max-width:360px;width:100%;justify-self:center}.convite .bt{width:100%}.convite-elo{justify-content:center;width:100%}}
 
 /* Rodapé */
 .rodape{margin-top:clamp(64px,9vw,120px)}.rodape-colado{margin-top:0}
-.rodape-corpo{background:var(--tinta);color:#f6e9dc;padding-block:clamp(38px,5vw,64px) 34px}
+.rodape-corpo{background:var(--tinta);color:#f6e9dc;padding-block:clamp(38px,5vw,64px) calc(34px + var(--barra))}
 .rodape a{color:#fff;text-decoration-color:transparent}
 .rodape a:hover{text-decoration-color:var(--raio)}
 .rodape :focus-visible{outline-color:var(--raio)}

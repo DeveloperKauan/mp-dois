@@ -1,5 +1,6 @@
 {% from 'partes/ui.html' import icone, escola %}
 {% from 'partes/nuno.html' import personagem %}
+{% from 'partes/curso.html' import medida %}
 {# A disputa por uma vaga, desenhada com o que todo mundo conhece: uma sala de aula tem 40 alunos.
    Até 40 por vaga, a cena é a sala vista do fundo. Acima disso, é a escola à noite, com uma janela acesa por sala cheia.
    A cadeira vermelha é sempre a vaga. Quem está com a faixa é você. #}
@@ -11,7 +12,7 @@
 {# A escola: 25 salas, cinco por andar. Acende de baixo para cima; a última janela enche só até onde dá. #}
 {% macro predio(pessoas) -%}
 {% set salas = pessoas / 40 %}
-<svg class="v-predio" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+<svg class="v-predio" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
 <g fill="#f6e9dc" class="v-estrelas"><path d="m62 92 4 9 9 4-9 4-4 9-4-9-9-4 9-4zM536 60l5 11 11 5-11 5-5 11-5-11-11-5 11-5zM38 268l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM566 236l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
 <path d="M0 508 600 500v100H0z" fill="#8a0b0b"/><path d="M232 511h140l66 89H150z" fill="#b3260f"/>
 <g stroke="#1a1210" stroke-linejoin="round" stroke-linecap="round">
@@ -25,6 +26,7 @@
 <g transform="translate({{ x }} {{ y }})"><path d="M0 1 62-1 63 43 1 45z" fill="#33201b"/>{% if luz > 0 %}<g class="v-luz" style="--i:{{ i }}"><path d="M0 1 {{ '%.1f'|format(62*luz) }} {{ '%.1f'|format(1 - 2*luz) }} {{ '%.1f'|format(63*luz) }} {{ '%.1f'|format(45 - 2*luz) }} 1 45z" fill="#ffc21a"/>{% if luz > 0.3 %}<path d="M6 44q0-12 8-13-4-3-3-8 2-6 7-6t7 6q1 5-3 8 8 1 8 13z{% if luz > 0.62 %}M25 44q0-13 8-14-4-3-3-8 2-6 7-6t7 6q1 5-3 8 8 1 8 13z{% endif %}{% if luz > 0.9 %}M44 43q0-11 7-12-3-3-3-7 2-6 6-6t6 5v20z{% endif %}" fill="#1a1210"/>{% endif %}</g>{% endif %}<path d="M0 1 62-1 63 43 1 45z" fill="none" stroke="#1a1210" stroke-width="8" stroke-linejoin="round"/></g>
 {%- endfor %}</g>
 {{ _cadeira(300, 560, 1.12) }}
+<text x="352" y="580" transform="rotate(-1 352 580)" fill="#fffaf4" font-family="Montserrat,Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="42" letter-spacing="-2">1 vaga</text>
 </svg>
 {%- endmacro %}
 
@@ -33,10 +35,10 @@
 {% set n = [[pessoas|round|int, 1]|max, 40]|min %}
 {% set ordem = [35, 36, 28, 27, 34, 37, 26, 29, 33, 20, 25, 19, 38, 18, 30, 21, 17, 22, 39, 32, 31, 24, 11, 12, 10, 13, 23, 16, 9, 14, 3, 15, 8, 4, 2, 5, 1, 6, 0, 7] %}
 {% set ocupadas = ordem[:n] %}
-<svg class="v-sala" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+<svg class="v-sala" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
 <path d="M0 0h600v304L0 310z" fill="#ffc21a"/><path d="M0 310 600 304v296H0z" fill="#e6a200"/>
-<g stroke="#1a1210" stroke-linejoin="round" stroke-linecap="round"><path d="M138 44 466 36 470 180 142 186z" transform="translate(-5 9)" fill="#1a1210" stroke-width="18"/><path d="M138 44 466 36 470 180 142 186z" fill="#1e5a3f" stroke-width="13"/></g>
-<text x="304" y="131" text-anchor="middle" transform="rotate(-1.4 304 120)" fill="#fffaf4" font-family="Montserrat,Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="-3">1 vaga</text>
+<g stroke="#1a1210" stroke-linejoin="round" stroke-linecap="round"><path d="M138 74 466 66 470 182 142 188z" transform="translate(-5 9)" fill="#1a1210" stroke-width="18"/><path d="M138 74 466 66 470 182 142 188z" fill="#1e5a3f" stroke-width="13"/></g>
+<text x="304" y="147" text-anchor="middle" transform="rotate(-1.4 304 130)" fill="#fffaf4" font-family="Montserrat,Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="-3">1 vaga</text>
 {{ _cadeira(300, 266, 1.12) }}
 <g class="v-turma">
 {% for i in range(40) %}{% set fila, col = i // 8, i % 8 %}{% set e = 0.62 + fila*0.098 %}
@@ -46,33 +48,42 @@
 </svg>
 {%- endmacro %}
 
-{% macro cena(pessoas) -%}
+{% macro cena(pessoas, voa=false) -%}
 <div class="v-cena{{ ' v-noite' if pessoas > 40 }}" data-cena>{{ predio(pessoas) if pessoas > 40 else sala(pessoas) }}
-<div class="v-nuno nuno-toque">{{ personagem('nuvem', 'raro' if pessoas > 400 else 'foco' if pessoas > 120 else 'aberto' if pessoas > 40 else 'feliz', sombra=false) }}</div></div>
-{%- endmacro %}
-
-{# Quantas salas de 40 alunos: cada quadradinho é uma. #}
-{% macro salas(pessoas) -%}
-<span class="salas" style="--s:{{ '%.2f'|format(pessoas / 40) }}" aria-hidden="true"></span>
+<div class="v-nuno nuno-toque{{ ' v-voa' if voa }}"{% if voa %} data-nuno-voa{% endif %}>{{ personagem('nuvem', 'raro' if pessoas > 400 else 'foco' if pessoas > 120 else 'aberto' if pessoas > 40 else 'feliz', sombra=false) }}</div></div>
 {%- endmacro %}
 
 {% macro numero(taxa) -%}{{ taxa|br(0 if taxa >= 9.95 else 1) }}{%- endmacro %}
 
+{# O que os botões precisam saber sobre o curso, sem voltar ao servidor. #}
+{% macro dados_do_curso(o) -%}{{ {'id': o.id, 'nome': o.rotulo, 'lugar': o.universidade ~ ' ' ~ o.onde ~ ', ' ~ o.quando, 'escola': o.escola, 'taxa': o.taxa, 'area': o.area}|tojson|forceescape }}{%- endmacro %}
+
+{% macro quero(o, classe='bt') -%}
+<button type="button" class="{{ classe }}" data-quero="{{ o.id }}" data-curso="{{ dados_do_curso(o) }}" aria-pressed="false" data-so-js hidden>{{ icone('bookmark', 20) }}<span>Quero este curso</span></button>
+{%- endmacro %}
+
+{# Abre a mensagem para o grupo já com este curso escrito. #}
+{% macro perguntar(o, texto='Perguntar na monitoria', classe='elo') -%}
+<a class="{{ classe }}" href="/monitoria" data-abre="levar" data-assunto="curso" data-origem="curso" data-curso="{{ dados_do_curso(o) }}">{{ icone('message-circle', 22) }}{{ texto }}</a>
+{%- endmacro %}
+
+{% macro legenda(taxa) -%}{% if taxa > 40 %}Cada janela acesa é uma sala com 40 alunos.{% else %}Todos querem a cadeira vermelha. De faixa, você.{% endif %}{%- endmacro %}
+
 {# O que a pessoa leva embora de um curso: a cena, o número, a conta em salas e o próximo passo. #}
 {% macro quadro(o, outros=(), selo=none) -%}
-{% set curso = {'id': o.id, 'nome': o.rotulo, 'lugar': o.universidade ~ ' ' ~ o.onde ~ ', ' ~ o.quando, 'escola': o.escola, 'taxa': o.taxa, 'area': o.area} %}
 <article class="vaga" data-vaga="{{ o.id }}" aria-labelledby="vaga-{{ o.id }}">
 <div class="vaga-cena">{{ cena(o.taxa) }}
-<p class="v-legenda">{% if o.taxa > 40 %}Cada janela acesa é uma sala com 40 alunos. A cadeira vermelha é a vaga.{% else %}Cada pessoa sentada quer a cadeira vermelha, que é a vaga. De faixa, você.{% endif %}</p></div>
+<p class="v-legenda">{{ legenda(o.taxa) }}</p></div>
 <div class="vaga-texto">
 <h3 id="vaga-{{ o.id }}"><a href="/ofertas/2026/{{ o.id }}">{{ o.rotulo }}</a></h3>
 <p class="vaga-lugar">{{ escola(o.escola) }} {{ o.onde }}, {{ o.quando }}</p>
-<p class="vaga-numero"><b data-valor-final="{{ o.taxa|round(1) }}">{{ numero(o.taxa) }}</b> <span>{{ 'pessoa' if o.taxa|round(1) <= 1 else 'pessoas' }} por vaga{% if selo %}<small>{{ selo }}</small>{% endif %}</span></p>
+<p class="vaga-numero"><b data-valor-final="{{ o.taxa|round(1) }}">{{ numero(o.taxa) }}</b> <span>{{ 'pessoa' if o.taxa|round(1) <= 1 else 'pessoas' }} <span class="sem-quebra">por vaga</span>{% if selo %}<small>{{ selo }}</small>{% endif %}</span></p>
 <p class="vaga-frase">{{ frase_da_vaga(o.taxa) }}</p>
-<div class="acoes"><button type="button" class="bt" data-quero="{{ o.id }}" data-curso="{{ curso|tojson|forceescape }}" aria-pressed="false" data-so-js hidden>{{ icone('bookmark', 20) }}<span>Quero este curso</span></button>
-<a class="elo" href="/ofertas/2026/{{ o.id }}">Ver tudo do curso{{ icone('arrow-right', 18) }}</a></div>
+<div class="acoes">{{ quero(o) }}
+<a class="elo" href="/ofertas/2026/{{ o.id }}">Ver tudo do curso{{ icone('arrow-right', 18) }}</a>
+{{ perguntar(o) }}</div>
 {% if outros %}<div class="vaga-outras"><h4>O mesmo curso em outro lugar</h4>
-<ul>{% for x in outros %}<li><a href="/ofertas/2026/{{ x.id }}" data-troca-vaga="{{ x.id }}"><span><b>{{ x.universidade }} {{ x.onde }}</b> {{ x.quando }}</span><b class="vaga-outra-taxa">{{ numero(x.taxa) }}</b>{{ salas(x.taxa) }}</a></li>
+<ul class="{{ 'em-pessoas' if outros|map(attribute='taxa')|max <= 40 }}">{% for x in outros %}<li><a href="/ofertas/2026/{{ x.id }}" data-troca-vaga="{{ x.id }}"><span><b>{{ x.universidade }} {{ x.onde }}</b> {{ x.quando }}</span><b class="vaga-outra-taxa">{{ numero(x.taxa) }}</b>{{ medida(x.taxa) }}</a></li>
 {% endfor %}</ul></div>{% endif %}
 </div></article>
 {%- endmacro %}
