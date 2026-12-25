@@ -5,8 +5,9 @@
 .capa-morro h1 b{font:inherit;color:var(--pista)}
 .morro-conta legend{margin-bottom:9px;font-weight:750}
 .morro-campos{display:flex;flex-wrap:wrap;align-items:end;gap:16px 26px;margin-top:20px}
-.morro-campos label{display:block;margin-bottom:8px;font-weight:750}
-.morro-campos select{width:auto;min-height:52px;padding:8px 42px 8px 15px;font-weight:700}
+.morro-campos p{flex:none}
+.morro-campos label{display:block;margin-bottom:8px;font-weight:750;white-space:nowrap}
+.morro-campos select{width:auto;min-width:104px;min-height:52px;padding:8px 42px 8px 15px;font-weight:700}
 .morro-campos .contador input:not([type=hidden]){width:72px;min-height:52px;font-size:1.8rem}
 .morro-campos .contador button{height:52px}
 .js [data-sem-js]{display:none}

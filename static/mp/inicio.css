@@ -73,7 +73,7 @@
 body:has([data-momento=pronto],[data-momento=turma]) .convite{display:none}
 @media (max-width:860px){.noticias-curtas>:nth-child(n+3){display:none}.pn-capa{padding-top:22px}.pn-texto .capa-texto{margin-top:10px}.pn-passo{margin-top:16px}}
 @media (max-width:599px){.pn-passo>.acoes .bt{width:100%}}
-@media (min-width:600px) and (max-width:900px){.pn-curso .vaga{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.pn-curso .pn-escura{--alto:.44}.pn-passo .mensagem .bt{width:auto}}
+@media (min-width:600px) and (max-width:900px){.pn-curso .vaga{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.pn-curso>div:has(>.pn-escura){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;align-items:center}.pn-passo .mensagem .bt{width:auto}}
 
 /* de vez em quando alguém acende uma sala, até o curso ser escolhido */
 @media (prefers-reduced-motion:no-preference){

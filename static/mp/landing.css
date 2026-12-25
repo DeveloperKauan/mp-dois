@@ -4,14 +4,14 @@
 .heroi-texto{padding-top:22px}
 .heroi h1{font-size:clamp(2.55rem,1.2rem + 4.5vw,4.9rem);line-height:.95}
 .heroi .acoes{margin-top:26px;gap:12px 24px}
-.heroi-prova{display:grid;grid-template-columns:auto minmax(0,36ch);gap:16px;align-items:center;margin-top:30px;font-weight:700;line-height:1.35}
+.heroi-prova{display:grid;grid-template-columns:auto minmax(0,36ch);justify-content:start;gap:16px;align-items:center;margin-top:30px;font-weight:700;line-height:1.35}
 .heroi-prova b{font:italic 900 3.4rem/.8 var(--titulo);letter-spacing:-.06em;color:var(--pista)}
 .heroi-prova small{display:block;font-weight:500}
 .heroi-conversa{position:relative}
 .heroi-turma{position:absolute;left:0;right:0;bottom:calc(100% - 4px);height:150px}
 .heroi-turma>div{position:absolute;bottom:0}
 .heroi-turma svg{width:100%}
-.heroi-nuno{z-index:2;right:-22px;width:232px;bottom:-15px!important;view-transition-name:nuno}
+.heroi-nuno{z-index:2;right:calc(-1*min(22px,var(--lado)));width:232px;bottom:-15px!important;view-transition-name:nuno}
 .heroi-cerebro{left:2%;width:138px;bottom:7px!important}
 .heroi-arquivo{left:29%;width:138px;bottom:17px!important}
 .conversa-corpo.abertura .msg:not(.msg-minha){opacity:0;animation:msg-tarde .01s 3.4s forwards}
@@ -28,6 +28,13 @@
 .heroi-nuno{right:-8px;width:172px;bottom:-11px!important}
 .heroi-cerebro{left:0;width:104px;bottom:6px!important}
 .heroi-arquivo{left:26%;width:104px;bottom:13px!important}
+}
+@media (min-width:600px) and (max-width:860px){.heroi .acoes .bt{width:auto;padding-inline:34px}.heroi .acoes{gap:10px 26px}}
+@media (min-width:560px) and (max-width:860px) and (max-height:480px){
+.heroi-grade{padding-top:10px}
+.heroi h1{font-size:2.35rem}
+.heroi-texto>p:first-of-type{margin-top:9px;font-size:1rem}
+.heroi .acoes{margin-top:14px}
 }
 
 /* Vagas */
@@ -68,7 +75,8 @@
 .pergunta-turma .nuno:nth-child(2){left:30%;width:40%;bottom:6px}
 .pergunta-turma .nuno:nth-child(3){right:1%;width:34%}
 .mensagem .chegou{animation:chip .6s var(--mola)}
-@media (max-width:860px){.pergunta-grade{grid-template-columns:minmax(0,1fr)}.pergunta-celular{margin:84px -6px 0}.pergunta-certezas{font-size:1rem}}
+@media (max-width:860px){.pergunta-grade{grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:28px}.pergunta-celular{margin-top:84px}.pergunta-certezas{font-size:1rem}}
+@media (max-width:640px){.pergunta-grade{grid-template-columns:minmax(0,1fr)}.pergunta-celular{margin-inline:-6px}}
 
 
 /* A chegada: um só momento, menos de um segundo e meio. */

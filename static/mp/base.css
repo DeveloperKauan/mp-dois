@@ -112,6 +112,15 @@ time,.num{font-variant-numeric:tabular-nums}
 .barra .barra-monitoria[aria-current]::before{display:none}.barra-monitoria[aria-current] i{background:var(--vinho);box-shadow:0 4px 0 var(--vinho-fundo),0 0 0 5px #fff}
 }
 @media (max-width:340px){.barra a span{font-size:.69rem}}
+/* Celular deitado: a barra fica baixa, com o nome ao lado do ícone. */
+@media (max-width:860px) and (max-height:480px) and (min-width:560px){
+:root{--barra:calc(48px + env(safe-area-inset-bottom));--topo:54px}
+.barra a{grid-auto-flow:column;align-items:center;gap:8px;font-size:.82rem}
+.barra a[data-ponto]::before{top:9px;right:auto;left:calc(50% - 32px)}
+.barra .barra-monitoria{align-content:center;padding-bottom:0}
+.barra-monitoria i{position:static;width:38px;height:38px;margin:0;box-shadow:none}.barra .barra-monitoria[aria-current] i,.barra-monitoria:active i{box-shadow:none}
+.barra-monitoria svg{width:30px;margin-left:-3px}
+}
 @media (max-width:1000px) and (min-width:861px){.meu-curso:not([aria-current]) span{max-width:96px}}
 
 /* Capa das páginas internas. A linha vermelha que atravessa a tela é a faixa do Nuno: ele voa de uma aba para a outra e ela vai junto. */
