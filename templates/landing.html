@@ -8,7 +8,9 @@
 {% block titulo %}Nota e cursos do Provão Paulista{% endblock %}
 {% block descricao %}Calcule sua nota do Provão Paulista matéria por matéria, veja quantas pessoas disputam cada vaga e compare 925 opções na USP, Unicamp, Unesp e Fatec.{% endblock %}
 {% block classe %}pagina-capa{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/landing.css') }}">{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cenario.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/questao.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/landing.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/corrida.js') }}"></script>
 <script defer src="{{ estatico('mp/landing.js') }}"></script>{% endblock %}
 {% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"WebSite","name":"Meu Provão","url":url_publica('index_page'),"inLanguage":"pt-BR","description":"Calculadora de nota e guia de cursos do Provão Paulista."}|tojson }}</script>{% endblock %}
@@ -118,8 +120,8 @@
 <form class="questao" data-questao="0">
 <p class="questao-tema">{{ icone('pi') }}{{ questao.tema }}</p>
 <fieldset><legend>{{ questao.enunciado }}</legend>
-{% for opcao in questao.alternativas %}<button type="button" class="alternativa" value="{{ loop.index0 }}"><b aria-hidden="true">{{ 'ABCD'[loop.index0] }}</b>{{ opcao }}</button>
-{% endfor %}</fieldset>
+<div class="alternativas">{% for opcao in questao.alternativas %}<button type="button" class="alternativa" value="{{ loop.index0 }}"><b aria-hidden="true">{{ 'ABCD'[loop.index0] }}</b><span>{{ opcao }}</span></button>
+{% endfor %}</div></fieldset>
 <noscript><a class="elo" href="/estudar#praticar">Responder no treino</a></noscript>
 <div class="questao-resposta" role="status" data-resposta></div>
 </form>

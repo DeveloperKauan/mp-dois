@@ -13,7 +13,7 @@ class Questao:
     tarefa: str
 
 
-# Os quatro temas voltam a cada rodada com outra pergunta, e o nível sobe.
+# Os quatro temas voltam em cada rodada com outra pergunta.
 NOMES = ("Aquecimento", "Ritmo", "Subida", "Reta final")
 RODADAS = (
     (

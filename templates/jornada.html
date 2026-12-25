@@ -1,74 +1,139 @@
-{% extends "base_pesquisa.html" %}
-{% from "arte.html" import nuno, objeto %}
-{% from "ui.html" import icone %}
-{% import 'provas_recursos.html' as cadernos %}
-{% from "caderno_macros.html" import colagem_tema, recorte_lapis %}
-{% block titulo %}Estudar para o Provão Paulista: provas, temas e redação{% endblock %}
-{% block descricao %}Treine com provas e gabaritos, escolha uma disciplina para revisar, use os checklists da equipe e pratique redação.{% endblock %}
-{% block dados_estruturados %}<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">{% endblock %}
-{% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main estudo mesa-estudo">
-    <header class="mesa-abertura">
-        <div>
-            <h1>Estudar para o Provão</h1>
-            <p>Treine com uma prova, revise uma disciplina ou trabalhe na sua redação.</p>
-        </div>
-        {{ nuno("sol") }}
-        <nav class="mesa-atalhos" aria-label="Atividades de estudo">
-            <a href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">{{ icone("calendar-days",19) }}Organizar a semana no Prepara</a>
-            <a href="#guias-de-estudo">{{ icone("book-open",19) }}Treinar com prova</a>
-            <a href="#revisar">{{ icone("search",19) }}Revisar por disciplina</a>
-            <a href="#redacao">{{ icone("send",19) }}Praticar redação</a>
-            <a href="{{ url_for('analises.jornada', treino=1, _anchor='treino') }}">{{ icone("trophy",19) }}Treino rápido</a>
-        </nav>
-    </header>
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno, rosto %}
+{% from 'partes/cenario.html' import cenario %}
+{% from 'partes/cartaz.html' import cartaz %}
+{% set grupo = canais_projeto.estudo %}
+{% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
+{% set fins = [
+ ('Caíram as quatro', 'Aqui, errar não tira ponto de ninguém. Veja o que revisar e tente de novo.'),
+ ('Uma ficou de pé', 'Agora você já sabe por onde começar a revisão.'),
+ ('Duas de pé, duas no chão', 'Metade do caminho. Revise as que caíram e volte.'),
+ ('Só uma caiu', 'Falta pouco para pular as quatro.'),
+ ('Pulou as quatro!', 'Quatro de quatro. A próxima rodada tem outras quatro esperando.')] %}
+{% block titulo %}Estudar para o Provão Paulista: treino, provas e redação{% endblock %}
+{% block descricao %}Treine com questões corrigidas na hora, baixe as provas e os gabaritos de 2026 e veja quantas questões cada matéria tem no Provão Paulista.{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cenario.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/questao.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/estudar.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ estatico('mp/cartaz.js') }}"></script>
+<script defer src="{{ estatico('mp/estudar.js') }}"></script>{% endblock %}
 
-    <div class="mesa-trabalho">
-        <section id="guias-de-estudo" class="mesa-prova" aria-labelledby="titulo-simulado">
-            <span id="provas" class="mesa-ancora" aria-hidden="true"></span>
-            {{ objeto("provas") }}<p class="mesa-fita">Cadernos oficiais · 2025</p>
-            <h2 id="titulo-simulado">Faça um simulado da sua série</h2>
-            <p>São dois dias de prova. Resolva um de cada vez e deixe o gabarito para depois.</p>
-            <fieldset class="mesa-series mesa-sessao">
-                <legend>Qual é a sua série?</legend>
-                {% for numero in (1, 2, 3) %}
-                <input class="mp-sr" type="radio" id="mesa-serie-{{ numero }}" name="serie" value="{{ numero }}"{% if numero == estante.filtros.serie|default('3')|int %} checked{% endif %}>
-                <label for="mesa-serie-{{ numero }}">{{ numero }}ª série</label>
-                {% endfor %}
-                <div class="mesa-dias">
-                    {% for numero, cod1, cad1, cod2, cad2 in cadernos.series %}
-                    <div class="mesa-dia-{{ numero }}">
-                        <div class="mesa-treinar">
-                            <a class="botao" href="{{ cadernos.arquivo(numero,cod1,cad1) }}" type="application/pdf" aria-label="Treinar 1º dia PDF, {{ numero }}ª série">Treinar 1º dia <small>PDF</small></a>
-                            <a class="mesa-secundaria" href="{{ url_for('analises.estudar_material', material='provas', serie=numero) }}">Ver os dois dias e os gabaritos</a>
-                        </div>
-                        <div class="mesa-jafez">
-                            <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='provas', serie=numero, _anchor='simulado-resultado-' ~ numero) }}">Já fiz: corrigir meu simulado <span aria-hidden="true">→</span></a>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </fieldset>
-            <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='provas', _anchor='gabarito-2026') }}">Conferir a prova de 2026 da 3ª série</a>
-        </section>
-        <section id="redacao" class="mesa-redacao" aria-labelledby="titulo-oficina">
-            <span id="galeria" class="mesa-ancora" aria-hidden="true"></span>
-            <span id="treino-autoral" class="mesa-ancora" aria-hidden="true"></span>
-            <span id="pratica-redacao" class="mesa-ancora" aria-hidden="true"></span>
-            {{ objeto("folha") }}
-            <h2 id="titulo-oficina">Oficina de redação</h2>
-            <p>Como a escola pode ajudar estudantes a reconhecer informações falsas nas redes?</p>
-            <p>Parta dessa proposta de treino, escreva sua tese e revise os argumentos sem enviar nada.</p>
-            <a class="mesa-link" href="{{ url_for('analises.estudar_material', material='redacao') }}">Começar meu rascunho <span aria-hidden="true">→</span></a>
-        </section>
-    </div>
+{% macro barreira(caiu=false) -%}
+<svg class="barreira{{ ' caiu' if caiu }}" viewBox="0 0 100 110"><g fill="none" stroke="#1a1210" stroke-width="7" stroke-linecap="round"><path d="M76 86V24M76 86H54M26 104V42M26 104H5"/></g><path d="m12 30 76-20v23L12 54z" fill="#fff"/><path d="m27 26 15-4-8 26-15 4zM52 19l15-4-8 26-15 4zM77 13l11-3v14l-4 10-15 4z" fill="#d90a0a"/><path d="m12 30 76-20v23L12 54z" fill="none" stroke="#1a1210" stroke-width="6" stroke-linejoin="round"/></svg>
+{%- endmacro %}
 
-    <form class="mp-retomar-treino" method="post" action="{{ url_for('analises.jornada') }}" hidden>
-        <button class="botao" type="submit">Retomar minha revisão</button>
-        <span></span>
-    </form>
-    {% include "treino.html" %}
-    {% include "mesa_revisao.html" %}
-    {% include "mesa_orientacao.html" %}
-</main>
+{% block conteudo %}
+<section class="capa treino" id="praticar" aria-labelledby="titulo-treino" data-treino="{{ rodada }}" data-fins='{{ fins|tojson }}'>
+<div class="miolo">
+<h1 id="titulo-treino">Pule as quatro barreiras</h1>
+<p class="capa-texto">Acertou a questão, o Nuno pula. Errou, a barreira cai, você lê a explicação e a corrida continua.</p>
+</div>
+<div class="prova" style="--m:{{ 5 if correcao else 0 }}" aria-hidden="true" data-prova>
+{{ cenario() }}
+<div class="prova-chao"></div>
+<div class="prova-mundo">
+<div class="chegada"><b>Chegada</b></div>
+{% for q in questoes %}<div class="obstaculo" style="--i:{{ loop.index0 }}">{{ barreira(correcao and correcao.marcadas[loop.index0] != q.gabarito) }}</div>
+{% endfor %}</div>
+<div class="capa-nuno" data-nuno><span data-pose="anda" hidden>{{ nuno('parado', raios=false) }}</span><span data-pose="pensa"{% if correcao and correcao.acertos > 2 %} hidden{% endif %}>{{ nuno('pensa', raios=false) }}</span><span data-pose="festa"{% if not (correcao and correcao.acertos > 2) %} hidden{% endif %}>{{ nuno('festa') }}</span></div>
+</div>
+
+<div class="miolo fim" data-fim tabindex="-1"{% if not correcao %} hidden{% endif %}>
+<div><h2 data-fim-titulo>{{ fins[correcao.acertos][0] if correcao }}</h2>
+<p data-fim-texto>{{ fins[correcao.acertos][1] if correcao }}</p>
+<div class="acoes"><a class="bt bt-g" href="/estudar?treino={{ 1 + rodada % rodadas|length }}">Próxima rodada: {{ rodadas[rodada % rodadas|length] }}</a>
+<a class="bt bt-2" href="/estudar?treino={{ rodada }}">{{ icone('rotate-ccw') }}Refazer esta</a></div>
+<div class="fim-elos"><button type="button" class="fim-elo" data-abre="cartaz-treino" hidden>{{ icone('share-2') }}Mostrar para alguém</button>
+{% if grupo_ativo %}<a class="fim-elo" href="{{ grupo.url }}" data-grupo-monitoria data-origem-monitoria="estudar" target="_blank" rel="noopener noreferrer">{{ icone('message-circle') }}Tirar uma dúvida na monitoria</a>{% endif %}</div>
+</div>
+<ol class="fim-lista" data-fim-lista>{% for q in questoes %}{% set certa = correcao and correcao.marcadas[loop.index0] == q.gabarito %}
+<li{% if correcao and not certa %} class="caiu"{% endif %}>{{ barreira(correcao and not certa) }}<div><b>{{ disciplinas[q.disciplina].nome }}</b><span>{{ q.tema }}</span><p{% if not correcao or certa %} hidden{% endif %}>{{ q.tarefa if correcao and not certa }}</p></div></li>{% endfor %}
+</ol>
+</div>
+
+<form class="miolo questoes{{ ' corrigida' if correcao }}" method="post" action="/estudar" data-questoes>
+<input type="hidden" name="treino" value="{{ rodada }}">
+{% if incompleto %}<p class="nota nota-erro" role="alert">{{ icone('circle-alert') }}<span>Escolha uma alternativa em cada questão e corrija de novo.</span></p>{% endif %}
+{% for q in questoes %}{% set i = loop.index0 %}
+<div class="questao{{ ' atual' if loop.first }}" role="group" aria-labelledby="enunciado-{{ i }}" data-item="{{ (rodada - 1) * 4 + i }}">
+<div class="questao-texto"><p class="questao-materia">{{ icone(disciplinas[q.disciplina].icone) }}{{ disciplinas[q.disciplina].nome }}<span>{{ loop.index }} de {{ loop.length }}</span></p>
+<p class="enunciado" id="enunciado-{{ i }}" tabindex="-1">{{ q.enunciado }}</p></div>
+<div class="alternativas{{ ' respondida' if correcao }}">
+{% for opcao in q.alternativas %}{% set marcada = correcao and correcao.marcadas[i] == loop.index0 %}
+<label class="alternativa{% if correcao and q.gabarito == loop.index0 %} certa{% elif marcada %} errada{% endif %}"><input type="radio" name="item{{ i }}" value="{{ loop.index0 }}" required{% if marcada %} checked{% endif %}{% if correcao %} disabled{% endif %}><b aria-hidden="true">{{ 'ABCD'[loop.index0] }}</b><span>{{ opcao }}</span></label>
+{% endfor %}</div>
+{% if correcao %}<div class="volta"><p>{{ q.explicacao }}</p></div>{% endif %}
+</div>
+{% endfor %}
+{% if not correcao %}<button class="bt bt-g corrige-todas">Corrigir as quatro</button>{% endif %}
+</form>
+
+<div class="miolo"><nav class="rodadas" aria-label="Rodadas do treino">
+{% for nome in rodadas %}<a href="/estudar?treino={{ loop.index }}"{% if loop.index == rodada %} aria-current="page"{% endif %} data-rodada="{{ loop.index }}"><b>{{ nome }}</b><span class="rodada-marcas" aria-hidden="true"><i></i><i></i><i></i><i></i></span><small data-melhor>4 questões</small></a>
+{% endfor %}</nav></div>
+</section>
+{{ cartaz('cartaz-treino', 'Cartaz com o seu resultado no treino') }}
+
+<section class="secao" id="provas" aria-labelledby="titulo-provas"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-provas">Já dá para corrigir a prova de 2026</h2>
+<p>As provas e os gabaritos oficiais estão aqui. Escolha a sua série e ache o seu caderno pelo código no pé da página.</p></div>
+<div class="numeros">
+{% for n, dias in provas.items() %}<a class="peito numero" href="/estudar/provas?serie={{ n }}"><b class="peito-numero">{{ n }}ª</b><span class="peito-legenda">série</span>{% if dias|length > 1 %}<small>{{ dias[0].data[:2]|int }} e {{ dias[1].data[:2]|int }} de novembro</small>{% endif %}<span class="numero-abre">Abrir provas{{ icone('arrow-right') }}</span></a>
+{% endfor %}</div>
+<p class="numeros-mais"><a class="elo" href="/estudar/provas#treinar-2025">{{ icone('timer') }}Treinar com a prova de 2025</a> <a class="elo" href="/analises">{{ icone('chart-no-axes-column') }}Comparar meus acertos com a turma</a></p>
+</div></section>
+
+<section class="secao fundo-areia materias" id="materias" aria-labelledby="titulo-materias" tabindex="-1"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-materias">Onde estão as 90 questões</h2>
+<p>Só português e matemática já somam 36. Cada carinha é uma questão.</p></div>
+<fieldset class="escolhas"><legend class="so-leitor">Série da prova</legend>
+{% for n in (1, 2, 3) %}<label class="escolha"><input type="radio" name="serie-das-questoes" value="{{ n }}"{% if n == 3 %} checked{% endif %} data-ver-serie><span>{{ n }}ª série</span></label>
+{% endfor %}</fieldset>
+{% set por_materia = {} %}{% for g in guias %}{% set _ = por_materia.update({g.nome: g}) %}{% endfor %}
+{% for n in (3, 1, 2) %}
+<ul class="quantas" data-serie="{{ n }}"{% if n != 3 %} hidden{% endif %} aria-label="Questões por matéria na {{ n }}ª série">
+{% for codigo, quantas in itens[n].items() %}{% set m = materias[codigo] %}{% set guia = por_materia.get(m.nome) %}
+<li><span class="quantas-nome">{{ icone(m.icone, 22) }}<b>{{ m.nome }}</b></span>
+<span class="quantas-linha"><span class="turma quantas-gente" aria-hidden="true">{% for _ in range(quantas) %}<i></i>{% endfor %}</span><b>{{ quantas }}</b><span class="so-leitor"> questões</span></span>
+{% if guia %}{% set caiu = guia.caiu[n - 1] %}<span class="quantas-guia"><a href="{{ guia.url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir o guia de {{ m.nome }} no Google Docs">Guia de {{ m.nome }}{{ icone('arrow-up-right', 18) }}</a><small>Já caiu {{ caiu.assunto }} ({{ caiu.ano }})</small></span>{% endif %}</li>
+{% endfor %}
+{% if n == 3 %}<li class="quantas-redacao"><span class="quantas-nome">{{ icone('notebook-pen', 22) }}<b>Redação</b></span><span class="quantas-frase">Sozinha, vale 20 dos 100 pontos.</span><span class="quantas-guia"><a href="/estudar/redacao">Treinar redação{{ icone('arrow-right', 18) }}</a></span></li>{% endif %}
+</ul>{% endfor %}
+<div class="grade-2 materias-fim">
+<p>Os guias foram escritos pela equipe a partir das provas de 2023 a 2025: {% for autoria, dela in guias|groupby('autoria')|reverse %}{{ dela|map(attribute='nome')|join(' e ')|lower }} por {{ autoria }}{{ ', ' if loop.revindex > 2 else ' e ' if not loop.last }}{% endfor %}. Eles mostram o que já caiu, não o que vai cair.</p>
+<p>Ainda não temos guia das outras matérias. O conteúdo completo está no edital: <a href="{{ edital_provao }}#page=35">1ª série</a>, <a href="{{ edital_provao }}#page=39">2ª série</a> e <a href="{{ edital_provao }}#page=44">3ª série</a> (PDF).</p>
+</div>
+</div></section>
+
+<section class="secao" aria-label="Redação e plano da semana"><div class="miolo grade-2 oficinas">
+<a class="pauta" href="/estudar/redacao">
+<h2>Escreva hoje</h2>
+<p class="pauta-tema">Como a escola pode ajudar a reconhecer notícias falsas nas redes?</p>
+<span class="pauta-lapis" aria-hidden="true">{{ icone('pen-line', 30) }}</span>
+<span class="elo">Abrir a oficina de redação{{ icone('arrow-right') }}</span>
+</a>
+<a class="semana" href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">
+<h2>Monte a sua semana</h2>
+<p>Diga quanto tempo você tem por dia. O Prepara divide a semana e lembra o que revisar.</p>
+<span class="semana-dias" aria-hidden="true">{% for d in ('S','T','Q','Q','S','S','D') %}<i{% if loop.index in (1, 2, 4, 5) %} class="tem"{% endif %}>{{ d }}</i>{% endfor %}</span>
+<span class="elo">Abrir o Prepara{{ icone('arrow-up-right') }}</span>
+</a>
+</div></section>
+
+<section class="secao" aria-labelledby="titulo-guias"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-guias">O Provão em português claro</h2></div>
+<ul class="raias">
+{% for nome, texto, alvo, simbolo in [
+ ('As regras do Provão', 'Grupos de vagas, pesos, mínimo de acertos e lista de espera.', 'edital', 'file-check'),
+ ('O que o candidato por vaga diz', 'E por que esse número não é a sua chance de passar.', 'leituras', 'users-round'),
+ ('Provão, Fuvest ou Enem?', 'Quem pode fazer cada um e o que a nota vale.', 'vestibulares', 'route'),
+ ('Onde tirar dúvidas', 'Com quem falar sobre nota, matrícula ou uma questão difícil.', 'apoio', 'circle-help')] %}
+<li><a class="raia-elo" href="/estudar/{{ alvo }}"><span class="raia-icone">{{ icone(simbolo, 24) }}</span><span><b>{{ nome }}</b><small>{{ texto }}</small></span>{{ icone('chevron-right', 22) }}</a></li>
+{% endfor %}</ul>
+<details class="dobra roteiros" id="checklists"><summary>Checklists de estudo de março a outubro</summary><div class="dobra-corpo">
+<p>A equipe fez um por mês para a edição de 2026. Eles continuam bons como modelo: abra, faça uma cópia e troque as datas.</p>
+<ul class="roteiros-lista">{% for r in roteiros %}<li><a href="{{ r.destino_publico }}" target="_blank" rel="noopener noreferrer">{{ icone('list-checks') }}{{ r.titulo.removeprefix('Checklist de ')|capitalize }}</a></li>{% endfor %}</ul>
+</div></details>
+</div></section>
 {% endblock %}

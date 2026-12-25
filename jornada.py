@@ -1,21 +1,23 @@
 """Estudar: treino rápido com correção, provas e gabaritos, redação e os textos de orientação."""
 from flask import abort, current_app, redirect, render_template, request, url_for
 
-from analises import SERIES, a_cada_cem, analises, comparacao, numero_da_serie, recorte
+from analises import a_cada_cem, analises, comparacao, numero_da_serie, recorte
 from edicao import AREA_ESTUDANTE, PORTAL, agenda_edicao
-from estudo_editorial import DISCIPLINAS, estante
+from estudo_editorial import guias
 from metricas_produto import registrar
+from nota import ITENS, MATERIAS
 from provas_2026 import cadernos_2026
+from provas_anteriores import CADERNOS_2025, COMENTADAS, PAGINA_2025, TEMA_DO_SITE, TEMAS_DE_REDACAO
 from recursos_editoriais import listar_recursos
 from regras_provao import decimal_valido, regra_informativa_2026
-from treino import RODADAS, corrigir, montar_revisao
+from treino import NOMES, RODADAS, corrigir, modo_da_rodada
 
-# Nome curto na navegação, título para a busca, descrição e arquivo com o conteúdo.
+# Nome curto na navegação, título para a busca, descrição e página em templates/estudo.
 MATERIAIS_ESTUDO = {
     "provas": ("Provas e gabaritos", "Provas e gabaritos do Provão Paulista 2025 e 2026",
                "Baixe as provas e os gabaritos de 2026 e 2025 da 1ª, 2ª e 3ª séries. Ache o seu caderno pelo código do rodapé.", "provas.html"),
     "redacao": ("Oficina de redação", "Oficina de redação para o Provão Paulista",
-                "Escreva com um tema de treino, revise com um checklist e reescreva os trechos que podem ficar mais claros.", "redacao.html"),
+                "Escreva com um tema que já caiu no Provão, veja se o texto tem o tamanho certo e confira os quatro critérios da correção.", "redacao.html"),
     "edital": ("Regras do Provão", "Regras do Provão Paulista 2026: grupos, pesos e mínimo de acertos",
                "Entenda as regras do edital de 2026 em português claro: grupos A, B e C, pesos, mínimo de acertos e lista de espera.", "edital.html"),
     "leituras": ("Entenda o candidato por vaga", "O que o candidato por vaga diz e o que ele não diz",
@@ -62,30 +64,34 @@ def guia_legado():
     return redirect(url_for("analises.jornada"), code=301)
 
 
+DISCIPLINAS_DO_TREINO = {"matematica": MATERIAS["mat"], "portugues": MATERIAS["lp"],
+                         "fisica": MATERIAS["fis"], "geografia": MATERIAS["geo"]}
+
+
 @analises.route("/estudar", methods=["GET", "POST"])
 def jornada():
-    """O treino funciona questão por questão no navegador; sem JavaScript, o formulário corrige a rodada inteira."""
+    """O treino corre questão por questão no navegador; sem JavaScript, o formulário corrige a rodada inteira."""
     post = request.method == "POST"
     if post:
         request.max_content_length = 4096
-        if "revisao" in request.form:
-            plano = montar_revisao(request.form)
-            if plano is None:
-                abort(400)
-            if plano["correcao"]:
-                registrar("treino_corrigido", "revisao")
-            return render_template("revisao_treino.html", materias=DISCIPLINAS, **plano), (400 if plano["incompleto"] else 200)
     valor = (request.form if post else request.args).get("treino")
     valido = valor in {str(i + 1) for i in range(len(RODADAS))}
     rodada = int(valor) if valido else 1
     correcao = corrigir(request.form, rodada) if post and valido else None
     incompleto = post and correcao is None
     if correcao:
-        registrar("treino_corrigido", "diagnostico")
-    return render_template("jornada.html", estante=estante(request.args), questoes=RODADAS[rodada - 1], rodada=rodada,
-                           proxima_rodada=1 + rodada % len(RODADAS), correcao=correcao, incompleto=incompleto,
-                           materias=DISCIPLINAS, guias=listar_recursos("temas"), roteiros=listar_recursos("checklist"),
-                           aberto=post or valido), (400 if incompleto else 200)
+        registrar("treino_corrigido", modo_da_rodada(rodada))
+    return render_template("jornada.html", questoes=RODADAS[rodada - 1], rodada=rodada, rodadas=NOMES,
+                           disciplinas=DISCIPLINAS_DO_TREINO, correcao=correcao, incompleto=incompleto,
+                           provas={n: cadernos_2026(n) for n in (1, 2, 3)}, itens=ITENS, materias=MATERIAS,
+                           guias=guias(), roteiros=listar_recursos("checklist")), (400 if incompleto else 200)
+
+
+def _cadernos_por_codigo():
+    """Código do rodapé: série, dia e os arquivos de cada versão."""
+    return {d["codigo"]: dict(serie=n, dia=d["dia"], extra=d["aplicacao"] == "Extra", data=d["data"],
+                              versoes={v: (prova, gabarito) for v, prova, gabarito in d["pares"]})
+            for n in (1, 2, 3) for d in cadernos_2026(n)}
 
 
 def _conferir_simulado(serie):
@@ -112,12 +118,20 @@ def estudar_material(material):
     if material == "provas":
         if request.method == "GET" and "acertos" in request.args:
             return redirect(url_for("analises.estudar_material", material=material, serie=serie_pedida() or 3))
-        serie = serie_pedida() or 3
-        simulado = _conferir_simulado(serie) if request.method == "POST" else None
+        cadernos = _cadernos_por_codigo()
+        codigo = request.args.get("codigo")
+        if codigo not in cadernos:
+            codigo = next((c for c, d in cadernos.items() if d["serie"] == (serie_pedida() or 3)), None)
+        serie = cadernos[codigo]["serie"] if codigo else serie_pedida() or 3
+        versao = request.args.get("versao")
+        simulado = _conferir_simulado(serie_pedida() or 3) if request.method == "POST" else None
         status = 400 if simulado and simulado.get("erro") else 200
-        dados.update(serie=serie, simulado=simulado, portal=PORTAL,
-                     provas_2026={n: cadernos_2026(n) for n in (1, 2, 3)},
-                     recursos=next((e for e in agenda_edicao()[0] if e.ancora == "resposta-gabarito"), None))
+        dados.update(serie=serie, cadernos=cadernos, codigo=codigo,
+                     versao=versao if codigo and versao in cadernos[codigo]["versoes"] else None, simulado=simulado,
+                     portal=PORTAL, anteriores=CADERNOS_2025, comentadas=COMENTADAS, pagina_2025=PAGINA_2025,
+                     materias=MATERIAS, recursos=next((e for e in agenda_edicao()[0] if e.ancora == "resposta-gabarito"), None))
+    elif material == "redacao":
+        dados.update(temas=TEMAS_DE_REDACAO, tema_do_site=TEMA_DO_SITE)
     elif material == "apoio":
         from ofertas import catalogo
         import disputa
@@ -126,12 +140,11 @@ def estudar_material(material):
                      relatos_disponiveis=current_app.config.get("PROVAO_RELATOS_DISPONIVEIS", False))
     elif material in ("edital", "leituras"):
         import disputa
-        pesos, areas, minimo = regra_informativa_2026()
-        dados.update(pesos=pesos, areas=areas, minimo=minimo, panorama=disputa.panorama(),
-                     exemplo=disputa.comparacoes(("Psicologia",))[0]["campi"])
-    nome, titulo, descricao, arquivo = MATERIAIS_ESTUDO[material]
-    return render_template("estudar_material.html", material=material, materiais=MATERIAIS_ESTUDO, nome=nome,
-                           titulo_estudo=titulo, descricao_estudo=descricao, arquivo=arquivo, series=SERIES, **dados), status
+        pesos, areas, piso = regra_informativa_2026()
+        dados.update(pesos=pesos, areas=areas, minimo=piso["minimo"], exemplo=disputa.comparacoes(("Psicologia",))[0]["campi"])
+    nome, titulo, descricao, pagina = MATERIAIS_ESTUDO[material]
+    return render_template("estudo/" + pagina, material=material, materiais=MATERIAIS_ESTUDO, nome=nome,
+                           titulo_estudo=titulo, descricao_estudo=descricao, **dados), status
 
 
 @analises.route("/meu-resultado", methods=("GET", "POST"))

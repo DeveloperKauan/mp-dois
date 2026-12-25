@@ -1,0 +1,93 @@
+{% extends "estudar_material.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno %}
+{% from 'partes/morro.html' import cem_alunos %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/analises.css') }}">
+{{ super() }}{% endblock %}
+{% macro dia_e_data(d) %}{{ d.dia }}º dia, {{ d.data[:2]|int }} de {{ 'novembro' if d.data[3:] == '11' else 'dezembro' }}{{ ' (prova extra)' if d.extra }}{% endmacro %}
+{% set aberto = cadernos.get(codigo) %}
+
+{% block chamada %}Ache a sua prova{% endblock %}
+{% block abertura %}Todo caderno de 2026 tem um código no pé da página. Com ele você abre a prova e o gabarito certos.{% endblock %}
+{% block capa_fim %}
+{% if aberto %}
+<form class="acha" method="get" action="/estudar/provas" id="gabarito-2026" data-acha='{{ cadernos|tojson }}'>
+<div class="acha-campos">
+<label class="campo" for="codigo-caderno">Os três números do código
+<select id="codigo-caderno" name="codigo">{% for n in (1, 2, 3) %}<optgroup label="{{ n }}ª série">{% for c, d in cadernos.items() if d.serie == n %}<option value="{{ c }}"{% if c == codigo %} selected{% endif %}>{{ c }}: {{ n }}ª série, {{ dia_e_data(d) }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
+<fieldset class="campo"><legend>O número depois de CAD</legend><div class="escolhas acha-versoes">{% for v in aberto.versoes %}<label class="escolha"><input type="radio" name="versao" value="{{ v }}"{% if v == versao %} checked{% endif %}><span>CAD0{{ v }}</span></label>{% endfor %}</div></fieldset>
+<noscript><button class="bt">Achar o meu caderno</button></noscript>
+<p class="acha-dica" data-dica{% if versao %} hidden{% endif %}>Cada caderno tem o seu gabarito. Se o número for outro, as respostas não batem.</p>
+<div class="acha-saida" role="status" data-saida{% if not versao %} hidden{% endif %}>
+<p><b data-nome>{{ aberto.serie }}ª série, {{ aberto.dia }}º dia, caderno {{ versao }}</b></p>
+<div class="acoes"><a class="bt bt-g" data-elo="1" href="{{ aberto.versoes[versao][1] if versao }}" rel="noreferrer">{{ icone('check', 22) }}Abrir o gabarito</a>
+<a class="bt bt-2 bt-g" data-elo="0" href="{{ aberto.versoes[versao][0] if versao }}" rel="noreferrer">{{ icone('file-text', 22) }}Abrir a prova</a></div>
+<small>PDF oficial, no site da Vunesp.</small></div>
+</div>
+<div class="folheto" aria-hidden="true">
+<div class="folheto-questao"><b>07</b><span><i></i><i></i><i style="width:62%"></i></span>{% for l in 'ABCDE' %}<b>({{ l }})</b><span><i style="width:{{ (74, 58, 81, 66, 49)[loop.index0] }}%"></i></span>{% endfor %}</div>
+<p class="folheto-pe"><span>SEED2602 | <mark data-pe="codigo">{{ codigo }}</mark>-<span data-pe="area">{{ 'LT-CNT' if aberto.dia == 1 else 'MT-CHSA' }}</span>-<span data-pe="serie">{{ aberto.serie }}</span>ªSerieEM-<mark data-pe="versao">CAD0{{ versao or '?' }}</mark></span><b>4</b><span class="folheto-aviso">Confidencial até o momento da aplicação.</span></p>
+</div>
+</form>
+{% else %}
+<div class="nota nota-alerta" id="gabarito-2026">{{ icone('circle-alert') }}<p>Não conseguimos montar a lista de cadernos agora. As provas e os gabaritos estão no <a href="{{ portal }}">portal da Vunesp</a>.</p></div>
+{% endif %}
+{% endblock %}
+{% block pose %}{{ nuno('pensa', raios=false) }}{% endblock %}
+
+{% block corpo %}
+<section class="secao somar" id="somar" aria-labelledby="titulo-somar" tabindex="-1"><div class="miolo grade-2">
+<div><h2 id="titulo-somar">Corrigiu? Some os dois dias</h2>
+<p>Conte só as questões. A redação tem nota separada.</p>
+{% if recursos %}<p class="miudo apagado">A resposta dos recursos estava marcada para {{ recursos.inicio.day }} de {{ recursos.mes }}. Se uma questão foi anulada, todo mundo ganha o ponto. Confira na <a href="/agenda#resposta-gabarito">agenda</a>.</p>{% endif %}
+<form method="post" action="/estudar/provas#somar" autocomplete="off" novalidate>
+{% set da = simulado.serie if simulado else serie %}
+<fieldset class="escolhas"><legend class="so-leitor">Série da prova</legend>{% for n in (1, 2, 3) %}<label class="escolha"><input type="radio" name="serie" value="EM-{{ n }}ª série"{% if n == da %} checked{% endif %}><span>{{ n }}ª série</span></label>{% endfor %}</fieldset>
+<div class="somar-dias">{% for maximo in (48, 42) %}{% set i = loop.index %}
+<label class="campo" for="dia{{ i }}">{{ i }}º dia<input id="dia{{ i }}" name="dia{{ i }}" inputmode="numeric" maxlength="2" placeholder="de {{ maximo }}" value="{{ simulado.dias[i - 1] if simulado }}"{% if simulado and simulado.erro and simulado.erro.startswith(i|string) %} aria-invalid="true" aria-describedby="erro-soma"{% endif %}></label>{% endfor %}
+<button class="bt">Somar</button></div>
+{% if simulado and simulado.erro %}<p class="nota nota-erro" id="erro-soma" role="alert">{{ icone('circle-alert') }}<span>{{ simulado.erro }}</span></p>{% endif %}
+</form></div>
+<div class="somar-saida">
+{% if simulado and not simulado.erro %}
+<p class="somar-total"><b>{{ simulado.total }}</b> de 90 acertos</p>
+{% if simulado.cem %}<p>Você ficou na frente de <b>{{ simulado.cem[0] }} de cada 100</b> alunos da {{ simulado.serie }}ª série de 2025. A turma de 2026 ainda não teve os números publicados.</p>
+{{ cem_alunos(simulado.cem) }}
+{% else %}<p>A Secretaria publicou só {{ simulado.recorte.limite }} das 90 questões dessa série em 2025, então o seu total não entra direto na comparação. Por matéria dá.</p>{% endif %}
+<div class="acoes"><a class="bt" href="/calculadora">{{ icone('calculator') }}Ver quanto isso vale na nota</a><a class="elo" href="/analises">Comparar por matéria{{ icone('arrow-right', 18) }}</a></div>
+{% else %}
+<div class="somar-antes"><p><b>O que fazer com o total?</b></p>
+<ul class="passos-curtos"><li>{{ icone('calculator') }}<span>Na <a href="/calculadora">calculadora</a>, os acertos por matéria viram uma estimativa da nota de 0 a 100.</span></li>
+<li>{{ icone('chart-no-axes-column') }}<span>Na <a href="/analises">comparação</a>, você vê quantos alunos acertaram menos que você.</span></li></ul></div>
+{% endif %}
+</div>
+</div></section>
+
+<section class="secao fundo-areia" id="treinar-2025" aria-labelledby="titulo-2025" tabindex="-1"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-2025">Treine com a prova de 2025</h2>
+<p>Faça um dia por vez, longe do celular, e só depois abra o gabarito.</p></div>
+<ul class="anteriores">{% for n, dias in anteriores.items() %}
+<li><h3>{{ n }}ª série</h3>{% for d in dias %}
+<div class="anterior"><b>{{ d.dia }}º dia</b><span>{{ 'Português, inglês e ciências da natureza' if d.dia == 1 else 'Matemática e ciências humanas' }}{{ ', com redação' if n == 3 and d.dia == 1 }}</span>
+<p><a href="{{ d.prova }}" rel="noreferrer">Prova</a> <small>PDF, {{ d.tamanho }}</small></p><p><a href="{{ d.gabarito }}" rel="noreferrer">Gabarito</a></p>
+{% if d.aviso %}<p class="anterior-aviso">{{ d.aviso }}</p>{% endif %}</div>{% endfor %}</li>
+{% endfor %}</ul>
+<p class="miudo">É a versão 1 da prova principal. As outras estão na <a href="{{ pagina_2025 }}">página da Vunesp</a>.</p>
+</div></section>
+
+<section class="secao" id="comentadas" aria-labelledby="titulo-comentadas"><div class="miolo grade-2">
+<div class="comentadas-topo"><h2 id="titulo-comentadas">Seis questões para fazer com a gente</h2>
+<p>Abra a questão na prova de 2025 e tente sozinho. Travou? Veja a dica. A resposta vem depois.</p></div>
+<div>{% for q in comentadas %}
+<details class="dobra comentada"><summary><span>{{ icone(materias[q.materia].icone, 22) }}<span><b>{{ q.tema }}</b><small>{{ materias[q.materia].nome }}, {{ q.serie }}ª série, questão {{ q.numero }} do {{ q.dia }}º dia</small></span></span></summary><div class="dobra-corpo">
+<p><a class="bt bt-p bt-2" href="{{ q.caderno }}" rel="noreferrer">{{ icone('file-text', 18) }}Abrir a questão</a></p>
+<p><b>Dica:</b> {{ q.dica }}</p>
+<details class="resposta"><summary>Ver a resposta</summary><p><b>Letra {{ q.letra }}.</b> {{ q.explicacao }}</p></details>
+</div></details>{% endfor %}</div>
+</div></section>
+
+<section class="secao fundo-tinta conteudo-oficial" aria-labelledby="titulo-conteudo"><div class="miolo">
+<h2 id="titulo-conteudo">O que pode cair, segundo o edital</h2>
+<div class="acoes">{% for n, pagina in [(1, 35), (2, 39), (3, 44)] %}<a class="bt bt-papel" href="{{ edital_provao }}#page={{ pagina }}">Conteúdo da {{ n }}ª série</a>{% endfor %}</div>
+</div></section>
+{% endblock %}

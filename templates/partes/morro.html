@@ -20,5 +20,5 @@
 {# 100 carinhas: quem ficou atrás, junto e na frente. cem: [abaixo, igual, acima], somando 100. #}
 {% macro cem_alunos(cem, quem='você') -%}
 <div class="pelotao" aria-hidden="true" data-pelotao>{% if cem %}{{ turma(cem[0], 'atras') }}{{ turma(cem[1], 'junto') }}{{ turma(cem[2], 'frente') }}{% endif %}</div>
-<ul class="cem-legenda"><li class="atras"><b data-parte="0">{{ cem[0] if cem }}</b><span>acertaram menos{{ ' que ' ~ quem if quem }}</span></li><li class="junto"><b data-parte="1">{{ cem[1] if cem }}</b><span>acertaram o mesmo tanto</span></li><li class="frente"><b data-parte="2">{{ cem[2] if cem }}</b><span>acertaram mais</span></li></ul>
+<ul class="cem-legenda"><li class="atras"><b data-parte="0">{{ cem[0] if cem }}</b><span>com menos acertos{{ ' que ' ~ quem if quem }}</span></li><li class="junto"><b data-parte="1">{{ cem[1] if cem }}</b><span>com o mesmo total</span></li><li class="frente"><b data-parte="2">{{ cem[2] if cem }}</b><span>com mais acertos</span></li></ul>
 {%- endmacro %}

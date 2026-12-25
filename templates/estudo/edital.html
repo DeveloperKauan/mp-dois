@@ -1,0 +1,70 @@
+{% extends "estudar_material.html" %}
+{% from 'partes/ui.html' import icone, pista %}
+{% from 'partes/nuno.html' import nuno, rosto %}
+{% from 'partes/curso.html' import turma %}
+{% block chamada %}As regras da corrida{% endblock %}
+{% block abertura %}O edital de 2026 tem dezenas de páginas. Aqui está o que muda a sua vida, para quem quer entrar na faculdade em 2027.{% endblock %}
+{% block capa_fim %}<div class="acoes"><a class="bt bt-2" href="{{ edital_provao }}">{{ icone('file-text') }}Edital de 2026 (PDF)</a><a class="elo" href="{{ retificacao_provao }}">Correção das vagas (PDF){{ icone('arrow-up-right', 18) }}</a></div>{% endblock %}
+{% block pose %}{{ nuno('acena', raios=false) }}{% endblock %}
+
+{% block corpo %}
+<section class="secao" id="edicao-2026" aria-labelledby="titulo-pesos"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-pesos">Cada prova vale um pedaço dos 100 pontos</h2>
+<p>Vale para quem termina o ensino médio em 2026, 2027 ou 2028.</p></div>
+<ol class="soma-regras">{% for (nome, peso), curto, porque in [
+ (pesos.regular[0], '1ª série', 'Faltou? Fica com zero aqui.'), (pesos.regular[1], '2ª série', 'Faltou? Fica com zero aqui.'),
+ (pesos.regular[2], '3ª série', 'O peso de cada matéria muda com o curso.'), (pesos.regular[3], 'Redação', 'Só na 3ª série.')] %}
+<li style="--p:{{ peso }}"><b>{{ peso }}</b><span><strong>{{ curto }}</strong><small>{{ porque }}</small></span></li>{% endfor %}</ol>
+<p class="regra-eja">{{ icone('graduation-cap') }}<span>Fez <b>EJA</b>? Você faz uma prova só: as questões valem {{ pesos.eja[0][1] }} pontos e a redação, {{ pesos.eja[1][1] }}.</span></p>
+<p class="regra-eja">{{ icone('circle-alert') }}<span>Os pontos saem da nota <b>padronizada</b> pela Vunesp, que não publicou a fórmula. Por isso a nossa <a href="/calculadora">calculadora</a> mostra uma estimativa.</span></p>
+</div></section>
+
+<section class="secao fundo-areia" aria-labelledby="titulo-areas"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-areas">Na 3ª série, o curso muda o peso das matérias</h2>
+<p>Cada carinha é um ponto de peso no Quadro V do edital.</p></div>
+<div class="rolagem"><table class="pesos-tabela"><thead><tr><th scope="col">Prova</th>{% for codigo in ('humanas', 'exatas', 'biologicas') %}<th scope="col">{{ areas[codigo][0] }}</th>{% endfor %}</tr></thead>
+<tbody>{% for nome in ('Português e inglês', 'Matemática', 'História, geografia, filosofia e sociologia', 'Biologia, física e química', 'Redação') %}{% set i = loop.index0 %}
+<tr><th scope="row">{{ nome }}</th>{% for codigo in ('humanas', 'exatas', 'biologicas') %}{% set p = areas[codigo][1][i] %}<td class="{{ 'peso-alto' if p == 3 }}">{{ turma(p, 'turma-g') }}<span>peso {{ p }}</span></td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p class="miudo">Na 1ª e na 2ª séries, todo acerto vale igual em qualquer curso.</p>
+</div></section>
+
+<section class="secao" id="grupos" aria-labelledby="titulo-grupos" tabindex="-1"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-grupos">Você disputa com quem estuda no mesmo tipo de escola</h2>
+<p>As vagas de cada curso são divididas em três grupos.</p></div>
+<ul class="grupos">{% for letra, nome, texto in [
+ ('A', 'Escola estadual', 'Quem estuda na rede da Secretaria da Educação de São Paulo.'),
+ ('B', 'Outras públicas e EJA', 'Escolas municipais, federais, de outros estados ou ligadas à USP, à Unesp e à Unicamp, e quem conclui a EJA do ensino médio.'),
+ ('C', 'Etec', 'Quem estuda nas escolas técnicas do Centro Paula Souza.')] %}
+<li><b>{{ letra }}</b><h3>{{ nome }}</h3><p>{{ texto }}</p></li>{% endfor %}</ul>
+<div class="grade-2 grupos-fim"><p>Dentro de cada grupo há vagas reservadas para <b>pretos, pardos e indígenas</b>. A parte reservada muda de uma universidade para outra. Na página de <a href="/cursos-e-vagas">cada curso</a>, você vê quantas são do seu grupo.</p>
+<p>Sobrou vaga? A reserva passa para quem é do mesmo grupo e, se ainda sobrar, para os outros grupos. A regra está nas <a href="{{ edital_provao }}#page=8">seções 4 e 5 do edital (PDF)</a>.</p></div>
+</div></section>
+
+<section class="secao fundo-pista minimo" aria-labelledby="titulo-minimo"><div class="miolo grade-2">
+<div><h2 id="titulo-minimo">{{ minimo }} acertos abrem a porta da USP, da Unesp e da Unicamp</h2>
+<p>É o mínimo na prova da 3ª série, somando os dois dias. Fatec e Univesp não pedem mínimo. Chegar aos {{ minimo }} deixa você na disputa, mas não garante a vaga.</p></div>
+<div class="minimo-gente"><span class="turma" aria-hidden="true">{{ ('<i class="tem"></i>'*minimo)|safe }}{{ ('<i></i>'*(90 - minimo))|safe }}</span><p>{{ minimo }} das 90 questões</p></div>
+</div></section>
+
+<section class="secao" id="listas" aria-labelledby="titulo-listas"><div class="miolo listas-regras">
+<div><h2 id="titulo-listas">Como a lista de chamada anda</h2>
+<p>Você escolheu até quatro cursos, em ordem. A mesma lista vale para todas as universidades.</p>
+<div class="acoes"><a class="bt" href="/agenda">Ver as datas das listas</a></div></div>
+<ol class="passos-lista">
+<li><b>Saem três listas para todo mundo.</b> Procure o seu nome em cada uma. Ninguém avisa por você.</li>
+<li><b>Seu nome aparece uma vez por lista.</b> Se você não quiser aquela vaga, continua concorrendo nas próximas.</li>
+<li><b>Fez a matrícula? Saiu da fila.</b> Quem se matricula não é mais chamado nas listas seguintes nem na lista de espera.</li>
+<li><b>Depois da 3ª lista, escolha um curso só.</b> É a lista de espera. Quem não marca, fica de fora dela.</li>
+<li><b>Sobrou vaga?</b> Cada universidade pode continuar chamando no próprio site.</li></ol>
+</div></section>
+
+<section class="secao" aria-labelledby="titulo-mais"><div class="miolo grade-2">
+<div><h2 id="titulo-mais">Perguntas que sempre chegam</h2></div>
+<div>
+<details class="dobra"><summary>Empatou, quem entra?</summary><div class="dobra-corpo"><p>Primeiro, quem foi melhor na 3ª série, com a redação. Depois, quem foi melhor na 2ª série. Depois, na redação. Se ainda empatar, entra a pessoa mais velha.</p></div></details>
+<details class="dobra"><summary>Faltei a um dos anos. Ainda dá?</summary><div class="dobra-corpo"><p>Dá para concorrer, mas a prova que faltou entra com zero na conta. São até 25 pontos a menos. A prova extra é para casos previstos no edital, não para quem só faltou.</p></div></details>
+<details class="dobra"><summary>O mínimo de acertos é a nota de corte?</summary><div class="dobra-corpo"><p>Não. O mínimo só deixa você participar. A nota de corte seria a menor nota chamada em cada curso, e a Vunesp não publica essa nota.</p></div></details>
+<details class="dobra"><summary>Posso marcar o mesmo curso em cidades diferentes?</summary><div class="dobra-corpo"><p>Pode. São até quatro opções na ordem da sua preferência, com no máximo duas da mesma universidade para o 1º semestre.</p></div></details>
+<details class="dobra" id="edicao-2025"><summary>Procuro as regras de 2025</summary><div class="dobra-corpo"><p>Elas valiam para quem entrou na faculdade em 2026, com outros pesos. Veja o <a href="{{ url_for('static', filename='SEED2503_224_20250730141547.pdf') }}">edital de 2025 (PDF, 9,6 MB)</a> e os <a href="https://www.vunesp.com.br/SEED2503">documentos na Vunesp</a>.</p></div></details>
+</div></div></section>
+{% endblock %}

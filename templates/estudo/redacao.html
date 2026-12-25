@@ -1,0 +1,60 @@
+{% extends "estudar_material.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno %}
+{% block scripts %}<script defer src="{{ estatico('mp/redacao.js') }}"></script>{% endblock %}
+{% block chamada %}Encare a folha em branco{% endblock %}
+{% block abertura %}Escolha um tema que já caiu, escreva e veja na hora se o texto tem tamanho de redação.{% endblock %}
+{% block pose %}{{ nuno('pensa', raios=false) }}{% endblock %}
+
+{% block corpo %}
+<section class="secao" id="pratica-redacao" aria-label="Seu rascunho"><div class="miolo oficina" data-oficina>
+<fieldset class="temas"><legend>Qual tema?</legend>
+{% for ano, tema in temas %}<label class="tema"><input type="radio" name="tema" value="{{ tema }}"{% if loop.first %} checked{% endif %}><span><b>{{ tema }}</b><small>Caiu em {{ ano }}</small></span></label>
+{% endfor %}<label class="tema"><input type="radio" name="tema" value="{{ tema_do_site }}"><span><b>{{ tema_do_site }}</b><small>Tema de treino, criado pela equipe</small></span></label>
+</fieldset>
+
+<div class="papel">
+<p class="papel-tema" id="tema-escolhido" data-tema>{{ temas[0][1] }}</p>
+<div class="medida so-js"><p class="papel-linhas" id="rascunho-linhas" role="status"><b data-linhas>0 linhas</b> <span data-leitura>Até 7 linhas, a nota é zero.</span></p>
+<div class="regua" data-regua style="--l:0" aria-hidden="true"><i style="--x:7"><b>7</b></i><i style="--x:15"><b>15</b></i><i style="--x:20"><b>20</b></i><i style="--x:30"><b>30</b></i><span class="regua-cheia"></span><span class="regua-nuno">{{ nuno('parado', raios=false) }}</span></div></div>
+<textarea id="rascunho-redacao" rows="18" spellcheck="true" aria-labelledby="tema-escolhido" aria-describedby="rascunho-ajuda rascunho-linhas" placeholder="Comece pela sua opinião."></textarea>
+<div class="acoes papel-acoes"><button type="button" class="bt bt-p" data-baixar hidden disabled>{{ icone('download', 18) }}Baixar o texto</button>
+<button type="button" class="bt bt-p bt-2" data-copiar hidden disabled>{{ icone('copy', 18) }}Copiar</button>
+<button type="button" class="papel-limpa" data-limpar hidden>{{ icone('trash-2', 18) }}Recomeçar</button></div>
+<p class="miudo apagado" id="rascunho-ajuda">O texto não é enviado. Ele fica só nesta aba e some quando você fecha. As linhas são uma estimativa de letra de mão, com umas 60 letras em cada.</p>
+</div>
+</div></section>
+
+<section class="secao fundo-areia" aria-labelledby="titulo-criterios"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-criterios">O que o corretor olha</h2>
+<p>São quatro critérios no edital de 2026. Marque o que o seu texto já tem.</p></div>
+<ul class="criterios" data-criterios>
+{% for nome, pergunta, detalhe, simbolo in [
+ ('Tema', 'Meu texto responde à pergunta do tema?', 'Fugir do tema zera a redação inteira.', 'target'),
+ ('Estrutura', 'Tem opinião clara, começo, meio e fim?', 'É um texto dissertativo-argumentativo. Use os textos de apoio para pensar, sem copiar.', 'list-checks'),
+ ('Expressão', 'Reli em voz alta e as frases se ligam?', 'Conta o português e a escolha das palavras. Texto com 15 linhas ou menos perde ponto aqui, e até 20 linhas não chega à nota máxima.', 'pen-line'),
+ ('Proposta', 'Eu disse quem faz, como faz e para quê?', 'A solução precisa ter ligação com o que você defendeu e respeitar os direitos humanos.', 'lightbulb')] %}
+<li><label><input type="checkbox"><span class="criterio-marca">{{ icone('check', 26) }}</span><span class="criterio-texto"><b>{{ icone(simbolo, 22) }}{{ nome }}</b><strong>{{ pergunta }}</strong><small>{{ detalhe }}</small></span></label></li>
+{% endfor %}</ul>
+<p class="criterios-fim">Duas pessoas corrigem cada redação, sem uma ver a nota da outra. O título não conta ponto e o rascunho não é lido. <a href="{{ edital_provao }}">Ver o Anexo VI do edital (PDF)</a></p>
+</div></section>
+
+<section class="secao" aria-labelledby="titulo-exemplo"><div class="miolo grade-2 exemplo">
+<div><h2 id="titulo-exemplo">Uma proposta que funciona tem três partes</h2>
+<p>Quem faz, como faz e para quê. Neste trecho, criado pela equipe para o tema das notícias falsas, as três aparecem em duas frases.</p>
+<p class="miudo apagado">Não é uma redação corrigida pela banca.</p></div>
+<figure><blockquote>Antes de compartilhar um vídeo sobre a própria escola, <mark class="m-quem">uma turma</mark> pode <mark class="m-como">procurar a gravação completa e conferir quem a publicou</mark>. Comparar os dois registros <mark class="m-para">ensina algo que o conselho “não acredite em tudo” deixa de fora: como verificar uma informação</mark>.</blockquote>
+<figcaption><span class="m-quem">Quem faz</span><span class="m-como">Como faz</span><span class="m-para">Para quê</span></figcaption></figure>
+</div></section>
+
+<section class="secao" aria-labelledby="titulo-zera"><div class="miolo grade-2">
+<div><h2 id="titulo-zera">O que zera a redação</h2>
+<ul class="zera">{% for t in ['Fugir do tema ou escrever outro tipo de texto', 'Ter 7 linhas ou menos, sem contar o título', 'Ter menos de 8 linhas suas, sem cópia', 'Assinar ou deixar qualquer marca que identifique você', 'Escrever fora do espaço da folha', 'Letra que ninguém consegue ler', 'Colocar ofensas ou dizer que não vai fazer o tema'] %}<li>{{ icone('x', 20) }}{{ t }}</li>{% endfor %}</ul></div>
+<div id="galeria" class="galeria" data-galeria="{{ url_for('redacao_listar') }}"><h2>Redações corrigidas</h2>
+<p>O acervo da equipe tem exemplos do Provão, da Fuvest e do Enem. Cada prova corrige com uma régua diferente.</p>
+<div class="galeria-busca" data-galeria-busca hidden><label class="campo" for="vestibular">Prova<select id="vestibular" name="vestibular"><option value="">Todas</option><option value="provao">Provão Paulista</option><option value="fuvest">Fuvest</option><option value="enem">Enem</option></select></label>
+<button type="button" class="bt bt-2" data-galeria-abre>Ver exemplos</button></div>
+<noscript><p>Para ver o acervo, ative o JavaScript do navegador.</p></noscript>
+<p role="status" data-galeria-aviso></p><ul class="raias" data-galeria-lista></ul></div>
+</div></section>
+{% endblock %}

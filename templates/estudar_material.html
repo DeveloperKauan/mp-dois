@@ -1,60 +1,32 @@
-{% extends "base_pesquisa.html" %}
-{% from "arte.html" import nuno, objeto %}
-{% from "ui.html" import icone %}
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno %}
+{# Moldura dos materiais de estudo. Cada página fica em templates/estudo e preenche chamada, abertura e corpo. #}
 {% block titulo %}{{ titulo_estudo }}{% endblock %}
-{% block descricao %}{{ item[2] }}{% endblock %}
+{% block descricao %}{{ descricao_estudo }}{% endblock %}
 {% block canonica %}{{ url_publica('analises.estudar_material', material=material) }}{% endblock %}
-{% block dados_estruturados %}
-<link rel="stylesheet" href="{{ url_for('static', filename='estudo.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename=item[4]) }}">
-{% endblock %}
-{% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main estudo guia mesa-material mesa-material--{{ material }}">
-    <header class="mesa-material-cabeca">
-        <a class="mesa-link" href="{{ voltar_revisao or url_for('analises.jornada') }}"><span aria-hidden="true">←</span> {{ 'Voltar à minha revisão' if voltar_revisao else 'Estudar' }}</a>
-        {{ objeto({'provas':'provas','redacao':'folha','apoio':'grupo','vestibulares':'nota','edital':'agenda'}.get(material,'provas')) }}<h1>{{ item[1] }}</h1>
-        {% if cenario_oficina %}
-        {% from "pesquisa_macros.html" import persistir %}
-        <section class="oficina-plano" id="pratica-do-plano" tabindex="-1" aria-labelledby="foco-da-oficina">
-            <div><h2 id="foco-da-oficina">{{ foco_oficina[0] if foco_oficina else 'Pratique a redação do seu plano' }}</h2>
-            <p>{{ foco_oficina[1] if foco_oficina else 'Use o tema abaixo e depois revise um trecho do seu rascunho.' }}</p></div>
-            <form method="post" action="{{ url_for('analises.planejar', _anchor='resultado') }}">
-                {{ persistir(cenario_oficina, ()) }}
-                <button type="submit" name="voltou_oficina" value="1">Voltar ao meu cenário</button>
-            </form>
-        </section>
-        {% endif %}
-    </header>
-    <div class="mesa-material-miolo">
-        <div class="mesa-material-conteudo" id="{{ item[0] }}">
-            {% include item[3] %}
-        </div>
-        <nav class="mesa-material-indice" aria-label="Materiais de estudo">
-            <div class="mesa-proximo">
-                <h2>O que você quer fazer agora?</h2>
-                {% set passos = {
-                    'provas': (('redacao', 'Praticar a redação'), ('apoio', 'Pedir ajuda numa questão')),
-                    'redacao': (('provas', 'Fazer um simulado'), ('apoio', 'Tirar uma dúvida')),
-                    'edital': (('provas', 'Treinar com a prova'), ('leituras', 'Entender vagas e chamadas')),
-                    'vestibulares': (('provas', 'Treinar para o Provão'), ('edital', 'Conferir regras do Provão')),
-                    'leituras': (('cursos', 'Buscar meu curso'), ('edital', 'Conferir as regras do edital')),
-                    'apoio': (('provas', 'Treinar com uma prova'), ('redacao', 'Revisar minha redação')),
-                } %}
-                {% for chave, rotulo in passos[material] %}
-                <a class="{{ 'mesa-acao' if loop.first else 'mesa-secundaria' }}" href="{{ url_for('analises.cursos') if chave == 'cursos' else url_for('analises.estudar_material', material=chave) }}">{{ rotulo }}</a>
-                {% endfor %}
-            </div>
-            <details>
-                <summary>Todos os materiais de estudo</summary>
-                {% for chave, recurso in materiais.items() %}
-                {% if chave == material %}
-                <span class="mesa-indice-atual" aria-current="page">{{ recurso[1] }}</span>
-                {% else %}
-                <a href="{{ url_for('analises.estudar_material', material=chave) }}">{{ recurso[1] }}</a>
-                {% endif %}
-                {% endfor %}
-            </details>
-        </nav>
-    </div>
-</main>
+{% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Estudar","item":url_publica('analises.jornada')},{"@type":"ListItem","position":2,"name":nome,"item":url_publica('analises.estudar_material', material=material)}]}|tojson }}</script>{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/estudo.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ estatico('mp/estudo.js') }}"></script>{% endblock %}
+{% block conteudo %}
+<section class="capa capa-estudo capa-{{ material }}"><div class="miolo">
+<a class="elo capa-volta" href="/estudar">{{ icone('arrow-left', 18) }}Estudar</a>
+<h1>{% block chamada %}{% endblock %}</h1>
+<p class="capa-texto">{% block abertura %}{% endblock %}</p>
+{% block capa_fim %}{% endblock %}
+</div><div class="capa-pista"><div class="miolo"><div class="capa-nuno">{% block pose %}{{ nuno('parado', raios=false) }}{% endblock %}</div></div></div></section>
+{% block corpo %}{% endblock %}
+<nav class="secao outros" aria-labelledby="titulo-outros"><div class="miolo">
+<h2 id="titulo-outros">Continue por aqui</h2>
+<ul class="raias">
+{% for chave, simbolo, texto in [
+ ('provas', 'file-text', 'Abra o seu caderno e o gabarito certos.'),
+ ('redacao', 'notebook-pen', 'Escreva com um tema que já caiu e veja se o texto tem o tamanho certo.'),
+ ('edital', 'file-check', 'Grupos de vagas, pesos, mínimo de acertos e lista de espera.'),
+ ('leituras', 'users-round', 'Por que esse número não é a sua chance de passar.'),
+ ('vestibulares', 'route', 'Quem pode fazer cada um e o que a nota vale.'),
+ ('apoio', 'circle-help', 'Com quem falar sobre nota, matrícula ou uma questão difícil.')] if chave != material %}
+<li><a class="raia-elo" href="/estudar/{{ chave }}"><span class="raia-icone">{{ icone(simbolo, 24) }}</span><span><b>{{ materiais[chave][0] }}</b><small>{{ texto }}</small></span>{{ icone('chevron-right', 22) }}</a></li>
+{% endfor %}</ul>
+</div></nav>
 {% endblock %}

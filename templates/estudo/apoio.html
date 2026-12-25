@@ -1,0 +1,47 @@
+{% extends "estudar_material.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno, rosto %}
+{% set canal = canais_projeto.estudo %}
+{% set grupo_ativo = canal and canal.id in ('whatsapp', 'discord') %}
+{% block chamada %}Com quem eu falo?{% endblock %}
+{% block abertura %}Dúvida de estudo é com a gente. Nota, chamada e matrícula, só quem resolve é a Vunesp e a universidade.{% endblock %}
+{% block pose %}{{ nuno('acena', raios=false) }}{% endblock %}
+
+{% block corpo %}
+{% if correcao %}
+<section class="secao" id="or-corrigir" aria-labelledby="titulo-corrigir" tabindex="-1"><div class="miolo grade-2">
+<div><h2 id="titulo-corrigir">Achou um erro neste curso?</h2>
+<p><b>{{ correcao.rotulo }}</b>, {{ correcao.universidade }} {{ correcao.onde }}, {{ correcao.quando }}.</p>
+<p>Copie o modelo, complete e mande para a gente. Nada é enviado por aqui. Não coloque boletim, RG nem senha.</p></div>
+<div class="corrige"><label class="campo" for="modelo-correcao">Modelo da mensagem<textarea readonly id="modelo-correcao" rows="5">Curso: {{ url_publica('analises.ficha', codigo=correcao.id) }}
+O que apareceu no site:
+O que deveria aparecer:
+Link da fonte oficial:</textarea></label>
+<div class="acoes"><button class="bt" type="button" data-copia-modelo hidden>{{ icone('copy') }}Copiar o modelo</button>
+{% if canais_projeto.instagram %}<a class="bt bt-2" href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Mandar no Instagram</a>{% endif %}</div></div>
+</div></section>
+{% endif %}
+<section class="secao" aria-label="Para cada dúvida, um lugar"><div class="miolo guiches">
+<article class="guiche guiche-nos" aria-labelledby="or-humano"><h2 id="or-humano">Travei numa questão</h2>
+<p>Conte a sua série, qual é a questão e onde você parou. A equipe e outros estudantes respondem quando podem, de graça.</p>
+{% if grupo_ativo %}<div class="acoes"><a class="bt bt-papel bt-g" href="{{ canal.url }}" data-grupo-monitoria data-origem-monitoria="estudar" target="_blank" rel="noopener noreferrer">{{ icone('message-circle', 22) }}{{ 'Entrar pelo WhatsApp' if canal.id == 'whatsapp' else canal.rotulo }}</a>
+{% if canal.id == 'whatsapp' and canais_projeto.discord %}<a class="guiche-elo" href="{{ canais_projeto.discord.url }}" data-grupo-monitoria data-origem-monitoria="estudar" target="_blank" rel="noopener noreferrer">Prefiro o Discord</a>{% endif %}</div>
+{% elif canal %}<div class="acoes"><a class="bt bt-papel bt-g" href="{{ canal.url }}" rel="noreferrer">{{ canal.rotulo }}</a></div>{% endif %}
+<p class="miudo">Não mande boletim, documento nem senha no grupo. O formulário de dúvidas não está disponível sem login.</p>
+<div class="guiche-nuno" aria-hidden="true">{{ rosto('feliz') }}</div></article>
+<article class="guiche" aria-labelledby="or-oficial"><h2 id="or-oficial">Minha nota, chamada ou matrícula</h2>
+<p>O boletim e o pedido de revisão ficam na Área do Estudante. Depois da chamada, quem recebe os documentos é a universidade.</p>
+<div class="acoes"><a class="bt" href="{{ area_estudante }}" rel="noreferrer">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="/agenda">Ver as datas</a></div>
+<p class="miudo"><a href="/nota-final#o-que-fazer">O que fazer se a nota parece errada</a></p></article>
+</div></section>
+
+<section class="secao" id="or-projeto" aria-labelledby="titulo-projeto" tabindex="-1"><div class="miolo grade-2">
+<div><h2 id="titulo-projeto">Falar com o projeto</h2>
+<p>Quem responde é a equipe do Meu Provão, formada por universitários voluntários.</p>
+{% if canais_projeto.instagram %}<div class="acoes"><a class="bt bt-2" href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Falar no Instagram{{ icone('arrow-up-right', 18) }}</a></div>{% endif %}</div>
+<div>
+<details class="dobra"><summary>Vi um erro no site</summary><div class="dobra-corpo"><p>Mande a página, o que você encontrou e o link da fonte oficial. Se for em um curso, abra a página dele e toque em <b>Avisar de um erro</b>: a mensagem já sai com o curso certo.</p></div></details>
+<details class="dobra"><summary>Quero ajudar o projeto</summary><div class="dobra-corpo"><p>Conte no Instagram o que você sabe fazer: tirar dúvidas, escrever guias ou conferir dados. As inscrições de voluntários de 2026 já fecharam e a próxima data ainda não saiu.</p></div></details>
+{% if relatos_disponiveis %}<details class="dobra"><summary>Quero contar a minha aprovação</summary><div class="dobra-corpo"><p>O relato entra em um resumo, junto com os de outras pessoas. Ele não é publicado sozinho nem vira nota de corte.</p><p><a href="/formulario">Contar a minha aprovação</a></p></div></details>{% endif %}
+</div></div></section>
+{% endblock %}

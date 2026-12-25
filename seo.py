@@ -15,7 +15,7 @@ PUBLICAS = (
 # Endereço com busca, filtro ou escolha de alguém não entra nos buscadores.
 PARAMETROS_DE_USO = {"explorar", "curso", "uni", "turno", "area", "p", "ids", "acertos", "pontos", "nota", "ano", "serie",
                     "q", "oferta", "pagina", "ordem", "grupo", "grupo_vagas", "semestre", "instituicao", "codigo",
-                    "p1", "p2", "p3", "red", "conclusao", "meta", "modo", "coorte", "correcao", "vestibular", "secao"}
+                    "p1", "p2", "p3", "red", "conclusao", "meta", "modo", "coorte", "correcao", "vestibular", "secao", "versao"}
 
 FILTROS_DE_ESTUDO = {"treino", "disciplina", "edicao", "mes", "de",
                      "r_disciplina", "r_serie", "r_edicao", "r_mes"}

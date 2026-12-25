@@ -1,0 +1,52 @@
+{% extends "estudar_material.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno, rosto %}
+{% from 'partes/curso.html' import raia_curso, por_vaga, turma %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}">
+{{ super() }}{% endblock %}
+{% block chamada %}O que o candidato por vaga diz{% endblock %}
+{% block abertura %}E o que ele não diz. Em um minuto você passa a ler esse número melhor do que muita gente que compartilha print.{% endblock %}
+{% block pose %}{{ nuno('corre', raios=false) }}{% endblock %}
+
+{% block corpo %}
+<section class="secao" aria-labelledby="titulo-conta"><div class="miolo grade-2 conta" data-conta>
+<div><h2 id="titulo-conta">É uma divisão</h2>
+<p>Imagine um curso com 4 vagas. Oito pessoas marcaram esse curso como 1ª opção. Outras quatro preferem outro curso e marcaram este como 2ª opção.</p>
+<fieldset class="escolhas"><legend class="so-leitor">Quem entra na conta</legend>
+<label class="escolha"><input type="radio" name="conta" value="primeira" checked><span>Só a 1ª opção</span></label>
+<label class="escolha"><input type="radio" name="conta" value="todas"><span>Todo mundo que marcou</span></label></fieldset>
+<p class="conta-fala" data-fala="primeira">Aqui no site, o número é sempre este: quem quer <b>primeiro</b> aquele curso.</p>
+<p class="conta-fala" data-fala="todas" hidden>O número sobe, mas parte dessa gente prefere outra vaga. Quando vir um print por aí, confira qual das duas contas ele usa.</p></div>
+<div class="conta-desenho">
+<div class="conta-gente" aria-hidden="true">{{ turma(8) }}{{ turma(4, 'segunda') }}</div>
+<div class="conta-vagas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<p class="conta-total"><span data-fala="primeira">8 pessoas para 4 vagas</span><span data-fala="todas" hidden>12 pessoas para 4 vagas</span><b><span data-fala="primeira">2 por vaga</span><span data-fala="todas" hidden>3 por vaga</span></b></p></div>
+</div></section>
+
+<section class="secao fundo-areia" aria-labelledby="titulo-fila"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-fila">“10 por vaga” não é 1 chance em 10</h2>
+<p>A vaga não é sorteada. As pessoas entram na ordem da nota, e a fila anda quando alguém da frente vai para outro lugar. Você é a carinha amarela.</p></div>
+<div class="fila-anda" data-fila-anda>
+<div class="fila-porta" aria-hidden="true">{{ icone('graduation-cap', 44) }}<b>Vaga</b></div>
+<ol class="fila-gente" aria-hidden="true">{% for n in range(1, 11) %}<li{% if n == 6 %} class="voce"{% endif %}><i></i><b>{{ n }}</b></li>{% endfor %}</ol>
+</div>
+<div class="fila-controle"><button type="button" class="bt" data-desiste>Alguém da frente desistiu</button><p role="status" data-fila-fala>Você está em 6º lugar na fila.</p></div>
+<p class="fila-dado">Foi assim no ingresso de 2026: em <b>98 de cada 100</b> cursos que conseguimos acompanhar, chamaram mais gente do que havia de vagas. <a href="/cursos-e-vagas?aba=chamadas">Ver quanto a lista do seu curso andou</a></p>
+</div></section>
+
+<section class="secao" aria-labelledby="titulo-cidade"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-cidade">O mesmo curso muda muito de cidade</h2>
+<p>Veja Psicologia. Cada ponto é uma pessoa para a mesma vaga.</p></div>
+<ul class="cursos-lista" style="--maior:{{ (exemplo[-1].taxa / 10)|round(0, 'ceil')|int }}">{% for o in exemplo %}{{ raia_curso(o, botao=false, titulo=o.onde) }}{% endfor %}</ul>
+<div class="acoes exemplo-acoes"><a class="bt bt-g" href="/cursos-e-vagas">{{ icone('search', 22) }}Procurar o meu curso</a></div>
+</div></section>
+
+<section class="secao" aria-labelledby="titulo-antes"><div class="miolo grade-2">
+<div><h2 id="titulo-antes">Antes de desistir de um curso, olhe também</h2></div>
+<ul class="raias olhe">
+<li>{{ icone('users-round', 24) }}<div><b>O seu grupo de vagas</b><p>O número junta todos os grupos. A sua disputa é com quem veio do mesmo tipo de escola. <a href="/estudar/edital#grupos">Entenda os grupos</a></p></div></li>
+<li>{{ icone('footprints', 24) }}<div><b>Quantos foram chamados</b><p>Um curso com 40 por vaga que chama 5 pessoas para cada lugar é diferente de um que chama só 1.</p></div></li>
+<li>{{ icone('sliders-horizontal', 24) }}<div><b>As matérias que pesam nele</b><p>Se o curso valoriza o que você mais acerta, a sua nota sobe. <a href="/calculadora">Teste na calculadora</a></p></div></li>
+<li>{{ icone('circle-alert', 24) }}<div><b>Quantas vagas ele tem</b><p>Com uma vaga só, cada pessoa a mais já soma 1 inteiro. O número assusta mais do que a disputa.</p></div></li>
+</ul></div></section>
+{% endblock %}

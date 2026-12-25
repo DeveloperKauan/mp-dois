@@ -54,6 +54,7 @@ questao?.addEventListener('click', async e => {
     const r = await fetch('/prepara/corrigir', {method: 'POST', body: new URLSearchParams({item: questao.dataset.questao, resposta: botao.value})});
     if (!r.ok) throw r;
     const {correta, explicacao} = await r.json(), acertou = +botao.value === correta;
+    $('.alternativas', questao).classList.add('respondida');
     botoes[correta].classList.add('certa');
     if (!acertou) botao.classList.add('errada');
     const titulo = document.createElement('strong'), texto = document.createElement('p'), elo = document.createElement('div');

@@ -1,0 +1,36 @@
+{% extends "estudar_material.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno %}
+{% block chamada %}Provão, Fuvest ou Enem?{% endblock %}
+{% block abertura %}Você não precisa escolher um só. São três caminhos para a faculdade, cada um com a sua inscrição.{% endblock %}
+{% block pose %}{{ nuno('pensa', raios=false) }}{% endblock %}
+{% set linhas = [
+ ('Quem pode fazer', 'users', 'Quem estuda em escola pública, do 1º ao 3º ano, ou está concluindo a EJA.', 'Qualquer pessoa. A vaga vale para quem termina ou já terminou o ensino médio.', 'Qualquer pessoa. A nota vale para quem termina ou já terminou o ensino médio.'),
+ ('Como é', 'file-text', 'Uma prova por ano, nos três anos. A redação só entra no último.', 'Duas fases. Quem passa da primeira faz a segunda, com redação e perguntas para escrever a resposta.', 'Dois dias de prova, com redação.'),
+ ('Onde a nota vale', 'map-pin', 'USP, Unesp, Unicamp, Fatec e Univesp.', 'USP.', 'Faculdades públicas de todo o país pelo Sisu, bolsas pelo Prouni, financiamento pelo Fies e uma parte das vagas da USP.'),
+ ('O que não esquecer', 'circle-alert', 'Faltar a um ano deixa zero naquele pedaço da nota.', 'As matérias da segunda fase mudam conforme a carreira.', 'Fazer a prova não inscreve você em faculdade nenhuma. Cada seleção tem a sua inscrição.')] %}
+
+{% block corpo %}
+<section class="secao" aria-labelledby="titulo-caminhos"><div class="miolo">
+<h2 id="titulo-caminhos" class="so-leitor">Os três lado a lado</h2>
+<div class="caminhos">{% for id, nome, resumo, cor in [
+ ('panel-provao', 'Provão Paulista', 'Um pouco por ano, para quem é da rede pública.', 'provao'),
+ ('panel-fuvest', 'Fuvest', 'O vestibular da USP.', 'fuvest'),
+ ('panel-enem', 'Enem', 'Uma nota que abre portas no Brasil inteiro.', 'enem')] %}{% set coluna = loop.index %}
+<article class="caminho caminho-{{ cor }}" id="{{ id }}" tabindex="-1" aria-labelledby="nome-{{ id }}">
+<header><h3 id="nome-{{ id }}">{{ nome }}</h3><p>{{ resumo }}</p></header>
+<dl>{% for linha in linhas %}<div><dt>{{ icone(linha[1]) }}{{ linha[0] }}</dt><dd>{{ linha[1 + coluna] }}</dd></div>{% endfor %}</dl>
+<div class="caminho-fim">{% if cor == 'provao' %}<a class="bt" href="/estudar/provas">Treinar com as provas</a><a class="elo" href="/estudar/edital">Ver as regras{{ icone('arrow-right', 18) }}</a>
+{% elif cor == 'fuvest' %}<a class="bt bt-2" href="https://www.fuvest.br/vestibular-da-usp/" rel="noreferrer">Site da Fuvest</a><a class="elo" href="https://www.fuvest.br/enem-usp/" rel="noreferrer">USP com a nota do Enem{{ icone('arrow-up-right', 18) }}</a>
+{% else %}<a class="bt bt-2" href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/" rel="noreferrer">Site do Enem</a><a class="elo" href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos" rel="noreferrer">Provas anteriores{{ icone('arrow-up-right', 18) }}</a>{% endif %}</div>
+</article>{% endfor %}</div>
+</div></section>
+
+<section class="secao" aria-labelledby="titulo-duvidas"><div class="miolo grade-2">
+<div><h2 id="titulo-duvidas">Dá para juntar os três</h2><p>Quem é da rede pública pode fazer o Provão durante o ensino médio e, no último ano, também a Fuvest e o Enem. O que você estuda para um ajuda nos outros.</p></div>
+<div>
+<details class="dobra"><summary>Fiz o Enem. Isso já me inscreve na USP?</summary><div class="dobra-corpo"><p>Não. O Vestibular da USP e o Enem-USP têm inscrições separadas. O primeiro usa as provas da Fuvest. O segundo usa a nota do Enem.</p></div></details>
+<details class="dobra"><summary>Onde uso a nota do Enem?</summary><div class="dobra-corpo"><p>No Sisu, para vagas em faculdades públicas. No Prouni, para bolsas em faculdades particulares. No Fies, para financiar o curso: é um contrato, com pagamento depois. Veja as edições aceitas no <a href="https://acessounico.mec.gov.br/" rel="noreferrer">Portal Único de Acesso</a>.</p></div></details>
+<details class="dobra"><summary>Se eu for chamado pelo Provão, posso tentar os outros?</summary><div class="dobra-corpo"><p>A chamada do Provão não anula as outras inscrições. Mas quem faz a matrícula pelo Provão sai das próximas listas dele. Antes de confirmar, compare as datas na <a href="/agenda">agenda</a>.</p></div></details>
+</div></div></section>
+{% endblock %}

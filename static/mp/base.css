@@ -32,7 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;touch-action:manipulation}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--tinta);outline-offset:3px;border-radius:6px}
-main:focus{outline:0}
+[tabindex="-1"]:focus{outline:0}
 ::selection{background:var(--raio);color:var(--tinta)}
 hr{border:0;border-top:2px solid var(--linha);margin:0}
 time,.num{font-variant-numeric:tabular-nums}

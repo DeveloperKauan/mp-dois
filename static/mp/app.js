@@ -166,9 +166,7 @@ document.addEventListener('click', e => {
   const n = e.target.closest('.capa-nuno, .nuno-toque');
   if (!n || calmo.matches) return;
   const r = n.getBoundingClientRect();
-  n.animate([{translate: getComputedStyle(n).translate === 'none' ? '0 0' : getComputedStyle(n).translate},
-    {translate: (n.matches('.capa-nuno') && innerWidth > 860 ? '-50%' : '0') + ' -44px', easing: 'cubic-bezier(.4,0,.8,.4)'},
-    {translate: getComputedStyle(n).translate === 'none' ? '0 0' : getComputedStyle(n).translate}],
+  n.animate([{transform: 'none'}, {transform: 'translateY(-44px)', easing: 'cubic-bezier(.4,0,.8,.4)'}, {transform: 'none'}],
     {duration: 520, easing: 'cubic-bezier(.2,.7,.4,1)'});
   if (++saltos % 5 === 0) MP.festeja(r.left + r.width / 2, r.top + r.height / 3);
 });
@@ -292,7 +290,7 @@ const NOMES = {
   'mp.favoritos.2026.v1': ['Cursos salvos', v => `${v.length} ${v.length === 1 ? 'curso' : 'cursos'}`],
   'mp.nota.v2': ['Nota da calculadora', () => 'acertos e meta'],
   'mp.agenda.2026.v1': ['Agenda', v => `${v.length} ${v.length === 1 ? 'etapa marcada' : 'etapas marcadas'}`],
-  'mp.revisao.v1': ['Treino guardado', () => 'um bloco de questões'],
+  'mp.treino.v1': ['Treino', v => `${Object.keys(v).length} ${Object.keys(v).length === 1 ? 'rodada feita' : 'rodadas feitas'}`],
   'meu-provao.cenario.v1': ['Cenário antigo da calculadora', () => 'da versão anterior'],
 };
 const nossas = () => Object.keys(localStorage).filter(k => k in NOMES || k.startsWith('mp.roteiro.v1.'));
@@ -332,6 +330,7 @@ if (dados?.showModal) {
     try {
       nossas().forEach(k => localStorage.removeItem(k));
       sessionStorage.removeItem('mp.nota.v2');
+      sessionStorage.removeItem('mp.redacao.v1');
       sessionStorage.removeItem('meu-provao.monitoria.origem');
       location.replace('/');
     } catch { aviso.textContent = 'O navegador bloqueou o acesso aos dados locais.'; }
