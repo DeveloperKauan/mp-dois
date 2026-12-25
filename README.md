@@ -36,7 +36,7 @@ python -m unittest discover -s tests -v
 gunicorn -b 127.0.0.1:8000 app:app
 ```
 
-- **Interface:** com o servidor aberto, `python tests/browser_percurso.py http://127.0.0.1:8000` anda pelo site como um aluno (curso, nota e mensagem para o grupo), confere o teclado e abre todas as telas em seis tamanhos, do celular pequeno ao computador e com a letra em 200%. Nenhum pedido sai para fora do site.
+- **Interface:** com o servidor aberto, `python tests/browser_percurso.py http://127.0.0.1:8000` anda pelo site como um aluno (curso, nota e mensagem para o grupo), confere o teclado e abre todas as telas em onze combinações de aparelho, tamanho de letra e JavaScript, do celular pequeno ao computador e com a letra em 200%. Nenhum pedido sai para fora do site.
 - **Dados:** [fontes e reprodução](pesquisa/README.md) e [validação temporal](pesquisa/VALIDACAO.md). Microdados e PDFs nominais ficam fora do Git.
 - **Linguagem e SEO:** [escuta de estudantes, descoberta e publicação](documentos/DESCOBERTA.md).
 - **Desempenho:** [procedimento de medição](tests/DESEMPENHO.md). Os números são de laboratório, não de produção.
