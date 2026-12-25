@@ -1,0 +1,19 @@
+/* Ícones da casa (partes/figuras.html). Parados por padrão; quem usa liga o movimento com .figura-viva na peça em volta. */
+.figura{display:block;width:100%;height:auto;overflow:visible}
+@media (prefers-reduced-motion:no-preference){
+.figura-viva .figura{animation:fig-pula .62s var(--mola) both;transform-origin:50% 90%}
+.figura-viva :is(.f-giz,.f-visto,.f-linha){stroke-dasharray:1 2;animation:fig-risca .7s var(--sai) .28s both}
+.figura-viva .f-giz+.f-giz{animation-delay:.62s}.figura-viva .f-giz+.f-giz+.f-giz{animation-delay:.8s}
+.figura-viva .f-certa{transform-box:fill-box;transform-origin:center;animation:fig-certa .5s var(--mola) .34s both}
+.figura-viva .f-lapis{animation:fig-escreve .34s ease-in-out .2s 4 alternate}
+.figura-viva .f-duvida{transform-box:fill-box;transform-origin:50% 90%;animation:fig-balanca .42s ease-in-out .3s 4 alternate}
+.figura-viva .f-ponteiro{transform-origin:47px 54px;animation:fig-gira 1.1s var(--sai) .2s both}
+.figura-viva .f-pingente{transform-origin:48px 34px;animation:fig-pendula .5s ease-in-out .2s 5 alternate}
+}
+@keyframes fig-pula{0%{transform:scale(.7) rotate(-9deg)}55%{transform:scale(1.12) rotate(4deg)}100%{transform:none}}
+@keyframes fig-risca{from{stroke-dashoffset:1.02}to{stroke-dashoffset:0}}
+@keyframes fig-certa{from{transform:scale(0)}}
+@keyframes fig-escreve{from{transform:translate(-3px,1px) rotate(-3deg)}to{transform:translate(8px,-1px) rotate(4deg)}}
+@keyframes fig-balanca{from{transform:rotate(-9deg)}to{transform:rotate(10deg)}}
+@keyframes fig-gira{from{transform:rotate(-360deg)}}
+@keyframes fig-pendula{from{transform:rotate(5deg)}to{transform:rotate(-6deg)}}

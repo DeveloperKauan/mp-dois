@@ -13,7 +13,11 @@
 .nuno.com-raios .n-raios,.humor-forca .n-raios,.humor-riso .n-raios,.humor-pensa .n-duvida,.humor-dorme .n-sono{display:inline}
 .nuno .h-aberto,.nuno .h-pensa{transform-box:fill-box;transform-origin:center}
 
+.n-capelo{display:none}.formado .n-capelo{display:inline}
+
 @media (prefers-reduced-motion:no-preference){
+.formado .n-capelo{animation:n-capelo .7s cubic-bezier(.3,1.5,.5,1) both;transform-origin:332px 130px}
+.n-pingente{transform-origin:334px 94px;animation:n-pingente 1.6s ease-in-out infinite alternate}
 .nuno:not(.nuno-rosto) .n-corpo{animation:n-boia var(--ritmo) ease-in-out var(--fase) infinite}
 .nuno .n-sombra{animation:n-sombra var(--ritmo) ease-in-out var(--fase) infinite}
 .nuno .n-olhos{animation:n-espia 10s ease-in-out var(--fase) infinite}
@@ -38,3 +42,5 @@
 @keyframes n-duvida{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg) translateY(-5px)}}
 @keyframes n-sono{0%,100%{transform:none;opacity:1}50%{transform:translate(5px,-9px);opacity:.55}}
 @keyframes n-troca{0%{transform:scale(1)}30%{transform:scale(1.08,.86)}62%{transform:scale(.95,1.07) translateY(-14px)}100%{transform:scale(1)}}
+@keyframes n-capelo{from{transform:translateY(-190px) rotate(-24deg);opacity:0}45%{opacity:1}}
+@keyframes n-pingente{from{transform:rotate(-3deg)}to{transform:rotate(5deg)}}

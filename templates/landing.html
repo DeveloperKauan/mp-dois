@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/nuno.html' import personagem %}
+{% from 'partes/nuno.html' import personagem, rosto %}
+{% from 'partes/lousa.html' import lousa %}
 {% from 'partes/anel.html' import anel %}
 {% from 'partes/vaga.html' import quadro %}
 {% from 'partes/monitoria.html' import entrar %}
-{% from 'partes/papo.html' import papo %}
+{% from 'partes/figuras.html' import figura %}
 {% set grupo = canais_projeto.estudo %}
 {% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
 {% set onde = {'whatsapp':'no WhatsApp','discord':'no Discord'}.get(grupo.id, '') %}
@@ -15,21 +16,23 @@
 {% block classe %}pagina-capa{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/anel.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/figuras.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/lousa.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/landing.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/vaga.js') }}"></script>
+<script defer src="{{ estatico('mp/lousa.js') }}"></script>
 <script defer src="{{ estatico('mp/landing.js') }}"></script>{% endblock %}
 {% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"WebSite","name":"Meu Provão","url":url_publica('index_page'),"inLanguage":"pt-BR","description":"Monitoria gratuita, calculadora de nota e guia de cursos do Provão Paulista."}|tojson }}</script>{% endblock %}
 
 {% block conteudo %}
 <section class="heroi" aria-labelledby="chamada"><div class="miolo heroi-grade">
 <div class="heroi-texto">
-<h1 id="chamada">Entre na faculdade com a ajuda de quem já entrou</h1>
-<p class="capa-texto">O Meu Provão é um projeto gratuito para quem faz o Provão Paulista. {% if grupo_ativo %}No grupo do {{ 'WhatsApp' if grupo.id == 'whatsapp' else 'Discord' }}, universitários{% else %}Universitários{% endif %} ajudam com a prova, a nota, o curso e a matrícula.</p>
-<div class="heroi-acao" data-chamada>{{ entrar(canais_projeto, 'capa', 'Entrar no grupo grátis', 'bt bt-g') }}
-{% if grupo_ativo %}<p>Sem cadastro. Dá para entrar só para ler.</p>{% endif %}</div>
-<p class="heroi-prova"><b data-conta>+200</b><span>alunos que passaram pela nossa monitoria foram aprovados em 2026.<small>Segundo o balanço informado pelo Meu Provão.</small></span></p>
+<h1 id="chamada"><span class="heroi-grande"><span>Cursinho</span> <span>de graça</span></span> <span class="heroi-fim">para o Provão Paulista</span></h1>
+<p class="heroi-sub">No Meu Provão, universitários voluntários dão aula, resolvem questões e ajudam você até a matrícula.</p>
+<div class="heroi-acao"><a class="bt bt-raio" href="/monitoria" data-abre="turma" data-origem="capa"><span class="bt-rosto">{{ rosto('aberto', classe='nuno-vivo') }}</span><span>Quero estudar de graça</span></a></div>
+<p class="heroi-prova">{{ figura('matricula') }}<span><b>+200 alunos</b> aprovados em 2026</span></p>
 </div>
-{{ papo(enfermagem, cem, caminho, grupo_ativo) }}
+{{ lousa() }}
 </div></section>
 
 <section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas" tabindex="-1"><div class="miolo">

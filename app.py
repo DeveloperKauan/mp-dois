@@ -91,6 +91,8 @@ def contexto_canais():
     return {"canais_projeto": canais_do_projeto(app.config)}
 
 
+from giz import giz
+app.add_template_global(giz)
 import guia
 guia.configurar(app)
 import novidades

@@ -63,13 +63,19 @@
 <path class="n-ponta" data-ponta="f" d="M18 372 38 338 66 292 108 272 166 248 178 280 128 334 126 338z" fill="{{ _faixa }}"/>
 {%- endmacro %}
 
+{% macro _capelo() -%}
+<g class="n-capelo"><path d="m262 118 4 54q66 34 134-10l-4-50z" fill="#c8060a" stroke="{{ _tinta }}" stroke-width="18"/><path d="M196 96 332 44l138 40-134 60z" fill="{{ _faixa }}" stroke="{{ _tinta }}" stroke-width="18"/>
+<g class="n-pingente"><path d="m334 94 122 18v56" fill="none" stroke="#f7b500" stroke-width="14"/><path d="M456 164v36" stroke="#f7b500" stroke-width="30"/></g></g>
+{%- endmacro %}
+
 {# Um personagem inteiro. quem: nuvem, arquivo ou cerebro.
-   humor: aberto, feliz, riso, forca, pisca, pensa, dorme, foco, raro, oculos ou escuro. #}
-{% macro personagem(quem='nuvem', humor='aberto', classe='', rotulo=none, raios=false, sombra=true) -%}
+   humor: aberto, feliz, riso, forca, pisca, pensa, dorme, foco, raro, oculos ou escuro.
+   capelo=true guarda um chapéu de formatura no Nuno. Ele só aparece com a classe .formado em volta. #}
+{% macro personagem(quem='nuvem', humor='aberto', classe='', rotulo=none, raios=false, sombra=true, capelo=false) -%}
 <svg class="nuno nuno-{{ quem }} humor-{{ humor }}{{ ' com-raios' if raios }}{{ ' ' ~ classe if classe }}" viewBox="0 60 540 420" {% if rotulo %}role="img" aria-label="{{ rotulo }}"{% else %}aria-hidden="true" focusable="false"{% endif %}>
 {% if sombra %}<ellipse class="n-sombra" cx="282" cy="462" rx="136" ry="11" fill="#8a0b0b"/>{% endif %}
 <g class="n-corpo" stroke-linejoin="round" stroke-linecap="round">
-{% if quem == 'arquivo' %}{{ _arquivo() }}{{ _humores(352, 322) }}{% elif quem == 'cerebro' %}{{ _cerebro() }}{{ _humores(352, 288) }}{% else %}{{ _nuvem() }}{{ _humores(389, 298) }}{% endif %}
+{% if quem == 'arquivo' %}{{ _arquivo() }}{{ _humores(352, 322) }}{% elif quem == 'cerebro' %}{{ _cerebro() }}{{ _humores(352, 288) }}{% else %}{{ _nuvem() }}{{ _humores(389, 298) }}{% if capelo %}{{ _capelo() }}{% endif %}{% endif %}
 {{ _sinais(432, 118) if quem == 'nuvem' else _sinais(434, 112) }}</g></svg>
 {%- endmacro %}
 
