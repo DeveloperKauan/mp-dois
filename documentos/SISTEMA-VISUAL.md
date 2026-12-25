@@ -47,6 +47,7 @@ Títulos e números grandes usam Montserrat 900 itálica. O texto usa Plus Jakar
 | Passos | `partes/trilha.html`, `partes/passos.html`, `mp/caminho.css` | Etapas da calculadora e datas até a matrícula |
 | Turma toda | `partes/morro.html`, `mp/cem.css` | Quanta gente fez cada total e "de cada 100 alunos" |
 | Cartaz | `mp/cartaz.js` | Imagem para compartilhar, desenhada no aparelho |
+| Ícones | `static/icones.svg` | Lucide (licença em `static/LICENSE-lucide.txt`). O do WhatsApp vem do Simple Icons, que é de domínio público (CC0) |
 
 ## A turma
 
