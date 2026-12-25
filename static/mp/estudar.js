@@ -50,7 +50,7 @@ async function responde(b) {
   $('.nota-erro', q)?.remove();
   let r;
   try {
-    const volta = await fetch('/prepara/corrigir', {method: 'POST', body: new URLSearchParams({item: q.dataset.item, resposta: b.value}), signal: AbortSignal.timeout(15000)});
+    const volta = await fetch('/prepara/corrigir', {method: 'POST', body: new URLSearchParams({item: q.dataset.item, resposta: b.value}), signal: AbortSignal.timeout?.(15000)});
     if (!volta.ok) throw volta;
     r = await volta.json();
   } catch {

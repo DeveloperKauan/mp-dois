@@ -4,5 +4,5 @@
 .pasta-folha{position:absolute;z-index:0;left:var(--x,43%);bottom:var(--b,73%);width:var(--l,38%);aspect-ratio:120/150;rotate:var(--g,9deg);transition:translate .5s var(--mola),rotate .5s var(--mola)}
 .pasta-folha svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pasta-folha>b,.pasta-folha>small{position:absolute;inset:auto 0 auto;text-align:center}
-.pasta-folha>b{top:15%;left:-6%;font:italic 900 17cqw/.8 var(--titulo);letter-spacing:-.07em;color:var(--pista)}
-.pasta-folha>small{top:43%;font-weight:800;font-size:max(.8rem,6cqw);line-height:1.1}
+.pasta-folha>b{top:15%;left:-6%;font:italic 900 2.5rem/.8 var(--titulo);font-size:17cqw;letter-spacing:-.07em;color:var(--pista)}
+.pasta-folha>small{top:43%;font-weight:800;font-size:.8rem;font-size:max(.8rem,6cqw);line-height:1.1}

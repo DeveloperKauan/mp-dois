@@ -53,7 +53,7 @@ somar?.addEventListener('submit', async e => {
   const botao = $('.bt', somar), saida = $('[data-soma-saida]'), erro = $('[data-soma-erro]', somar);
   botao.disabled = true;
   try {
-    const r = await fetch(somar.action, {method: 'POST', body: new URLSearchParams(new FormData(somar)), signal: AbortSignal.timeout(15000)});
+    const r = await fetch(somar.action, {method: 'POST', body: new URLSearchParams(new FormData(somar)), signal: AbortSignal.timeout?.(15000)});
     const nova = new DOMParser().parseFromString(await r.text(), 'text/html'), falhou = $('[data-soma-erro]', nova).firstElementChild;
     erro.replaceChildren(...(falhou ? [falhou] : []));
     if (falhou) return $(`#dia${falhou.textContent.trim()[0]}`, somar).focus();

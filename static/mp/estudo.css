@@ -36,7 +36,7 @@
 .acha-versoes label:active span{scale:.93}
 .acha-versoes input:checked+span{background:var(--pista);color:#fff;scale:1.06}
 
-.capa-provas .miolo>.acha-pasta{grid-column:2;grid-row:2/6;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:end;min-height:min(560px,70vh);padding:150px clamp(22px,2.8vw,38px) 28px;border-radius:30px;background:var(--raio);overflow:clip}
+.capa-provas .miolo>.acha-pasta{grid-column:2;grid-row:2/6;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:end;min-height:min(560px,70vh);padding:150px clamp(22px,2.8vw,38px) 28px;border-radius:30px;background:var(--raio);overflow:hidden;overflow:clip}
 .acha-pasta .pasta{width:min(290px,78%);margin-inline:auto}
 .acha-pasta .n-raios{display:none}
 .acha-pasta .pasta-folha{--l:43%;--b:56%;translate:0 44%;scale:.62;transition:translate .5s var(--mola),scale .4s var(--sai)}
@@ -46,8 +46,8 @@
 .acha-pasta p{max-width:none}
 .acha-falta p+p{margin-top:12px}
 /* Sem espaço para a linha inteira, some o começo do código: o que a pessoa procura está no fim. */
-.pe-da-prova{display:flex;flex-wrap:wrap;align-content:flex-end;height:calc(1.7em + 22px);padding:11px 12px;border-radius:4px;background:#fff;background-clip:padding-box;box-shadow:0 -2px 0 #e6d9cc inset;font-size:min(clamp(.78rem,.6rem + .7vw,1rem),3.95vw);font-weight:650;line-height:1.7;white-space:nowrap;overflow:clip;overflow-clip-margin:content-box}
-.pe-da-prova>span:first-child{margin-right:.55em}
+.pe-da-prova{display:flex;flex-wrap:wrap;align-content:flex-end;height:calc(1.7em + 22px);padding:0 12px;border-radius:4px;background:#fff;box-shadow:0 -2px 0 #e6d9cc inset;font-size:min(clamp(.78rem,.6rem + .7vw,1rem),3.95vw);font-weight:650;line-height:calc(1.7em + 22px);white-space:nowrap;overflow:hidden}
+.pe-da-prova>span:first-child{margin-right:.3em}
 .pe-da-prova mark{padding:2px 6px;border-radius:4px;background:var(--pista);color:#fff;font-weight:850}
 .acha-saida{display:grid;gap:12px;justify-items:start}
 .acha-saida h2{font-size:min(clamp(1.4rem,1.1rem + 1vw,1.9rem),9vw)}
@@ -191,7 +191,7 @@ html:not(.js) .so-js{display:none}
 .pesos-tabela th small{display:block;font-weight:500}
 .pesos-tabela tbody td{width:23%;text-align:center}
 .peso{display:inline-grid;grid-auto-flow:column;place-content:center;width:46px;height:38px;border-radius:12px;background:var(--areia);font:italic 900 1.15rem/1 var(--titulo);letter-spacing:-.03em;color:var(--apagado)}
-.pesos{container-type:inline-size;width:100%}
+.pesos{container-type:inline-size;width:100%;overflow-x:auto}
 .peso-2{background:#f7d3c9;color:var(--vinho)}.peso-3{background:var(--pista);color:#fff}
 .pesos-tabela .minha{background:#ffeec2}
 .pesos-tabela thead .minha{padding-top:8px;border-radius:10px 10px 0 0;background:var(--raio)}

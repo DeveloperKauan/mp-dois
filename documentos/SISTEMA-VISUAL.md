@@ -56,6 +56,12 @@ O Nuno acompanha e reage, o Cérebro explica conta e questão, o Arquivo cuida d
 
 Os desenhos originais da marca continuam em `static/` (`nuvem.svg`, `nuno-voo.svg`, `cerebro.svg`, `arquivo.svg`, `mp.svg`, `icone-mp.svg`). O site não usa esses arquivos direto, mas todo desenho novo parte deles.
 
+## Telas pequenas e celulares antigos
+
+- Título grande tem teto pela largura: `min(clamp(…), 12vw)`. Assim ele não parte palavra no meio quando a pessoa aumenta a letra do celular.
+- Coluna que precisa caber em 320 px usa medida em `rem` com `auto-fit` ou `flex-wrap`, para descer de linha sozinha. Largura fixa em `px` só para desenho.
+- Muita gente usa iPhone parado no iOS 15. Antes de `overflow: clip` vem `overflow: hidden`, antes de `cqw` vem um tamanho em `rem`, e função nova de JavaScript é chamada com `?.`.
+
 ## Movimento
 
 O movimento mostra o que mudou, nunca segura a leitura. O conteúdo já está na página quando ela abre: sem JavaScript, impresso ou com movimento reduzido, tudo aparece inteiro.

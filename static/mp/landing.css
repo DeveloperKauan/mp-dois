@@ -14,7 +14,7 @@
 }
 @media (max-width:430px){.sem-chamada .topo .marca-nome{display:none}}
 
-.heroi{position:relative;overflow:clip}
+.heroi{position:relative;overflow:hidden;overflow:clip}
 .heroi-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:0 clamp(56px,9vw,150px)}
 .heroi-texto{align-self:center;padding-block:clamp(40px,5vw,72px)}
 .heroi h1{font-size:min(clamp(2.6rem,1.35rem + 4.1vw,4.6rem),13.1vw);line-height:.95}
@@ -43,7 +43,7 @@
 .papo-turma>span,.papo-turma svg{display:block;width:100%;height:auto}
 .papo-turma .n-sinais{display:none}
 .papo-turma span:nth-child(1) svg{animation-delay:-1.4s}.papo-turma span:nth-child(3) svg{animation-delay:-2.6s}
-.papo{position:relative;z-index:1;border:9px solid var(--tinta);border-radius:40px;background:#fff;color:var(--tinta);overflow:clip;box-shadow:0 12px 0 var(--vinho)}
+.papo{position:relative;z-index:1;border:9px solid var(--tinta);border-radius:40px;background:#fff;color:var(--tinta);overflow:hidden;overflow:clip;box-shadow:0 12px 0 var(--vinho)}
 .papo-topo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:13px 10px 12px 15px}
 .papo-foto{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--pista)}
 .papo-foto svg{width:35px;margin-left:-3px}
@@ -55,7 +55,7 @@
 .papo-pausa .ic:nth-child(1),.papo-pausa.parado .ic:nth-child(2),.papo-pausa.fim .ic:nth-child(3){opacity:1;scale:1}
 .papo-pausa:is(.parado,.fim) .ic:nth-child(1),.papo-pausa.fim .ic:nth-child(2){opacity:0;scale:.6}
 @media (hover:hover){.papo-pausa:hover{background:var(--areia);color:var(--tinta)}}
-.papo-corpo{position:relative;height:322px;background:#f3e7da;overflow:clip}
+.papo-corpo{position:relative;height:322px;background:#f3e7da;overflow:hidden;overflow:clip}
 .papo-corpo::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:30px;background:linear-gradient(#f3e7da,rgb(243 231 218/0));pointer-events:none}
 .papo-fila{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;gap:9px;padding:14px 12px 17px}
 .msg{max-width:94%;font-size:1rem;line-height:1.4}
@@ -163,7 +163,7 @@
 
 /* O que o site oferece: cada peça mostra um pedaço da página de verdade */
 .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(206px,auto);gap:16px}
-.peca{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px 24px;border-radius:26px;overflow:clip;color:var(--tinta);text-decoration:none;transition:transform .28s var(--mola)}
+.peca{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px 24px;border-radius:26px;overflow:hidden;overflow:clip;color:var(--tinta);text-decoration:none;transition:transform .28s var(--mola)}
 @media (hover:hover){.peca:hover{color:var(--tinta);transform:translateY(-5px)}}
 .peca:active{transform:scale(.985);transition-duration:.08s}
 .peca>b,.peca>span>b{display:block;font:italic 900 clamp(1.32rem,1.1rem + .8vw,1.72rem)/1.05 var(--titulo);letter-spacing:-.035em;text-wrap:balance}

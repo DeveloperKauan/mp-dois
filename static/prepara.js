@@ -57,7 +57,7 @@
     painel.querySelector('.falha')?.remove();
     let volta;
     try {
-      const r = await fetch('/prepara/corrigir', {method: 'POST', body: new URLSearchParams({item: id, resposta: j}), signal: AbortSignal.timeout(15000)});
+      const r = await fetch('/prepara/corrigir', {method: 'POST', body: new URLSearchParams({item: id, resposta: j}), signal: AbortSignal.timeout?.(15000)});
       if (!r.ok) throw Error();
       volta = await r.json();
     } catch {
