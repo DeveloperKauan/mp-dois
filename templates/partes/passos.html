@@ -1,0 +1,30 @@
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
+{# O caminho do gabarito até a matrícula, nas palavras de quem vai viver cada passo. #}
+{% macro titulo_passo(ancora) -%}
+{{ {'gabarito': 'Sai o gabarito', 'recurso-gabarito': 'Prazo para contestar o gabarito', 'aplicacao-extra': 'Prova extra da 1ª e da 2ª séries',
+'resposta-gabarito': 'Sai a resposta dos recursos', 'resultado-vunesp': 'Seu boletim sai', 'recurso-desempenho': 'Achou erro na nota? Conteste',
+'listas-vunesp': 'Sai a 1ª chamada', 'segunda-chamada': 'Sai a 2ª chamada', 'terceira-chamada': 'Sai a 3ª chamada',
+'lista-de-chamada': 'Ainda sem vaga? Entre na lista de espera'}[ancora] }}
+{%- endmacro %}
+
+{% macro nome_passo(ancora) -%}
+{{ {'gabarito': 'o gabarito', 'recurso-gabarito': 'o recurso do gabarito', 'aplicacao-extra': 'a prova extra', 'resposta-gabarito': 'a resposta dos recursos',
+'resultado-vunesp': 'o seu boletim', 'recurso-desempenho': 'o recurso da nota', 'listas-vunesp': 'a 1ª chamada', 'segunda-chamada': 'a 2ª chamada',
+'terceira-chamada': 'a 3ª chamada', 'lista-de-chamada': 'a lista de espera'}[ancora] }}
+{%- endmacro %}
+
+{# "Faltam 14 dias para o seu boletim" #}
+{% macro contagem(evento, dias, hoje) -%}
+{% if evento.inicio < hoje %}Até {{ evento.ultimo_dia_na_grade.day }} de {{ evento.mes }}: {{ nome_passo(evento.ancora) }}
+{%- elif dias == 0 %}É hoje: {{ nome_passo(evento.ancora) }}
+{%- elif dias == 1 %}Falta 1 dia para {{ nome_passo(evento.ancora) }}
+{%- else %}Faltam {{ dias }} dias para {{ nome_passo(evento.ancora) }}{% endif %}
+{%- endmacro %}
+
+{# A próxima data, com o Arquivo tomando conta dela. #}
+{% macro proxima(evento, dias, hoje, aberta=none) -%}
+<a class="agora-data" href="/agenda">
+<span class="agora-arquivo" aria-hidden="true">{{ personagem('arquivo', 'aberto', sombra=false) }}</span>
+<b>{{ contagem(evento, dias, hoje) }}</b><span>{{ evento.semana|capitalize }}, {{ evento.inicio.day }} de {{ evento.mes }}</span>{% if aberta %}<span class="agora-prazo">{{ icone('circle-alert', 20) }}<span>Foi chamado na {{ aberta.nome }} lista? Na USP, confirme a vaga de {{ aberta.usp_texto }}.</span></span>{% endif %}<i>Ver todas as datas{{ icone('arrow-right', 18) }}</i></a>
+{%- endmacro %}

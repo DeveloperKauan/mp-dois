@@ -1,0 +1,19 @@
+{# O morro da turma: a altura é quanta gente fez aquele total. A parte vermelha é quem ficou para trás. #}
+{% macro morro(r, acertos=none, parado=false) -%}
+{% set tem = acertos is not none %}{% set meio = '%.4f'|format(r.quartis[1] / r.limite) %}
+<div class="morro{{ ' morro-parado' if parado }}" data-morro{% if not tem %} data-vazio{% endif %} style="--p:{{ '%.4f'|format(acertos / r.limite) if tem else 0 }};--y:{{ '%.3f'|format(r.hist[acertos] / r.hist|max) if tem else 0 }};--x:{{ meio }}">
+<svg class="morro-turma" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="{{ r.contorno }}"/></svg>
+<svg class="morro-atras" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="{{ r.contorno }}"/></svg>
+<i class="morro-meio" aria-hidden="true"></i>
+<span class="morro-voce" aria-hidden="true"><b data-voce>{{ 'Você: ' ~ acertos if tem }}</b></span>{% if not parado %}<i class="morro-dedo" aria-hidden="true"></i>{% endif %}
+</div>
+<div class="morro-pe" style="--x:{{ meio }}" data-pe>
+<div class="morro-regua" aria-hidden="true" data-regua>{% for k in range(0, r.limite + 1, 10) %}<span style="--k:{{ '%.4f'|format(k / r.limite) }}">{{ k }}</span>{% endfor %}</div>
+<p class="morro-meio-nome">metade da turma: até <b data-mediana>{{ r.quartis[1] }}</b></p></div>
+{%- endmacro %}
+
+{# De cada 100 alunos, quantos ficaram atrás, empatados e na frente. cem: [abaixo, igual, acima], somando 100. #}
+{% macro partes_cem(cem) -%}
+<div class="cem" aria-hidden="true">{% for i in range(3) %}<i data-fatia="{{ i }}" style="--n:{{ cem[i] if cem else 0 }}"></i>{% endfor %}</div>
+<ul class="cem-legenda">{% for texto in ('acertaram menos', 'o mesmo tanto', 'acertaram mais') %}<li><b data-parte="{{ loop.index0 }}">{{ cem[loop.index0] if cem }}</b><span>{{ texto }}</span></li>{% endfor %}</ul>
+{%- endmacro %}

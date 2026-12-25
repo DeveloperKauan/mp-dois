@@ -90,7 +90,7 @@ _ITENS = (
         "calendario", "Calendário do Provão", "apoio-local",
         "Conferir as datas e abrir a fonte oficial.",
         "Datas previstas podem mudar. Confira a publicação da banca.",
-        "Ver calendário", "/provao-2026", None, fonte="/provao-2026",
+        "Ver calendário", "/agenda", None, fonte="/agenda",
         periodo="Prova de 2026, ingresso de 2027",
     ),
     RecursoEditorial(

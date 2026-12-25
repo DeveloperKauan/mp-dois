@@ -1,99 +1,99 @@
-{% from "arte.html" import nuno %}
-{% from "seo_macros.html" import metadados %}
-{% set titulo = "Sobre o Meu Provão: equipe, fontes e método" %}
-{% set descricao = "Conheça o projeto estudantil independente e confira de onde vêm as datas, os acertos, a procura pelos cursos e as chamadas do Provão Paulista." %}
-{% macro ficha(origem, nome) -%}
-<details class="sb-ficha">
-  <summary><span><small>{{ origem }}</small><strong>{{ nome }}</strong></span><i aria-hidden="true"></i></summary>
-  <div class="sb-ficha-corpo">{{ caller() }}</div>
-</details>
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem, rosto %}
+{% from 'partes/monitoria.html' import estudar %}
+{% set sem_ajuda = true %}
+{% set colaboracao = canais_projeto.colaboracao %}
+{% set tem_equipe = colaboracao and colaboracao.id != 'sobre' %}
+{% block titulo %}Quem faz o Meu Provão e de onde vêm os números{% endblock %}
+{% block descricao %}Conheça o projeto de universitários voluntários que ajuda quem estuda em escola pública a entender o Provão Paulista, e veja a fonte de cada número do site.{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/projeto.css') }}">{% endblock %}
+
+{# Uma fonte: o número que ela explica, de onde veio e o que ele não consegue dizer. #}
+{% macro fonte(id, numero, legenda, titulo, nao) -%}
+<li><details class="dobra fonte" id="{{ id }}"><summary><span class="fonte-numero"><b>{{ numero }}</b><small>{{ legenda }}</small></span><span class="fonte-nome">{{ titulo }}</span></summary>
+<div class="dobra-corpo">{{ caller() }}
+<p class="fonte-nao">{{ icone('circle-alert') }}<span>{{ nao }}</span></p></div></details></li>
 {%- endmacro %}
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ titulo }}</title><meta name="description" content="{{ descricao }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='marca.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='sobre.css') }}">
-  {{ metadados(titulo, descricao, url_publica('sobre_page')) }}
-    {% include "identidade.html" %}
-</head>
-<body class="sb-pagina">
-{% include 'marca_cabecalho.html' %}
-<main id="conteudo" tabindex="-1" class="sb-miolo">
-  <header class="sb-capa">
-    <div class="sb-capa-texto">
-      <h1>Quem faz o<br><em>Meu Provão?</em></h1>
-      <p>O projeto nasceu com estudantes da USP para ajudar quem vem da rede pública a estudar para a prova e entender o ingresso na faculdade.</p>
-      <nav class="sb-atalhos" aria-label="Nesta página"><a href="#fontes">Conferir as fontes</a><a href="#colaborar">Falar com a equipe</a></nav>
-    </div>
-    <div class="sb-bilhete">{{ nuno("feliz") }}
-      <h2>De estudante para estudante.</h2>
-      <p>Somos uma equipe voluntária e independente. A nota oficial, a classificação e a convocação vêm da banca ou da universidade.</p>
-    </div>
-  </header>
-  <section class="sb-fontes" id="fontes" tabindex="-1" aria-labelledby="titulo-fontes">
-    <header class="sb-fonte-cab"><div><h2 id="titulo-fontes">Fontes e método</h2><p>O que você quer conferir? Abra uma ficha para ver a origem do dado e o que ele permite concluir.</p></div>
-      <a href="https://provaopaulistaseriado.vunesp.com.br/aluno" class="sb-portal">Consultar meu resultado na Vunesp <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
-    </header>
-    <div class="sb-fichario">
-      <section aria-labelledby="sb-ingresso" class="sb-pasta" id="vagas-por-grupo" tabindex="-1"><h3 id="sb-ingresso">Cursos e ingresso</h3>
-        {% call ficha('Oficial · Seduc-SP e Vunesp', 'Regras, vagas e datas') %}
-          <p>Para a <strong>prova de 2026, ingresso em 2027</strong>, o edital define os grupos, os pesos e o cronograma. A retificação substitui os anexos de vagas.</p>
-          {% set cobertura = cobertura_vagas_por_grupo() %}
-          {% if cobertura %}
-          <p>Nesta base, ligamos <strong>{{ cobertura.ofertas_com_vinculo }} de {{ cobertura.ofertas_oficiais }} ofertas</strong> do primeiro semestre de {{ cobertura.ano_ingresso }} ao quadro oficial por grupo e reserva. Onde não confirmamos o vínculo, a divisão por grupo fica em branco. Isso não quer dizer que não haja vagas.</p>
-          {% endif %}
-          <p>Data prevista não confirma que o resultado já saiu. Acertos brutos não substituem as pontuações padronizadas do boletim.</p>
-          <div class="sb-origens"><a href="{{ edital_provao }}">Ler o edital de 2026 (PDF)</a><a href="{{ retificacao_provao }}">Ver retificação das vagas (PDF)</a><a href="{{ url_for('static', filename='pesquisa/p2/catalogo.json') }}">Conferir a cobertura do cruzamento (JSON)</a></div>
-          <a class="sb-aplicar" href="{{ url_for('analises.edicao_atual') }}">Abrir calendário da edição</a>
-        {% endcall %}
-        {% call ficha('Fonte secundária · Alunoon', 'Escolhas por vaga') %}
-          <p>O retrato de <strong>28/11/2026 às 14h40</strong>, para ingresso em 2027, vem da tabela do Alunoon, que atribui os dados à Vunesp.</p>
-          <p>O total soma as opções marcadas: cada candidato podia escolher até quatro ofertas. Primeiras opções por vaga contam apenas quem marcou aquela oferta primeiro. Nenhuma das medidas dá sua chance de passar.</p>
-          <div class="sb-origens"><a href="https://alunoon.com.br/provao/">Consultar tabela do Alunoon</a></div>
-          <a class="sb-aplicar" href="{{ url_for('analises.cursos') }}">Buscar minha oferta</a>
-        {% endcall %}
-        {% call ficha('Oficial · Vunesp e Fuvest', 'Convocações anteriores') %}
-          <p>Para a <strong>prova de 2025, ingresso em 2026</strong>, reunimos seis chamadas do primeiro semestre e três do segundo. Para a USP, as listas 4 a 6 do primeiro semestre também usam o acervo da Fuvest, sem informação de grupo nessas listas.</p>
-          <p>Contamos aparições da oferta por instituição e código, não matrículas, pessoas únicas ou nota de corte.</p>
-          <div class="sb-origens"><a href="https://www.vunesp.com.br/SEED2503">Abrir a edição de 2025 na Vunesp</a><a href="https://www.fuvest.br/acervo-provao-paulista/">Consultar as listas da USP na Fuvest</a></div>
-          <a class="sb-aplicar" href="{{ url_for('analises.cursos', aba='chamadas') }}">Procurar uma convocação histórica</a>
-        {% endcall %}
-      </section>
-      <section aria-labelledby="sb-prova" class="sb-pasta"><h3 id="sb-prova">Prova e desempenho</h3>
-        {% call ficha('Oficial · Seduc-SP', 'Distribuição de acertos') %}
-          <p>Comparamos estudantes da <strong>mesma série e edição</strong> nas provas de 2023, 2024 e 2025. O recorte exige presença nos dois dias, nota válida e dez campos de acertos preenchidos.</p>
-          <p>A distribuição usa as questões objetivas comparáveis, sem redação. O número de registros aparece no resultado; estudantes fora do recorte não entram no percentual.</p>
-          <div class="sb-origens"><a href="https://dados.educacao.sp.gov.br/dataset/microdados-de-alunos-do-sistema-de-avalia%C3%A7%C3%A3o-de-rendimento-escolar-do-estado-de-s%C3%A3o-paulo">Ver catálogo e dicionário da Seduc-SP</a></div>
-          <a class="sb-aplicar" href="{{ url_for('analises.painel') }}">Comparar meus acertos</a>
-        {% endcall %}
-        {% call ficha('Coleta voluntária · Meu Provão', 'Notas informadas por aprovados') %}
-          <p>Na coleta de <strong>ingresso em 2026</strong>, há 173 notas finais informadas e 126 registros com as três etapas, redação e nota final preenchidas. São registros voluntários, não boletins verificados nem pessoas necessariamente distintas.</p>
-          <p>As faixas gerais de notas só aparecem com pelo menos dez registros por faixa. Elas não são notas de corte; não atribuímos a nota de outro campus a uma oferta sem referência.</p>
-          <div class="sb-origens"><a href="{{ url_for('static', filename='pesquisa/notas_relatadas_faixas.json') }}">Baixar faixas agregadas (JSON)</a><a href="{{ url_for('static', filename='pesquisa/p2/trajetorias.json') }}">Baixar trajetórias agrupadas (JSON)</a></div>
-          <a class="sb-aplicar" href="{{ url_for('analises.planejar') }}">Explorar minha trajetória</a>
-        {% endcall %}
-        {% call ficha('Estimativa · Meu Provão', 'Cenários de nota') %}
-          <p>Na simulação comunitária da <strong>edição de 2025</strong>, as etapas têm pesos de 15%, 25%, 35% e a redação, 25%. É uma fórmula de referência, não a regra oficial de 2025 nem uma calculadora de boletim de 2026.</p>
-          <p>No teste separado com oito relatos do segundo semestre, o erro absoluto médio foi de 1,46 ponto. Não é uma margem garantida para outra pessoa.</p>
-          <div class="sb-origens"><a href="{{ url_for('static', filename='pesquisa/nota_comunidade.json') }}">Conferir o teste da estimativa (JSON)</a></div>
-          <a class="sb-aplicar" href="{{ url_for('analises.calculadora') }}">Escolher a edição da minha prova</a>
-        {% endcall %}
-      </section>
-    </div>
-    <p class="sb-metodo">Quer reproduzir as contas? <a href="https://github.com/DeveloperKauan/mp-dois/blob/main/pesquisa/README.md">Ver como preparamos os dados</a>.</p>
-  </section>
-  <section class="sb-equipe" id="colaborar" tabindex="-1" aria-labelledby="sb-titulo-equipe">
-    <div><h2 id="sb-titulo-equipe">Fale com quem faz o projeto</h2><p>Kauan Yuri e a equipe de voluntários do Meu Provão cuidam dos materiais e das ferramentas. O atendimento na monitoria depende da disponibilidade dos monitores.</p></div>
-    <div class="sb-atender">
-      <a href="{{ url_for('index_page', _anchor='monitoria') }}"><strong>Tenho uma dúvida de estudo</strong><span>Conhecer a monitoria gratuita</span></a>
-      {% if canais_projeto.colaboracao and canais_projeto.colaboracao.id != 'sobre' %}
-      <a href="{{ canais_projeto.colaboracao.url }}" rel="noreferrer"><strong>Quero ser monitor ou colaborar</strong><span>{{ 'Conversar com a equipe no Instagram' if canais_projeto.colaboracao.id == 'instagram' else canais_projeto.colaboracao.rotulo }}</span></a>
-      {% endif %}
-      <a href="{{ url_for('analises.estudar_material', material='apoio', _anchor='or-projeto') }}"><strong>Encontrei um erro no site</strong><span>Ver como pedir uma correção</span></a>
-    </div>
-  </section>
-</main>
-{% include 'marca_rodape.html' %}
-</body></html>
+
+{% block conteudo %}
+<section class="capa sobre-capa"><div class="miolo">
+<h1>De estudante para estudante</h1>
+<p class="capa-texto">O Meu Provão é um cursinho gratuito. Nasceu com estudantes da USP para ajudar quem vem da escola pública a estudar para a prova e entender a entrada na faculdade.</p>
+<div class="acoes">{{ estudar('estudar') }}<a class="elo" href="#combinado">O que a família precisa saber{{ icone('chevron-down', 20) }}</a></div>
+<ol class="corrente">
+{% for quem, humor, titulo, texto in [
+  ('nuvem', 'pensa', 'Hoje você aprende', 'Tem aula, questão resolvida e gente para explicar a nota, o curso e a matrícula. Mães e pais também podem perguntar.'),
+  ('cerebro', 'oculos', 'Quem já entrou ensina', 'Na monitoria, universitários dão aula, resolvem questões e tiram dúvidas, de graça.'),
+  ('nuvem', 'feliz', 'Depois, a vez é sua', 'Entrou na faculdade? Volte para ajudar quem vem atrás de você.')] %}
+<li><div class="corrente-quem nuno-toque" aria-hidden="true">{{ personagem(quem, humor, sombra=false) }}</div>
+<div><h2>{{ titulo }}</h2><p>{{ texto }}</p>{% if loop.last and tem_equipe %}<a class="elo" href="{{ colaboracao.url }}" rel="noreferrer">Quero ser monitor{{ icone('arrow-up-right', 18) }}</a>{% endif %}</div></li>
+{% endfor %}</ol>
+</div></section>
+
+<section class="fundo-pista" aria-labelledby="titulo-equipe"><div class="miolo equipe">
+<p class="equipe-numero"><b data-conta>+200</b><span>aprovados em 2026</span></p>
+<div><h2 id="titulo-equipe">Quem cuida do projeto</h2>
+<p>Kauan Yuri e a equipe de voluntários do Meu Provão cuidam dos materiais e das ferramentas deste site.</p>
+<p class="miudo">O número é o balanço do próprio projeto: alunos que passaram pela nossa monitoria e foram aprovados em 2026.</p></div>
+</div></section>
+
+<section class="secao" id="combinado" tabindex="-1" aria-labelledby="titulo-combinado"><div class="miolo trato">
+<div class="trato-texto"><div class="trato-arquivo nuno-toque" aria-hidden="true">{{ personagem('arquivo', 'feliz', sombra=false) }}</div>
+<h2 id="titulo-combinado">O combinado com você e a sua família</h2>
+<p>Se alguém pedir dinheiro, senha ou documento em nome do Meu Provão, não mande nada e avise a equipe.</p>
+<a class="elo" href="/monitoria">Ver como funciona o cursinho{{ icone('arrow-right', 18) }}</a></div>
+<div class="trato-papel surge"><ul>
+<li style="--n:0">{{ icone('check', 28) }}<h3>É de graça</h3><p>O site não pede cadastro e a monitoria não cobra nada.</p></li>
+<li style="--n:1" id="privacidade" tabindex="-1">{{ icone('check', 28) }}<h3>A nota é sua</h3><p>Os acertos e as notas que você digita servem só para montar a resposta na tela. A gente não grava. Cursos salvos, etapas marcadas e a nota que você pede para lembrar ficam no seu aparelho, e você apaga tudo quando quiser.</p>
+<button type="button" class="trato-dados" data-abrir-dados hidden>{{ icone('lock', 18) }}Ver o que está guardado aqui</button></li>
+<li style="--n:2">{{ icone('check', 28) }}<h3>Estimativa tem nome de estimativa</h3><p>Nota oficial, classificação e chamada só saem na Vunesp e na universidade.</p></li>
+<li style="--n:3">{{ icone('check', 28) }}<h3>Somos independentes</h3><p>O projeto não tem ligação oficial com a Vunesp nem com a Secretaria da Educação.</p></li></ul>
+<p class="trato-assina">Assinado por Nuno, Cérebro e Arquivo<span aria-hidden="true">{{ rosto('feliz') }}{{ rosto('oculos', quem='cerebro') }}{{ rosto('pisca', quem='arquivo') }}</span></p>
+</div>
+</div></section>
+
+<section class="secao fundo-areia" id="fontes" aria-labelledby="titulo-fontes" tabindex="-1"><div class="miolo fontes-grade">
+<div class="fontes-topo"><h2 id="titulo-fontes">De onde vem cada número</h2>
+<p>Todo número do site tem uma origem e um limite. Confira os dois antes de decidir com ele.</p></div>
+<div><ol class="fontes">
+{% call fonte('vagas-por-grupo', panorama.total, 'cursos', 'Cursos, vagas e datas', 'Data prevista pode mudar. A que vale é a da Área do Estudante.') %}
+<p>Vêm do edital de 2026 da Secretaria da Educação e da correção das vagas publicada depois. São {{ panorama.vagas|br }} vagas para entrar no 1º semestre de 2027.{% if cobertura %} {% if cobertura.ofertas_sem_vinculo %}Em {{ cobertura.ofertas_com_vinculo }} cursos, conseguimos ligar as vagas a cada grupo. Nos outros, a página do curso avisa que falta essa parte.{% else %}Todas estão divididas pelos grupos A, B e C na página de cada curso.{% endif %}{% endif %}</p>
+<p class="fonte-elos"><a href="{{ edital_provao }}">Edital (PDF)</a><a href="{{ retificacao_provao }}">Correção das vagas (PDF)</a><a href="{{ estatico('pesquisa/p2/catalogo.json') }}" download>Baixar a lista (JSON)</a></p>
+{% endcall %}
+{% call fonte('procura', '28/11', 'contagem', 'Candidato por vaga', 'Não é a sua chance de passar nem a nota de corte.') %}
+<p>As inscrições vêm da tabela do Aluno ON, que diz ter recebido os dados da Vunesp. É o retrato de 28 de novembro de 2026, às 14h40. Contamos só quem marcou o curso como 1ª opção e dividimos pelas vagas do edital.</p>
+<p class="fonte-elos"><a href="https://alunoon.com.br/provao/">Tabela do Aluno ON</a><a href="/cursos-e-vagas#como-ler">Entenda o candidato por vaga</a></p>
+{% endcall %}
+{% call fonte('chamadas', '9', 'listas', 'Chamados em 2026', 'A lista não mostra quem fez a matrícula nem a nota de cada pessoa.') %}
+<p>São as listas da Vunesp para quem entrou na faculdade em 2026: seis do 1º semestre e três do 2º. Na USP, a 4ª, a 5ª e a 6ª listas vêm do acervo da Fuvest. Quem apareceu em mais de uma lista do mesmo curso conta mais de uma vez.</p>
+<p class="fonte-elos"><a href="https://www.vunesp.com.br/SEED2503">Vunesp</a><a href="https://www.fuvest.br/acervo-provao-paulista/">Acervo da Fuvest</a><a href="{{ estatico('pesquisa/chamadas.csv') }}" download>Baixar as listas (CSV)</a></p>
+{% endcall %}
+{% call fonte('acertos', '3', 'anos', 'Acertos da turma', 'Acerto não é nota. A Vunesp ainda ajusta a nota de cada prova antes de somar.') %}
+<p>São os dados que a Secretaria da Educação publica sem o nome dos alunos, com as provas de 2023, 2024 e 2025. Entra na conta quem fez os dois dias: {{ alunos|br }} provas ao todo. A redação fica de fora do total de acertos.</p>
+<p class="fonte-elos"><a href="{{ sed }}">Dados da Secretaria</a><a href="/analises">Comparar meus acertos</a></p>
+{% endcall %}
+{% if relatos %}{% call fonte('boletins', relatos.n, 'boletins', 'Notas de aprovados', 'Ninguém conferiu esses boletins com a Vunesp, e eles não são nota de corte.') %}
+<p>São notas que aprovados de 2026 contaram para a gente por vontade própria. Uma pessoa pode ter contado mais de uma vez. Mostramos só faixas com pelo menos dez relatos, para ninguém ser reconhecido.</p>
+<p class="fonte-elos"><a href="/analises#boletim">Ver as faixas</a><a href="{{ estatico('pesquisa/notas_relatadas_faixas.json') }}" download>Baixar as faixas (JSON)</a></p>
+{% endcall %}{% endif %}
+{% call fonte('estimativa', '100', 'pontos', 'A nota da calculadora', 'É uma estimativa. A nota do boletim pode vir diferente.') %}
+<p>Usamos os pesos do edital: 25 da 1ª série, 25 da 2ª, 30 da 3ª e 20 da redação, com o peso de cada matéria conforme o curso. A Vunesp não publica a fórmula que ajusta as notas, então usamos a proporção de acertos.</p>
+<p class="fonte-elos"><a href="/calculadora#regras">Ver a conta inteira</a></p>
+{% endcall %}
+{% call fonte('provas-e-temas', 'PDF', 'cadernos', 'Provas e temas de redação', 'Os temas de 2023 e 2024 não vêm direto da Vunesp.') %}
+<p>As provas, os gabaritos e os temas de 2025 e 2026 são dos cadernos publicados pela Vunesp. Os temas de 2023 e 2024 vêm de uma <a href="{{ fonte_temas }}">reportagem do Quero Bolsa</a>.</p>
+{% endcall %}
+</ol>
+<p class="fontes-fim">Achou um número errado? Mande a página, o número e o link da fonte oficial. <a href="/monitoria#or-projeto">Falar com a equipe</a>. Quer refazer as contas? O preparo de cada base está <a href="https://github.com/DeveloperKauan/mp-dois/blob/main/pesquisa/README.md">no repositório do projeto</a>.</p></div>
+</div></section>
+
+<section class="secao" id="colaborar" aria-labelledby="titulo-colaborar" tabindex="-1"><div class="miolo falar">
+<h2 id="titulo-colaborar">Fale com quem faz o projeto</h2>
+<ul class="raias">
+<li><a class="raia-elo" href="/monitoria" data-abre="levar" data-origem="estudar"><span class="raia-icone">{{ icone('message-circle', 24) }}</span><span><b>Tenho uma dúvida de estudo</b><small>Escrever a pergunta e mandar para a turma</small></span>{{ icone('chevron-right', 22) }}</a></li>
+{% if tem_equipe %}
+<li><a class="raia-elo" href="{{ colaboracao.url }}" rel="noreferrer"><span class="raia-icone">{{ icone('hand-heart', 24) }}</span><span><b>Quero ser monitor ou colaborar</b><small>{{ 'Conversar com a equipe no Instagram' if colaboracao.id == 'instagram' else colaboracao.rotulo }}</small></span>{{ icone('arrow-up-right', 22) }}</a></li>{% endif %}
+<li><a class="raia-elo" href="/monitoria#or-projeto"><span class="raia-icone">{{ icone('circle-help', 24) }}</span><span><b>Encontrei um erro no site</b><small>Ver o que mandar para a gente corrigir</small></span>{{ icone('chevron-right', 22) }}</a></li>
+</ul></div></section>
+{% endblock %}

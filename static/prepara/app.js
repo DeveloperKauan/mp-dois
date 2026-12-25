@@ -1,9 +1,10 @@
 'use strict';
 const $ = (s) => document.querySelector(s),
+  $$ = (s) => [...document.querySelectorAll(s)],
   main = $('main'),
   modal = $('dialog'),
   KEY = 'prepara.ritmo.v1',
-  portal = document.body.dataset.portal;
+  { portal, grupo, canal } = document.body.dataset;
 function memory() {
   try {
     const value = JSON.parse(localStorage.getItem(KEY));
@@ -40,47 +41,44 @@ let saveWait,
   toastID,
   miniDay = today(),
   now = today(),
-  teamExample = 0;
-const icons = {
-  calendar: 'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M9 15h1m4 0h1',
-  clock: 'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
-  book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
-  percent: 'M5 19 19 5M10 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0m10 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
-  globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
-  spark: 'M14 2 3 14h8l-1 8 11-12h-8z',
-  pen: 'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
-  x: 'M6 6l12 12M18 6 6 18',
-  check: 'M4 12l5 5L20 6',
-  play: 'M7 4v16l13-8z',
-  pause: 'M8 5v14M16 5v14',
-  chart: 'M5 20v-6m7 6V4m7 16V9',
-  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
-  tune: 'M4 8h4m5 0h7M4 16h9m5 0h2M13 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0m5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
-  plus: 'M4 12h16m-8-8v16',
-  repeat: 'M19 10a8 8 0 1 0-1 7m1-13v6h-6',
-  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',
-};
-const ic = (k) => `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`;
+  teamExample = 0,
+  // Em qual parada o Nuno estava: a tela é refeita a cada passo e ele continua dali.
+  volteiAte = null,
+  corridaID;
+const ic = (nome, tamanho = 20) =>
+  `<svg class="ic" width="${tamanho}" height="${tamanho}" aria-hidden="true" focusable="false"><use href="/static/icones.svg#${nome}"/></svg>`;
+const poses = Object.fromEntries(
+  [...$('#nunos').content.children].map((el) => [el.dataset.pose, el.innerHTML]),
+);
 const safe = (x) =>
   String(x ?? '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
-const btn = (key, label, cl = 'link', attr = '') =>
+const btn = (key, label, cl = 'elo', attr = '') =>
   `<button type="button" class="${cl}" data-act="${key}" ${attr}>${label}</button>`;
+const elo = (key, label, cl = '', attr = '') =>
+  `<a href="#${key}" class="${cl}" data-act="${key}" ${attr}>${label}</a>`;
 const on = (v) => 'aria-pressed="' + !!v + '"',
   opt = (v, name, sel) => `<option value="${safe(v)}" ${sel ? 'selected' : ''}>${safe(name)}</option>`;
-const label = (id) => `<span class="icon ${subjects[id][3]}">${ic(subjects[id][2])}</span>`;
-const logo = `<button type="button" class="logo" aria-label="Prepara, início" data-act="home"><img src="/static/logo-nuno.svg" width="43" height="43" alt=""><span>Prepara</span></button>`;
-const brain =
-  '<img class="sticker" src="/static/cerebro.svg" width="150" height="122" alt="Cérebro, guia de estudos">';
+const dataLonga = (d) =>
+    parseDay(d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }),
+  diaDoMes = (d) => parseDay(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+const maiuscula = (t) => t[0].toUpperCase() + t.slice(1);
+const quantas = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+// “Hoje é dia de porcentagem”: só os temas da lista perdem a maiúscula.
+const noMeio = (x) =>
+  subjects.some((s) => s[1] === x.topic) ? x.topic[0].toLowerCase() + x.topic.slice(1) : x.topic;
 function message(text, canUndo = false) {
   clearTimeout(toastID);
   const n = $('.toast');
-  n.innerHTML = safe(text) + (canUndo ? btn('undo', 'Desfazer') : '');
-  n.classList.add('seen');
-  toastID = setTimeout(() => n.classList.remove('seen'), 5200);
+  (modal.open ? modal : document.body).append(n);
+  n.innerHTML = `<span>${safe(text)}</span>` + (canUndo ? btn('undo', 'Desfazer', '') : '');
+  n.hidden = true;
+  void n.offsetWidth;
+  n.hidden = false;
+  toastID = setTimeout(() => (n.hidden = true), 5200);
 }
 function save() {
   if (!persist || !state) return;
@@ -92,7 +90,7 @@ function save() {
   }
 }
 function pop(title, body) {
-  modal.innerHTML = `<div class="bar"><h2 id="modalTitle">${title}</h2>${btn('close', ic('x'), 'plain', 'aria-label="Fechar"')}</div>${body}`;
+  modal.innerHTML = `${btn('close', ic('x', 22), 'folha-fechar', 'aria-label="Fechar"')}<h2 id="modalTitle">${title}</h2>${body}`;
   if (!modal.open) modal.showModal();
   else modal.querySelector('button').focus();
 }
@@ -105,28 +103,49 @@ function go(where, replace = false) {
   if (where === 'end' && !state.log.length) where = 'today';
   if (where === 'start' && route === 'setup') draft = seed();
   const changed = route !== where;
+  // Da sessão para o fim da sessão, o Nuno completa a volta. Nas outras telas ele já começa no lugar.
+  if (changed && !(route === 'focus' && where === 'end')) volteiAte = null;
   route = where;
   if (location.hash !== '#' + where) history[replace ? 'replaceState' : 'pushState']({}, '', '#' + where);
   render();
   if (changed) {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     main.focus({ preventScroll: true });
   }
 }
 const home = () => (state ? 'today' : 'start');
+const abas = [
+  ['today', 'house', 'Hoje'],
+  ['week', 'calendar-days', 'Semana'],
+  ['progress', 'chart-no-axes-column', 'Progresso'],
+  ['materiais', 'book-open', 'Materiais'],
+];
 function render() {
   const isApp = state && ['today', 'progress', 'week', 'end', 'materiais'].includes(route),
-    focus = route === 'focus';
-  const nav = [
-    ['today', 'sun', 'Hoje'],
-    ['week', 'calendar', 'Semana'],
-    ['progress', 'chart', 'Progresso'],
-    ['materiais', 'book', 'Materiais'],
-  ];
+    focus = route === 'focus',
+    classMode = ['treino', 'turmas'].includes(route);
+  const atual = (k) => (route === k || (route === 'end' && k === 'today') ? 'aria-current="page"' : '');
+  const acoes = focus
+    ? btn('pause', ic('pause', 18) + 'Pausar e sair', 'bt bt-2 bt-p')
+    : isApp
+      ? btn('settings', ic('sliders-horizontal', 18) + '<span>Ajustes</span>', 'bt bt-2 bt-p')
+      : route === 'setup'
+        ? btn('home', 'Cancelar', 'bt bt-2 bt-p')
+        : route === 'school'
+          ? btn('home', 'Sou estudante', 'bt bt-2 bt-p')
+          : classMode
+            ? btn('school', 'Para escolas', 'bt bt-2 bt-p')
+            : elo('materiais', 'Materiais', 'elo') +
+              elo('school', 'Para escolas', 'elo') +
+              btn(state ? 'today' : 'setup', state ? 'Meu plano' : 'Criar plano', 'bt bt-p');
   $('header').innerHTML =
-    `<div class="wrap bar">${logo}${focus ? btn('pause', 'Pausar e sair', 'soft') : isApp ? `<nav class="dock">${nav.map(([k, i, t]) => btn(k, ic(i) + t, 'tab', route === k || (route === 'end' && k === 'today') ? 'aria-current="page"' : '')).join('')}</nav>${btn('settings', ic('tune') + '<span>Ajustes</span>', 'plain', 'aria-label="Ajustes"')}` : route === 'setup' ? btn('home', 'Cancelar', 'soft') : route === 'school' ? btn('home', 'Sou estudante', 'soft') : ['treino', 'turmas'].includes(route) ? btn('school', 'Para escolas', 'soft') : `<div class="flex">${btn('materiais', 'Materiais', 'link resource-link')}${btn('school', 'Para escolas')}${btn(state ? 'today' : 'setup', state ? 'Meu plano' : 'Criar plano', 'soft')}</div>`}</div>`;
+    `<div class="topo-miolo"><a class="marca" href="#${home()}" data-act="home" aria-label="Plano da semana, início"><span class="marca-selo">${poses.rosto}</span><span class="marca-nome">Plano da semana</span></a>${isApp ? `<nav class="rotas" aria-label="Seu plano">${abas.map(([k, , t]) => elo(k, t, '', atual(k))).join('')}</nav>` : ''}<div class="topo-acoes">${acoes}</div></div>`;
+  const barra = $('.barra');
+  barra.hidden = !isApp;
+  barra.innerHTML = isApp
+    ? abas.map(([k, i, t]) => elo(k, ic(i, 23) + `<span>${t}</span>`, '', atual(k))).join('')
+    : '';
   document.body.className = route + (isApp ? ' app' : '');
-  const classMode = ['treino', 'turmas'].includes(route);
   $('#turma').hidden = !classMode;
   $('#screen').hidden = classMode;
   $('#screen').innerHTML = classMode
@@ -144,10 +163,9 @@ function render() {
           school: schools,
         }[route] || landing
       )();
+  $('footer').hidden = focus || route === 'setup';
   $('footer').innerHTML =
-    focus || route === 'setup'
-      ? ''
-      : `<div class="wrap bar"><span>${isApp ? (persist ? 'Salvo neste navegador' : 'Apenas nesta aba') : 'Prepara · Plano de estudos'}</span><div class="flex">${btn('school', 'Para escolas')}<a href="${portal}/#monitoria" target="_blank" rel="noopener noreferrer">Monitoria gratuita ↗</a>${btn(isApp ? 'settings' : 'privacy', isApp ? 'Meus dados' : 'Privacidade')}</div></div>`;
+    `<div class="rodape-corpo"><div class="miolo rodape-base"><p>${isApp ? (persist ? 'Seu plano está salvo neste navegador.' : 'Seu plano existe só nesta aba.') : 'Um plano de estudos do Meu Provão. É gratuito e funciona sem internet depois da primeira visita.'}</p>${elo('school', 'Para escolas')}<a href="${portal}/monitoria" target="_blank" rel="noopener noreferrer">Monitoria gratuita</a>${btn(isApp ? 'settings' : 'privacy', isApp ? 'Meus dados' : 'Privacidade', 'rodape-dados')}<a href="${portal}/">Meu Provão</a></div></div>`;
   document.title =
     {
       today: 'Hoje',
@@ -158,93 +176,204 @@ function render() {
       school: 'Para escolas',
       setup: 'Montar minha semana',
       materiais: 'Materiais',
-      treino: 'Diagnóstico',
+      treino: 'Diagnóstico da turma',
       turmas: 'Relatório da turma',
-    }[route] + ' | Prepara';
-  if (route === 'start') document.title = 'Prepara | Seu plano de estudos para o vestibular';
+    }[route] + ' | Plano da semana';
+  if (route === 'start') document.title = 'Plano da semana | Meu Provão';
   if (focus) updateTimer();
+  if (route === 'start') refreshPreview();
+  else corre();
   if (route === 'turmas') requestAnimationFrame(() => $('#turmas').scrollIntoView());
 }
-function times(t, action = 'time') {
-  return `<div class="segments" role="group" aria-label="Tempo de estudo">${durations.map((v) => btn(action + ':' + v, v + ' min', 'chip', on(v === t))).join('')}</div>`;
+
+/* A sessão em quatro passos. A barra de cada um se enche quando ele termina, como na calculadora. */
+function volta(x, idx = 0, nomes = null) {
+  const p = parts(x);
+  return `<div class="trilha volta" data-parada="${idx}" style="--n:${p.length}"><ol class="volta-trechos">${p
+    .map(
+      ([nome, m], i) =>
+        `<li class="${i < idx ? 'feito' : ''}"><a${i === idx ? ' aria-current="step"' : ''}><i></i><b>${nomes?.[i] ? `<span class="longo">${nomes[i]}</span><span class="curto">${nome}</span>` : nome}</b><small>${m} min</small></a></li>`,
+    )
+    .join('')}</ol></div>`;
 }
+/* O Nuno ao lado do título, com a cara do momento. */
+const comNuno = (texto, humor) =>
+  `<div class="com-nuno"><div>${texto}</div><div class="volta-nuno nuno-toque" aria-hidden="true">${poses[humor]}</div></div>`;
+/* Quando um passo termina, a barra dele se enche na frente da pessoa. */
+function corre() {
+  const v = $('#screen .volta');
+  clearTimeout(corridaID);
+  if (!v) {
+    volteiAte = null;
+    return;
+  }
+  const ate = Number(v.dataset.parada),
+    de = volteiAte ?? ate;
+  volteiAte = ate;
+  if (MP.calmo()) return;
+  if (de < ate) {
+    const novos = [...v.querySelectorAll('li')].slice(de, ate);
+    novos.forEach((li) => li.classList.remove('feito'));
+    void v.offsetWidth;
+    novos.forEach((li) => li.classList.add('feito'));
+  }
+  if (route !== 'end') return;
+  corridaID = setTimeout(() => {
+    const r = $('#screen .volta-nuno').getBoundingClientRect();
+    MP.festeja(r.left + r.width / 2, r.top + r.height / 3, 34);
+  }, 320);
+}
+
+/* Um dia por linha. O medidor à direita é o tempo de estudo, de 0 a 45 minutos. */
+const nomeDoDia = (d) => (d === today() ? 'Hoje' : DAYS[day(d)]);
+const minutosDoDia = (x) => (x.id == null || x.kind === 'end' ? 0 : x.mins);
+const temaDoDia = (x) =>
+  x.id != null ? x.topic : x.kind === 'end' ? 'Depois da prova' : 'Dia livre';
+const detalheDoDia = (x) =>
+  ({ done: 'Concluído', active: 'Em andamento', review: 'Revisão de ' + subjects[x.id ?? 0][0], end: 'Escolher outro objetivo' })[
+    x.kind
+  ] || (x.id != null ? subjects[x.id][0] : 'Incluir um estudo');
+function miolo(x, curto) {
+  const tem = x.id != null;
+  return `<span class="dia-quando"><b>${nomeDoDia(x.d)}</b> ${Number(x.d.slice(-2))}</span><span class="dia-raia"><span class="dia-icone">${ic(tem ? subjects[x.id][2] : 'sun', 22)}</span><span class="dia-nome"><b>${safe(temaDoDia(x))}</b>${curto ? '' : `<small>${safe(detalheDoDia(x))}</small>`}</span></span><span class="dia-fim">${x.kind === 'done' ? ic('circle-check', 24) : tem ? `${x.mins} min` : curto ? '' : ic('plus')}</span>`;
+}
+const classeDoDia = (x, resto = '') =>
+  `dia line ${resto} ${x.kind === 'done' ? 'dia-feito' : ''} ${x.id == null ? 'dia-livre' : ''}`;
+const rows = (lines) =>
+  `<div class="dias">${lines.map((x) => `<button type="button" class="${classeDoDia(x)}" data-act="slot:${x.d}" style="--m:${minutosDoDia(x)}">${miolo(x)}</button>`).join('')}</div>`;
+function times(t, action = 'time') {
+  return `<div class="escolhas segments" role="group" aria-label="Tempo de estudo">${durations.map((v) => btn(action + ':' + v, v + ' min', 'chip', on(v === t))).join('')}</div>`;
+}
+const PASSOS = ['Tentar lembrar', 'Ver um exemplo', 'Praticar', 'Anotar o que aprendi'];
 function preview() {
+  const data = makeWeek(draft);
+  return `<div class="semana-topo"><h2>Sua semana</h2><span class="badge" aria-live="polite"></span></div>
+ <div class="dias dias-curtos days">${data.map((x) => `<button type="button" class="${classeDoDia(x, 'date')}" data-act="peek:${x.d}" style="--m:${minutosDoDia(x)}" ${x.id == null ? 'disabled' : ''}>${miolo(x, true)}</button>`).join('')}</div>`;
+}
+/* Na chegada, a sessão do dia passa inteira, passo por passo. Trocar o tempo ou o dia começa outra. */
+function refreshPreview() {
   const data = makeWeek(draft),
     sel = data.find((x) => x.d === miniDay && x.id != null) ||
-      data.find((x) => x.id != null) || { ...data[0], id: 0, topic: 'Porcentagem' },
-    p = parts(sel);
-  return `<div class="planner"><div class="disc"></div><div class="paper"><div class="holes">${'<i></i>'.repeat(7)}</div>
- <div class="bar"><strong>Minha semana</strong><span class="badge" aria-live="polite">${draft.cfg.days.length * draft.cfg.time} min</span></div>
- <div class="days">${data.map((x, i) => btn('peek:' + x.d, `<span>${DAYS[day(x.d)]}</span><b>${i === 0 ? 'Hoje' : Number(x.d.slice(-2))}</b>`, 'date', on(x.d === sel.d) + (x.id == null ? ' disabled' : ''))).join('')}</div>
- <div class="item" aria-live="polite">${label(sel.id)}<div><small>${subjects[sel.id][0]}</small><h3>${safe(sel.topic)}</h3></div></div>
- <div class="schedule">${p.map(([t, m], i) => `<div><i></i>${['Tentar lembrar', 'Ver um exemplo', sel.id === 4 ? 'Escrever um parágrafo' : 'Colocar em prática', 'Anotar o que aprendi'][i]}<span>${m} min</span></div>`).join('')}</div>
- </div>${brain}<span class="tape" aria-hidden="true"></span></div>`;
+      data.find((x) => x.id != null) || { ...data[0], id: 0, topic: 'Porcentagem' };
+  $('.badge').textContent = quantas(data.filter((x) => x.id != null).reduce((n, x) => n + x.mins, 0), 'minuto', 'minutos');
+  $$('#demoPlan .dia').forEach((el, i) => {
+    el.style.setProperty('--m', minutosDoDia(data[i]));
+    el.setAttribute('aria-pressed', data[i].d === sel.d);
+    if (data[i].id != null) el.querySelector('.dia-fim').textContent = data[i].mins + ' min';
+  });
+  clearTimeout(corridaID);
+  $('#demoVolta').innerHTML =
+    comNuno(`<h2 class="item">${sel.d === today() ? 'Hoje' : parseDay(sel.d).toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')}: ${sel.mins} minutos de ${safe(noMeio(sel))}</h2>`, 'pensa') +
+    volta(sel, 0, PASSOS.map((t, i) => (i === 2 && sel.id === 4 ? 'Escrever' : t)));
+  if (MP.calmo()) return;
+  const v = $('#demoVolta .volta'),
+    nuno = $('#demoVolta .nuno'),
+    passos = [...v.querySelectorAll('li')];
+  const anda = (i) => {
+    if (!v.isConnected) return;
+    passos.forEach((li, k) => {
+      li.classList.toggle('feito', k < i);
+      if (k === i) li.firstElementChild.setAttribute('aria-current', 'step');
+      else li.firstElementChild.removeAttribute('aria-current');
+    });
+    MP.humor(nuno, ['pensa', 'oculos', 'foco', 'aberto', 'feliz'][i]);
+    if (i < passos.length) corridaID = setTimeout(() => anda(i + 1), 1500);
+  };
+  const chegou = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) return;
+      chegou.disconnect();
+      corridaID = setTimeout(() => anda(1), 900);
+    },
+    { threshold: 0.6 },
+  );
+  chegou.observe(v);
 }
-function refreshPreview() {
-  const template = document.createElement('template');
-  template.innerHTML = preview();
-  for (const selector of ['.badge', '.days', '.item', '.schedule']) {
-    const current = $('#demoPlan ' + selector);
-    current.replaceChildren(...template.content.querySelector(selector).childNodes);
-  }
+/* A monitoria: o convite no fim da página e a dúvida da sessão, pronta para colar no grupo. */
+const linkDoGrupo = (classe, texto, extra = '') =>
+  `<a class="${classe}" href="${safe(grupo)}" ${canal ? 'data-grupo-monitoria data-origem-monitoria="estudar"' : ''} target="_blank" rel="noopener noreferrer" ${extra}>${texto}</a>`;
+const convite = () =>
+  `<section class="convite" aria-labelledby="titulo-convite"><div class="miolo convite-grade"><div class="turma convite-turma" aria-hidden="true">${poses.turma}</div>
+ <div class="convite-texto"><h2 id="titulo-convite">Travou no plano? Pergunta pra turma</h2><p>Na monitoria gratuita, universitários ajudam com a prova, a nota, o curso e a matrícula.</p>
+ <div class="acoes">${linkDoGrupo('bt bt-papel bt-g', ic('message-circle', 22) + ({ whatsapp: 'Entrar no grupo do WhatsApp', discord: 'Entrar pelo Discord' }[canal] || 'Ver como falar com a equipe'))}</div></div></div></section>`;
+function duvida(l) {
+  const q = l.id < 4 && EXERCISES[l.variant],
+    escrito = (l.notes[3] || '').trim().replace(/[.\s]+$/, ''),
+    // “Não entendi” no meio da frase perde a maiúscula; “IMC” continua como está.
+    anotei = /^\p{Lu}(\p{Ll}|\s)/u.test(escrito) ? escrito[0].toLowerCase() + escrito.slice(1) : escrito;
+  if (l.ok === false)
+    return `Oi! Estudei ${noMeio(l)} e errei esta: “${q.enunciado}” Marquei ${q.alternativas[l.answer]} e a resposta é ${q.alternativas[q.gabarito]}. ${anotei ? `Minha dúvida: ${anotei}.` : 'Alguém me explica?'}`;
+  return `Oi! Estudei ${noMeio(l)} hoje e ainda ficou uma dúvida: ${anotei || '___'}. Alguém me explica?`;
 }
+const levar = (l) =>
+  `<section class="levar-duvida" aria-labelledby="titulo-levar"><div class="secao-topo com-rosto"><div><h2 id="titulo-levar">Leve essa dúvida para a monitoria</h2><p>Universitários respondem no grupo, de graça. A mensagem já está escrita, é só ajustar.</p></div>${poses.cerebro}</div>
+ <div class="mensagem"><label class="mensagem-balao"><span class="so-leitor">Sua mensagem</span><textarea rows="4" maxlength="700" id="recado-grupo">${safe(duvida(l))}</textarea></label>
+ ${linkDoGrupo('bt bt-g', ic('copy', 22) + ({ whatsapp: 'Copiar e abrir o WhatsApp', discord: 'Copiar e abrir o Discord' }[canal] || 'Copiar e ver como falar com a equipe'), 'data-copia')}
+ <p class="miudo apagado" role="status" id="recado-aviso">A mensagem fica no seu aparelho até você colar no grupo. Não mande RG, CPF, boletim ou senha.</p></div></section>`;
 function landing() {
   if (!draft || !draft.cfg.days.includes(day(today())) || draft.cfg.end) draft = seed();
-  const cfg = draft.cfg;
-  return `<div class="wrap hero"><div class="copy"><div class="eyebrow"><i></i>Plano de estudos gratuito</div><h1>Quanto tempo<br><span>você tem hoje?</span></h1>
- <p>Escolha seu tempo e veja o que estudar. Se o dia apertar, o Prepara reorganiza sua semana.</p>
- ${times(cfg.time)}<div class="align">${btn('setup', 'Montar minha semana', 'primary')}<small>Sem cadastro</small></div></div>
- <div id="demoPlan">${preview()}</div></div>
- <section class="extra"><div class="wrap"><h2>Quando o plano muda</h2><div class="explain"><div>${ic('clock')}<h3>Só sobraram 5 minutos?</h3><p>Encurte a sessão de hoje e mantenha os outros dias como estavam.</p></div><div>${ic('repeat')}<h3>Um assunto travou?</h3><p>Marque a dúvida. O assunto ganha prioridade na próxima revisão.</p></div><div>${ic('calendar')}<h3>Perdeu um dia?</h3><p>Retome com uma sessão de cada vez. Nada de dobrar o trabalho amanhã.</p></div></div></div></section>
- <section class="wrap materials-call"><img src="/static/arquivo.svg" alt="" width="142" height="110"><div><div class="eyebrow"><i></i>Materiais abertos</div><h2>Quer começar por uma matéria?</h2><p>Veja exemplos, pratique redação ou use sua própria apostila.</p></div>${btn('materiais', 'Explorar materiais', 'soft')}</section>`;
+  return `<section class="capa hero"><div class="miolo hero-grade"><div class="hero-texto"><a class="elo volta-casa" href="${portal}/estudar">${ic('arrow-left', 18)}Voltar ao Meu Provão</a><h1>Quanto tempo você tem hoje?</h1>
+ <p class="capa-texto">Escolha o tempo e veja a sua semana de estudo pronta. Se um dia apertar, o plano se ajusta sem acumular matéria.</p>
+ ${times(draft.cfg.time)}<div class="acoes">${btn('setup', 'Montar minha semana', 'bt bt-g primary')}<small>Grátis e sem cadastro</small></div></div>
+ <div id="demoPlan" class="semana">${preview()}</div></div><div class="miolo" id="demoVolta"></div></section>
+ <section class="secao"><div class="miolo"><div class="secao-topo"><h2>Semana boa é a que cabe na sua vida</h2></div>
+ <ul class="raias ajustes">${[
+   ['timer', 'Só sobraram 5 minutos?', 'Encurte a sessão de hoje. Os outros dias continuam como estavam.'],
+   ['circle-help', 'Um assunto travou?', 'Marque a dúvida e ele volta antes, na próxima revisão.'],
+   ['rotate-ccw', 'Perdeu um dia?', 'Retome com uma sessão de cada vez, sem dobrar o trabalho de amanhã.'],
+ ]
+   .map(([i, t, p]) => `<li><span class="raia-icone">${ic(i, 24)}</span><h3>${t}</h3><p>${p}</p></li>`)
+   .join('')}</ul><div class="acoes">${btn('materiais', ic('book-open', 20) + 'Começar por uma matéria', 'bt bt-2')}</div></div></section>
+ ${convite()}`;
 }
 function setup() {
   if (!draft) draft = structuredClone(state || seed());
   if (draft.cfg.end < today()) draft.cfg.end = '';
   const c = draft.cfg;
-  return `<div class="measure"><h1>${state ? 'Ajuste sua semana' : 'Sua primeira semana'}</h1>
- <p>Você pode mudar tudo depois.</p><form id="plan">
- <div class="cols"><label>Seu objetivo<select id="goal">${Object.keys(tracks)
+  return `<div class="miolo montar"><div><h1>${state ? 'Ajuste sua semana' : 'Sua primeira semana'}</h1>
+ <p class="capa-texto">Dá para mudar tudo depois.</p><form id="plan">
+ <div class="campos-2"><label class="campo">Seu objetivo<select id="goal">${Object.keys(tracks)
    .map((t) => opt(t, t, c.goal === t))
    .join('')}</select></label>
- <label>Prioridade<select id="priority">${subjects.map((t, i) => opt(i, t[0], c.focus === i)).join('')}</select></label></div>
- <small id="trackTip" aria-live="polite">${tracks[c.goal].tip}</small>
- <label id="personal" ${c.focus !== 5 ? 'hidden' : ''}>Assunto ou material<input id="custom" maxlength="56" placeholder="Ex. Caderno de química, capítulo 3" value="${safe(c.custom)}" ${c.focus === 5 ? 'required' : ''}></label>
- <label class="toggle"><input type="checkbox" id="only" ${c.only ? 'checked' : ''}>Estudar só essa prioridade</label>
- <fieldset><legend>Quando dá para estudar?</legend><div class="days setupdays">${week(today())
+ <label class="campo">O que mais precisa de treino<select id="priority">${subjects.map((t, i) => opt(i, t[0], c.focus === i)).join('')}</select></label></div>
+ <p class="nota">${ic('lightbulb')}<span id="trackTip" aria-live="polite">${tracks[c.goal].tip}</span></p>
+ <label id="personal" class="campo" ${c.focus !== 5 ? 'hidden' : ''}>Assunto ou material<input id="custom" maxlength="56" placeholder="Ex. Caderno de química, capítulo 3" value="${safe(c.custom)}" ${c.focus === 5 ? 'required' : ''}></label>
+ <label class="caixa"><input type="checkbox" id="only" ${c.only ? 'checked' : ''}><span>Estudar só essa matéria</span></label>
+ <fieldset><legend>Em quais dias dá para estudar?</legend><div class="dias-semana">${week(today())
    .map((d) => btn('day:' + day(d), DAYS[day(d)], 'date', on(c.days.includes(day(d)))))
    .join('')}</div></fieldset>
- <fieldset><legend>Tempo por dia</legend>${times(c.time)}</fieldset>
- <details ${c.end ? 'open' : ''}><summary>Horário e data da prova</summary><div class="cols"><label>Horário para a agenda<input type="time" required id="hour" value="${c.hour}"></label><label>Data limite, se houver<input type="date" id="limit" min="${today()}" value="${c.end < today() ? '' : c.end}"></label></div></details>
- <label class="toggle"><input type="checkbox" id="remember" ${state ? (persist ? 'checked' : '') : ''}>Guardar meu plano e minhas notas neste navegador</label>
- <small class="storage-help">${persist ? 'Desmarcar e atualizar exclui a cópia salva. O plano continua nesta aba até você atualizar ou fechar a página.' : 'Em um computador compartilhado, deixe desmarcado. Nesse modo, atualizar ou fechar a aba apaga o plano temporário.'}</small>
- <div id="estimate" aria-live="polite"></div>
- <button class="primary wide">${state ? 'Atualizar plano' : 'Ver meu plano'}</button></form></div>`;
+ <fieldset><legend>Quanto tempo por dia?</legend>${times(c.time)}</fieldset>
+ <details class="dobra" ${c.end ? 'open' : ''}><summary>Horário e data da prova</summary><div class="dobra-corpo campos-2"><label class="campo">Horário para a agenda<input type="time" required id="hour" value="${c.hour}"></label><label class="campo">Data da prova, se houver<input type="date" id="limit" min="${today()}" value="${c.end < today() ? '' : c.end}"></label></div></details>
+ <div class="guardar"><label class="caixa"><input type="checkbox" id="remember" ${state ? (persist ? 'checked' : '') : ''}><span>Guardar meu plano e minhas notas neste navegador</span></label>
+ <small>${persist ? 'Se você desmarcar e atualizar, a cópia salva é apagada. O plano continua nesta aba até você fechar a página.' : 'Em um computador compartilhado, deixe desmarcado. O plano some quando você fechar a aba.'}</small></div>
+ <p id="estimate" aria-live="polite"></p>
+ <button class="bt bt-g primary">${state ? 'Atualizar plano' : 'Ver meu plano'}</button></form></div>
+ <aside class="semana" aria-label="Como fica a sua semana"><div class="semana-topo"><h2>Como fica</h2></div><div class="dias dias-curtos" id="amostra"></div></aside></div>`;
 }
 function estimate() {
-  const n = makeWeek(draft).filter((x) => x.id != null && x.kind !== 'done');
+  const semana = makeWeek(draft),
+    n = semana.filter((x) => x.id != null && x.kind !== 'done');
   $('#estimate').textContent = n.length
-    ? `${n.length} ${n.length === 1 ? 'sessão' : 'sessões'} nos próximos 7 dias · ${n.reduce((a, b) => a + b.mins, 0)} min`
-    : 'Nenhuma sessão pendente nos próximos sete dias.';
+    ? `${quantas(n.length, 'sessão', 'sessões')} nos próximos 7 dias, ${n.reduce((a, b) => a + b.mins, 0)} minutos no total.`
+    : 'Nenhuma sessão nos próximos 7 dias.';
+  const caixa = $('#amostra');
+  if (!caixa.children.length)
+    caixa.innerHTML = semana.map(() => '<div></div>').join('');
+  [...caixa.children].forEach((el, i) => {
+    el.className = classeDoDia(semana[i]);
+    el.innerHTML = miolo(semana[i], true);
+    el.style.setProperty('--m', minutosDoDia(semana[i]));
+  });
 }
 function reason(x) {
   return (
     {
-      active: 'Você pausou aqui. Seu rascunho está guardado.',
       focus: 'Você escolheu essa matéria como prioridade.',
-      review: 'Está na hora de voltar ao assunto que você estudou.',
+      review: 'Está na hora de voltar a esse assunto.',
       mix: 'Uma pausa na matéria principal para variar o estudo.',
       pick: 'Você escolheu esse tema para hoje.',
     }[x.kind] || ''
   );
-}
-function rows(lines) {
-  return lines
-    .map(
-      (x) =>
-        `<button class="line" data-act="slot:${x.d}"><span class="when">${x.d === today() ? 'Hoje' : DAYS[day(x.d)]}<b>${Number(x.d.slice(-2))}</b></span>${x.id != null ? label(x.id) : '<span class="icon off">' + ic('sun') + '</span>'}<span class="name"><strong>${safe(x.topic || (x.kind === 'end' ? 'Após a prova' : 'Dia livre'))}</strong><small>${x.kind === 'done' ? 'Concluído' : x.kind === 'active' ? 'Em andamento' : x.kind === 'review' ? 'Revisão' : x.id != null ? subjects[x.id][0] : x.kind === 'end' ? 'Ajustar objetivo' : 'Adicionar estudo'}</small></span><span class="meta">${x.kind === 'done' ? ic('check') : x.id != null ? x.mins + ' min' : ic('plus')}</span></button>`,
-    )
-    .join('');
 }
 function dashboard() {
   const slots = makeWeek(state, today(), 8),
@@ -252,43 +381,34 @@ function dashboard() {
     more = slots.slice(1).filter((y) => y.id != null),
     active = x.kind === 'active',
     finished = x.kind === 'done',
-    ready = x.id != null && !finished;
-  const review = x.kind === 'review',
-    l = lastOf(state, x.id),
-    title = ready
-      ? x.topic
+    ready = x.id != null && !finished,
+    l = lastOf(state, x.id);
+  const title = active
+    ? 'Continue de onde parou'
+    : ready
+      ? (x.kind === 'review' ? 'Hoje é dia de rever ' : 'Hoje é dia de ') + noMeio(x)
       : finished
-        ? 'Estudo concluído'
+        ? 'O treino de hoje está feito'
         : x.kind === 'end'
           ? 'Hora de escolher uma nova meta'
           : 'Hoje é dia livre';
-  const hint = ready
-    ? reason(x)
-    : finished
-      ? 'Você concluiu ' + x.topic + '. Veja suas notas no caderno.'
-      : x.kind === 'end'
-        ? 'Sua data limite passou. Seu histórico continua disponível.'
-        : more.length
-          ? 'O próximo estudo ficou para ' + full(more[0].d) + '. Você também pode começar agora.'
-          : 'Você decide qual será o próximo passo.';
-  return `<div class="wrap space"><div class="bar"><div><small class="over">${safe(state.cfg.goal)} · ${full(today())}</small><h1>Hoje</h1></div>${btn('edit', ic('tune') + ' Editar plano', 'soft')}</div>
- <div class="board"><section><div class="feature"><img class="guide" src="/static/cerebro.svg" alt=""><div class="bar"><span class="tag">${ready ? ic('clock') + x.mins + ' min · ' + (review ? 'Revisão' : subjects[x.id][0]) : finished ? ic('check') + ' Sessão de hoje' : ic('sun') + ' Sem pendências'}</span></div>
- <h2>${safe(title)}</h2><p>${safe(hint)}</p>
- ${
-   ready
-     ? `<div class="timeline">${parts(x)
-         .map(
-           ([title, m], i) =>
-             `<span class="${i < x.idx ? 'completed' : ''}"><i></i>${title}<small>${m} min</small></span>`,
-         )
-         .join('')}</div>`
-     : ''
- }
- ${btn(ready ? 'begin' : x.kind === 'end' ? 'edit' : finished ? 'progress' : 'addtoday', ready ? ic('play') + (active ? 'Continuar de onde parei' : 'Começar agora') : finished ? 'Ver meu progresso' : x.kind === 'end' ? 'Escolher objetivo' : 'Estudar agora', 'gold')}
- </div>
- <div class="actions">${ready && !active ? btn('slot:' + x.d, ic('tune') + ' Mudar tempo ou tema') + btn('skip:' + x.d, ic('repeat') + ' Hoje não dá') : active ? btn('abandon', 'Descartar sessão') : finished ? btn('addtoday', ic('plus') + ' Estudar mais um pouco') : btn('week', ic('calendar') + ' Ver semana')}</div>
- ${ready && l ? `<div class="note"><b>Da última vez</b><p>${safe(l.notes[3] || l.notes[0] || 'Revise o que mudou desde a última sessão.')}</p></div>` : ''}</section>
- <section class="next"><div class="bar"><h2>Próximos dias</h2>${btn('week', 'Ver semana')}</div>${rows(more.slice(0, 3)) || '<p>Sem outras sessões nos próximos seis dias.</p>'}<div class="bottom">${btn('ics', ic('calendar') + ' Levar para o calendário')}</div></section></div></div>`;
+  const hint = active
+    ? `${x.topic}, etapa ${x.idx + 1} de 4. O seu rascunho está guardado.`
+    : ready
+      ? `${subjects[x.id][0]}, ${x.mins} minutos. ${reason(x)}`
+      : finished
+        ? `Você concluiu ${noMeio(x)}. As suas notas estão no caderno.`
+        : x.kind === 'end'
+          ? 'A data da sua prova passou. O caderno continua aqui.'
+          : more.length
+            ? 'O próximo estudo é ' + dataLonga(more[0].d) + '. Se quiser, comece agora.'
+            : 'Você decide qual será o próximo passo.';
+  return `<section class="capa hoje"><div class="miolo"><div class="hoje-topo"><p>${maiuscula(dataLonga(today()))}</p>${btn('edit', ic('sliders-horizontal', 18) + 'Editar plano')}</div>
+ ${comNuno(`<h1>${safe(title)}</h1><p class="capa-texto">${safe(hint)}</p>`, finished ? 'feliz' : ready ? 'aberto' : 'dorme')}
+ <div class="acoes">${btn(ready ? 'begin' : x.kind === 'end' ? 'edit' : finished ? 'progress' : 'addtoday', ready ? ic('play') + (active ? 'Continuar' : 'Começar agora') : finished ? 'Abrir meu caderno' : x.kind === 'end' ? 'Escolher objetivo' : 'Estudar agora', 'bt bt-g')}${ready && !active ? btn('slot:' + x.d, 'Mudar tempo ou tema') + btn('skip:' + x.d, 'Hoje não dá') : active ? btn('abandon', 'Descartar sessão') : finished ? btn('addtoday', 'Estudar mais um pouco') : btn('week', 'Ver a semana')}</div></div>
+ ${ready || finished ? `<div class="miolo">${volta(x, finished ? 4 : active ? x.idx : 0)}</div>` : ''}</section>
+ <section class="secao"><div class="miolo hoje-grade"><div><div class="secao-linha"><h2>Próximos dias</h2>${btn('week', 'Ver a semana')}</div>${more.length ? rows(more.slice(0, 3)) : '<p>Sem outras sessões nos próximos seis dias.</p>'}<div class="acoes">${btn('ics', ic('calendar-days') + 'Levar para o calendário')}</div></div>
+ ${ready && l ? `<div class="recado-meu"><h2>Você anotou</h2><p class="written">${safe(l.notes[3] || l.notes[0] || 'Nada por escrito. Tente lembrar do que mudou desde a última sessão.')}</p><small>${dataLonga(l.date)}</small></div>` : ''}</div></section>`;
 }
 // Se hoje encerrou a semana, o próximo dia disponível ainda pode ser exportado.
 function calendarSlots() {
@@ -298,9 +418,9 @@ function calendarSlots() {
 function weekly() {
   const slots = makeWeek(state),
     n = slots.filter((x) => x.id != null && x.kind !== 'done');
-  return `<div class="measure"><div class="bar"><h1 class="with-f"><img src="/static/arquivo.svg" width="61" height="48" alt="">Semana</h1>${btn('edit', 'Editar plano', 'soft')}</div>
- <p>${full(today())} a ${full(shift(today(), 6))} · ${n.reduce((v, x) => v + x.mins, 0)} min planejados</p>
- <div class="next">${rows(slots)}</div><div class="actions">${btn('ics', ic('calendar') + ' Baixar agenda (.ics)')}${btn('today', 'Voltar a hoje')}</div></div>`;
+  return `<div class="miolo estreito"><div class="secao-linha"><h1>Sua semana</h1>${btn('edit', ic('sliders-horizontal', 18) + 'Editar plano')}</div>
+ <p class="capa-texto">De ${diaDoMes(today())} a ${diaDoMes(shift(today(), 6))}, ${quantas(n.reduce((v, x) => v + x.mins, 0), 'minuto', 'minutos')} de estudo pela frente. Toque em um dia para mudar.</p>
+ ${rows(slots)}<div class="acoes">${btn('ics', ic('calendar-days') + 'Levar para o calendário', 'bt bt-2')}${btn('today', 'Voltar para hoje')}</div></div>`;
 }
 function slot(d, force = false) {
   const x = makeWeek(state).find((v) => v.d === d);
@@ -319,58 +439,55 @@ function slot(d, force = false) {
   }
   let id = force || x.id == null ? state.cfg.focus : x.id;
   pop(
-    (d === today() ? 'Hoje' : short(d)) + ' · ' + full(d),
-    `<form id="slot" data-date="${d}" data-extra="${force}"><label>Matéria<select id="choose">${subjects.map((s, i) => opt(i, s[0] + ' · ' + priorityName(state.cfg, i), id === i)).join('')}</select></label><label id="slotCustom" ${id !== 5 ? 'hidden' : ''}>Assunto ou material<input id="slotTopic" maxlength="56" value="${safe(x.id === 5 ? x.topic : state.cfg.custom)}" placeholder="Ex. Química, capítulo 3"></label><label>Tempo<select id="duration">${durations.map((m) => opt(m, m + ' min', m === x.mins)).join('')}</select></label>
- <button class="primary wide">${force ? 'Começar agora' : 'Aplicar neste dia'}</button>${x.id != null && !force ? btn('skip:' + d, 'Deixar o dia livre', 'soft wide') : ''}</form>`,
+    d === today() ? 'Hoje' : maiuscula(dataLonga(d)),
+    `<form id="slot" class="pilha" data-date="${d}" data-extra="${force}"><label class="campo">Matéria<select id="choose">${subjects.map((s, i) => opt(i, `${s[0]} (${noMeio({ topic: priorityName(state.cfg, i) })})`, id === i)).join('')}</select></label><label id="slotCustom" class="campo" ${id !== 5 ? 'hidden' : ''}>Assunto ou material<input id="slotTopic" maxlength="56" value="${safe(x.id === 5 ? x.topic : state.cfg.custom)}" placeholder="Ex. Química, capítulo 3"></label><label class="campo">Tempo<select id="duration">${durations.map((m) => opt(m, m + ' min', m === x.mins)).join('')}</select></label>
+ <button class="bt primary">${force ? 'Começar agora' : 'Salvar neste dia'}</button>${x.id != null && !force ? btn('skip:' + d, 'Deixar o dia livre', 'bt bt-2') : ''}</form>`,
   );
 }
 function weekHistory() {
   const days = week(shift(today(), -6));
   const counts = days.map((d) => state.log.filter((x) => x.date === d).length);
-  const max = Math.max(...counts, 1);
-  return `<div class="history" aria-label="Sessões por dia" role="group">${days.map((d, i) => `<div><b>${counts[i]}</b><span><i style="height:${(100 * counts[i]) / max}%"></i></span><small>${i === 6 ? 'Hoje' : short(d)}</small></div>`).join('')}</div>`;
+  const max = Math.max(...counts, 3);
+  return `<div class="historia" aria-label="Sessões por dia" role="group" style="--max:${max}">${days.map((d, i) => `<div${i === 6 ? ' class="hoje"' : ''}><b>${counts[i] || ''}</b><span aria-hidden="true">${'<i></i>'.repeat(Math.min(counts[i], 6))}</span><small>${nomeDoDia(d)}<br>${Number(d.slice(-2))}<span class="so-leitor">: ${quantas(counts[i], 'sessão', 'sessões')}</span></small></div>`).join('')}</div>`;
 }
+const HUMOR = ['Ficou uma dúvida', 'Precisa de mais prática', 'Consegui explicar'];
 function progress() {
   let all = state.log.slice().reverse(),
     recent = all.filter((x) => x.date >= shift(today(), -6));
-  return `<div class="measure"><h1>Seu progresso</h1><p>Nos últimos sete dias</p>
- <div class="stats">${[
-   [new Set(recent.map((x) => x.date)).size, 'Dias de estudo'],
-   [recent.length, 'Sessões'],
-   [recent.filter((x) => x.review).length, 'Revisões'],
+  return `<div class="miolo estreito"><h1>Seu progresso</h1><p class="capa-texto">Nos últimos sete dias</p>
+ <div class="peitos">${[
+   [new Set(recent.map((x) => x.date)).size, 'dia de estudo', 'dias de estudo'],
+   [recent.length, 'sessão', 'sessões'],
+   [recent.filter((x) => x.review).length, 'revisão', 'revisões'],
  ]
-   .map(([n, t]) => `<div><b>${n}</b><small>${t}</small></div>`)
+   .map(([n, um, varios]) => `<div class="peito"><b class="peito-numero">${n}</b><span class="peito-legenda">${n === 1 ? um : varios}</span></div>`)
    .join('')}</div>
  ${all.length ? weekHistory() : ''}
- <h2>Caderno</h2><p>${all.length ? 'Abra uma sessão para reler suas notas.' : 'As suas anotações vão aparecer aqui quando você terminar uma sessão.'}</p>
+ <h2 class="caderno">Seu caderno</h2><p>${all.length ? 'Abra uma sessão para reler o que você escreveu.' : 'As suas anotações aparecem aqui quando você termina uma sessão.'}</p>
  ${all
    .map(
-     (
-       x,
-       j,
-     ) => `<details class="entry"><summary>${safe(x.topic)} · ${full(x.date)}<small>${['Retomar com calma', 'Mais uma revisão', 'Consegui explicar'][x.level]}</small></summary>
+     (x, j) => `<details class="dobra entry"><summary><span>${safe(x.topic)}<small>${maiuscula(dataLonga(x.date))}. ${HUMOR[x.level]}.</small></span></summary><div class="dobra-corpo">
  ${Object.keys(x.notes)
    .filter((n) => x.notes[n])
-   .map((k) => `<small>${parts(x)[k][0]}</small><p class="written">${safe(x.notes[k])}</p>`)
+   .map((k) => `<div><small>${parts(x)[k][0]}</small><p class="written">${safe(x.notes[k])}</p></div>`)
    .join('')}
- ${x.ok !== null ? `<p>${safe(EXERCISES[x.variant].enunciado)}</p><p>Você marcou <b>${safe(EXERCISES[x.variant].alternativas[x.answer])}</b>. ${safe(EXERCISES[x.variant].explicacao)}</p>` : ''}
- ${!state.active ? btn('redo:' + j, 'Revisar agora') : ''}</details>`,
+ ${x.ok !== null ? `<div class="nota ${x.ok ? 'nota-certo' : ''}">${ic(x.ok ? 'circle-check' : 'circle-help')}<p>${safe(EXERCISES[x.variant].enunciado)}</p><p>Você marcou <b>${safe(EXERCISES[x.variant].alternativas[x.answer])}</b>. ${safe(EXERCISES[x.variant].explicacao)}</p></div>` : ''}
+ ${!state.active ? `<div>${btn('redo:' + j, 'Rever agora', 'bt bt-2 bt-p')}</div>` : ''}</div></details>`,
    )
    .join('')}
- <div class="actions">${btn('today', 'Voltar a hoje', 'primary')}${all.length ? btn('download', 'Baixar caderno') : ''}</div></div>`;
+ <div class="acoes">${btn('today', 'Voltar para hoje', 'bt primary')}${all.length ? btn('download', ic('download') + 'Baixar caderno') : ''}</div></div>`;
 }
 function lesson() {
   const a = state.active,
     track = tracks[a.goal] || tracks[state.cfg.goal],
     i = a.idx,
     id = a.id,
-    s = subjects[id],
+    [, , , pergunta, exemplo, dica, desafio] = subjects[id],
     l = lastOf(state, id),
-    p = parts(a),
     q = EXERCISES[a.variant],
     answered = a.answer != null;
   const pad = (text, holder) =>
-    `<label>${text}<textarea maxlength="1800" rows="4" id="draft" placeholder="${holder}">${safe(a.notes[i])}</textarea></label>`;
+    `<label class="campo">${text}<textarea maxlength="1800" rows="4" id="draft" placeholder="${holder}">${safe(a.notes[i])}</textarea></label>`;
   const alt = [
     'De 50 figurinhas, 20% são repetidas. Restam 80% diferentes. Multiplicando 0,8 por 50, temos 40.',
     'Em “o pátio deve ter sombra porque o sol aquece os bancos”, a primeira parte é a proposta e a segunda explica por quê.',
@@ -379,45 +496,55 @@ function lesson() {
     'Se faltam linhas de ônibus à noite, quem trabalha até tarde fica sem acesso à biblioteca. Qual mudança concreta ajudaria?',
   ];
   const prompts = [
-    `<h1>${s[4]}</h1>${l?.notes[3] ? `<details><summary>O que anotei da última vez</summary><p>${safe(l.notes[3])}</p></details>` : ''}<p>Antes de abrir o exemplo, tente explicar em voz alta ou escreva aqui.</p>${pad('Rascunho opcional', 'O que eu lembro…')}`,
-    `<h1>${id === 5 ? 'Use seu material' : 'Veja um exemplo'}</h1><div class="ex"><p>${a.count % 2 && alt[id] ? alt[id] : s[5]}</p></div><p>${s[6]}</p><div class="note"><b>${safe(a.goal || state.cfg.goal)}</b><p>${track.tip}</p></div>${a.mins >= 15 ? pad('Como você explicaria isso a um colega?', 'Escreva ou responda em voz alta') : ''}`,
+    `<h1>${pergunta}</h1>${l?.notes[3] ? `<details class="dobra"><summary>O que anotei da última vez</summary><div class="dobra-corpo"><p>${safe(l.notes[3])}</p></div></details>` : ''}<p>Antes de abrir o exemplo, tente explicar em voz alta ou escreva aqui.</p>${pad('Rascunho, se quiser', 'O que eu lembro')}`,
+    `<h1>${id === 5 ? 'Use o seu material' : 'Veja um exemplo'}</h1><p class="exemplo">${a.count % 2 && alt[id] ? alt[id] : exemplo}</p><p>${dica}</p><div class="nota">${ic('lightbulb')}<p><b>Dica para ${safe({ 'Provão Paulista': 'o Provão Paulista', Enem: 'o Enem', Vestibular: 'o vestibular', 'Prova da escola': 'a prova da escola', 'Estudar por conta': 'estudar por conta' }[a.goal || state.cfg.goal])}.</b> ${track.tip}</p></div>${a.mins >= 15 ? pad('Como você explicaria isso a um colega?', 'Escreva ou responda em voz alta') : ''}`,
     id < 4
-      ? `<h1 class="question">${safe(q.enunciado)}</h1>${a.count >= reading.length ? '<small>Você já viu este exercício. Tente resolvê-lo sem consultar a resposta anterior.</small>' : ''}<div class="answers">${q.alternativas.map((v, j) => btn('answer:' + j, `<b>${'ABCD'[j]}</b><span>${safe(v)}</span>`, 'choice ' + (answered ? (q.gabarito === j ? 'correct' : a.answer === j ? 'incorrect' : '') : ''), answered ? 'disabled' : '')).join('')}</div>${answered ? `<div class="ex" id="feedback" tabindex="-1"><b>${a.answer === q.gabarito ? 'Acertou!' : 'Você marcou ' + safe(q.alternativas[a.answer]) + '. A resposta é ' + safe(q.alternativas[q.gabarito]) + '.'}</b><p>${safe(q.explicacao)}</p></div>` : ''}`
-      : `<h1>${id === 4 ? writing[a.count % 4] : 'Aplique sem consultar'}</h1><p>${id === 4 ? track.writing : 'Escolha um problema do seu material. Resolva, confira e anote onde teve dúvida.'}</p>${a.mins >= 30 ? '<p>Inclua outro exemplo em uma situação diferente e verifique se a ideia funciona.</p>' : ''}${pad(id === 4 ? 'Seu parágrafo' : 'Sua tentativa', 'Você também pode fazer no papel.')}<details><summary>Conferir meu trabalho</summary><p>${id === 4 ? 'É possível identificar sua posição na primeira frase? O exemplo ajuda a entender o motivo? Revise um trecho genérico.' : 'Compare com o material. Você repetiu o resultado ou consegue justificar cada passo?'}</p></details>`,
-    `<h1>O que fica para a próxima?</h1><p>${id < 4 ? q.tarefa : s[7]}</p>${pad('Recado para a próxima sessão', 'Uma ideia, um erro ou uma dúvida…')}<h3>Como foi?</h3><small>Escolha uma opção para concluir e planejar a revisão.</small><div class="answers">${['Ainda tenho dúvida', 'Preciso praticar', 'Consigo explicar'].map((v, j) => btn('finish:' + j, v, 'choice')).join('')}</div>`,
+      ? `<h1 class="question">${safe(q.enunciado)}</h1>${a.count >= reading.length ? '<small>Você já viu este exercício. Tente resolver sem consultar a resposta anterior.</small>' : ''}<div class="alternativas answers ${answered ? 'respondida' : ''}">${q.alternativas.map((v, j) => btn('answer:' + j, `<b>${'ABCD'[j]}</b><span>${safe(v)}</span>`, 'alternativa ' + (answered ? (q.gabarito === j ? 'certa' : a.answer === j ? 'errada' : '') : ''), answered ? 'disabled' : '')).join('')}</div>${answered ? `<div class="nota ${a.answer === q.gabarito ? 'nota-certo' : 'nota-erro'}" id="feedback" tabindex="-1">${ic(a.answer === q.gabarito ? 'circle-check' : 'lightbulb')}<p><b>${a.answer === q.gabarito ? 'Acertou!' : 'Você marcou ' + safe(q.alternativas[a.answer]) + '. A resposta é ' + safe(q.alternativas[q.gabarito]) + '.'}</b></p><p>${safe(q.explicacao)}</p></div>` : ''}`
+      : `<h1>${id === 4 ? writing[a.count % 4] : 'Agora sem consultar'}</h1><p>${id === 4 ? track.writing : 'Escolha um problema do seu material. Resolva, confira e anote onde teve dúvida.'}</p>${a.mins >= 30 ? '<p>Inclua outro exemplo em uma situação diferente e veja se a ideia funciona.</p>' : ''}${pad(id === 4 ? 'Seu parágrafo' : 'Sua tentativa', 'Você também pode fazer no papel.')}<details class="dobra"><summary>Conferir meu trabalho</summary><div class="dobra-corpo"><p>${id === 4 ? 'Dá para achar a sua posição na primeira frase? O exemplo ajuda a entender o motivo? Troque um trecho genérico por algo concreto.' : 'Compare com o material. Você repetiu o resultado ou consegue justificar cada passo?'}</p></div></details>`,
+    `<h1>O que fica para a próxima?</h1><p>${id < 4 ? q.tarefa : desafio}</p>${pad('Recado para a próxima sessão', 'Uma ideia, um erro ou uma dúvida')}<div class="como-foi" role="group" aria-labelledby="como"><h2 id="como">Como foi?</h2><p>A sua resposta conclui a sessão e marca a próxima revisão.</p><div class="humores">${[
+      ['Ainda tenho dúvida', 'volta logo'],
+      ['Preciso praticar', 'volta em uns 3 dias'],
+      ['Consigo explicar', 'volta em uma semana'],
+    ]
+      .map(([v, quando], j) => btn('finish:' + j, `<b>${v}</b><small>${quando}</small>`, 'choice'))
+      .join('')}</div></div>`,
   ];
-  return `<div class="measure lesson"><div class="bar"><b>${safe(a.topic)}</b>${btn('timer', ic('clock') + ' <span id="timer"></span><span class="sr" id="timerAction"></span>', 'soft', 'title="Pausar ou retomar cronômetro"')}</div>
- <div class="timeline">${p.map(([v, m], j) => `<span class="${i >= j ? 'completed' : ''}"><i></i>${v}<small>${m} min</small></span>`).join('')}</div>
- ${prompts[i]}${a.mins >= 30 && i === 2 && answered && id < 4 ? `<div class="note"><b>Para aprofundar</b><p>${s[7]} ${a.mins === 45 ? 'Crie um segundo exemplo com outra situação e confira se o raciocínio ainda funciona.' : ''}</p>${pad('Minha explicação', 'Escreva ou use seu caderno')}</div>` : ''}
- <div class="actions">${i > 0 ? btn('prev', 'Voltar', 'soft') : ''}${i < 3 ? btn('next', ['Ver exemplo', 'Praticar', 'Rever e concluir'][i], 'primary', i === 2 && id < 4 && !answered ? 'disabled' : '') : ''}</div></div>`;
+  return `<div class="miolo sessao lesson"><div class="secao-linha"><p><b>${safe(a.topic)}</b></p>${btn('timer', ic('clock', 18) + '<span id="timer" class="num"></span><span class="so-leitor" id="timerAction"></span>', 'bt bt-2 bt-p', 'title="Pausar ou retomar o tempo"')}</div>
+ ${volta(a, i)}<div class="etapa">
+ ${prompts[i]}${a.mins >= 30 && i === 2 && answered && id < 4 ? `<div class="pilha"><h2>Para ir além</h2><p>${desafio} ${a.mins === 45 ? 'Crie um segundo exemplo com outra situação e confira se o raciocínio ainda funciona.' : ''}</p>${pad('Minha explicação', 'Escreva ou use seu caderno')}</div>` : ''}</div>
+ <div class="acoes sessao-acoes">${i > 0 ? btn('prev', 'Voltar', 'bt bt-2') : ''}${i < 3 ? btn('next', ['Ver o exemplo', 'Praticar', 'Rever e concluir'][i], 'bt primary', i === 2 && id < 4 && !answered ? 'disabled' : '') : ''}</div></div>`;
 }
 function result() {
   const l = state.log.at(-1),
     slots = makeWeek(state, today(), 15),
     next = slots.find((x) => x.id != null && x.kind !== 'done'),
     rev = slots.find((x) => x.id === l.id && x.kind === 'review');
-  return `<div class="measure"><div class="success">${brain}</div><h1>Sessão concluída!</h1><p>${safe(l.topic)} · ${l.ok === false ? 'O exercício deixou uma dúvida. O tema ganhou prioridade na revisão.' : l.level === 0 ? 'Vamos retomar este assunto em breve.' : 'Seu caderno está atualizado.'}</p>
- ${l.notes[3] ? `<div class="note"><b>Seu recado</b><p class="written">${safe(l.notes[3])}</p></div>` : ''}
- ${next ? `<h3>Próxima sessão</h3>${rows([next])}` : '<p>Você chegou ao fim das datas planejadas. Ajuste a semana para continuar.</p>'}
- ${rev ? `<p>Revisão de ${safe(l.topic)} em ${full(rev.d)}. ${l.level === 0 ? 'Vamos retomar a dúvida em outra situação.' : l.level === 1 ? 'Mais uma chance de praticar.' : 'Tente explicar sem olhar suas notas.'}</p>` : ''}
- <div class="actions">${btn('week', 'Ver minha semana', 'primary')}${btn('progress', 'Abrir caderno')}</div>
- ${persist ? '' : btn('keep', 'Guardar neste navegador', 'soft wide')}
- ${l.review && state.log.length > 1 && $('#contato') ? `<details class="entry"><summary>Quero ajuda na revisão semanal</summary><p>Estamos avaliando um piloto com correção comentada e acompanhamento do plano. Consulte a disponibilidade com a equipe. Não há cobrança aqui.</p><a href="${safe($('#contato').href)}" target="_blank" rel="noopener noreferrer">Perguntar sobre o piloto no Instagram ↗</a></details>` : ''}</div>`;
+  const travou = l.ok === false || l.level === 0;
+  return `<div class="miolo sessao fim">${comNuno(`<h1>Sessão concluída!</h1><p class="capa-texto">${safe(l.topic)}. ${l.ok === false ? 'O exercício deixou uma dúvida, então o tema volta antes.' : l.level === 0 ? 'Vamos retomar este assunto em breve.' : 'O seu caderno está em dia.'}</p>`, 'festa')}
+ ${volta(l, 4)}
+ ${travou ? levar(l) : l.notes[3] ? `<div class="recado-meu"><h2>Você anotou</h2><p class="written">${safe(l.notes[3])}</p></div>` : ''}
+ ${next ? `<h2>Próxima sessão</h2>${rows([next])}` : '<p>Você chegou ao fim das datas planejadas. Ajuste a semana para continuar.</p>'}
+ ${rev ? `<p>${safe(l.topic)} volta em ${dataLonga(rev.d)}. ${l.level === 0 ? 'Vamos retomar a dúvida em outra situação.' : l.level === 1 ? 'Mais uma chance de praticar.' : 'Tente explicar sem olhar as suas notas.'}</p>` : ''}
+ <div class="acoes">${btn('week', 'Ver minha semana', travou ? 'bt bt-2 primary' : 'bt primary')}${btn('progress', 'Abrir meu caderno')}</div>
+ ${persist ? '' : `<div class="nota">${ic('info')}<p>Este plano existe só nesta aba. Se fechar a página, ele some.</p><p>${btn('keep', 'Guardar neste navegador', 'bt bt-2 bt-p')}</p></div>`}
+ ${l.review && state.log.length > 1 && $('#contato') ? `<details class="dobra entry"><summary>Quero ajuda na revisão da semana</summary><div class="dobra-corpo"><p>Estamos avaliando um piloto com correção comentada e acompanhamento do plano. Pergunte à equipe se há vaga. Não há cobrança aqui.</p><p><a href="${safe($('#contato').href)}" target="_blank" rel="noopener noreferrer">Perguntar no Instagram</a></p></div></details>` : ''}</div>`;
 }
 function resources() {
   const links = [
-    ['Provas e gabaritos', '/biblioteca'],
-    ['Disciplinas e checklists', '/estudar#revisar'],
-    ['Oficina de redação', '/estudar/redacao'],
-    ['Outros vestibulares', '/estudar/vestibulares'],
+    ['file-check', 'Provas e gabaritos', 'O código do pé da página abre a prova certa', '/estudar/provas'],
+    ['list-checks', 'Matéria por matéria', 'Onde estão as 90 questões e os guias da equipe', '/estudar'],
+    ['pen-line', 'Oficina de redação', 'Conte as linhas e confira as regras', '/estudar/redacao'],
+    ['graduation-cap', 'Outros vestibulares', 'Compare o Provão com Fuvest e Enem', '/estudar/edital#vestibulares'],
   ];
-  return `<div class="wrap space"><div class="eyebrow"><i></i>Biblioteca</div><h1>O que você quer revisar?</h1>
- <p>Abra uma matéria para ver um exemplo. Escolha quando praticar.</p>
- <div class="library">${subjects.map((s, i) => `<details><summary>${label(i)}<span>${s[0]}<small>${safe(priorityName(state?.cfg || {}, i))}</small></span></summary><h3>${s[4]}</h3><p>${s[5]}</p>${btn('study:' + i, state ? 'Estudar agora' : 'Montar plano com este tema', 'soft')}</details>`).join('')}</div>
- <h2>Mais recursos</h2><p>Os materiais do Meu Provão abrem em outra aba e precisam de internet.</p>
- <div class="links">${links.map(([label, path]) => `<a href="${portal}${path}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}</div>
- <div class="actions">${btn('home', state ? 'Voltar a hoje' : 'Voltar ao início', 'soft')}${btn('treino', 'Diagnóstico da turma')}</div></div>`;
+  return `<div class="miolo estreito"><h1>O que você quer revisar?</h1>
+ <p class="capa-texto">Abra uma matéria para ver um exemplo e, se quiser, estude agora.</p>
+ <div class="library">${subjects.map((s, i) => `<details class="dobra"><summary><span class="raia-icone">${ic(s[2], 24)}</span><span>${s[0]}<small>${safe(priorityName(state?.cfg || {}, i))}</small></span></summary><div class="dobra-corpo"><h3>${s[3]}</h3><p>${s[4]}</p><div>${btn('study:' + i, state ? 'Estudar agora' : 'Montar plano com este tema', 'bt bt-2 bt-p')}</div></div></details>`).join('')}</div>
+ <h2 class="caderno">No Meu Provão</h2><p>Estes materiais abrem em outra aba e precisam de internet.</p>
+ <ul class="raias">${links.map(([i, t, p, alvo]) => `<li><a class="raia-elo" href="${portal}${alvo}" target="_blank" rel="noopener noreferrer"><span class="raia-icone">${ic(i, 24)}</span><span><b>${t}</b><small>${p}</small></span>${ic('arrow-up-right')}</a></li>`).join('')}</ul>
+ <div class="acoes">${btn('home', state ? 'Voltar para hoje' : 'Voltar ao início', 'bt bt-2')}${btn('treino', 'Diagnóstico da turma')}</div></div>`;
 }
+const turma = (total, erros) =>
+  `<div class="erros" style="--p:${Math.round((100 * erros) / total)}" aria-hidden="true"><i></i></div>`;
 function schools() {
   const data = [
     [
@@ -427,7 +554,7 @@ function schools() {
       'Mostre que a pergunta pede quem ainda falta. Calcule a parte que já terminou e subtraia do total.',
     ],
     [
-      'Interpretação',
+      'Interpretação de texto',
       12,
       8,
       'Separe o ponto de vista da explicação. Peça que a turma troque o motivo sem mudar a tese.',
@@ -440,9 +567,14 @@ function schools() {
       'Mostre uma régua na planta da sala. Marque um centímetro e converta a distância real para metros antes de comparar.',
     ],
   ][teamExample];
-  return `<div class="wrap space"><div class="board"><section><div class="eyebrow"><i></i>Prepara para escolas</div><h1>Da dúvida à próxima aula.</h1><p>Escolha um assunto, veja uma ação para a turma e leve uma sequência de revisão para a semana.</p>${btn('guide', 'Baixar roteiro de aula', 'primary')}<p><small>Demonstração com uma turma fictícia de 30 alunos.</small></p><div class="actions">${btn('treino', 'Fazer diagnóstico', 'soft')}${btn('turmas', 'Relatório e proposta')}</div></section>
- <section class="next"><small>Exemplo · 30 respostas em cada dia</small><h2>Onde a turma travou?</h2><div class="segments">${['Matemática', 'Português', 'Física', 'Geografia'].map((t, i) => btn('class:' + i, t, 'chip', on(i === teamExample))).join('')}</div>
- <h3>${data[0]}</h3><p>Segunda · ${data[1]} erraram a primeira atividade</p><progress aria-label="Erros na primeira atividade" max="30" value="${data[1]}"></progress><div class="note"><b>Quarta · Oficina</b><p id="intervention">${data[3]}</p></div><p>Sexta · ${data[2]} erraram uma atividade parecida</p><progress aria-label="Erros após a oficina" max="30" value="${data[2]}"></progress><p><small>As atividades são diferentes. O resultado orienta a conversa com a turma.</small></p></section></div></div>`;
+  return `<section class="capa"><div class="miolo hero-grade"><div class="hero-texto"><h1>Da dúvida da turma à próxima aula</h1><p class="capa-texto">Veja onde os alunos travaram, leve uma ação pronta para a sala e confira na mesma semana se funcionou.</p>
+ <div class="acoes">${btn('treino', 'Fazer o diagnóstico', 'bt bt-g')}${btn('turmas', 'Relatório e proposta')}</div></div>
+ <div class="turma-exemplo"><h2>Uma semana com ${data[0].toLowerCase()}</h2><div class="escolhas segments">${['Matemática', 'Português', 'Física', 'Geografia'].map((t, i) => btn('class:' + i, t, 'chip', on(i === teamExample))).join('')}</div>
+ <ol class="passos-turma"><li><h3>Segunda</h3><p><b>${data[1]} de 30</b> erraram a primeira atividade.</p>${turma(30, data[1])}</li>
+ <li><h3>Quarta, na aula</h3><p id="intervention">${data[3]}</p></li>
+ <li><h3>Sexta</h3><p><b>${data[2]} de 30</b> erraram uma atividade parecida.</p>${turma(30, data[2])}</li></ol>
+ <small>Turma fictícia, para mostrar como funciona. As duas atividades são diferentes, então o resultado serve para orientar a conversa.</small>
+ <div>${btn('guide', ic('download') + 'Baixar este roteiro de aula', 'bt bt-2')}</div></div></div></section>`;
 }
 function edit() {
   draft = structuredClone(state);
@@ -457,6 +589,11 @@ function download(content, name, type = 'text/plain;charset=utf-8') {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const acoes = (...botoes) => `<div class="acoes">${botoes.join('')}</div>`;
+function comemora() {
+  const r = $('#feedback')?.getBoundingClientRect();
+  if (r) MP.festeja(r.left + 34, r.top + 26, 18);
 }
 function stopClock() {
   clearTimeout(saveWait);
@@ -473,7 +610,7 @@ function updateTimer() {
   const n = Math.floor((a.elapsed + (a.since ? Math.max(0, Date.now() - a.since) : 0)) / 1000);
   $('#timerAction').textContent = a.since ? 'Pausar cronômetro' : 'Retomar cronômetro';
   $('#timer').textContent =
-    (a.since ? '' : 'Pausa · ') + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+    (a.since ? '' : 'Pausado em ') + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 }
 function remember() {
   persist = true;
@@ -496,7 +633,9 @@ function reschedule(d) {
   render();
   const next = makeWeek(state, today(), 14).find((x) => x.d > d && x.id != null);
   message(
-    next ? 'Dia livre. Próxima sessão em ' + full(next.d) + '.' : 'Dia livre. Ajuste a semana quando quiser.',
+    next
+      ? 'Dia livre. A próxima sessão é ' + dataLonga(next.d) + '.'
+      : 'Dia livre. Ajuste a semana quando quiser.',
     true,
   );
 }
@@ -600,8 +739,7 @@ function action(key) {
       pop(
         'Descartar sessão?',
         '<p>O rascunho desta sessão será apagado. As sessões concluídas ficam no caderno.</p>' +
-          btn('drop', 'Descartar rascunho', 'primary wide') +
-          btn('close', 'Cancelar', 'link wide'),
+          acoes(btn('drop', 'Descartar rascunho', 'bt bt-perigo'), btn('close', 'Continuar estudando', 'bt bt-2')),
       );
       break;
     case 'drop':
@@ -616,6 +754,7 @@ function action(key) {
         render();
         $('#feedback').focus({ preventScroll: true });
         $('#feedback').scrollIntoView({ block: 'nearest' });
+        if (n === EXERCISES[a.variant].gabarito) comemora();
       }
       break;
     case 'prev':
@@ -637,8 +776,7 @@ function action(key) {
         pop(
           'Já existe um plano neste navegador',
           '<p>Abra o plano salvo em outra aba ou baixe seu caderno antes de substituir a cópia.</p>' +
-            btn('replace', 'Substituir plano salvo', 'primary wide') +
-            btn('close', 'Cancelar', 'soft wide'),
+            acoes(btn('replace', 'Substituir plano salvo', 'bt bt-perigo'), btn('close', 'Cancelar', 'bt bt-2')),
         );
         break;
       }
@@ -652,22 +790,21 @@ function action(key) {
     case 'privacy':
       pop(
         'Seu plano é seu',
-        '<p>Você pode usar só esta aba ou guardar o plano neste navegador. O Prepara não envia suas respostas, anotações ou datas para um servidor.</p><p>Em um computador compartilhado, use apenas a aba. Ao fechar ou atualizar a página, o plano temporário será perdido.</p>' +
-          btn('close', 'Entendi', 'primary wide'),
+        '<p>Você pode usar só esta aba ou guardar o plano neste navegador. O site não envia suas respostas, anotações ou datas para lugar nenhum.</p><p>Em um computador compartilhado, use só a aba. Quando você fecha ou atualiza a página, o plano some.</p>' +
+          acoes(btn('close', 'Entendi', 'bt')),
       );
       break;
     case 'settings':
       pop(
         'Seus dados',
-        `<p>${persist ? 'O plano e o caderno ficam neste navegador.' : 'Seu progresso dura até fechar ou atualizar a página.'}</p>${persist ? '' : btn('keep', 'Guardar neste navegador', 'primary wide')}${btn('download', 'Baixar caderno', 'soft wide')}${btn('reset', 'Excluir plano e recomeçar', 'link wide')}`,
+        `<p>${persist ? 'O plano e o caderno ficam só neste navegador.' : 'Seu progresso dura até você fechar ou atualizar a página.'}</p>${acoes(persist ? '' : btn('keep', 'Guardar neste navegador', 'bt'), btn('download', ic('download') + 'Baixar caderno', 'bt bt-2'), btn('reset', ic('trash-2') + 'Apagar e recomeçar', 'bt bt-perigo'))}`,
       );
       break;
     case 'reset':
       pop(
-        'Excluir tudo?',
-        '<p>O plano, o histórico e as anotações serão apagados deste navegador.</p>' +
-          btn('erase', 'Excluir tudo', 'primary wide') +
-          btn('close', 'Manter meus dados', 'link wide'),
+        'Apagar tudo?',
+        '<p>O plano, o histórico e as anotações saem deste navegador. Não dá para desfazer.</p>' +
+          acoes(btn('erase', 'Apagar tudo', 'bt bt-perigo'), btn('close', 'Manter meus dados', 'bt bt-2')),
       );
       break;
     case 'erase':
@@ -693,7 +830,7 @@ function action(key) {
       }
       pop(
         'Levar para a agenda',
-        `<p>${slots.length} sessões com início às ${state.cfg.hour} no horário do aparelho. O arquivo é uma cópia. Se o plano mudar, substitua os eventos antigos.</p>${btn('export', 'Baixar arquivo .ics', 'primary wide')}${btn('edit', 'Alterar horário', 'link wide')}`,
+        `<p>${quantas(slots.length, 'sessão', 'sessões')} com início às ${state.cfg.hour}. Abra o arquivo no celular ou no computador e os horários entram na sua agenda. Se o plano mudar, baixe de novo.</p>${acoes(btn('export', ic('download') + 'Baixar para a agenda', 'bt'), btn('edit', 'Mudar o horário'))}`,
       );
       break;
     }
@@ -703,16 +840,16 @@ function action(key) {
       break;
     case 'download':
       download(
-        'Meu caderno · Prepara\n\n' +
+        'Meu caderno de estudos\n\n' +
           state.log
             .map(
               (x) =>
-                x.date +
-                ' · ' +
                 x.topic +
+                ', ' +
+                dataLonga(x.date) +
                 '\n' +
                 Object.entries(x.notes)
-                  .map(([k, v]) => parts(x)[k][0] + ' — ' + v)
+                  .map(([k, v]) => parts(x)[k][0] + ': ' + v)
                   .join('\n') +
                 (x.ok != null ? '\n' + EXERCISES[x.variant].explicacao : ''),
             )
@@ -750,17 +887,17 @@ function action(key) {
         r = EXERCISES[teamExample + 4];
       download(
         [
-          'Prepara · Roteiro de revisão',
+          'Roteiro de revisão do Meu Provão',
           subjects[teamExample][1],
-          'Segunda · Peça que resolvam individualmente.',
+          'Segunda: peça que resolvam individualmente.',
           q.enunciado,
           q.alternativas.join(' / '),
-          'Quarta · ' + $('#intervention').textContent,
-          'Gabarito da primeira atividade · ' + q.alternativas[q.gabarito] + '. ' + q.explicacao,
-          'Sexta · Retome com uma nova situação, sem revelar a resposta.',
+          'Quarta: ' + $('#intervention').textContent,
+          'Gabarito da primeira atividade: ' + q.alternativas[q.gabarito] + '. ' + q.explicacao,
+          'Sexta: retome com uma nova situação, sem revelar a resposta.',
           r.enunciado,
           r.alternativas.join(' / '),
-          'Gabarito da segunda atividade · ' + r.alternativas[r.gabarito] + '. ' + r.explicacao,
+          'Gabarito da segunda atividade: ' + r.alternativas[r.gabarito] + '. ' + r.explicacao,
           'Registre as dúvidas que ficaram para a próxima semana.',
         ].join('\n\n'),
         'roteiro-prepara.txt',
@@ -770,11 +907,22 @@ function action(key) {
   }
 }
 document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-copia]')) {
+    const aviso = $('#recado-aviso');
+    (navigator.clipboard?.writeText($('#recado-grupo').value) || Promise.reject()).then(
+      () => (aviso.textContent = 'Mensagem copiada. No grupo, toque no campo de texto e cole.'),
+      () => (aviso.textContent = 'Não deu para copiar sozinho. Selecione o texto acima, copie e cole no grupo.'),
+    );
+  }
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
+  if (b.tagName === 'A') {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+  }
   if (b.dataset.act !== 'undo') {
     undo = null;
-    $('.toast').classList.remove('seen');
+    $('.toast').hidden = true;
   }
   action(b.dataset.act);
 });

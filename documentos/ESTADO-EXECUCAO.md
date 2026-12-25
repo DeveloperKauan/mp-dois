@@ -1,5 +1,8 @@
 # Meu Provão · Estado da execução
 
+> **Registro histórico.** As telas e os roteiros de navegador citados aqui são de antes do redesenho de 25/12/2026.
+> O site de hoje está no [inventário](INVENTARIO.md) e no [sistema visual](SISTEMA-VISUAL.md).
+
 ## Complemento de 12/12/2026: escolhas no ENEM-USP 2027
 
 Base: `12e4ff296e3c5d1b4ae8cc19bb98697b2712b134`.

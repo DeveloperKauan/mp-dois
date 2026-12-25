@@ -19,8 +19,7 @@ const subjects = [
   [
     'Matemática',
     'Porcentagem',
-    'percent',
-    'ribbon',
+    'pi',
     'Como achar a parte que sobrou?',
     'Tire do total a parte que saiu. Se 35% dos livros foram vendidos, restam 65%. Para achar 65% de 80, multiplique 80 por 0,65. Sobram 52 livros.',
     'Em dois reajustes, a segunda conta começa no valor atualizado. Se só conhece o valor final, divida pelo fator do último ajuste.',
@@ -29,8 +28,7 @@ const subjects = [
   [
     'Português',
     'Leitura de argumentos',
-    'book',
-    'peach',
+    'pen-line',
     'Como separar uma opinião do motivo?',
     'Em “a linha precisa de mais ônibus, pois está lotada”, a proposta é aumentar a frota. A lotação é o motivo. Procure o que o autor quer que o leitor aceite.',
     '“Embora” admite uma ideia contrária. “Porque” introduz a razão. Leia a frase sem esses dois trechos para localizar a proposta.',
@@ -39,8 +37,7 @@ const subjects = [
   [
     'Física',
     'Velocidade média',
-    'spark',
-    'mint',
+    'atom',
     'O tempo parado entra no cálculo?',
     'Divida a distância total pelo tempo total, incluindo paradas. Para 20 km em 30 min, converta 30 min em meia hora. A velocidade média é 40 km/h.',
     'Confira as unidades. Se a velocidade está em km/h, transforme minutos em horas dividindo por 60. Para calcular uma parte da rota, desconte a distância e o tempo já usados.',
@@ -50,7 +47,6 @@ const subjects = [
     'Geografia',
     'Escala cartográfica',
     'globe',
-    'sky',
     'O que significa 1 para 100 mil?',
     'Cada centímetro no papel representa 100 mil centímetros no terreno. Isso equivale a 1 km. Um caminho de 3 cm, nessa escala, mede 3 km.',
     'Para ir do mapa ao terreno, multiplique pelo número da escala. Para voltar, divida. Antes de comparar, use a mesma unidade.',
@@ -59,18 +55,16 @@ const subjects = [
   [
     'Redação',
     'Defender uma ideia',
-    'pen',
-    'peach',
+    'notebook-pen',
     'Como mostrar por que uma ideia importa?',
-    'Uma ideia fica mais clara quando você mostra o efeito de um fato. Exemplo — Quando a biblioteca fecha antes da saída das aulas, quem trabalha de manhã perde o único momento para estudar lá.',
+    'Uma ideia fica mais clara quando você mostra o efeito de um fato. Por exemplo: quando a biblioteca fecha antes da saída das aulas, quem trabalha de manhã perde o único momento para estudar lá.',
     'Escolha uma proposta, explique o motivo e dê um exemplo concreto. Depois, corte as palavras que apenas repetem a proposta.',
     'Releia o texto. Grife o motivo e troque uma expressão vaga por um exemplo.',
   ],
   [
     'Meu material',
     'Estudo livre',
-    'book',
-    'mint',
+    'book-open',
     'O que você já lembra sem consultar o material?',
     'Separe uma página, vídeo ou anotação. Procure uma ideia que você não conseguiu explicar e escreva um exemplo com suas palavras.',
     'Feche o material e refaça o exemplo. Depois compare os passos que faltaram e corrija sua anotação.',
@@ -210,7 +204,7 @@ function toCalendar(slots, hour) {
       'DTSTAMP:' + fmt(new Date()),
       'DTSTART:' + fmt(start),
       'DTEND:' + fmt(new Date(+start + x.mins * 60000)),
-      'SUMMARY:Prepara · ' + clean(x.topic),
+      'SUMMARY:Estudar ' + clean(x.topic),
       'END:VEVENT',
     );
   }

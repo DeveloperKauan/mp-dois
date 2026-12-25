@@ -22,10 +22,10 @@ def main():
         falhas = []
         for url in urls:
             u = urlsplit(url)
-            if u.scheme != "https" or not u.netloc or u.query or u.fragment:
+            if u.scheme != "https" or not u.netloc or u.fragment:
                 falhas.append((url, "url inválida"))
                 continue
-            with cliente.get(u.path) as r:
+            with cliente.get(u.path + ("?" + u.query if u.query else "")) as r:
                 if (r.status_code != 200 or "noindex" in r.headers.get("X-Robots-Tag", "")
                         or f'rel="canonical" href="{url}"' not in r.text):
                     falhas.append((u.path, r.status_code))

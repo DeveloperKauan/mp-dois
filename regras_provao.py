@@ -1,4 +1,4 @@
-"""Aritmética exata da referência comunitária, separada do boletim oficial."""
+"""Leitura exata de notas digitadas e as regras do edital de 2026."""
 from decimal import Decimal
 from fractions import Fraction
 from functools import lru_cache
@@ -16,19 +16,6 @@ def decimal_valido(texto, maximo=100, inteiro=False):
     if not 0 <= valor <= maximo or (inteiro and valor != valor.to_integral_value()):
         return None
     return int(valor) if inteiro else valor
-
-
-@lru_cache(maxsize=1)
-def fatores_historicos():
-    regra = next(r for r in pacote_p2()["regras.json"]["regras"]
-                 if r["regra_id"] == "comunitaria_historica_2025_v1")
-    return tuple(Fraction(e["peso"], e["maximo"]) for e in regra["etapas"])
-
-
-def parcelas_historicas(valores):
-    if len(valores) != 4:
-        raise ValueError("A referência histórica exige três etapas e redação.")
-    return tuple(Fraction(v) * fator for v, fator in zip(valores, fatores_historicos()))
 
 
 def decimal_de_fracao(valor):

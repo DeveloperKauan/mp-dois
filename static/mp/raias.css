@@ -1,0 +1,37 @@
+/* Uma matéria: o nome, o número e uma barra que se arrasta. Quem prefere digita. */
+.materia{--v:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:4px 0 2px}
+.materia label{grid-area:1/1;display:flex;gap:11px;align-items:center;min-height:46px;cursor:pointer}
+.materia label .ic{color:var(--vinho)}
+.materia label b{display:block;font-size:1.08rem;font-weight:750;line-height:1.2;letter-spacing:-.01em}
+.materia label small{display:block;line-height:1.3;font-variant-numeric:tabular-nums}
+.contador{grid-area:1/2;display:flex;align-items:center;gap:8px;width:max-content;font-weight:650;color:var(--apagado);font-variant-numeric:tabular-nums}
+.contador input:not([type=hidden]){width:56px;min-height:42px;padding:2px 2px 4px;border-radius:10px;color:var(--tinta);text-align:center;font:italic 900 1.45rem/1 var(--titulo);letter-spacing:-.04em}
+.contador input::placeholder{font:inherit;color:#c4b2a4}
+.contador button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:12px;background:var(--areia);color:var(--tinta);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .15s,transform .1s var(--sai)}
+@media (hover:hover){.contador button:hover{background:#ecdccb}}.contador button:active{transform:scale(.9);background:var(--linha-forte)}
+
+/* A barra: o meio do botão anda de uma ponta à outra sem sair dela. */
+.pistinha{--t:28px;--onde:calc(var(--t)/2 + var(--v)*(100% - var(--t)));position:relative;grid-area:2/1/auto/-1;height:46px;margin-top:-3px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.pistinha::before,.pistinha i{content:"";position:absolute;inset:18px 0;border-radius:5px}
+.pistinha::before{background:#ecdccd}
+.fundo-areia .pistinha::before{background:#e2cfbd}
+.pistinha i{background:var(--cor,var(--pista));clip-path:inset(0 calc(100% - var(--onde)) 0 0 round 5px);transition:clip-path .28s var(--sai)}
+.pistinha::after{content:"";position:absolute;top:50%;left:var(--onde);width:var(--t);height:var(--t);border:3.5px solid var(--tinta);border-radius:50%;background:#fff;translate:-50% -50%;transition:left .28s var(--sai),scale .2s var(--mola),border-color .2s}
+.vazia .pistinha i{opacity:0}
+.vazia .pistinha::after{border-color:#bfa693}
+@media (hover:hover){.pistinha:hover::after{scale:1.1;border-color:var(--tinta)}}
+.puxando .pistinha{cursor:grabbing}
+.puxando .pistinha i,.puxando .pistinha::after{transition:scale .2s var(--mola)}
+.puxando .pistinha::after{scale:1.24}
+.materia.passou .contador{animation:passou .5s}
+@keyframes passou{0%,100%{color:inherit;transform:none}30%{color:var(--pista);transform:translateX(5px)}60%{color:var(--pista);transform:translateX(-4px)}}
+
+/* O mesmo desenho para um <input type="range"> de verdade. */
+.deslize{--t:28px;--v:0;appearance:none;-webkit-appearance:none;display:block;width:100%;height:46px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+.deslize::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--cor,var(--pista)) calc(var(--t)/2 + var(--v)*(100% - var(--t))),var(--vazio,#ecdccd) 0)}
+.deslize::-moz-range-track{height:10px;border-radius:5px;background:var(--vazio,#ecdccd)}
+.deslize::-moz-range-progress{height:10px;border-radius:5px;background:var(--cor,var(--pista))}
+.deslize::-webkit-slider-thumb{-webkit-appearance:none;width:var(--t);height:var(--t);margin-top:-9px;border:3.5px solid var(--tinta);border-radius:50%;background:#fff;transition:scale .2s var(--mola)}
+.deslize::-moz-range-thumb{box-sizing:border-box;width:var(--t);height:var(--t);border:3.5px solid var(--tinta);border-radius:50%;background:#fff}
+.deslize:active::-webkit-slider-thumb{scale:1.2}
+.deslize:focus-visible{border-radius:14px}

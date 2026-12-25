@@ -1,0 +1,30 @@
+/* Cursos salvos: a mesma linha da lista de cursos, com o que muda de um para o outro logo embaixo. */
+.salvos-topo{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.salvos-topo h2{font-size:min(clamp(1.5rem,1.2rem + 1.2vw,2.1rem),9vw)}
+.salvos .curso{transition:opacity .25s,transform .35s var(--sai)}
+.salvos .curso.saindo{opacity:0;transform:translateX(-40px)}
+.salvos .curso-vagas{display:none}
+.curso-extra{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;justify-content:space-between;padding:14px 58px 20px 0}
+.curso-extra dl{display:flex;flex-wrap:wrap;gap:8px clamp(22px,4vw,54px)}
+.curso-extra dl>div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.curso-extra dt{font-size:.92rem;font-weight:600;color:var(--apagado)}
+.curso-extra dd{font:italic 900 1.7rem/1.1 var(--titulo);letter-spacing:-.045em}
+.curso-minha .tem{color:var(--gramado)}
+.curso-minha{position:relative}
+.curso-minha dt a::after{content:"";position:absolute;inset:-8px -10px}
+.salvos .curso:has([data-quero][aria-pressed=true]){margin-block:-2px;padding-inline:16px;border-color:transparent;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--tinta);z-index:1}
+.salvos-nota{margin:18px 0 22px}
+.salvos-vazio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px clamp(20px,4vw,52px);align-items:center}
+.salvos-vazio p{margin-top:10px}.salvos-vazio .acoes{margin-top:18px}
+.salvos-arquivo{width:clamp(96px,13vw,176px)}.salvos-arquivo svg{display:block;width:100%;height:auto}
+[data-lista-na-url] .salvos-meus{display:none}
+.na-linha{display:inline-block;vertical-align:-3px;color:var(--pista)}
+.salvos-carrega{font-weight:700;color:var(--apagado)}
+@media (max-width:760px){
+.salvos-vazio{align-items:start}.salvos-vazio .acoes .bt{width:100%}
+.salvos-topo .acoes{width:100%}.salvos-topo .bt{flex:1}
+.curso-extra{padding-right:0;gap:14px 20px}
+.curso-extra dl{display:grid;grid-template-columns:.62fr 1.2fr 1.2fr;gap:8px 12px;width:100%}
+.curso-extra dd{font-size:1.5rem}.curso-extra dt{font-size:.86rem}
+}
+@media (max-width:389px){.salvos-topo .bt{padding-inline:6px;gap:6px;font-size:.9rem}.salvos-topo .acoes{gap:10px}}

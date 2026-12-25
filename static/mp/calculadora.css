@@ -1,0 +1,183 @@
+/* Calculadora: uma prova por tela. Os passos no alto dizem onde a pessoa está; a nota soma ao lado (no celular, na barra de baixo).
+   Cada prova tem uma cor só, na barra de acertos, nos passos e no anel. */
+.calc-topo{padding-top:clamp(18px,3vw,40px);overflow-x:clip}
+.calc-topo h1{max-width:none;font-size:min(clamp(1.72rem,1.2rem + 2.2vw,3.1rem),9vw)}
+.calc-topo .trilha{margin-top:clamp(4px,1.4vw,20px)}
+.calc-topo .abas{margin-bottom:clamp(14px,2.4vw,30px)}
+/* No celular, depois do primeiro passo só ficam a trilha e a pergunta. */
+@media (max-width:860px){.calc-topo h1{font-size:min(clamp(1.6rem,.35rem + 5.6vw,2.4rem),9vw)}.no-meio .calc-topo :is(.abas,h1){display:none}}
+.calculadora{overflow-x:clip}
+.calculadora .nota-erro{margin-top:20px}
+.calc-grade{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:clamp(36px,6.4vw,92px);align-items:start;padding-top:clamp(24px,3vw,40px)}
+.passo+.passo{margin-top:64px}
+.js .passo+.passo{margin-top:0}
+.passo h2{font-size:min(clamp(1.75rem,1.4rem + 1.1vw,2.2rem),9vw);outline:0}
+.dica{display:grid;grid-template-columns:50px minmax(0,1fr);gap:12px;align-items:center;max-width:58ch;margin-top:14px;line-height:1.4}
+.dica svg{width:50px}
+
+/* Três ou quatro escolhas em uma linha só */
+.modos{display:flex;gap:4px;margin-top:20px;padding:5px;border-radius:15px;background:var(--areia)}
+.modos label{position:relative;flex:1 1 auto;display:grid}
+.modos input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.modos span{display:grid;place-items:center;min-height:46px;padding:6px 10px;border-radius:11px;font-weight:700;line-height:1.15;text-align:center;transition:background .18s,box-shadow .18s,color .18s}
+@media (hover:hover){.modos label:hover span{background:#ecdccb}}
+.modos input:checked+span{background:#fff;box-shadow:0 2px 0 var(--linha-forte);color:var(--pista)}
+.modos input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:1px}
+.passo .modos{max-width:520px}
+/* Com pergunta em cima, o fundo fica só atrás das opções. */
+.modos:has(legend:not(.so-leitor)){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:14px;padding:0;background:none}
+.modos legend:not(.so-leitor){float:left;grid-column:1/-1;margin-bottom:8px;font-weight:700}
+.modos legend:not(.so-leitor)~label{padding:5px 2px;background:var(--areia)}
+.modos legend:not(.so-leitor)~label:first-of-type{padding-left:5px;border-radius:15px 0 0 15px}
+.modos legend:not(.so-leitor)~label:last-of-type{padding-right:5px;border-radius:0 15px 15px 0}
+.modos .so-leitor{position:absolute}
+
+.passo:has([value=total]:checked) [data-parte]:not([data-parte=total]),
+.passo:has([value=materias]:checked) [data-parte]:not([data-parte=materias]),
+.passo:has([value=pendente]:checked) [data-parte]:not([data-parte=pendente]){display:none}
+.dias{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(28px,4.6vw,60px);margin-top:24px}
+.dias h3{margin-bottom:2px;font-size:.97rem;font-weight:700;color:var(--apagado)}
+.passo-so{max-width:560px;margin-top:24px}.passo-so>p{margin-top:10px}
+.passo-ajuda{margin-top:18px;max-width:64ch}
+.vale-mais{color:var(--gramado);font-weight:700}
+.palpite{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px 16px;align-items:center;margin-top:20px;padding:18px 20px;border-radius:16px;background:var(--areia)}
+.palpite svg{width:58px}.palpite .bt{grid-column:2;justify-self:start;margin-bottom:4px}
+
+/* O curso */
+.passo-busca{position:relative;margin-top:20px}
+.passo-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.2rem,40%)),1fr));gap:9px;margin-top:18px}
+.passo-areas legend{float:left;grid-column:1/-1;margin-bottom:2px;font-weight:700}
+[data-curso-busca]:has(.passo-busca[hidden]) .passo-areas legend{display:none}
+.passo-areas .escolha>span{width:100%;gap:12px;padding:9px 14px;text-align:left}
+.passo-areas b,.passo-areas small{display:block}.passo-areas small{color:inherit;opacity:.76;font-weight:600;line-height:1.3}
+.curso-escolhido{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:20px;padding:18px;border-radius:16px;background:var(--tinta);color:#fff}
+.curso-escolhido>.ic{color:var(--raio)}
+.curso-escolhido b{display:block;font-size:1.12rem;line-height:1.25}.curso-escolhido span{font-size:.95rem;color:#dccdc0}
+.curso-escolhido .bt{--sola:#6d5c53;color:var(--tinta)}
+.curso-escolhido :focus-visible{outline-color:var(--raio)}
+
+/* Voltar e continuar */
+.calc-anda{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px 22px;margin-top:34px}
+.calc-anda .bt{min-width:210px}
+.calc-volta{display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:0 6px;border:0;border-radius:12px;background:none;font-weight:700}
+@media (hover:hover){.calc-volta:hover{color:var(--pista)}}
+.calc-envia{margin-top:40px}html:not(.js) .resultado-corpo{margin-top:80px}
+
+/* A nota até aqui */
+.calc-lado{position:sticky;top:calc(var(--topo) + 26px);display:grid;gap:22px}
+.calc-soma{display:grid;gap:22px}
+.calc-soma .anel{max-width:232px;justify-self:center}
+.calc-soma .anel-numero b{font-size:3.6rem}
+[data-passo=resultado] .calc-soma{display:none}
+.lembrar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 13px;cursor:pointer;line-height:1.35}
+.lembrar input{appearance:none;display:grid;place-items:center;width:26px;height:26px;margin:0;border:2px solid var(--linha-forte);border-radius:8px;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+.lembrar input:checked{border-color:var(--pista);background:var(--pista) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/18px no-repeat}
+.lembrar b,.lembrar small{display:block}
+.calc-limpa{display:inline-flex;align-items:center;gap:9px;min-height:46px;margin-top:8px;padding:0;border:0;background:none;font-weight:700}
+@media (hover:hover){.calc-limpa:hover{color:var(--pista)}}
+
+/* O resultado: o anel se enche prova por prova e a legenda diz de onde veio cada ponto */
+.placar{margin-top:clamp(16px,2vw,26px)}
+.placar:focus{outline:0}
+.placar>.miolo{padding-block:clamp(34px,4.4vw,60px)}
+.placar-grade{display:grid;grid-template-columns:clamp(250px,27vw,320px) minmax(0,1fr) minmax(0,.86fr);grid-template-areas:"anel titulo fala" "anel partes fala";gap:18px clamp(30px,4.6vw,64px);align-items:center}
+.placar-anel{grid-area:anel}.placar-anel .anel{max-width:none}
+.placar-anel .anel-numero b{font-size:min(clamp(4.2rem,2.4rem + 3.8vw,5.4rem),21.1vw)}
+.placar-titulo{grid-area:titulo;align-self:end}
+.placar h2{font-size:min(clamp(1.85rem,1.3rem + 1.6vw,2.6rem),9.4vw);outline:0}
+.placar-titulo p{margin-top:10px;color:#e9d8ca}
+.placar-partes{grid-area:partes;align-self:start}
+.placar-fala{grid-area:fala;display:grid;gap:14px;justify-items:start}
+.placar-cerebro{width:clamp(120px,13vw,164px)}.placar-cerebro svg{display:block;width:100%;height:auto}
+.placar-convite{color:#fff;font-size:1.1rem;font-weight:700;line-height:1.4}
+.placar .acoes{gap:8px 24px}
+.placar-elo{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0;border:0;background:none;color:#fff;font-weight:700}
+@media (hover:hover){.placar-elo:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em}}
+
+/* Aonde a pessoa quer chegar: na mesma barra, o que ela já tem e a meta */
+.placar-meta{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px clamp(18px,3vw,34px);align-items:center;margin-top:clamp(28px,3.6vw,46px);padding-top:clamp(20px,2.6vw,32px);border-top:2px solid #3b2822}
+.placar-meta label{display:flex;gap:11px;align-items:center;min-height:46px}
+.placar-meta label .ic{color:var(--raio)}
+.placar-meta label b{font-size:1.16rem;line-height:1.2}
+.placar-meta .contador{grid-area:auto;color:#e9d8ca;min-height:46px}
+.placar-meta .contador input:not([type=hidden]){width:74px;min-height:46px;border-color:transparent}
+.placar-meta .pistinha{--cor:var(--raio);--ate:calc(var(--t)/2 + var(--nota)*(100% - var(--t)));grid-area:auto;grid-column:3;margin:0}
+.placar-meta .pistinha::before{background:linear-gradient(90deg,#6d4a3f calc(var(--t)/2 + var(--teto)*(100% - var(--t))),#33211c 0)}
+.placar-meta .pistinha i{opacity:1;clip-path:inset(0 calc(100% - var(--ate)) 0 0 round 5px);transition:clip-path .9s var(--sai)}
+.placar-meta .pistinha::after{border-color:var(--pista)}
+.placar-meta.vazia .pistinha::after{border-color:#8f7466;background:#e9d8ca}
+.meta-resposta{grid-column:1/-1;color:#e9d8ca;line-height:1.45}
+.meta-resposta p b{color:#fff}
+.meta-resposta ul{display:grid;gap:2px;margin-top:8px;max-width:560px}
+.meta-resposta li{display:grid;grid-template-columns:max-content minmax(60px,1fr) 92px;gap:14px;align-items:center;min-height:36px;font-weight:650}
+.meta-resposta li .nivel{--cor:#4bb27e}
+.meta-resposta li.nao{color:#a8958a}.meta-resposta li.nao .nivel{background:#2b1c18}
+
+/* Depois da nota */
+.resultado-corpo{display:grid;gap:clamp(44px,5.4vw,66px)}
+.resultado-corpo h2{font-size:min(clamp(1.5rem,1.2rem + 1.2vw,2rem),9vw)}
+.resultado-corpo section>p{margin-top:10px;color:#40312b}
+.pesos-curtos{display:grid;margin-top:14px}
+.pesos-curtos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:9px 0;font-weight:700;line-height:1.25}
+.pesos-curtos span{display:flex;gap:11px;align-items:center}.pesos-curtos .ic{color:var(--vinho)}
+.pesos-curtos b{font:italic 900 1.35rem/1 var(--titulo);letter-spacing:-.04em}
+.pesos-curtos i{grid-column:1/-1;margin-top:3px}
+.faixas{display:grid;gap:4px;margin-top:20px}
+.faixas li{display:grid;grid-template-columns:116px minmax(0,1fr) 40px;gap:14px;align-items:center;min-height:42px;font-weight:700}
+.faixas i{width:calc(var(--v)*100%);height:22px;border-radius:6px;background:#e3b7a5}
+.faixas b{text-align:right;font-variant-numeric:tabular-nums}
+.faixas .aqui i{background:var(--pista)}
+.faixas .aqui span::after{content:" (você)";color:var(--pista)}
+
+/* As regras */
+.calc-regras{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:24px clamp(32px,6vw,88px);align-items:start}
+.calc-regras>div>p{margin-top:16px}
+.quadro td{font:italic 900 1.2rem/1.2 var(--titulo)}
+.quadro .aqui th,.quadro .aqui td{color:var(--pista)}
+
+@media (max-width:980px) and (min-width:861px){.calc-grade{grid-template-columns:minmax(0,1fr) 292px;gap:34px}.dias{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:861px){.calc-mini{display:none}}
+@media (max-width:860px){
+.calc-grade{grid-template-columns:minmax(0,1fr);padding-top:14px}
+.dias{grid-template-columns:minmax(0,1fr);gap:22px}
+.js form:not([data-passo=resultado]) .calc-lado{display:none}
+.calc-lado{position:static}
+[data-passo=resultado] .calc-lado{order:-1}
+.calc-regras{grid-template-columns:minmax(0,1fr)}
+/* Durante a conta, a barra do site sai e a do passo a passo entra. */
+.em-passos .barra{display:none}
+:root.em-passos{--barra:calc(82px + env(safe-area-inset-bottom))}
+.calc-anda:not([hidden]){position:fixed;z-index:45;inset:auto 0 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;margin:0;height:var(--barra);padding:10px var(--lado) calc(14px + env(safe-area-inset-bottom));align-items:center;background:#fff;box-shadow:0 -1px 0 var(--linha),0 -10px 30px rgb(74 20 8/.07)}
+.calc-anda .bt{grid-column:3;min-width:0;min-height:52px;padding:10px 24px}
+.calc-anda:has(.calc-mini[hidden]) .bt{grid-column:2/-1}
+.calc-volta{justify-content:center;width:48px;padding:0;background:var(--areia)}
+.calc-volta[hidden]+.calc-mini{grid-column:1/3}
+.calc-volta[hidden]+.calc-mini[hidden]+.bt{grid-column:1/-1}
+.calc-volta span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.calc-mini:not([hidden]){display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;line-height:1.1}
+.calc-mini p b{display:block;font:italic 900 1.6rem/1 var(--titulo);letter-spacing:-.05em}
+.calc-mini p span{font-size:.82rem;font-weight:650;color:var(--apagado)}
+}
+@media (max-width:1040px){
+.placar-grade{grid-template-columns:clamp(230px,38vw,300px) minmax(0,1fr);grid-template-areas:"anel titulo" "anel partes" "fala fala"}
+.placar-fala{grid-template-columns:132px minmax(0,1fr);gap:10px 22px;align-items:center;margin-top:14px}
+.placar-cerebro{grid-row:1/3;width:100%}.placar-convite{align-self:end}.placar-fala .acoes{align-self:start}
+}
+@media (max-width:640px){
+.placar-grade{grid-template-columns:minmax(0,1fr);grid-template-areas:"anel" "titulo" "partes" "fala";gap:16px}
+.placar-anel{justify-self:center;width:min(74vw,276px)}
+.placar-titulo{text-align:center}.placar-titulo p{margin-inline:auto}
+.placar-fala{grid-template-columns:96px minmax(0,1fr);gap:14px;margin-top:6px}
+.placar-cerebro{grid-row:auto}.placar-convite{align-self:center;font-size:1.05rem}
+.placar-fala .acoes{grid-column:1/-1;width:100%;justify-content:center}
+.placar-meta{grid-template-columns:minmax(0,1fr) auto}
+.placar-meta .pistinha{grid-column:1/-1}
+}
+@media (max-width:760px){
+.placar .acoes .bt{width:100%}
+.passo-areas .escolha>span{gap:10px;padding:9px 11px;font-size:.94rem}
+.passo-areas small{font-size:.8rem}
+.modos span{padding:6px 8px;font-size:.97rem}
+}
+@media (max-width:350px){.passo-areas small{display:none}.calc-anda .bt{padding-inline:16px}}
+@media print{.calc-anda,.calc-topo .trilha{display:none}}

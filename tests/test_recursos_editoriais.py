@@ -9,12 +9,6 @@ from recursos_editoriais import (
 
 
 class CadastroEditorialTest(unittest.TestCase):
-    def test_home_preserva_balanco_de_monitorias_atribuido_a_equipe(self):
-        pagina = app.test_client().get("/")
-        linha = "Em 2026, mais de 200 alunos que passaram pela nossa monitoria foram aprovados."
-        self.assertEqual(pagina.text.count(linha), 1)
-        self.assertIn("Segundo o balanço informado pelo Meu Provão.", pagina.text)
-
     def test_cadastro_acionavel_e_proveniencia(self):
         dominios = {
             "chat.whatsapp.com", "discord.gg", "docs.google.com",
@@ -74,9 +68,9 @@ class CadastroEditorialTest(unittest.TestCase):
     def test_destinos_locais_chegam_ao_estudo_apoio_e_calendario(self):
         with app.test_client() as cliente:
             for recurso, impedimentos, ancora in (
-                ("temas-matematica", ["temas-matematica"], b'id="provas"'),
+                ("temas-matematica", ["temas-matematica"], b'id="gabarito-2026"'),
                 ("duvida", ["whatsapp", "discord"], b'id="colaborar"'),
-                ("banca", ["banca"], b'id="titulo-calendario"'),
+                ("banca", ["banca"], b'id="resultado-vunesp"'),
             ):
                 with self.subTest(recurso=recurso):
                     destino = acao_disponivel(recurso, indisponiveis=impedimentos).destino_publico

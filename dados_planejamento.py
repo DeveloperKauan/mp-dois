@@ -10,8 +10,6 @@ from urllib.parse import urlsplit
 from flask import current_app, g, has_request_context
 
 
-LOTE_BASE = {"versao": "acervos-publicos-2026-11", "trajetorias": {}, "referencias": {},
-             "por_id": {}, "modalidades": {}}
 PASTA_P2 = Path(__file__).resolve().parent / "static" / "pesquisa" / "p2"
 EMBARCADO = "embarcado"
 EXTERNOS = {"trajetorias.json", "referencias_oferta.json"}
@@ -93,8 +91,17 @@ def decimal_publicavel(valor):
             and Decimal(valor) <= 100)
 
 
+# Ano de cada prova nas trajetórias que um lote de projeções pode citar.
+COORTES = {
+    "regular_2026": (2024, 2025, 2026),
+    "regular_2027": (2025, 2026, 2027),
+    "regular_2028": (2026, 2027, 2028),
+    "eja_2026": (None, None, 2026),
+    "historico_2025": (2023, 2024, 2025),
+}
+
+
 def indexar(m, refs, trjs, fontes):
-    from planejamento import CENARIOS
     from ofertas import catalogo
 
     exigir(isinstance(refs, list) and isinstance(trjs, list), "Coleção inválida.")
@@ -168,13 +175,13 @@ def indexar(m, refs, trjs, fontes):
         if item["n"] < 10:
             continue
         obs, etapa, meta = item["observados"], item["etapa"], item.get("meta_acertos")
-        exigir(item.get("coorte") in CENARIOS and item["coorte"] != "eja_2026"
+        exigir(item.get("coorte") in COORTES and item["coorte"] != "eja_2026"
                and isinstance(obs, list) and len(obs) == 3 and inteiro(etapa, 2, 3)
                and obs[0] is not None and not any(v is not None for v in obs[etapa - 1:])
                and all(v is None or inteiro(v, 0, 90) for v in obs)
                and inteiro(item["valor"], 0, 90) and (meta is None or inteiro(meta, 0, 90)),
                "Trajetória incompatível.")
-        ano = CENARIOS[item["coorte"]][1][etapa - 1]
+        ano = COORTES[item["coorte"]][etapa - 1]
         exigir(item.get("escala_id", "acertos_objetivos_0_90") == "acertos_objetivos_0_90"
                and inteiro(item.get("edicao_prova", ano), ano, ano),
                "Edição ou unidade da projeção incompatível.")
@@ -263,7 +270,3 @@ def lote_ativo():
     if has_request_context():
         g.lote_planejamento = lote
     return lote
-
-
-def referencia_oferta(lote, codigo, ingresso, semestre, grupo, reserva):
-    return lote["referencias"].get((codigo, ingresso, semestre, grupo, reserva))

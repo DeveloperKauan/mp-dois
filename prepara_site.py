@@ -4,9 +4,7 @@ from flask import Flask, jsonify, redirect, render_template, request, send_from_
 
 from canais_editoriais import canais_do_projeto
 from metricas_produto import registrar
-from treino import REVISAO, RODADAS
-
-ITENS = sum(RODADAS + REVISAO, ())
+from treino import ITENS, modo_da_rodada
 
 
 def configurar(app, portal=""):
@@ -30,7 +28,7 @@ def configurar(app, portal=""):
             result = jsonify(erro="Escolha uma alternativa.")
             result.status_code = 400
         else:
-            registrar("treino_corrigido", "diagnostico" if item < sum(map(len, RODADAS)) else "revisao")
+            registrar("treino_corrigido", modo_da_rodada(item // 4 + 1))
             q = ITENS[item]
             result = jsonify(correta=q.gabarito, explicacao=q.explicacao, tarefa=q.tarefa)
         result.headers.update({"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex"})

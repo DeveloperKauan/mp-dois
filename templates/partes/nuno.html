@@ -1,0 +1,85 @@
+{# A turma: Nuno (a nuvem do logo), Arquivo e Cérebro. Os dois últimos nascem do primeiro: o mesmo contorno facetado,
+   a mesma faixa dobrada e os mesmos olhos. Movimento em static/mp/nuno.css; a física da faixa, em static/mp/vivo.js. #}
+
+{% set _tinta, _papel, _faixa, _dobra = '#1a1210', '#fffaf4', '#ee080b', '#c8060a' %}
+
+{# Rosto. O zero fica no meio dos olhos, para qualquer personagem usar qualquer humor. #}
+{% macro _humores(x, y) -%}
+<g class="n-olhar" transform="translate({{ x }} {{ y }})"><g class="n-olhos" fill="none" stroke="{{ _tinta }}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path class="h-aberto h-pensa h-raro" d="M-29-20v40M29-20v40" stroke-width="24"/>
+<path class="h-feliz h-riso" d="M-47 11q18-36 36 0M11 11q18-36 36 0"/>
+<path class="h-forca" d="m-45-18 29 18-29 18M45-18 16 0l29 18"/>
+<path class="h-pisca" d="M-29-20v40" stroke-width="24"/><path class="h-pisca" d="M46-15 17 1l30 12"/>
+<path class="h-dorme" d="M-47-4q18 28 36 0M11-4q18 28 36 0"/>
+<path class="h-foco" d="M-29-2v24M29-2v24" stroke-width="24"/><path class="h-foco" d="m-52-40 36 15m68-15L16-25"/>
+<g class="h-riso"><path d="M-21 33h42q0 33-21 33t-21-33z" fill="{{ _tinta }}"/><path d="M-9 57q9-12 18 0" stroke="#ff6a3d" stroke-width="9"/></g>
+<path class="h-pensa" d="m-9 48 25-7"/>
+<circle class="h-raro" cy="48" r="8" stroke-width="12"/>
+<g class="h-oculos"><path d="M-27-13v26M31-13v26" stroke-width="20"/><path d="M-60-29q31-8 62-2 2 34-6 58-24 8-48 2-9-28-8-58zm68-2q30-7 60 0 0 32-8 57-24 7-46 1-8-26-6-58zM2-20q3-5 6-1" stroke-width="11"/></g>
+<g class="h-escuro"><path d="M-63-27 4-30l3 9 62-8q-2 48-31 49-25 0-31-39l-6 1q-1 40-31 41-32 0-37-50z" fill="{{ _tinta }}" stroke-width="7"/><path d="m-46-14 13-1m59-3 13-1" stroke="#fff" stroke-width="7"/><path d="M-8 47q15 7 27-7" stroke-width="12"/></g>
+</g></g>
+{%- endmacro %}
+
+{# O que aparece em volta: raios de ideia, interrogação e sono. #}
+{% macro _sinais(x, y) -%}
+<g class="n-sinais" transform="translate({{ x }} {{ y }})">
+<g class="n-raios" fill="#f7b500"><path d="m0-6 15-69 36 15-42 60z"/><path d="M24 12 75-36l18 27-60 21z"/><path d="m36 33 51-9 6 18-45-3z"/></g>
+<path class="n-duvida" d="M14-48q3-26 28-24 26 3 23 26-3 17-20 23-9 4-10 16m-2 27v1" fill="none" stroke="#ff511c" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="n-sono" fill="none" stroke="#d90a0a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="m2-22 26-4-20 32 27-4"/><path d="m44-74 34-5-26 42 35-5"/></g>
+</g>
+{%- endmacro %}
+
+{% macro _nuvem() -%}
+<g class="n-tras"><path data-ponta="b" d="M15 360 126 324 171 402 140 397 121 399 92 366z" fill="{{ _tinta }}"/></g>
+<path d="M66 267 81 210 123 171 180 151 231 174 273 123 318 111 372 135 402 171 456 210 476 240 486 306 429 387 300 423 255 391 168 402 126 330z" transform="translate(-3 8)" fill="{{ _tinta }}" stroke="{{ _tinta }}" stroke-width="24"/>
+<path d="M66 267 81 210 123 171 180 151 231 174 273 123 318 111 372 135 402 171 456 210 476 240 486 306 429 387 300 423 255 391 168 402 126 330z" fill="{{ _papel }}"/>
+<path d="m126 330 128 32 48 31 122-34 62-53-57 81-129 36-45-32-87 11z" fill="#f5e4d8"/>
+<path d="M66 267 81 210 123 171 180 151 231 174 273 123 318 111 372 135 402 171 456 210 476 240 486 306 429 387 300 423 255 391 168 402 126 330z" fill="none" stroke="{{ _tinta }}" stroke-width="18"/>
+<path d="m62 270 118-36h63l30-21 45-48 80 6 62 37 21 34-10 6-49-20-65-12-60 48-81-3-45 48-48 15z" fill="{{ _faixa }}"/><path d="m243 234 30-21 45-48 39 51-60 48-81-3z" fill="{{ _dobra }}"/>
+<path class="n-ponta" data-ponta="f" d="M15 360 34 326 60 270 180 234 216 261 171 309 126 324z" fill="{{ _faixa }}"/>
+{%- endmacro %}
+
+{% macro _arquivo() -%}
+<path d="M106 262 118 231 148 217 176 212 210 402 200 416 166 414 146 396z" transform="translate(-3 8)" fill="{{ _tinta }}" stroke="{{ _tinta }}" stroke-width="24"/>
+<path d="M106 262 118 231 148 217 176 212 210 402 200 416 166 414 146 396z" fill="#b80a10" stroke="{{ _tinta }}" stroke-width="18"/>
+<path d="M196 404 160 206 168 174 192 157 372 117 399 125 411 147 418 182 420 300z" fill="#fff" stroke="{{ _tinta }}" stroke-width="18"/>
+<path d="M190 388 230 222 256 201 418 171 446 181 456 208 420 372 396 392 212 416z" transform="translate(-3 8)" fill="{{ _tinta }}" stroke="{{ _tinta }}" stroke-width="22"/>
+<path d="M190 388 230 222 256 201 418 171 446 181 456 208 420 372 396 392 212 416z" fill="{{ _papel }}"/>
+<path d="m190 388 60-8 146-26 30-9-6 27-24 20-184 24z" fill="#f5e4d8"/>
+<path d="M190 388 230 222 256 201 418 171 446 181 456 208 420 372 396 392 212 416z" fill="none" stroke="{{ _tinta }}" stroke-width="18"/>
+<g class="n-tras"><path data-ponta="b" d="M24 346 140 312 212 300 202 336 152 352 116 372 98 350z" fill="{{ _tinta }}"/></g>
+<path d="m217 262 63-24 40-8 42-40 54-13 40 2-10 42-34 2-38 10-42 40-58 8-70 24z" fill="{{ _faixa }}"/><path d="m280 238 40-8 42-40 12 43-42 40-58 8z" fill="{{ _dobra }}"/>
+<path class="n-ponta" data-ponta="f" d="M24 346 42 312 70 262 217 256 280 238 274 281 204 306 136 316z" fill="{{ _faixa }}"/>
+{%- endmacro %}
+
+{% macro _cerebro() -%}
+<g class="n-tras"><path data-ponta="b" d="M18 372 126 336 150 384 130 392 106 386 84 374z" fill="{{ _tinta }}"/></g>
+<path d="M118 312 97 277 104 230 136 200 172 193 183 156 220 134 254 141 281 117 331 119 375 145 400 183 440 200 463 240 455 285 431 305 435 340 403 373 361 377 336 363 311 391 262 401 221 388 202 366 168 381 136 364 120 332z" transform="translate(-3 8)" fill="{{ _tinta }}" stroke="{{ _tinta }}" stroke-width="24"/>
+<path d="M118 312 97 277 104 230 136 200 172 193 183 156 220 134 254 141 281 117 331 119 375 145 400 183 440 200 463 240 455 285 431 305 435 340 403 373 361 377 336 363 311 391 262 401 221 388 202 366 168 381 136 364 120 332z" fill="{{ _papel }}"/>
+<path d="m120 332 82 8 24 24 38 8 46-10 26-26 28 12 44-6 27-2-32 33-42 4-25-14-25 28-49 10-41-13-19-22-34 15-32-17z" fill="#f5e4d8"/>
+<path d="M118 312 97 277 104 230 136 200 172 193 183 156 220 134 254 141 281 117 331 119 375 145 400 183 440 200 463 240 455 285 431 305 435 340 403 373 361 377 336 363 311 391 262 401 221 388 202 366 168 381 136 364 120 332z" fill="none" stroke="{{ _tinta }}" stroke-width="18"/>
+<path d="m172 193 23 6m59-58 16 19m-68 206-10-27 14-24" fill="none" stroke="{{ _tinta }}" stroke-width="13"/>
+<path d="m108 300 58-52 62-10 44-52 30-12 36-3 4 33-44 8-52 58-68 10-56 42z" fill="{{ _faixa }}"/><path d="m228 238 44-52 30-12 1 38-52 58-5-2z" fill="{{ _dobra }}"/><path d="m356 171 46 9 41 23 13 22-12 5-36-18-47-7z" fill="{{ _faixa }}"/>
+<path class="n-ponta" data-ponta="f" d="M18 372 38 338 66 292 108 272 166 248 178 280 128 334 126 338z" fill="{{ _faixa }}"/>
+{%- endmacro %}
+
+{% macro _capelo() -%}
+<g class="n-capelo"><path d="m262 118 4 54q66 34 134-10l-4-50z" fill="#c8060a" stroke="{{ _tinta }}" stroke-width="18"/><path d="M196 96 332 44l138 40-134 60z" fill="{{ _faixa }}" stroke="{{ _tinta }}" stroke-width="18"/>
+<g class="n-pingente"><path d="m334 94 122 18v56" fill="none" stroke="#f7b500" stroke-width="14"/><path d="M456 164v36" stroke="#f7b500" stroke-width="30"/></g></g>
+{%- endmacro %}
+
+{# Um personagem inteiro. quem: nuvem, arquivo ou cerebro.
+   humor: aberto, feliz, riso, forca, pisca, pensa, dorme, foco, raro, oculos ou escuro.
+   capelo=true guarda um chapéu de formatura no Nuno. Ele só aparece com a classe .formado em volta. #}
+{% macro personagem(quem='nuvem', humor='aberto', classe='', rotulo=none, raios=false, sombra=true, capelo=false) -%}
+<svg class="nuno nuno-{{ quem }} humor-{{ humor }}{{ ' com-raios' if raios }}{{ ' ' ~ classe if classe }}" viewBox="0 60 540 420" {% if rotulo %}role="img" aria-label="{{ rotulo }}"{% else %}aria-hidden="true" focusable="false"{% endif %}>
+{% if sombra %}<ellipse class="n-sombra" cx="282" cy="462" rx="136" ry="11" fill="#8a0b0b"/>{% endif %}
+<g class="n-corpo" stroke-linejoin="round" stroke-linecap="round">
+{% if quem == 'arquivo' %}{{ _arquivo() }}{{ _humores(352, 322) }}{% elif quem == 'cerebro' %}{{ _cerebro() }}{{ _humores(352, 288) }}{% else %}{{ _nuvem() }}{{ _humores(389, 298) }}{% if capelo %}{{ _capelo() }}{% endif %}{% endif %}
+{{ _sinais(432, 118) if quem == 'nuvem' else _sinais(434, 112) }}</g></svg>
+{%- endmacro %}
+
+{# Só a cabeça, sem sombra e com o quadro justo: marca, botões e marcadores. #}
+{% macro rosto(humor='aberto', classe='', quem='nuvem') -%}
+<svg class="nuno nuno-rosto nuno-{{ quem }} humor-{{ {'fechado':'dorme'}.get(humor, humor) }}{{ ' ' ~ classe if classe }}" viewBox="4 96 494 342" aria-hidden="true" focusable="false"><g class="n-corpo" stroke-linejoin="round" stroke-linecap="round">{% if quem == 'arquivo' %}{{ _arquivo() }}{{ _humores(352, 322) }}{% elif quem == 'cerebro' %}{{ _cerebro() }}{{ _humores(352, 288) }}{% else %}{{ _nuvem() }}{{ _humores(389, 298) }}{% endif %}</g></svg>
+{%- endmacro %}

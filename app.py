@@ -1,11 +1,10 @@
 # filepath: app.py
 from datetime import date
-from flask import Flask, jsonify, make_response, request, render_template, url_for
+from flask import Flask, jsonify, make_response, redirect, request, render_template, url_for
 from flask_cors import CORS
 import json
 import os
 
-from avisos_home import avisos_ativos
 from canais_editoriais import canais_do_projeto
 from recursos_editoriais import CADASTRO_EDITORIAL
 
@@ -64,16 +63,18 @@ if SUPABASE_URL and SUPABASE_KEY:
 app.config["PROVAO_RELATOS_DISPONIVEIS"] = False
 
 # ── Páginas ───────────────────────────────────────────────────────────────────
-from analises import analises, ler
+from analises import analises
 from ofertas import catalogo, curso_completo
 import calculadora
+import boletim
 import jornada
-import planejamento
-from edicao import AREA_ESTUDANTE, proxima_data
+import cursos_pagina
+from edicao import relogio_brasilia
 from relatos import configurar, CHAMADAS, coleta_disponivel
 configurar(app)
+import estaticos
+estaticos.configurar(app)
 app.register_blueprint(analises)
-app.add_template_global(planejamento.CAMPOS_CENARIO, 'campos_cenario')
 
 @app.after_request
 def cabecalhos(resposta):
@@ -90,58 +91,31 @@ def contexto_canais():
     return {"canais_projeto": canais_do_projeto(app.config)}
 
 
-def faixas_inicio():
-    """Só a distribuição de boletins declarados para a edição indicada na página."""
-    try:
-        dados = ler("notas_relatadas_faixas.json")
-        relatos = dados["boletim_relatos"]
-        faixas = relatos["faixas"]
-        minimo = max(10, dados["minimo_por_faixa"])
-        if (dados["edicao_prova"], dados["ano_ingresso"]) != (2025, 2026):
-            return None
-        inicio = 0
-        linhas = []
-        for faixa in faixas:
-            de, ate, n = faixa["de"], faixa["ate"], faixa["n"]
-            if (not all(type(x) is int for x in (de, ate, n)) or
-                    de != inicio or not de < ate <= 100 or n < minimo):
-                return None
-            linhas.append(dict(de=de, ate=ate, n=n))
-            inicio = ate
-        if inicio != 100 or sum(f["n"] for f in linhas) != relatos["n"]:
-            return None
-        return dict(n=relatos["n"], faixas=linhas, pico=max(f["n"] for f in linhas),
-                    data=date.fromisoformat(dados["retrato_conferido_em"]).strftime("%d/%m/%Y"))
-    except (OSError, ValueError, KeyError, TypeError):
-        return None
-
-
+from giz import giz
+app.add_template_global(giz)
 import guia
-guia.configurar(app, faixas_inicio)
-import simulacao
-simulacao.configurar(app)
+guia.configurar(app)
+import novidades
+novidades.configurar(app)
+import disputa
+from chamadas import panorama
 
 
 @app.route('/')
 def index_page():
-    # Os links anteriores de busca, paginação e fichas continuam válidos.
+    # Links antigos de busca, filtro e ficha, inclusive os que circulam nas redes.
     if request.args.keys() & {'explorar', 'q', 'curso', 'turno', 'uni', 'ordem', 'p'}:
-        return inicio_page()
-    catalogo = guia.base()
-    medicina_usp = ('6a1ee0bdb1bc744f', 'b5f089b5f840a5e8')
-    exemplos = [catalogo[c] for c in medicina_usp if c in catalogo and catalogo[c]['taxa']]
-    valores = dict(p1='55', p2='62', p3='69', red='16')
-    exemplo = simulacao.calcular('regular', valores)
-    return render_template('landing.html', evento=proxima_data(), area_estudante=AREA_ESTUDANTE,
-                           avisos=avisos_ativos(),
-                           coleta_aberta=coleta_disponivel(app), total=len(catalogo),
-                           cursos=exemplos, valores=valores, exemplo=exemplo)
-
-
-@app.get('/inicio')
-def inicio_page():
-    return guia.inicio(evento=proxima_data(), area_estudante=AREA_ESTUDANTE,
-                       coleta_aberta=coleta_disponivel(app))
+        return redirect(cursos_pagina.endereco_antigo(request.args), 302)
+    agora, cursos, listas = relogio_brasilia(), disputa.cursos(), panorama()
+    destaque = min(cursos.values(), key=lambda o: o["posicao"])
+    return render_template(
+        'landing.html', agora=agora, total=len(cursos), caminho=guia.caminho_ate_a_vaga(agora.date()),
+        cem=round(100 * listas["andaram"] / listas["ligados"]),
+        novidades=novidades.principais(agora, 1),
+        destaque=destaque, outros=disputa.em_outros_lugares(destaque),
+        atalhos=[(nome, max(itens, key=lambda o: o["primeira"])["id"]) for nome in disputa.CONHECIDOS
+                 if (itens := [o for o in cursos.values() if o["rotulo"].split(",")[0] == nome])],
+        data=date.fromisoformat(disputa.fonte()).strftime("%d/%m/%Y"))
 
 
 @app.route('/links')
@@ -298,7 +272,7 @@ def redacao_fluxo_pausado():
 # ── Novas páginas — Frente 3 ─────────────────────────────────────────────────
 @app.route('/sobre')
 def sobre_page():
-    return render_template('sobre.html')
+    return guia.quem_somos()
 
 @app.route('/vestibulares')
 def vestibulares_page():

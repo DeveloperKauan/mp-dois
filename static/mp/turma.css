@@ -1,0 +1,56 @@
+/* A carteirinha do cursinho: a pessoa toca, o cartão se preenche e só no fim aparece a porta do grupo. */
+.folha-turma{width:min(520px,100%);padding-bottom:0}
+.folha-turma h2{margin-top:0;font-size:min(1.62rem,6.9vw)}
+.carteira-palco{perspective:900px}
+.carteira{position:relative;display:grid;grid-template-columns:minmax(0,.58fr) minmax(0,1fr);gap:0 13px;padding:0 13px 12px;border:4px solid var(--tinta);border-radius:20px;background:#fff;box-shadow:0 7px 0 var(--tinta);overflow:hidden;overflow:clip}
+.carteira-topo{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:9px;max-width:none;margin:0 -13px 11px;padding:6px 13px;background:var(--pista);color:#fff}
+.carteira-topo .figura{flex:none;width:34px;margin-block:-4px}
+.carteira-topo b{font:italic 900 min(1.18rem,5vw)/1.1 var(--titulo);letter-spacing:-.04em}
+.carteira-foto{position:relative;align-self:stretch;display:grid;align-items:end;border-radius:12px;background:repeating-conic-gradient(from 5deg at 50% 78%,#ffc21a 0 12deg,#f7b500 12deg 24deg);overflow:hidden}
+.carteira-foto .nuno{width:112%;height:auto;margin:10px 0 0 -9%}
+.carteira-foto::after{content:"";position:absolute;inset:0;background:#fff;opacity:0}
+.carteira-campos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 14px;align-content:center}
+.carteira-campos dt{color:var(--apagado);font-size:.86rem;font-weight:600;line-height:1.2}
+.carteira-campos dd{display:grid;align-items:center;min-height:1.35em;margin:0;font-size:1.06rem;font-weight:800;line-height:1.2;letter-spacing:-.015em}
+.carteira-campos dd>i{width:min(100%,64px);height:3px;margin-top:.62em;border-radius:2px;background:#e0cdbc}
+.carteira-selo{position:absolute;inset:auto 0 0;padding:4px 4px 6px;background:var(--pista);color:#fff;font:italic 900 min(1rem,4.3vw)/1.1 var(--titulo);letter-spacing:-.035em;text-align:center;white-space:nowrap;transform:translateY(105%)}
+.carteira.completa .carteira-selo{transform:none}
+.carteira-foto .nuno{transform-origin:50% 0;transition:transform .45s var(--mola)}
+.carteira.completa .carteira-foto .nuno{transform:translateY(-6%) scale(.86)}
+
+.turma-perguntas{display:grid;gap:13px;margin-top:20px}
+.turma-perguntas fieldset{display:grid;min-width:0;margin:0;padding:0;border:0}
+.turma-perguntas legend{float:left;margin-bottom:8px;padding:0;font-weight:800;line-height:1.25}
+.turma-series{display:flex!important;flex-wrap:wrap;gap:8px}.turma-series legend{flex:1 0 100%;margin-bottom:0}
+.turma-series .escolha>span{min-width:54px;justify-content:center;padding-inline:14px}
+.turma-focos{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px}.turma-focos legend{grid-column:1/-1}
+.turma-focos label{position:relative;display:grid}
+.turma-focos input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.turma-focos label>span{display:grid;justify-items:center;gap:3px;padding:8px 2px 9px;border-radius:15px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--linha-forte);font-size:min(.95rem,3.8vw);font-weight:750;line-height:1.2;transition:background .15s,color .15s,transform .2s var(--mola)}
+.turma-focos .figura{width:min(44px,72%)}
+@media (hover:hover){.turma-focos label:hover>span{background:var(--rosado)}}
+.turma-focos label:active>span{transform:scale(.95)}
+.turma-focos input:checked+span{background:var(--raio);box-shadow:inset 0 0 0 3px var(--tinta)}
+.turma-focos input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
+
+/* A entrada fica sempre à vista, mesmo quando a folha rola. */
+.turma-entra{position:sticky;bottom:0;display:grid;gap:5px;margin:12px -30px 0;padding:9px 30px calc(15px + env(safe-area-inset-bottom));background:var(--papel);text-align:center}
+.turma-entra .bt{width:100%;min-height:58px;font-size:1.22rem;margin-bottom:7px}
+.turma-entra .miudo{max-width:none;margin:0;line-height:1.35}
+.turma-entra [data-turma-aviso]{display:grid;align-items:center;min-height:2.7em;text-wrap:balance}
+@media (max-width:620px){.folha-turma{max-height:94dvh;padding-top:22px}.folha-turma form[method=dialog]{top:12px}.turma-entra{margin-inline:-20px;padding-inline:20px}}
+@media (max-width:360px){.carteira{grid-template-columns:minmax(0,.5fr) minmax(0,1fr);gap:0 10px}.carteira-campos dd{font-size:.98rem}.carteira-selo{padding-inline:0;font-size:.77rem}}
+
+@media (prefers-reduced-motion:no-preference){
+.folha-turma[open] .carteira{animation:carteira-chega .85s var(--mola) .1s both}
+.carteira.mexeu{animation:carteira-bate .42s var(--mola)!important}
+.carteira-campos dd.novo{animation:campo-vira .38s var(--mola)}
+.carteira-selo{transition:transform .5s var(--mola) .3s}
+.carteira.completa .carteira-foto::after{animation:clarao .7s ease-out .1s}
+.turma-entra .bt.pronta{animation:entra-chama .7s var(--mola) .5s}
+}
+@keyframes carteira-chega{from{transform:rotateY(-86deg) rotate(-5deg) scale(.86)}}
+@keyframes carteira-bate{0%{transform:none}35%{transform:rotate(-1.6deg) scale(1.025)}100%{transform:none}}
+@keyframes campo-vira{from{transform:translateY(12px) rotateX(-70deg);opacity:0}}
+@keyframes clarao{0%{opacity:0}14%{opacity:1}100%{opacity:0}}
+@keyframes entra-chama{40%{transform:scale(1.045)}}

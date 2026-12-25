@@ -1,4 +1,6 @@
-"""Executar com python tests/browser_prepara.py http://localhost:5000 (Chromium)."""
+"""Executar com python tests/browser_prepara.py http://localhost:5000 (Chromium).
+
+Percorre o plano, a sessão, o caderno, o diagnóstico da turma e o uso sem internet."""
 import os
 import sys
 from playwright.sync_api import sync_playwright, expect
@@ -22,19 +24,19 @@ def testar(context, largura):
     p.goto(url)
     for m in (5, 30, 45, 15):
         p.click(f'[data-act="time:{m}"]')
-        expect(p.locator('.badge')).to_have_text(f'{3*m} min')
-        assert sum(int(t.split()[0]) for t in p.locator('.schedule span').all_text_contents()) == m
-    p.locator('.paper .date:enabled').nth(1).click()
-    expect(p.locator('.item')).to_contain_text('Português')
+        expect(p.locator('.badge')).to_have_text(f'{3*m} minutos')
+        assert sum(int(t.split()[0]) for t in p.locator('.volta-trechos small').all_text_contents()) == m
+    p.locator('#demoPlan .date:enabled').nth(1).click()
+    expect(p.locator('#demoVolta .item')).to_contain_text('leitura de argumentos')
     plano(p)
     p.reload()
     expect(p.locator('.hero')).to_be_visible()
     plano(p, True)
-    p.click('.actions [data-act^="slot:"]')
+    p.click('.acoes [data-act^="slot:"]')
     p.select_option('#duration', '5')
     p.click('#slot .primary')
-    expect(p.locator('.tag')).to_contain_text('5 min')
-    expect(p.locator('.next .line').first).to_contain_text('15 min')
+    expect(p.locator('.hoje .capa-texto')).to_contain_text(', 5 minutos')
+    expect(p.locator('.dias .line').first).to_contain_text('15 min')
     p.click('[data-act="begin"]')
     p.fill('#draft', 'Retomar 35% <sem HTML>')
     p.click('[data-act="pause"]')
@@ -49,13 +51,13 @@ def testar(context, largura):
     p.fill('#draft', 'Rever a parte que falta')
     p.click('[data-act="finish:2"]')
     expect(p.locator('.line').first).to_contain_text('Revisão')
-    p.locator('.actions [data-act="week"]').click()
+    p.locator('.acoes [data-act="week"]').click()
     p.click('[data-act="ics"]')
     with p.expect_download() as info:
         p.click('[data-act="export"]')
     arquivo = info.value.path().read_text()
     assert 'BEGIN:VEVENT' in arquivo and 'Rever a parte' not in arquivo
-    p.click('nav [data-act="progress"]')
+    p.click('nav [data-act="progress"]:visible')
     p.click('.entry summary')
     expect(p.locator('.entry')).to_contain_text('Rever a parte que falta')
     p.click('header [data-act="settings"]')
@@ -80,7 +82,7 @@ def testar(context, largura):
     expect(p.locator('#treino')).to_contain_text('Código da turma')
     p.fill('#codigos', 'BAAA BBAA')
     p.click('#gerar')
-    expect(p.locator('#relatorio h3').first).to_contain_text('Porcentagem · 2 de 2')
+    expect(p.locator('#relatorio h3').first).to_have_text('Porcentagem: 2 de 2 erraram')
     p.evaluate("navigator.serviceWorker.ready.then(r => r.active.state)")
     context.set_offline(True)
     p.goto(url)
@@ -100,10 +102,10 @@ def testar(context, largura):
     p.fill('#custom', 'Química <revisão>')
     p.check('#only')
     p.click('#plan .primary')
-    p.click('.actions [data-act^="skip:"]')
-    expect(p.locator('.feature h2')).to_have_text('Hoje é dia livre')
+    p.click('.acoes [data-act^="skip:"]')
+    expect(p.locator('.hoje h1')).to_have_text('Hoje é dia livre')
     p.click('[data-act="undo"]')
-    expect(p.locator('.feature h2')).to_have_text('Química <revisão>')
+    expect(p.locator('.hoje h1')).to_have_text('Hoje é dia de Química <revisão>')
     p.click('[data-act="begin"]')
     p.click('[data-act="next"]')
     p.click('[data-act="next"]')

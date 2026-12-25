@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
-ROTAS = ("/", "/planejar", "/cursos-e-vagas", "/estudar", "/formulario")
+ROTAS = ("/", "/inicio", "/cursos-e-vagas", "/ofertas/2026/6a1ee0bdb1bc744f", "/calculadora", "/estudar", "/monitoria")
 
 OBSERVADORES = """() => {
   if (window.top !== window) return;

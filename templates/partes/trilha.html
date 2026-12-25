@@ -1,0 +1,8 @@
+{# Os passos de uma tarefa: uma barra por passo, que se enche quando ele termina.
+   passos: [(chave, nome, endereço)]. Sem JavaScript, cada passo é um link para o trecho da página. #}
+{% macro trilha(passos, rotulo, atual=0) -%}
+<nav class="trilha" style="--n:{{ passos|length }}" aria-label="{{ rotulo }}" data-trilha>
+<ol>{% for chave, nome, alvo in passos %}
+<li class="cor-{{ chave }}"><a href="{{ alvo }}" data-passo="{{ chave }}"{% if loop.index0 == atual %} aria-current="step"{% endif %}><i></i><b>{{ nome }}</b><span data-passo-nota></span></a></li>{% endfor %}
+</ol></nav>
+{%- endmacro %}

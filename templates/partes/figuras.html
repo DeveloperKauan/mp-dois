@@ -1,0 +1,35 @@
+{# Os ícones da casa: contorno grosso, papel recortado e a faixa vermelha, do mesmo jeito que o Nuno é desenhado.
+   Servem para o que o cursinho tem. Para setas, busca e fechar, use icone(). Movimento em static/mp/figuras.css. #}
+{% set _tinta, _papel, _dobra, _verm, _raio = '#1a1210', '#fffaf4', '#f0dccb', '#ee080b', '#f7b500' %}
+
+{% macro figura(nome, classe='') -%}
+<svg class="figura figura-{{ nome }}{{ ' ' ~ classe if classe }}" viewBox="0 0 96 96" aria-hidden="true" focusable="false" fill="none" stroke="{{ _tinta }}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+{%- if nome == 'aulas' -%}
+<path d="m30 66-9 23M66 65l9 23"/><path d="M8 15 87 9l3 54-79 6z" fill="{{ _papel }}"/><path d="m19 25 57-4 2 32-57 4z" fill="{{ _tinta }}" stroke-width="4"/>
+<path class="f-giz" pathLength="1" d="m29 30 1.500 18 17-1.200z" stroke="{{ _papel }}" stroke-width="4.500"/><path class="f-giz" pathLength="1" d="m52 33 15-1" stroke="{{ _raio }}" stroke-width="5"/><path class="f-giz" pathLength="1" d="m54 45 10-.700" stroke="{{ _papel }}" stroke-width="5"/>
+{%- elif nome == 'questoes' -%}
+<path d="M18 12 69 6l9 72-52 10z" fill="{{ _papel }}"/><path d="m26 88 52-10-2-13-51 11z" fill="{{ _dobra }}" stroke="none"/><path d="M18 12 69 6l9 72-52 10z"/>
+<path d="m47 24 15-2M52 46l13-2M53 67l14-2" stroke="#c9b3a0" stroke-width="5.500"/>
+<circle cx="33" cy="26" r="4.500" fill="#fff" stroke-width="4"/><circle cx="39" cy="69" r="4.500" fill="#fff" stroke-width="4"/>
+<g class="f-certa"><circle cx="36" cy="47.500" r="9" fill="{{ _verm }}" stroke-width="5"/><path d="m32 47.500 3 3.500 6-7" stroke="#fff" stroke-width="4"/></g>
+{%- elif nome == 'redacao' -%}
+<path class="f-linha" pathLength="1" d="M12 85c9-8 13 4 22-2s12 4 20-1 11 2 18-1" stroke-width="6.5"/>
+<g class="f-lapis"><path d="M22 71 27 51 67 10l18 17-42 41z" fill="{{ _raio }}"/><path d="m27 51 16 17-21 3z" fill="{{ _papel }}"/><path d="m67 10 18 17-8 8-18-17z" fill="{{ _verm }}"/><path d="m35 58 33-32" stroke="#c98f00" stroke-width="4.5"/><path d="m27 51 16 17M59 18l18 17"/><path d="m22 71 7-1.500-5.500-5z" fill="{{ _tinta }}" stroke-width="4"/></g>
+{%- elif nome == 'duvidas' -%}
+<path d="M11 24 27 10l44-3 15 15 2 28-15 15-24 2-19 20 0-19-13-3-8-14z" fill="{{ _papel }}"/><path d="m17 65-8-14 7 1 55-3 17 1-15 15-24 2-19 20 0-19z" fill="{{ _dobra }}" stroke="none"/><path d="M11 24 27 10l44-3 15 15 2 28-15 15-24 2-19 20 0-19-13-3-8-14z"/>
+<g class="f-duvida"><path d="M38 30c1-9 7-11 13-11 7 0 12 4 11 11-1 6-10 7-11 14" stroke="{{ _verm }}" stroke-width="8"/><path d="M51 56v.5" stroke="{{ _verm }}" stroke-width="9"/></g>
+{%- elif nome == 'provas' -%}
+<path d="m30 14 50 5-6 62-50-6z" fill="{{ _raio }}"/><path d="m15 17 52-6 6 67-51 8z" fill="{{ _papel }}"/><path d="M15 17 28 15.500l7 68.500-13 2z" fill="{{ _verm }}"/><path d="m15 17 52-6 6 67-51 8z"/>
+<path d="m42 32 16-2M43.500 45l16-2" stroke="#c9b3a0" stroke-width="5.500"/><path class="f-visto" pathLength="1" d="m44 62 6 6 12-14" stroke-width="7"/>
+{%- elif nome == 'treino' -%}
+<path d="M40 8h16M48 9v12M76 22l6 6" stroke-width="8"/><path d="m48 19 23 9 12 20-5 24-18 15-26 1-18-14-6-24 11-22z" fill="{{ _papel }}"/><path d="m16 74 62-2-18 15-26 1z" fill="{{ _dobra }}" stroke="none"/><path d="m48 19 23 9 12 20-5 24-18 15-26 1-18-14-6-24 11-22z"/>
+<g class="f-ponteiro"><path d="M47 54 47 34" stroke="{{ _verm }}" stroke-width="8"/></g><path d="M47 54h.1" stroke-width="12"/>
+{%- elif nome == 'plano' -%}
+<path d="m12 22 69-6 6 60-68 9z" fill="{{ _papel }}"/><path d="m12 22 69-6 2 17-69 7z" fill="{{ _verm }}"/><path d="m12 22 69-6 6 60-68 9z"/><path d="m29 11 1.500 16M62 8l1.500 16" stroke-width="8"/>
+<path d="m28 53 .1 0m14-1.300.1 0m27 13.300.1 0m-40 4 .1 0m14-1.300.1 0" stroke="#c9b3a0" stroke-width="10"/><path class="f-visto" pathLength="1" d="m54 51 7 7 13-16" stroke="{{ _tinta }}" stroke-width="7"/>
+{%- else -%}
+<path d="M24 48v20q22 17 46-1V46z" fill="{{ _papel }}"/><path d="M24 58v10q22 17 46-1V56q-24 16-46 2z" fill="{{ _dobra }}" stroke="none"/><path d="M24 48v20q22 17 46-1V46z"/><path d="M47 13 92 33 49 55 4 36z" fill="{{ _verm }}"/>
+<g class="f-pingente"><path d="M48 34 82 41v25" stroke="{{ _raio }}" stroke-width="5.500"/><path d="M82 64v14" stroke="{{ _raio }}" stroke-width="11"/></g>
+{%- endif -%}
+</svg>
+{%- endmacro %}

@@ -1,0 +1,83 @@
+{% extends "estudar_material.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem, rosto %}
+{% from 'partes/pasta.html' import folha %}
+{% from 'partes/morro.html' import partes_cem %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/pasta.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/cem.css') }}">
+{{ super() }}{% endblock %}
+{% macro por_extenso(data) %}{{ data[:2]|int }} de {{ 'novembro' if data[3:] == '11' else 'dezembro' }}{% endmacro %}
+{% set aberto = cadernos.get(codigo) %}
+
+{% block chamada %}Ache a sua prova{% endblock %}
+{% block abertura %}Escolha a série, o dia e o número do caderno.{% endblock %}
+{% block capa_fim %}
+{% if aberto %}
+<form class="acha" method="get" action="/estudar/provas" id="gabarito-2026" data-acha='{{ {'cadernos': cadernos, 'antigos': anteriores}|tojson }}'>
+<fieldset class="escolhas" data-so-js hidden><legend class="so-leitor">Série</legend>{% for n in (1, 2, 3) %}<label class="escolha"><input type="radio" name="serie" value="{{ n }}"{% if n == aberto.serie %} checked{% endif %}><span>{{ n }}ª série</span></label>{% endfor %}</fieldset>
+{% for n in (1, 2, 3) %}<fieldset class="acha-dias" data-da-serie="{{ n }}"{% if n != aberto.serie %} data-fora{% endif %}><legend>{{ n }}ª série</legend>
+{% for c, d in cadernos.items() if d.serie == n %}<label class="dia"{% if d.extra %} data-extra{% endif %}><input type="radio" name="codigo" value="{{ c }}" data-dia="{{ d.dia }}"{% if c == codigo %} checked{% endif %}><span><b>{{ d.dia }}º dia</b>{{ 'Matemática e humanas' if d.dia == 2 else 'Português, inglês, natureza e redação' if n == 3 else 'Português, inglês e natureza' }}<small>{{ por_extenso(d.data) }}{{ ', prova extra' if d.extra }}</small></span></label>
+{% endfor %}</fieldset>
+{% endfor %}
+<div class="acha-outras" data-so-js hidden><label><input type="checkbox" data-foi-extra{% if aberto.extra %} checked{% endif %}><span>{{ icone('check', 16) }}Fiz a prova extra</span></label>
+<label><input type="checkbox" data-de-2025><span>{{ icone('check', 16) }}Quero a de 2025</span></label></div>
+<fieldset class="acha-versoes"><legend>Número do caderno</legend>{% for v in aberto.versoes %}<label><input type="radio" name="versao" value="{{ v }}"{% if v == versao %} checked{% endif %}><span>{{ v }}</span></label>{% endfor %}</fieldset>
+<noscript><button class="bt">Achar o meu caderno</button></noscript>
+</form>
+
+<div class="acha-pasta{{ ' cheia' if versao }}" data-pasta>
+<div class="pasta" aria-hidden="true">{{ folha('', 'M28 38l9 9 16-18M66 40h22M28 70l9 9 16-18M66 72h22M28 102l9 9 16-18M66 104h22', '#1e7b4f') }}{{ folha('', 'M27 34h34M27 54h62M27 74h62M27 94h62M27 114h40') }}{{ personagem('arquivo', 'riso' if versao else 'pensa', sombra=false) }}</div>
+<div class="acha-falta" data-falta{% if versao %} hidden{% endif %}><p><b>Qual é o número do caderno?</b> Ele está no pé de cada página da prova:</p>
+<p class="pe-da-prova" aria-hidden="true"><span>SEED2602 |</span><span><span data-pe="codigo">{{ codigo }}</span>-<span data-pe="area">{{ 'LT-CNT' if aberto.dia == 1 else 'MT-CHSA' }}</span>-<span data-pe="serie">{{ aberto.serie }}</span>ªSerieEM-<mark>CAD0?</mark></span></p></div>
+<div class="acha-saida" role="status" data-saida{% if not versao %} hidden{% endif %}>
+<h2 data-nome>{{ aberto.serie }}ª série, {{ aberto.dia }}º dia, caderno {{ versao }}</h2>
+<div class="acoes"><a class="bt acha-gabarito" data-elo="1" href="{{ aberto.versoes[versao][1] if versao }}" rel="noreferrer">{{ icone('check') }}Abrir o gabarito</a>
+<a class="bt bt-papel" data-elo="0" href="{{ aberto.versoes[versao][0] if versao }}" rel="noreferrer">{{ icone('file-text') }}Abrir a prova</a></div>
+<p class="miudo" data-aviso>PDF oficial, no site da Vunesp. Cada caderno tem o seu gabarito.</p>
+<a class="elo" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="estudar" data-leva-prova>{{ icone('message-circle') }}Não entendi uma resposta</a></div>
+</div>
+<noscript><div class="acha-2025" id="treinar-2025"><h2>Provas de 2025</h2><ul>{% for n, dias in anteriores.items() %}{% for d in dias %}<li>{{ n }}ª série, {{ d.dia }}º dia: <a href="{{ d.prova }}" rel="noreferrer">prova</a> e <a href="{{ d.gabarito }}" rel="noreferrer">gabarito</a>.{% if d.aviso %} {{ d.aviso }}{% endif %}</li>{% endfor %}{% endfor %}</ul></div></noscript>
+{% else %}
+<div class="nota nota-alerta" id="gabarito-2026">{{ icone('circle-alert') }}<p>Não conseguimos montar a lista de cadernos agora. As provas e os gabaritos estão no <a href="{{ portal }}">portal da Vunesp</a>.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block corpo %}
+<section class="secao fundo-areia somar" id="somar" aria-labelledby="titulo-somar" tabindex="-1"><div class="miolo grade-2">
+<div><h2 id="titulo-somar">Corrigiu? Some os dois dias</h2>
+<p>Conte só as questões. A redação tem nota separada.</p>
+<form method="post" action="/estudar/provas#somar" autocomplete="off" novalidate data-somar>
+{% set da = simulado.serie if simulado else serie %}
+<fieldset class="escolhas"><legend class="so-leitor">Série da prova</legend>{% for n in (1, 2, 3) %}<label class="escolha"><input type="radio" name="serie" value="EM-{{ n }}ª série"{% if n == da %} checked{% endif %}><span>{{ n }}ª série</span></label>{% endfor %}</fieldset>
+<div class="somar-dias">{% for maximo in (48, 42) %}{% set i = loop.index %}
+<label class="campo" for="dia{{ i }}">{{ i }}º dia<input id="dia{{ i }}" name="dia{{ i }}" inputmode="numeric" maxlength="2" placeholder="de {{ maximo }}" value="{{ simulado.dias[i - 1] if simulado }}"{% if simulado and simulado.erro and simulado.erro.startswith(i|string) %} aria-invalid="true" aria-describedby="erro-soma"{% endif %}></label>{% endfor %}
+<button class="bt">Somar</button></div>
+<div data-soma-erro>{% if simulado and simulado.erro %}<p class="nota nota-erro" id="erro-soma" role="alert">{{ icone('circle-alert') }}<span>{{ simulado.erro }}</span></p>{% endif %}</div>
+</form></div>
+<div class="somar-saida" data-soma-saida aria-live="polite">
+{% if simulado and not simulado.erro %}
+<p class="somar-total"><b>{{ simulado.total }}</b> de 90 acertos</p>
+{% if simulado.cem %}<p>Você ficou na frente de <b>{{ simulado.cem[0] }} de cada 100</b> alunos da {{ simulado.serie }}ª série de 2025. A turma de 2026 ainda não teve os números publicados.</p>
+{{ partes_cem(simulado.cem) }}
+{% else %}<p>A Secretaria publicou só {{ simulado.recorte.limite }} das 90 questões dessa série em 2025, então o seu total não entra direto na comparação. Por matéria dá.</p>{% endif %}
+<div class="acoes"><a class="bt" href="/calculadora">{{ icone('calculator') }}Ver quanto vale na nota</a><a class="elo" href="/analises">Comparar por matéria</a></div>
+{% else %}
+<div class="somar-antes" aria-hidden="true">{{ personagem('cerebro', 'aberto', 'nuno-toque') }}</div>
+{% if recursos %}<p class="miudo">A resposta dos recursos estava marcada para {{ recursos.inicio.day }} de {{ recursos.mes }}. Se uma questão foi anulada, todo mundo ganha o ponto. <a href="/agenda#resposta-gabarito">Ver nas datas</a>.</p>{% endif %}
+{% endif %}
+</div>
+</div></section>
+
+<section class="secao" id="comentadas" aria-labelledby="titulo-comentadas"><div class="miolo grade-2">
+<div class="comentadas-topo"><h2 id="titulo-comentadas">Seis questões para fazer com o Cérebro</h2>
+<p>Abra a questão na prova de 2025 e tente sozinho. Travou? Ele dá uma dica. A resposta vem depois.</p>
+<div class="comentadas-cerebro" aria-hidden="true">{{ personagem('cerebro', 'oculos', 'nuno-toque') }}</div></div>
+<div>{% for q in comentadas %}
+<details class="dobra comentada" name="comentada"><summary><span>{{ icone(materias[q.materia].icone, 22) }}<span><b>{{ q.tema }}</b><small>{{ materias[q.materia].nome }}, {{ q.serie }}ª série</small></span></span></summary><div class="dobra-corpo">
+<p><a class="bt bt-p bt-2" href="{{ q.caderno }}" rel="noreferrer">{{ icone('file-text', 18) }}Abrir a questão {{ q.numero }} do {{ q.dia }}º dia</a></p>
+<p><b>Dica:</b> {{ q.dica }}</p>
+<details class="resposta"><summary>Ver a resposta</summary><p><b>Letra {{ q.letra }}.</b> {{ q.explicacao }}</p>
+<a class="elo" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="estudar" data-texto="Oi! Fiz a questão {{ q.numero }} do {{ q.dia }}º dia da prova de 2025 da {{ q.serie }}ª série, sobre {{ q.tema|lower }}. A certa é a letra {{ q.letra }}, mas não entendi por quê. Alguém me explica?">Ainda não entendi</a></details>
+</div></details>{% endfor %}</div>
+</div></section>
+{% endblock %}

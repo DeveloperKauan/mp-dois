@@ -1,0 +1,87 @@
+{% from 'partes/ui.html' import icone, escola %}
+{% from 'partes/nuno.html' import personagem %}
+{# A disputa por uma vaga, desenhada com o que todo mundo conhece: uma sala de aula tem 40 alunos.
+   Até 40 por vaga, a cena é a sala vista do fundo. Acima disso, é a escola à noite, com uma janela acesa por sala cheia.
+   A cadeira vermelha é sempre a vaga. Quem está com a faixa é você. #}
+
+{% macro _cadeira(x, y, e=1) -%}
+<g class="v-cadeira" transform="translate({{ x }} {{ y }}) scale({{ e }})"><path d="M-25-68 20-73 24-24-20-19zM-21-22 26-27 38-8-14-2zM-14-2-15 30M36-8 37 24M-18-22-28 6M24-27 26-8" fill="#ee080b" stroke="#1a1210" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17-60 13-63 15-44-15-41z" fill="#ff5a3d"/></g>
+{%- endmacro %}
+
+{# A escola: 25 salas, cinco por andar. Acende de baixo para cima; a última janela enche só até onde dá. #}
+{% macro predio(pessoas) -%}
+{% set salas = pessoas / 40 %}
+<svg class="v-predio" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+<g fill="#f6e9dc" class="v-estrelas"><path d="m62 92 4 9 9 4-9 4-4 9-4-9-9-4 9-4zM38 268l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM566 236l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+<path d="M0 508 600 500v100H0z" fill="#8a0b0b"/><path d="M232 511h140l66 89H150z" fill="#b3260f"/>
+<g stroke="#1a1210" stroke-linejoin="round" stroke-linecap="round">
+<path d="M76 142 526 132 531 508 71 512z" transform="translate(-6 9)" fill="#1a1210" stroke-width="20"/>
+<path d="M76 142 526 132 531 508 71 512z" fill="#fffaf4" stroke-width="14"/>
+<path d="M508 140 526 140 530 501 510 502z" fill="#f0dccd" stroke="none"/>
+<path d="M54 112 546 100 540 142 60 150z" fill="#ee080b" stroke-width="14"/><path d="M404 111 540 107 534 136 412 139z" fill="#c8060a" stroke="none"/>
+<path d="M250 510 253 452 350 449 353 508z" fill="#ffd75e" stroke-width="10"/><path d="M301 451v57" stroke-width="7"/></g>
+<g class="v-janelas">
+{% for i in range(25) %}{% set col, andar = i % 5, i // 5 %}{% set x, y = 102 + col*83, 393 - andar*57 %}{% set luz = [[salas - i, 0]|max, 1]|min %}
+<g transform="translate({{ x }} {{ y }})"><path d="M0 1 62-1 63 43 1 45z" fill="#33201b"/>{% if luz > 0 %}<g class="v-luz" style="--i:{{ i }}"><path d="M0 1 {{ '%.1f'|format(62*luz) }} {{ '%.1f'|format(1 - 2*luz) }} {{ '%.1f'|format(63*luz) }} {{ '%.1f'|format(45 - 2*luz) }} 1 45z" fill="#ffc21a"/>{% if luz > 0.3 %}<path d="M6 44q0-12 8-13-4-3-3-8 2-6 7-6t7 6q1 5-3 8 8 1 8 13z{% if luz > 0.62 %}M25 44q0-13 8-14-4-3-3-8 2-6 7-6t7 6q1 5-3 8 8 1 8 13z{% endif %}{% if luz > 0.9 %}M44 43q0-11 7-12-3-3-3-7 2-6 6-6t6 5v20z{% endif %}" fill="#1a1210"/>{% endif %}</g>{% endif %}<path d="M0 1 62-1 63 43 1 45z" fill="none" stroke="#1a1210" stroke-width="8" stroke-linejoin="round"/></g>
+{%- endfor %}</g>
+{{ _cadeira(300, 560, 1.12) }}
+<text x="352" y="580" transform="rotate(-1 352 580)" fill="#fffaf4" font-family="Montserrat,Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="42" letter-spacing="-2">1 vaga</text>
+</svg>
+{%- endmacro %}
+
+{# A sala vista do fundo: 8 carteiras por fileira, 5 fileiras. A primeira pessoa é você. #}
+{% macro sala(pessoas) -%}
+{% set n = [[pessoas|round|int, 1]|max, 40]|min %}
+{% set ordem = [35, 36, 28, 27, 34, 37, 26, 29, 33, 20, 25, 19, 38, 18, 30, 21, 17, 22, 39, 32, 31, 24, 11, 12, 10, 13, 23, 16, 9, 14, 3, 15, 8, 4, 2, 5, 1, 6, 0, 7] %}
+{% set ocupadas = ordem[:n] %}
+<svg class="v-sala" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+<path d="M0 0h600v304L0 310z" fill="#ffc21a"/><path d="M0 310 600 304v296H0z" fill="#e6a200"/>
+<g stroke="#1a1210" stroke-linejoin="round" stroke-linecap="round"><path d="M138 74 466 66 470 182 142 188z" transform="translate(-5 9)" fill="#1a1210" stroke-width="18"/><path d="M138 74 466 66 470 182 142 188z" fill="#1e5a3f" stroke-width="13"/></g>
+<text x="304" y="147" text-anchor="middle" transform="rotate(-1.4 304 130)" fill="#fffaf4" font-family="Montserrat,Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="-3">1 vaga</text>
+{{ _cadeira(300, 266, 1.12) }}
+<g class="v-turma">
+{% for i in range(40) %}{% set fila, col = i // 8, i % 8 %}{% set e = 0.62 + fila*0.098 %}
+{% set x, y = 300 + (col - 3.5)*72*e + (6 if fila % 2 else -6), 338 + fila*(39 + fila*3.6) %}
+<g transform="translate({{ '%.1f'|format(x) }} {{ '%.1f'|format(y) }}) scale({{ '%.3f'|format(e) }})">{% if i in ocupadas %}<g class="v-gente" style="--i:{{ ocupadas.index(i) }}"><path d="M-31 46q-1-34 19-39l24-1q21 4 20 39z" fill="#1a1210" stroke="#e6a200" stroke-width="5"/><path d="m-19-14 5-15 14-7 14 6 6 15-4 15-14 8-15-5z" fill="#1a1210" stroke="#e6a200" stroke-width="5" stroke-linejoin="round"/>{% if i == 35 %}<path class="v-faixa" d="m-15-17-39 7-4 21 24-8 21-13z" fill="#ee080b"/><path d="m-23-25 45-8 3 13-45 11z" fill="#ff2a1f"/>{% endif %}</g>{% else %}<path d="M-22 45-21 6 20 3 22 44" fill="none" stroke="#b87f00" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>{% endif %}</g>
+{%- endfor %}</g>
+</svg>
+{%- endmacro %}
+
+{% macro cena(pessoas) -%}
+<div class="v-cena{{ ' v-noite' if pessoas > 40 }}" data-cena>{{ predio(pessoas) if pessoas > 40 else sala(pessoas) }}
+<div class="v-nuno nuno-toque">{{ personagem('nuvem', 'raro' if pessoas > 400 else 'foco' if pessoas > 120 else 'aberto' if pessoas > 40 else 'feliz', sombra=false) }}</div></div>
+{%- endmacro %}
+
+{% macro numero(taxa) -%}{{ taxa|br(0 if taxa >= 9.95 else 1) }}{%- endmacro %}
+
+{# O que os botões precisam saber sobre o curso, sem voltar ao servidor. #}
+{% macro dados_do_curso(o) -%}{{ {'id': o.id, 'nome': o.rotulo, 'lugar': o.universidade ~ ' ' ~ o.onde ~ ', ' ~ o.quando, 'escola': o.escola, 'taxa': o.taxa, 'area': o.area}|tojson|forceescape }}{%- endmacro %}
+
+{% macro quero(o, classe='bt') -%}
+<button type="button" class="{{ classe }}" data-quero="{{ o.id }}" data-curso="{{ dados_do_curso(o) }}" aria-pressed="false" data-so-js hidden>{{ icone('flag', 20) }}<span>Quero este curso</span></button>
+{%- endmacro %}
+
+{# Abre a mensagem para o grupo já com este curso escrito. #}
+{% macro perguntar(o, texto='Perguntar na monitoria', classe='elo') -%}
+<a class="{{ classe }}" href="/monitoria" data-abre="levar" data-assunto="curso" data-origem="curso" data-curso="{{ dados_do_curso(o) }}">{{ icone('message-circle', 22) }}{{ texto }}</a>
+{%- endmacro %}
+
+{% macro legenda(taxa) -%}{% if taxa > 40 %}Cada janela acesa é uma sala com 40 alunos.{% else %}Todos querem a cadeira vermelha. De faixa, você.{% endif %}{%- endmacro %}
+
+{# O que a pessoa leva embora de um curso: a cena, o número, a conta em salas e o próximo passo. #}
+{% macro quadro(o, outros=(), selo=none) -%}
+<article class="vaga" data-vaga="{{ o.id }}" aria-labelledby="vaga-{{ o.id }}">
+<div class="vaga-cena">{{ cena(o.taxa) }}
+<p class="v-legenda">{{ legenda(o.taxa) }}</p></div>
+<div class="vaga-texto">
+<h3 id="vaga-{{ o.id }}"><a href="/ofertas/2026/{{ o.id }}">{{ o.rotulo }}</a></h3>
+<p class="vaga-lugar">{{ escola(o.escola) }} {{ o.onde }}, {{ o.quando }}</p>
+<p class="vaga-numero"><b data-valor-final="{{ o.taxa|round(1) }}">{{ numero(o.taxa) }}</b> <span>{{ 'pessoa' if o.taxa|round(1) <= 1 else 'pessoas' }} <span class="sem-quebra">por vaga</span>{% if selo %}<small>{{ selo }}</small>{% endif %}</span></p>
+<p class="vaga-frase">{{ frase_da_vaga(o.taxa) }}</p>
+<div class="acoes">{{ quero(o) }}
+<a class="elo" href="/ofertas/2026/{{ o.id }}">Ver o curso{{ icone('arrow-right', 18) }}</a></div>
+{% if outros %}<div class="vaga-outras"><h4>O mesmo curso em outro lugar</h4>
+{% set maior = [o.taxa, outros|map(attribute='taxa')|max]|max %}<ul>{% for x in outros %}<li><a href="/ofertas/2026/{{ x.id }}" data-troca-vaga="{{ x.id }}"><span><b>{{ x.universidade }} {{ x.onde }}</b> {{ x.quando }}</span><b class="vaga-outra-taxa">{{ numero(x.taxa) }}</b><i class="nivel" style="--v:{{ '%.3f'|format(x.taxa / maior) }}" aria-hidden="true"></i></a></li>
+{% endfor %}</ul></div>{% endif %}
+</div></article>
+{%- endmacro %}

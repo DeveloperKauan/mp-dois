@@ -1,0 +1,16 @@
+/* Os passos de uma tarefa. A barra do passo se enche quando ele termina; o contorno preto diz onde a pessoa está. */
+.trilha ol{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(5px,.9vw,12px)}
+.trilha a{display:grid;align-content:start;min-height:66px;padding-top:12px;color:var(--apagado);line-height:1.25;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.trilha a i{display:block;height:9px;margin-bottom:9px;border-radius:5px;background:#ecdccd;transition:box-shadow .25s}
+.trilha a i::before{content:"";display:block;height:100%;border-radius:5px;background:var(--cor,var(--tinta));clip-path:inset(0 100% 0 0 round 5px);transition:clip-path .5s var(--sai)}
+.trilha .feito i::before{clip-path:inset(0 0 0 0 round 5px)}
+.trilha a b{font-weight:700;letter-spacing:-.01em;transition:color .2s}
+.trilha a span{min-height:1.25em;font-size:.92rem;font-weight:650;font-variant-numeric:tabular-nums}
+.trilha .feito span,.trilha a[aria-current] b{color:var(--tinta)}
+.trilha a[aria-current] b{font-weight:800}
+.trilha a[aria-current] i{box-shadow:0 0 0 2.5px var(--papel),0 0 0 5px var(--tinta)}
+.trilha a:focus-visible{outline-offset:2px}
+@media (hover:hover){.trilha a:hover b{color:var(--tinta)}}
+@media (max-width:860px){.trilha a{min-height:60px;font-size:.82rem}.trilha a b{letter-spacing:-.025em}.trilha a span{font-size:.82rem}}
+@media (max-width:480px){.trilha a{font-size:.78rem}.trilha a b{letter-spacing:-.035em}}
+@media (max-width:350px){.trilha ol{grid-template-columns:repeat(var(--n),auto);gap:4px}.trilha a{font-size:.74rem}}

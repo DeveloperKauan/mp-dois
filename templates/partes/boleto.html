@@ -1,0 +1,26 @@
+{% from 'partes/nuno.html' import personagem, rosto %}
+{% from 'partes/figuras.html' import figura %}
+{# O boleto do cursinho: tudo o que existe na monitoria e no site, com o preço de cada coisa. Cada linha leva para o que ela promete.
+   É uma brincadeira e precisa continuar parecendo uma: sem banco, sem código de pagamento e sem número. #}
+{% set itens = [
+ ('aulas', 'Aulas', 'do que cai na prova', '/monitoria#aulas'),
+ ('questoes', 'Questões resolvidas', 'passo a passo', '/monitoria#questoes'),
+ ('duvidas', 'Tira-dúvidas', 'da matéria à matrícula', '/monitoria#duvidas'),
+ ('redacao', 'Redação', 'temas para treinar', '/estudar/redacao'),
+ ('provas', 'Provas e gabaritos', 'os oficiais, para baixar', '/estudar/provas'),
+ ('treino', 'Treino', 'com correção na hora', '/estudar'),
+ ('plano', 'Plano da semana', 'no seu ritmo', '/prepara'),
+ ('matricula', 'Nota e curso', 'matéria por matéria', '/calculadora')] %}
+
+{% macro boleto() -%}
+<div class="maquina" data-boleto>
+<i class="maquina-boca" aria-hidden="true"></i>
+<div class="boleto-saida"><div class="boleto-corre"><div class="boleto-janela"><div class="boleto" data-boleto-papel>
+<p class="boleto-nome" data-linha>{{ rosto('feliz') }}<span><b>Cursinho Meu Provão</b> <span>Boleto do aluno</span></span></p>
+<dl class="boleto-campos" data-linha><div><dt>Pagador</dt><dd>Ninguém</dd></div><div><dt>Vencimento</dt><dd>Nunca</dd></div><div><dt>Parcelas</dt><dd>Nenhuma</dd></div></dl>
+<ul class="boleto-itens">{% for fig, nome, detalhe, para in itens %}
+<li data-linha><a href="{{ para }}">{{ figura(fig) }}<span><b>{{ nome }}</b> <small>{{ detalhe }}</small></span><span class="boleto-preco">R$&nbsp;0,00</span></a></li>{% endfor %}</ul>
+<p class="boleto-total" data-linha><span>Total do mês</span> <b>R$&nbsp;0,00</b></p>
+<div class="boleto-fim" data-linha aria-hidden="true"><span class="boleto-barras"></span><span class="boleto-carimbo">De graça</span><span class="boleto-nuno nuno-toque">{{ personagem('nuvem', 'feliz', sombra=false) }}</span></div>
+</div></div><i class="boleto-serra" aria-hidden="true"></i></div></div></div>
+{%- endmacro %}

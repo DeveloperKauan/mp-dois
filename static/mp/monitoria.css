@@ -1,0 +1,55 @@
+/* Monitoria: a turma recebe quem chega, a mensagem sai pronta e cada assunto tem um lugar certo. */
+.mon-capa{padding-bottom:clamp(36px,5vw,64px);overflow-x:clip}
+.mon-grade{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px clamp(28px,5vw,72px);align-items:center}
+.mon-certezas{display:grid;gap:7px;margin-top:26px;font-weight:700}
+.mon-certezas li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;line-height:1.35}
+.mon-certezas .ic{color:var(--gramado);stroke-width:3.2}
+.mon-turma{gap:clamp(4px,1vw,14px);width:100%;max-width:500px;justify-self:end}
+@media (max-width:760px){
+.mon-capa{padding-top:18px}
+.mon-grade{grid-template-columns:minmax(0,1fr);gap:22px}
+.mon-turma{order:-1;justify-self:start;max-width:330px;margin-left:-6px}
+.mon-capa .bt{width:100%}
+.mon-certezas{margin-top:18px}
+}
+@media (min-width:560px) and (max-width:760px) and (max-height:480px){.mon-grade{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:20px}.mon-turma{order:0}.mon-capa h1{font-size:2.35rem}.mon-capa .capa-texto{font-size:1rem}}
+
+.mon-prova{background:var(--pista);color:#fff}
+.mon-prova .miolo{display:grid;grid-template-columns:auto minmax(0,34ch);gap:10px clamp(20px,4vw,48px);align-items:center;justify-content:start;padding-block:clamp(24px,3vw,36px)}
+.mon-numero b{font:italic 900 min(clamp(4rem,11vw,8.4rem),20.1vw)/.84 var(--titulo);letter-spacing:-.06em}
+.mon-prova p+p{font-size:clamp(1.1rem,1rem + .5vw,1.35rem);font-weight:700;line-height:1.35}
+.mon-prova small{display:block;margin-top:6px;color:#fff;font-weight:500}
+@media (max-width:560px){.mon-prova .miolo{grid-template-columns:minmax(0,1fr)}}
+
+.mon-pronta{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:26px clamp(28px,6vw,88px);align-items:center}
+.mon-pronta-texto p{margin-top:14px;font-size:1.1rem}
+.mon-dica{width:clamp(150px,18vw,230px);margin-top:18px}
+.mon-celular{padding:clamp(20px,2.6vw,32px);border-radius:26px;background:#fff;box-shadow:0 0 0 1.5px var(--linha),0 8px 0 var(--linha)}
+@media (max-width:820px){.mon-pronta{grid-template-columns:minmax(0,1fr)}.mon-dica{display:none}.mon-celular{margin-inline:-8px;padding:20px 16px}}
+
+/* O que tem no cursinho: cada ícone se desenha quando chega à tela */
+.mon-tem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(34px,4.2vw,56px) clamp(24px,4vw,56px)}
+.mon-tem li{scroll-margin-top:calc(var(--topo) + 24px)}
+.mon-tem .figura{width:104px;margin-left:-6px}
+.mon-tem h3{margin-top:12px;font:italic 900 1.5rem/1.05 var(--titulo);letter-spacing:-.035em}
+.mon-tem p{margin-top:8px}
+.mon-tem .elo{margin-top:6px}
+@media (max-width:820px){.mon-tem{grid-template-columns:minmax(0,1fr);gap:30px}.mon-tem li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:18px;align-items:start}.mon-tem .figura{width:82px}.mon-tem h3{margin-top:2px;font-size:1.36rem}}
+
+/* Com quem eu falo: um lugar para cada assunto */
+.portas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,30px);align-items:start}
+.porta{display:grid;gap:14px;padding:clamp(20px,2.6vw,32px);border-radius:24px;background:var(--areia)}
+.porta-topo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.porta-topo .nuno{width:clamp(76px,8vw,104px)}
+.porta-topo h3{font:italic 900 min(clamp(1.4rem,1.15rem + 1vw,1.85rem),9vw)/1.05 var(--titulo);letter-spacing:-.035em;text-wrap:balance}
+.porta .acoes{gap:6px 22px}
+.porta .dobra{border-color:#dcc9b6}.porta .dobra>summary{min-height:56px;font-size:1rem}
+.porta .dobra-corpo{padding-bottom:16px}
+@media (max-width:760px){.portas{grid-template-columns:minmax(0,1fr)}.porta{margin-inline:-8px}}
+
+.mon-corrige{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(28px,5vw,72px)}
+.mon-corrige p{margin-top:14px}
+.mon-modelo{display:grid;gap:16px}
+.mon-modelo textarea{padding:14px 15px;font-weight:550;line-height:1.55;resize:vertical}
+@media (max-width:820px){.mon-corrige{grid-template-columns:minmax(0,1fr)}}
+.mon-fim{margin-top:34px}

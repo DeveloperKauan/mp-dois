@@ -1,0 +1,34 @@
+{% from 'partes/monitoria.html' import mensagem %}
+{% from 'partes/turma.html' import turma %}
+<div class="recado" role="status" data-recado hidden></div>
+
+<dialog class="folha folha-curso" id="escolher-curso" aria-labelledby="escolher-titulo">
+<form method="dialog"><button class="folha-fechar" aria-label="Fechar">{{ icone('x', 22) }}</button></form>
+<div class="folha-cabeca">{{ rosto('feliz') }}<h2 id="escolher-titulo">Qual curso você quer?</h2></div>
+<p>Escolha uma vez. A disputa, o peso das matérias e os próximos passos acompanham.</p>
+<div><label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search" data-escolher-texto></label>
+<p class="atalhos atalhos-soltos">{% for nome in ('Psicologia','Medicina','Enfermagem','Direito','Pedagogia') %}<button type="button" data-sugere="{{ nome }}">{{ nome }}</button>{% endfor %}</p>
+<ul class="sugestoes sugestoes-fixas" data-sugestoes hidden></ul></div>
+<p class="folha-dica">Ainda não sabe? <a href="/cursos-e-vagas">Veja todos os cursos</a> e volte quando quiser.</p>
+</dialog>
+
+{{ turma(canais_projeto) }}
+
+<dialog class="folha folha-levar" id="levar" aria-labelledby="levar-titulo">
+<form method="dialog"><button class="folha-fechar" aria-label="Fechar">{{ icone('x', 22) }}</button></form>
+<div class="folha-cabeca">{{ rosto('feliz') }}<h2 id="levar-titulo">Leve sua dúvida pronta</h2></div>
+{{ mensagem(canais_projeto, 'resultado', 'folha') }}
+</dialog>
+
+<dialog class="folha" data-dados aria-labelledby="dados-titulo">
+<form method="dialog"><button class="folha-fechar" aria-label="Fechar">{{ icone('x', 22) }}</button></form>
+<h2 id="dados-titulo">Dados neste aparelho</h2>
+<p>Seu curso, os cursos salvos, as etapas marcadas na agenda, os roteiros de estudo e a nota que você escolheu lembrar ficam só neste navegador. Nada disso é enviado para a gente.</p>
+<ul class="dados-lista" data-dados-lista></ul>
+<p role="status" data-dados-aviso></p>
+<div class="acoes"><button type="button" class="bt bt-2" data-dados-baixar>{{ icone('download') }}Baixar uma cópia</button>
+<button type="button" class="bt bt-perigo" data-dados-apagar>{{ icone('trash-2') }}Apagar tudo</button></div>
+<div class="dados-confirma" data-dados-confirma hidden><p><strong>Apagar os dados deste navegador?</strong> Não dá para desfazer.</p>
+<div class="acoes"><button type="button" class="bt bt-perigo" data-dados-sim>Apagar meus dados</button><button type="button" class="bt bt-2" data-dados-nao>Manter</button></div></div>
+</dialog>
+{% if config.PROVAO_CONTAGENS_ATIVAS %}<script src="{{ estatico('monitoria.js') }}" defer></script>{% endif %}

@@ -1,0 +1,15 @@
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
+{# A janela do cartaz para compartilhar. O desenho fica em static/mp/cartaz.js, a partir de `dados`. #}
+{% macro cartaz(id, rotulo, dados={}, link=none) -%}
+<dialog class="folha folha-cartaz" id="{{ id }}" aria-labelledby="titulo-{{ id }}">
+<form method="dialog"><button class="folha-fechar" aria-label="Fechar">{{ icone('x', 22) }}</button></form>
+<h2 id="titulo-{{ id }}">Mostre para alguém</h2>
+<canvas width="1080" height="1350" data-cartaz='{{ dados|tojson }}' role="img" aria-label="{{ rotulo }}"></canvas>
+<div class="acoes"><button type="button" class="bt" data-cartaz-envia>{{ icone('share-2') }}Enviar imagem</button>
+<button type="button" class="bt bt-2" data-cartaz-baixa>{{ icone('download') }}Baixar</button>
+{% if link %}<button type="button" class="bt bt-2" data-compartilha="{{ link }}" data-copia>{{ icone('copy') }}Copiar link</button>{% endif %}</div>
+{% if not dados.cena %}<template data-cartaz-nuno>{{ personagem('nuvem', 'riso', sombra=false) }}</template>{% endif %}
+{% if not link %}<p class="miudo apagado">A imagem é feita aqui no seu aparelho. Só vai para onde você mandar.</p>{% endif %}
+</dialog>
+{%- endmacro %}

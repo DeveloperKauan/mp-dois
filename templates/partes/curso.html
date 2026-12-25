@@ -1,0 +1,37 @@
+{% from 'partes/ui.html' import icone, escola, salvar %}
+
+{# Número de pessoas por vaga: inteiro a partir de 10, uma casa abaixo disso. #}
+{% macro por_vaga(taxa) -%}{{ taxa|br(0 if taxa >= 9.95 else 1) }}{%- endmacro %}
+
+{% macro lugar(o) -%}{{ escola(o.escola) }} {{ o.onde }}, {{ o.quando }}{%- endmacro %}
+
+{# Uma raia por curso. grupo: (rótulo, vagas do grupo) quando a lista foi filtrada por grupo de vagas. #}
+{# base: o curso da página, quando a lista é dele em outros lugares. Aí o lugar vira o nome da raia.
+   maior: a maior disputa da lista, quando faz sentido comparar os cursos em uma barra. #}
+{% macro raia_curso(o, grupo=none, botao=true, atual=false, base=none, maior=none) -%}
+<li class="curso{{ ' curso-atual' if atual }}{{ ' curso-so' if not botao }}" data-id="{{ o.id }}">
+<{{ 'div' if atual else 'a' }} class="curso-elo"{% if not atual and o.id %} href="/ofertas/2026/{{ o.id }}"{% endif %}>
+<span class="curso-nome">{% if base %}<b>{{ escola(o.escola) }} {{ o.onde }}</b><span class="curso-lugar">{{ o.quando|capitalize }}{% if o.rotulo != base.rotulo %}, {{ o.rotulo.split(', ')[1:]|join(', ') or o.rotulo }}{% endif %}, {{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }}</span>{% else %}<b>{{ o.rotulo }}</b><span class="curso-lugar">{{ lugar(o) }}</span>{% endif %}</span>
+<span class="curso-taxa"><b>{{ por_vaga(o.taxa) }}</b> por vaga</span>
+{% if not base %}<small class="curso-vagas">{% if grupo %}{{ grupo[1].total }} de {{ o.vagas }} vagas para {{ grupo[0] }}{% else %}{{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }}{% if o.chamados %}, {{ o.chamados.total }} {{ 'chamado' if o.chamados.total == 1 else 'chamados' }} em 2026{% endif %}{% endif %}</small>{% endif %}
+{% if maior %}<i class="nivel" style="--v:{{ '%.3f'|format(o.taxa / maior) }}" aria-hidden="true"></i>{% endif %}
+</{{ 'div' if atual else 'a' }}>
+{% if botao %}{{ salvar(o.id, o.rotulo ~ ', ' ~ o.universidade ~ ' ' ~ o.onde, 'salvar-so') }}{% endif %}
+{% if caller %}{{ caller() }}{% endif %}
+</li>
+{%- endmacro %}
+
+{# A lista andando: cada chamada começa onde a anterior parou. passos: [{lista, novos, total}] #}
+{% macro escada(passos, vagas=none) -%}
+{% set total = [passos[-1].total, vagas or 0]|max %}
+<div class="escada" style="--total:{{ total }}" data-escada>
+{% if vagas and passos[-1].total > vagas %}<p class="escada-vagas" style="--v:{{ vagas }}"><span>{{ vagas }} {{ 'vaga' if vagas == 1 else 'vagas' }}</span></p>{% endif %}
+<ol>{% for p in passos if p.novos %}
+<li style="--de:{{ p.total - p.novos }};--n:{{ p.novos }};--i:{{ loop.index0 }}"><span>{{ p.lista }}ª lista</span><i></i><b>{% if not loop.first %}+{% endif %}{{ p.novos|br }}</b></li>
+{% endfor %}</ol></div>
+{%- endmacro %}
+
+{# Duas partes na mesma linha: quem entrou na 1ª lista e quem foi chamado depois. maior: o maior total da lista. #}
+{% macro duas_partes(passos, maior) -%}
+<i class="partes" style="--p:{{ '%.2f'|format(100 * passos[0].novos / maior) }};--d:{{ '%.2f'|format(100 * (passos[-1].total - passos[0].novos) / maior) }}" aria-hidden="true"></i>
+{%- endmacro %}

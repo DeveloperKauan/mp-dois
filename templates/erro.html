@@ -1,25 +1,29 @@
-{% extends "base_pesquisa.html" %}
-{% from "arte.html" import nuno, objeto %}
-{% from "ui.html" import icone %}
-{% from "caderno_macros.html" import colagem_tema %}
-{% set pagina_de_erro = true %}
-{% block titulo %}{{ 'Página não encontrada' if codigo == 404 else 'Página indisponível' }}{% endblock %}
-{% block descricao %}Encontre novamente seu caminho no Meu Provão.{% endblock %}
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
+{% set perdido = codigo == 404 %}
+{% set sem_ajuda = true %}
+{% block titulo %}{{ 'Página não encontrada' if perdido else 'Página indisponível' }}{% endblock %}
+{% block descricao %}Encontre de novo o seu caminho no Meu Provão.{% endblock %}
 {% block canonica %}{% endblock %}
 {% block seo %}<meta name="robots" content="noindex">{% endblock %}
-{% block painel %}
-<main class="research-main mp-erro" tabindex="-1" id="conteudo">
-    <section class="mp-cartaz" aria-labelledby="titulo-erro">
-        <div>
-            <span class="mp-codigo">{{ codigo }}</span>
-            <h1 id="titulo-erro">{{ 'Não encontramos essa página' if codigo == 404 else 'Esta página saiu do ar' }}</h1>
-            <p>{{ 'O endereço pode ter mudado. Volte ao início ou procure seu curso.' if codigo == 404 else 'Tente novamente em instantes. Você também pode voltar ao início.' }}</p>
-        </div>
-        {{ nuno("duvida") }}
-    </section>
-    <div class="mp-erro-acoes">
-        <a class="botao" href="{{ url_for('index_page') }}">Voltar ao início</a>
-        {% if codigo == 404 %}<a class="mp-link-acao" href="{{ url_for('analises.cursos') }}">Encontrar meu curso</a>{% endif %}
-    </div>
-</main>
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/projeto.css') }}">{% endblock %}
+{% block conteudo %}
+<section class="capa perdido"><div class="miolo perdido-grade">
+<div class="perdido-texto">
+{% if perdido %}<h1>Essa página não existe</h1>
+<p class="capa-texto">O endereço pode ter mudado. Procure o seu curso ou escolha para onde ir.</p>
+<form class="perdido-busca" action="/cursos-e-vagas#resultado" role="search">
+<label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
+<button class="bt bt-g">Procurar</button></form>
+{% else %}<h1>Essa página não abriu</h1>
+<p class="capa-texto">O problema é aqui no site, não no seu aparelho. Espere um pouco e tente de novo.</p>
+<div class="acoes"><a class="bt bt-g" href="">{{ icone('rotate-ccw', 22) }}Tentar de novo</a><a class="bt bt-2 bt-g" href="/">Voltar ao início</a></div>{% endif %}
+</div>
+<div class="perdido-nuno nuno-toque capa-pula" aria-hidden="true">{{ personagem('nuvem', 'pensa' if perdido else 'dorme') }}</div>
+<nav class="perdido-atalhos" aria-label="Para onde ir"><ul>
+{% for endereco, desenho, nome in [('/calculadora', 'calculator', 'Calcular minha nota'), ('/agenda', 'calendar-days', 'Ver as datas'), ('/estudar', 'book-open', 'Treinar com questões'), ('/monitoria', 'message-circle', 'Perguntar na monitoria')] %}
+<li><a href="{{ endereco }}"><span class="raia-icone">{{ icone(desenho, 24) }}</span><b>{{ nome }}</b></a></li>
+{% endfor %}</ul></nav>
+</div></section>
 {% endblock %}

@@ -1,37 +1,88 @@
-"""Renderize a prévia social com o próprio hero. Requer servidor local e Playwright."""
+"""Desenha as imagens que aparecem quando alguém manda um link do site.
+
+static/compartilhar.png vale para o site todo; static/compartilhar-vagas.png, para os cursos.
+Usa os mascotes, as letras e as cores do próprio site, sem servidor ligado. Requer Playwright.
+
+    python ferramentas/gerar_previa.py
+"""
 import os
 from pathlib import Path
 import sys
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
 
-def renderizar(base):
-    destino = Path(__file__).resolve().parents[1] / "static" / "compartilhar.png"
+ENDERECO = "http://previa.local"
+MOLDE = """<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<link rel="stylesheet" href="/static/mp/base.css"><link rel="stylesheet" href="/static/mp/nuno.css"><link rel="stylesheet" href="/static/mp/vaga.css">
+<style>
+body{width:1200px;height:630px;margin:0;padding:0;position:relative;overflow:hidden;background:#fffaf4}
+.marca{position:absolute;display:flex;align-items:center;gap:14px;font:italic 900 30px/.9 var(--titulo);letter-spacing:-.05em;color:#1a1210}
+.marca img{width:66px}
+h1,p{position:absolute}
+p{font-size:30px;line-height:1.25;font-weight:700}
+body>.nuno{position:absolute}.nuno svg{width:100%;display:block}
+</style>
+{% from 'partes/nuno.html' import personagem, rosto %}{% from 'partes/vaga.html' import cena %}
+{% macro marca() %}<div class="marca"><img src="/static/logo-nuno.svg" alt="">Meu<br>Provão</div>{% endmacro %}
+<body>"""
+IMAGENS = {
+    "compartilhar": """<link rel="stylesheet" href="/static/mp/figuras.css"><link rel="stylesheet" href="/static/mp/lousa.css">
+{% from 'partes/lousa.html' import lousa %}<style>
+body{background:#d90a0a;color:#fff}
+body::before{content:"";position:absolute;inset:0;background:#c70808;clip-path:polygon(0 12%,24% 0,58% 0,38% 31%,64% 52%,100% 34%,100% 78%,70% 100%,30% 100%,0 74%,19% 47%)}
+.marca{left:54px;top:50px;color:#fff}.marca .nuno{width:92px}
+h1{left:52px;top:172px;font-size:119px;line-height:.84;letter-spacing:-.055em}h1 span{display:block;width:max-content}
+.fim{left:58px;top:404px;font:italic 900 43px/1 var(--titulo);letter-spacing:-.045em;white-space:nowrap}
+.diz{left:58px;top:474px;width:500px;font-size:29px;line-height:1.36}
+.lousa{position:absolute;right:46px;top:58px;width:554px}.lousa-cena:not([data-cena=aulas]){display:none}.lousa-pausa{display:none}
+.lousa-frase{position:static;min-height:0;padding:12px 18px 14px;font-size:24px}
+</style><div class="marca">{{ rosto('feliz') }}Meu<br>Provão</div>
+<h1><span>Cursinho</span><span>de graça</span></h1><p class="fim">para o Provão Paulista</p>
+<p class="diz">Aulas, questões resolvidas e apoio até a matrícula, com universitários.</p>{{ lousa() }}""",
+    "compartilhar-vagas": """<style>
+.marca{left:640px;top:44px}
+.v-cena{position:absolute;left:0;top:0;width:580px;height:630px;aspect-ratio:auto}
+.v-cena>svg{border-radius:0}
+.v-noite .v-nuno{left:57%;bottom:514px;width:158px}
+h1{left:640px;top:170px;width:520px;font-size:77px;line-height:.93}
+p{left:642px;top:486px;width:480px}
+</style>{{ cena(pessoas) }}{{ marca() }}
+<h1>Quanta gente quer a mesma vaga que você?</h1><p>Veja os candidatos por vaga de {{ total }} cursos do Provão Paulista</p>""",
+}
+
+
+def desenhar(pasta=RAIZ / "static"):
+    from flask import render_template_string
+
+    from app import app
+    import disputa
+    cursos = disputa.cursos()
+    with app.test_request_context():
+        paginas = {f"/{nome}": render_template_string(MOLDE + corpo, total=len(cursos), pessoas=max(o["taxa"] for o in cursos.values()))
+                   for nome, corpo in IMAGENS.items()}
+    cliente = app.test_client()
+
+    def responder(rota):
+        caminho = urlsplit(rota.request.url).path
+        if caminho in paginas:
+            return rota.fulfill(body=paginas[caminho], content_type="text/html; charset=utf-8")
+        r = cliente.get(caminho)
+        return rota.fulfill(status=r.status_code, body=r.data, content_type=r.content_type)
+
     with sync_playwright() as pw:
         navegador = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
         pagina = navegador.new_page(viewport={"width": 1200, "height": 630}, reduced_motion="reduce")
-        pagina.goto(base, wait_until="networkidle")
-        pagina.add_style_tag(content="""
-            .mp-cabecalho, .lp-acoes, .busca-curso, .lp-rapido {display:none}
-            .lp-hero-miolo {min-height:630px; width:calc(100% - 132px)}
-            .lp-hero .lp-texto {padding:0}
-            .lp-intro {font-size:25px; max-width:31ch; margin:32px 0 0}
-            .lp-chamada {font-size:17px; margin:0 0 22px}
-            .lp-texto .mp-logo {display:inline-flex; align-items:center; gap:8px;
-                font:italic 900 34px/.92 MontserratMP; color:#1a1210; text-decoration:none;
-                letter-spacing:-.05em; margin:0 0 58px}
-            .lp-texto .mp-logo img {width:74px;height:auto}
-            .lp-hero .lp-colagem .nuno {width:86%; bottom:6%; left:5%}
-        """)
-        pagina.evaluate('document.querySelector(".lp-texto").prepend(document.querySelector(".mp-logo"))')
-        pagina.evaluate("document.fonts.ready")
-        pagina.screenshot(path=str(destino))
-        pagina.set_viewport_size({"width": 180, "height": 180})
-        pagina.add_style_tag(content=".lp-texto .mp-logo img {position:fixed;inset:0;z-index:100;width:180px;height:180px;background:#fffaf4}")
-        pagina.locator(".mp-logo img").screenshot(path=str(destino.with_name("icone-nuno.png")))
+        pagina.route(ENDERECO + "/**", responder)
+        for nome in IMAGENS:
+            pagina.goto(f"{ENDERECO}/{nome}", wait_until="networkidle")
+            pagina.evaluate("document.fonts.ready")
+            pagina.screenshot(path=str(Path(pasta) / f"{nome}.png"))
         navegador.close()
 
 
 if __name__ == "__main__":
-    renderizar(sys.argv[1])
+    desenhar(*sys.argv[1:2])

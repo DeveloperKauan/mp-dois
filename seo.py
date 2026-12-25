@@ -9,17 +9,13 @@ from ofertas import catalogo
 
 DOMINIO_PADRAO = "https://mp-dois.onrender.com"
 PUBLICAS = (
-    "guias", "biblioteca", "dados_publicos", "agenda", "prepara", "resultado",
-    "index_page", "analises.jornada", "analises.edicao_atual", "analises.painel", "analises.cursos",
-    "analises.materia_30", "analises.calculadora", "analises.planejar", "analises.nota_final", "sobre_page",
+    "index_page", "analises.calculadora", "analises.cursos", "agenda",
+    "analises.painel", "analises.materia_30", "analises.jornada", "monitoria", "novidades", "prepara", "sobre_page",
 )
-PARAMETROS_DE_USO = {"explorar", "curso", "uni", "turno", "p", "ids", "acertos", "pontos", "ano", "serie", "q", "oferta", "pagina", "materia",
-                    "grupo", "semestre", "instituicao", "codigo", "codigo_chamada", "calcular",
-                    "p1", "p2", "p3", "red", "ordem", "correcao", "vestibular", "leitura", "secao",
-                    "regime", "area", "instituicao_minimo", "acertos_iii",
-                    "ling_iii", "mat_iii", "hum_iii", "nat_iii", "faixa_simulada", "coorte", "limpar",
-                    "instituicao_filtro", "campus_filtro", "turno_filtro", "grupo_filtro", "reserva_filtro",
-                    "ingresso_filtro", "semestre_filtro", "grupo_vagas", "reserva_vagas", "item_lista"}
+# Endereço com busca, filtro ou escolha de alguém não entra nos buscadores.
+PARAMETROS_DE_USO = {"explorar", "curso", "uni", "turno", "area", "p", "ids", "acertos", "pontos", "nota", "ano", "serie",
+                    "q", "oferta", "pagina", "ordem", "grupo", "grupo_vagas", "semestre", "instituicao", "codigo",
+                    "p1", "p2", "p3", "red", "conclusao", "meta", "modo", "coorte", "correcao", "vestibular", "secao", "versao"}
 
 FILTROS_DE_ESTUDO = {"treino", "disciplina", "edicao", "mes", "de",
                      "r_disciplina", "r_serie", "r_edicao", "r_mes"}
@@ -44,9 +40,7 @@ def configurar_seo(app, dominio, indexavel=True):
         return (not indexavel or
                 bool(PARAMETROS_DE_USO.intersection(request.args)) or
                 (ep in ("analises.jornada", "analises.estudar_material") and
-                 (request.method == "POST" or bool(FILTROS_DE_ESTUDO.intersection(request.args)))) or
-                (ep == "analises.cursos" and request.args.get("aba") == "chamadas") or
-                (ep == "analises.calculadora" and request.args.get("modo") not in (None, "oficial")))
+                 (request.method == "POST" or bool(FILTROS_DE_ESTUDO.intersection(request.args)))))
 
     app.add_template_global(url_publica)
     app.add_template_global(noindex)
@@ -75,7 +69,7 @@ def configurar_seo(app, dominio, indexavel=True):
         if indexavel:
             from jornada import MATERIAIS_ESTUDO
 
-            urls = [url_publica(ep) for ep in PUBLICAS]
+            urls = [url_publica(ep) for ep in PUBLICAS] + [url_publica("analises.cursos", aba="chamadas")]
             urls.extend(url_publica("analises.estudar_material", material=m) for m in MATERIAIS_ESTUDO)
             urls.extend(url_publica("analises.ficha", codigo=codigo) for codigo in sorted(catalogo()))
             for url in urls:

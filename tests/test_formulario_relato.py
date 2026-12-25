@@ -72,17 +72,22 @@ class FormularioRelato(unittest.TestCase):
         self.assertEqual(len(conteudos), 2)
         self.assertTrue(all("nome" not in c for c in conteudos))
 
+    @staticmethod
+    def peso(resposta):
+        """O que esta tela traz de seu, sem o topo, o rodapé e as janelas, que são iguais em todas."""
+        return len(resposta.text.split("<main", 1)[1].split("</main>", 1)[0].encode())
+
     def test_busca_validacao_periodo_sem_contar_recibo_no_get(self):
         r = self.c.get("/formulario?enviado=1")
-        self.assertLessEqual(len(r.data), 40000)
+        self.assertLessEqual(self.peso(r), 20000)
         self.assertNotIn("Relato enviado", r.text)
         self.assertIn("Encontre a oferta", r.text)
         self.assertNotIn("Medicina", r.text.split('id="opcoes"')[1].split("</div>")[0])
         r = self.c.get("/formulario?q=engenharia")
         self.assertIn("Próxima", r.text)
         self.assertEqual(r.text.count('class="rel-opcoes"'), 1)
-        self.assertLessEqual(len(r.data), 40000)
-        self.assertLessEqual(len(self.c.get(f"/formulario?oferta={self.oferta}").data), 40000)
+        self.assertLessEqual(self.peso(r), 20000)
+        self.assertLessEqual(self.peso(self.c.get(f"/formulario?oferta={self.oferta}")), 20000)
         r = self.c.get(f"/formulario?oferta={self.oferta}&ano=2026")
         self.assertNotIn('id="dataForm"', r.text)
         self.assertIn("Fale com a equipe", r.text)

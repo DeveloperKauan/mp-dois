@@ -1,67 +1,33 @@
-# Validação da página inicial
+# Velocidade das páginas
 
-Abra o servidor local da revisão que está testando. Com Chromium e Playwright:
-
-```sh
-python tests/browser_home.py http://127.0.0.1:8000
-```
-
-Use `CHROMIUM_PATH` se o navegador não estiver instalado pelo Playwright. A busca de vagas e o HTML são servidos pelo Flask a partir dos agregados reais.
-
-Para comparar duas revisões, suba dois servidores da aplicação em portas diferentes e use:
+Medida em laboratório, em 25/12/2026, com o roteiro que está no repositório:
 
 ```sh
-python tests/medir_home.py --antes http://127.0.0.1:8765 --depois http://127.0.0.1:8766 --artefatos /tmp
+python tests/medir_jornadas.py http://127.0.0.1:8000 --repeticoes 3
 ```
 
-O roteiro abre cinco contextos frios por revisão (360 × 800, latência de 150 ms, download de 20.000 B/s), conta o corpo das respostas da origem registrado no navegador e mede as medianas de primeiro conteúdo visível e DOM pronto. O favicon automático pode ficar fora da contagem. A contagem lista requisições externas separadamente e não inclui seus bytes. Testes locais de rede não substituem medição em produção, onde compressão, cache, rede e estado do Supabase podem mudar os tempos.
+Ele abre cada página três vezes sem nada guardado, em uma tela de 360 × 800, com rede de 200 kB/s, 150 ms de espera e um processador quatro vezes mais lento. Use `CHROMIUM_PATH` se o navegador não veio com o Playwright. O servidor local não comprime as respostas: a última coluna mostra quanto o HTML pesaria com gzip.
 
-Na comparação local da `main` `faab831` com a revisão da home, com o Supabase substituído por resposta fixa, o corpo transferido da origem caiu de **271.348 B para cerca de 29 kB** (aprox. **89% a menos**). As quatro consultas iniciais de sugestões/filtros foram eliminadas; a página inicial agora consulta apenas os agregados ao buscar um curso. O medidor registrou sete requisições da origem antes e quatro depois, mais uma tentativa externa de CSS de fontes antes e nenhuma depois.
+| Página | Conteúdo principal na tela (mediana) | Pior das três | HTML | HTML com gzip |
+| --- | ---: | ---: | ---: | ---: |
+| Capa | 1,48 s | 1,54 s | 113 kB | 14 kB |
+| Meu curso | 1,11 s | 1,15 s | 61 kB | 10 kB |
+| Cursos | 1,24 s | 1,24 s | 71 kB | 11 kB |
+| Página de um curso | 1,06 s | 1,12 s | 56 kB | 10 kB |
+| Calculadora | 1,39 s | 1,41 s | 106 kB | 14 kB |
+| Estudar | 1,13 s | 1,16 s | 75 kB | 11 kB |
+| Monitoria | 0,98 s | 1,04 s | 62 kB | 8 kB |
 
-Nos links de apoio, os três ícones principais passaram de **1.733.464 B para 12.030 B** (99,3% a menos; 144× menores em conjunto). O navegador só os solicita perto da área visível. O visualizador do edital não pede mais o PDF de 9,6 MB na entrada: oferece o edital e a retificação de 2026 primeiro, e o arquivo de 2025 permanece em seu endereço anterior. Essas jornadas também podem ser conferidas no navegador:
+Nenhuma página se mexe depois de aparecer: o deslocamento acumulado (CLS) foi zero em todas, menos em Cursos, com 0,0008. O limite recomendado é 2,5 s para o conteúdo principal e 0,1 para o deslocamento.
 
-```sh
-python tests/browser_recursos.py http://127.0.0.1:8000
-```
+Os números não incluem a distância até o servidor nem o tempo que ele leva para acordar.
 
-Na revisão integrada, as três rotas abaixo também foram medidas no servidor local com Flask `test_client`, sem rede e com caches aquecidos (mediana de 60 requisições por rota). A `main` de referência é `faab831`.
+## O que mantém o site leve
 
-| Rota | Antes | Nova revisão |
-|---|---:|---:|
-| Acertos (2025, 30 acertos) | 4,23 ms | 1,00 ms |
-| Ofertas (USP em São Carlos) | 7,15 ms | 2,51 ms |
-| Chamadas (USP 55071/4) | 23,93 ms | 2,05 ms |
+- Os mascotes são desenho dentro do próprio HTML. Não há imagem grande na abertura de nenhuma página.
+- As duas famílias de letra são arquivos pequenos, só com os caracteres do português, e vêm do próprio site.
+- Cada página carrega só a sua folha de estilos e o seu script, além da base.
+- Os PDFs das provas e do edital só baixam quando a pessoa toca neles.
+- A lista dos 925 cursos do gráfico de Cursos chega depois que a página já está na tela.
 
-O painel agora só consulta o conjunto de dados da aba ativa. As chamadas são indexadas por semestre, instituição e código; a página inicial desta entrega não busca nem publica notas individuais.
-
-A página de apoio deixou de carregar os ícones antigos (mais de 1,6 MB no total). O PDF legado de 9.602.213 B continua disponível sob ação explícita; o visualizador já não o solicita na abertura.
-
-## Estudar no celular — 02/12/2026
-
-Referência: `3bd6edf`. Cinco visitas frias por rota, Chromium a 360 × 800,
-latência emulada de 150 ms, 1,6 Mb/s, CPU 4× e Gunicorn local sem compressão.
-Não inclui o tempo de rede ou a partida a frio do provedor em produção.
-
-| Entrada | HTML (B) | Transferência da origem com cabeçalhos (B) | LCP mediano |
-|---|---:|---:|---:|
-| Estudar | 20.215 | 114.561 | 0,820 s |
-| Provas e gabaritos | 29.313 | 133.267 | 0,880 s |
-| Onde tirar dúvidas | 8.140 | 108.421 | 0,820 s |
-| Redação | 11.654 | 121.140 | 0,836 s |
-
-CLS mediano zero nas quatro rotas. `browser_estudar.py` também verifica que
-entrar em Estudar e percorrer os materiais não carrega PDFs nem dispara
-requisições externas, com e sem JavaScript.
-
-```sh
-python tests/medir_jornadas.py http://127.0.0.1:8000 \
-  --rota /estudar --rota /estudar/provas --rota /estudar/apoio --rota /estudar/redacao
-python tests/browser_estudar.py http://127.0.0.1:8000
-```
-
-Conferência HTTP em produção (200 nas quatro páginas, corpo HTML, sem
-recursos ou cabeçalhos): o Render serviu Brotli a clientes compatíveis,
-com 5.289 B em Estudar, 5.422 B em Provas, 2.514 B em Apoio e 3.813 B em
-Redação. A resposta sem compressão coincidiu em tamanho com os HTMLs
-locais. O navegador automatizado não conseguiu medir tempo no Render
-(`ERR_EMPTY_RESPONSE`); os tempos da tabela não são de produção.
+Se uma página passar de 2 s nessa mesma medida, vale procurar o que entrou nela antes de publicar.

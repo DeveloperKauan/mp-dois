@@ -1,0 +1,55 @@
+/* A lousa da capa: abas com o que o cursinho tem, o quadro onde o giz escreve e a turma assistindo. */
+.lousa{position:relative;isolation:isolate}
+.lousa-abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-inline:9px}
+.lousa-abas label{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;margin-bottom:-14px;padding:9px 4px 24px;border-radius:15px 15px 0 0;background:#a80707;color:#fff;font-size:min(.95rem,3.8vw);font-weight:750;line-height:1.15;letter-spacing:-.01em;cursor:pointer;overflow:hidden;overflow:clip;transition:background .2s,transform .25s var(--mola)}
+.lousa-abas .figura{width:clamp(30px,2.6vw + 20px,46px)}
+@media (max-width:620px){.lousa-abas label{gap:3px;padding:7px 4px 21px}}
+@media (hover:hover){.lousa-abas label:hover{background:#8d0606}}
+.lousa-abas label:active{transform:translateY(3px)}
+/* O tempo que falta para a próxima cena corre em cima da aba. */
+.lousa-abas i{position:absolute;inset:0 0 auto;height:4px;background:var(--raio);transform:scaleX(0);transform-origin:0 50%}
+.lousa-quadro{position:relative;display:grid;overflow:hidden;z-index:1;border:7px solid var(--papel);border-radius:22px;background:var(--papel);box-shadow:0 11px 0 var(--vinho-fundo)}
+.lousa-cena{grid-area:1/1;display:grid;align-content:start;visibility:hidden}
+.lousa-cena>svg{display:block;background:#211714;width:100%;height:auto;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gz{stroke:#fffaf4;stroke-width:6.4}.gz-am{stroke:#ffc21a}.gz-la{stroke:#ff8a5c}
+.lousa-frase{display:grid;align-content:center;max-width:none;min-height:3.9em;padding:9px 60px 9px 16px;background:var(--papel);color:var(--tinta);font-weight:700;line-height:1.32;text-wrap:balance}
+.lousa-turma{position:absolute;inset:0 1.5% auto;display:flex;align-items:flex-end;gap:2%;aspect-ratio:679/472;overflow:hidden;pointer-events:none}
+.lousa-turma span{display:block;width:31%;pointer-events:auto}
+.lousa-turma span:nth-child(2){width:27%}
+.lousa-turma span:nth-child(3){width:36%;margin-left:auto}
+.lousa-turma .nuno{width:100%;height:auto;margin-bottom:-7.5%}
+.lousa-turma .n-olhos{animation:none}
+.vira{transform:scaleX(-1)}
+.lousa-mao{position:absolute;inset:0 0 auto;width:100%;height:auto;overflow:visible;pointer-events:none}
+.lousa-opcoes button{position:absolute;top:0;left:calc((88 + var(--n)*120)/700*100%);width:max(44px,14.5%);padding:0;border:0;border-radius:50%;background:none;aspect-ratio:1;translate:-50% 0;margin-top:19.2%}
+.lousa-opcoes button:focus-visible{outline-color:#fff}
+.lousa-opcoes button::after{content:"";position:absolute;inset:2px;border-radius:50%;box-shadow:0 0 0 3px var(--raio);opacity:0}
+@media (hover:hover){.lousa-opcoes button:hover::after{opacity:1}}
+.lousa-pausa{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--areia);color:var(--tinta)}
+.lousa-pausa .ic{grid-area:1/1;transition:opacity .15s,scale .25s var(--mola)}
+.lousa-pausa .ic+.ic,.lousa-pausa.parada .ic{opacity:0;scale:.6}.lousa-pausa.parada .ic+.ic{opacity:1;scale:1}
+#lousa-aulas:checked~.lousa-quadro [data-cena=aulas],#lousa-questoes:checked~.lousa-quadro [data-cena=questoes],#lousa-redacao:checked~.lousa-quadro [data-cena=redacao],#lousa-apoio:checked~.lousa-quadro [data-cena=apoio]{visibility:visible}
+#lousa-aulas:checked~.lousa-abas [for=lousa-aulas],#lousa-questoes:checked~.lousa-abas [for=lousa-questoes],#lousa-redacao:checked~.lousa-abas [for=lousa-redacao],#lousa-apoio:checked~.lousa-abas [for=lousa-apoio]{background:var(--papel);color:var(--tinta)}
+#lousa-aulas:focus-visible~.lousa-abas [for=lousa-aulas],#lousa-questoes:focus-visible~.lousa-abas [for=lousa-questoes],#lousa-redacao:focus-visible~.lousa-abas [for=lousa-redacao],#lousa-apoio:focus-visible~.lousa-abas [for=lousa-apoio]{box-shadow:inset 0 0 0 4px var(--tinta)}
+/* Enquanto o giz não chega, a lousa fica limpa. Se o script não vier, o desenho aparece sozinho. */
+.js .lousa:not(.pronta) .gz{animation:giz-espera 3s step-end both}
+@keyframes giz-espera{from{opacity:0}}
+.lousa path.gz,.lousa .gz path{stroke-dasharray:1 2}
+
+@media (prefers-reduced-motion:no-preference){
+/* Chegada: o quadro assenta e a turma aparece por trás da mesa, um de cada vez. */
+.lousa{animation:lousa-chega .9s var(--mola) .16s both}
+.lousa-turma>span{animation:lousa-espia .62s var(--mola) calc(.52s + var(--i)*.12s) backwards}
+.lousa.pronta .sobe{animation:giz-sobe 1.7s ease-in-out infinite}
+.lousa.pronta .sobe+.sobe{animation-delay:-.8s}
+.lousa .terminou .chuva>*{animation:giz-chove .9s linear infinite}
+.lousa .terminou .chuva>:nth-child(2){animation-delay:-.3s}.lousa .terminou .chuva>:nth-child(3){animation-delay:-.6s}.lousa .terminou .chuva>:nth-child(4){animation-delay:-.15s}
+.lousa .terminou .nuvem-giz{animation:giz-nuvem 3.6s ease-in-out infinite}
+.lousa-opcoes:not(.respondida) button::after{animation:giz-chama 1.5s ease-out calc(var(--n)*.16s) infinite}
+}
+@keyframes lousa-chega{from{transform:translateY(46px) rotate(1.6deg)}}
+@keyframes lousa-espia{from{translate:0 84%}}
+@keyframes giz-sobe{0%,100%{transform:none}50%{transform:translateY(-9px)}}
+@keyframes giz-chove{from{transform:translate(4px,-14px);opacity:0}30%{opacity:1}to{transform:translate(-7px,24px);opacity:0}}
+@keyframes giz-nuvem{0%,100%{transform:none}50%{transform:translate(9px,-5px)}}
+@keyframes giz-chama{0%{transform:scale(.86);opacity:.95}100%{transform:scale(1.22);opacity:0}}

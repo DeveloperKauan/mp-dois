@@ -1,0 +1,61 @@
+/* Meu curso: em que passo você está, a escola acesa, de onde vem a nota e os cursos salvos. */
+.pn-capa{padding-block:clamp(26px,4vw,52px) clamp(44px,6vw,84px);overflow-x:clip}
+.pn-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.84fr);gap:32px clamp(36px,6vw,92px);align-items:start}
+.pn-texto h1{font-size:min(clamp(2.2rem,1.4rem + 3.2vw,3.7rem),11.2vw);max-width:none}
+.pn-texto .capa-texto{margin-top:14px}
+.pn-rumo .trilha{margin-top:clamp(6px,1.4vw,18px)}
+.pn-rumo .trilha a span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:15ch}
+.pn-passo{margin-top:22px}
+.pn-passo .sugestoes-fixas{margin-top:14px}
+.pn-passo .sugestoes-fixas li{padding-block:12px}
+.pn-duvida{margin-top:16px;color:var(--apagado)}
+.pn-duvida a{display:inline-block;padding-block:9px;color:var(--tinta);font-weight:700}
+
+/* O curso: a escola fica escura até você escolher um */
+.pn-curso{position:relative}
+.pn-curso:focus{outline:0}
+.pn-curso .v-cena{--alto:.92}
+.pn-curso .v-noite{--alto:.88}
+.pn-curso .v-nuno,.pn-curso .v-legenda,.pn-curso .vaga-outras,.pn-curso .acoes>:not([href^="/ofertas"]){display:none}
+.pn-legenda{margin-top:14px;font-weight:600;color:var(--apagado)}
+.pn-curso .vaga{grid-template-columns:minmax(0,1fr);gap:20px}
+.pn-curso .vaga-cena{max-width:none}
+.pn-curso .vaga-texto{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:start}
+.pn-curso .vaga-texto>*{grid-column:1;margin-top:0}
+.pn-curso .vaga h3{font-size:min(clamp(1.4rem,1.1rem + 1vw,1.85rem),9vw)}
+.pn-curso .vaga-numero{grid-column:2;grid-row:1/5;display:grid;justify-items:end;gap:8px;font-size:1rem;text-align:right}
+.pn-curso .vaga-numero b{font-size:min(clamp(4rem,3rem + 3vw,5.6rem),20.1vw);margin:0;padding-right:.1em}
+.pn-curso .vaga-numero>span{max-width:none}
+.pn-curso .vaga-frase{margin-top:6px;font-size:1.05rem;font-weight:600}
+.pn-curso .vaga .acoes{margin-top:6px}
+.pn-troca{position:absolute;z-index:2;right:0;bottom:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 13px;border:0;border-radius:22px;background:var(--areia);color:var(--tinta);font-weight:750;font-size:.95rem;transition:background .15s,transform .15s var(--sai)}
+@media (hover:hover){.pn-troca:hover{background:#ecdccb}}.pn-troca:active{transform:scale(.95)}
+
+/* A nota: o anel e, ao lado, o que veio de cada prova */
+.pn-rumo .trilha{--cor:var(--pista)}
+.pn-nota-grade{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px clamp(36px,6vw,88px);align-items:center}
+.pn-anel{width:clamp(220px,25vw,300px)}
+.pn-soma-topo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:20px}
+.pn-soma h2+p{margin-top:12px}
+.pn-cerebro{width:clamp(96px,11vw,150px)}
+.pn-cerebro svg{display:block;width:100%;height:auto}
+.pn-soma .acoes{margin-top:20px}
+.fundo-areia .somas li{border-color:#e2cfbd}
+
+@media (max-width:900px){
+.pn-grade{grid-template-columns:minmax(0,1fr);gap:34px}
+.pn-nota-grade{grid-template-columns:minmax(0,1fr);gap:26px}
+.pn-anel{width:min(236px,64vw);margin-inline:auto}
+}
+/* com a mensagem pronta na tela, o convite do fim da página seria o mesmo pedido duas vezes */
+body:has([data-momento=pronto],[data-momento=turma]) .convite{display:none}
+@media (max-width:860px){.noticias-curtas>:nth-child(n+3){display:none}.pn-capa{padding-top:22px}.pn-texto .capa-texto{margin-top:10px}.pn-passo{margin-top:16px}}
+@media (max-width:599px){.pn-passo>.acoes .bt{width:100%}}
+@media (min-width:600px) and (max-width:900px){.pn-curso .vaga{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.pn-curso>div:has(>.pn-escura){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;align-items:center}.pn-passo .mensagem .bt{width:auto}}
+
+/* de vez em quando alguém acende uma sala, até o curso ser escolhido */
+@media (prefers-reduced-motion:no-preference){
+.pn-escura .v-janelas>:is(:nth-child(7),:nth-child(13),:nth-child(4),:nth-child(20)) path:first-child{animation:pn-janela 9s linear infinite}
+.pn-escura .v-janelas>:nth-child(13) path:first-child{animation-delay:-6.4s}.pn-escura .v-janelas>:nth-child(4) path:first-child{animation-delay:-4s}.pn-escura .v-janelas>:nth-child(20) path:first-child{animation-delay:-2s}
+}
+@keyframes pn-janela{0%,82%,100%{fill:#33201b}83%,84%{fill:#ffc21a}84.6%{fill:#5a3a1c}85.4%,97%{fill:#ffc21a}}
