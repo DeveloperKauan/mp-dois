@@ -3,6 +3,7 @@
 {% from 'partes/nuno.html' import personagem, rosto %}
 {% from 'partes/abas.html' import abas %}
 {% from 'partes/cartaz.html' import cartaz %}
+{% from 'partes/irmao.html' import prepara %}
 {% set fins = [
  ('Zero de quatro', 'Aqui, errar não tira ponto de ninguém. Leve as dúvidas para a turma ou tente de novo.'),
  ('Uma de quatro', 'Agora você já sabe por onde começar a revisão.'),
@@ -12,7 +13,9 @@
 {% block titulo %}Estudar para o Provão Paulista: treino, provas e redação{% endblock %}
 {% block descricao %}Treine com questões corrigidas na hora, baixe as provas e os gabaritos de 2026 e veja quantas questões cada matéria tem no Provão Paulista.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/questao.css') }}">
-<link rel="stylesheet" href="{{ estatico('mp/estudar.css') }}">{% endblock %}
+<link rel="stylesheet" href="{{ estatico('mp/estudar.css') }}">{% if canais_projeto.prepara %}
+<link rel="stylesheet" href="{{ estatico('mp/tira.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/irmao.css') }}">{% endif %}{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/cartaz.js') }}"></script>
 <script defer src="{{ estatico('mp/estudar.js') }}"></script>{% endblock %}
 
@@ -109,7 +112,8 @@
 <span class="elo">Montar meu plano{{ icone('arrow-right') }}</span>
 </a>
 </div>
-<div class="miolo"><details class="dobra roteiros" id="checklists"><summary>Checklists de estudo de março a outubro</summary><div class="dobra-corpo">
+{% if canais_projeto.prepara %}<div class="miolo oficinas-irmao">{{ prepara(canais_projeto, 'Sem aula hoje? Tem aula curta, questão comentada e prova do Enem e do Provão por assunto.') }}</div>
+{% endif %}<div class="miolo"><details class="dobra roteiros" id="checklists"><summary>Checklists de estudo de março a outubro</summary><div class="dobra-corpo">
 <p>A equipe fez um por mês para a edição de 2026. Eles continuam bons como modelo: abra, faça uma cópia e troque as datas.</p>
 <ul class="roteiros-lista">{% for r in roteiros %}<li><a href="{{ r.destino_publico }}" target="_blank" rel="noopener noreferrer">{{ icone('list-checks') }}{{ r.titulo.removeprefix('Checklist de ')|capitalize }}</a></li>{% endfor %}</ul>
 </div></details>

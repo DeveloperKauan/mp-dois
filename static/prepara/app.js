@@ -4,7 +4,7 @@ const $ = (s) => document.querySelector(s),
   main = $('main'),
   modal = $('dialog'),
   KEY = 'prepara.ritmo.v1',
-  { portal, grupo, canal } = document.body.dataset;
+  { portal, grupo, canal, prepara } = document.body.dataset;
 function memory() {
   try {
     const value = JSON.parse(localStorage.getItem(KEY));
@@ -165,7 +165,7 @@ function render() {
       )();
   $('footer').hidden = focus || route === 'setup';
   $('footer').innerHTML =
-    `<div class="rodape-corpo"><div class="miolo rodape-base"><p>${isApp ? (persist ? 'Seu plano está salvo neste navegador.' : 'Seu plano existe só nesta aba.') : 'Um plano de estudos do Meu Provão. É gratuito e funciona sem internet depois da primeira visita.'}</p>${elo('school', 'Para escolas')}<a href="${portal}/monitoria" target="_blank" rel="noopener noreferrer">Monitoria gratuita</a>${btn(isApp ? 'settings' : 'privacy', isApp ? 'Meus dados' : 'Privacidade', 'rodape-dados')}<a href="${portal}/">Meu Provão</a></div></div>`;
+    `<div class="rodape-corpo"><div class="miolo rodape-base"><p>${isApp ? (persist ? 'Seu plano está salvo neste navegador.' : 'Seu plano existe só nesta aba.') : 'Um plano de estudos do Meu Provão. É gratuito e funciona sem internet depois da primeira visita.'}</p>${elo('school', 'Para escolas')}<a href="${portal}/monitoria" target="_blank" rel="noopener noreferrer">Monitoria gratuita</a>${prepara ? `<a href="${safe(prepara)}" target="_blank" rel="noopener noreferrer">Prepara, cursinho digital</a>` : ''}${btn(isApp ? 'settings' : 'privacy', isApp ? 'Meus dados' : 'Privacidade', 'rodape-dados')}<a href="${portal}/">Meu Provão</a></div></div>`;
   document.title =
     {
       today: 'Hoje',

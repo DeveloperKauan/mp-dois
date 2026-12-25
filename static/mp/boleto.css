@@ -3,7 +3,7 @@
 .cobranca-grade{display:grid;grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr);gap:30px clamp(32px,4.6vw,60px);align-items:center}
 .cobranca-texto>p{margin-top:16px;font-size:1.2rem;font-weight:600}
 .cobranca-texto .bt{margin-top:28px;padding-right:22px}
-.cobranca-texto>.cobranca-irmao{margin-top:22px;font-size:1rem;font-weight:600}
+.cobranca-irmao{margin-top:clamp(28px,3.4vw,44px)}
 .bt-tinta{--fundo:var(--tinta);--sola:#a87400;--cor:#fff}
 
 .maquina{position:relative;isolation:isolate}
@@ -48,7 +48,6 @@
 .cobranca-texto{display:contents}
 .cobranca-texto>p{margin-top:10px;font-size:1.1rem}
 .cobranca-texto .bt{order:3;width:100%;margin-top:26px}
-.cobranca-texto>.cobranca-irmao{order:4;margin-top:20px;font-size:1rem}
 .maquina{margin:22px -8px 0}
 .boleto{padding-top:26px}
 .boleto-itens a{min-height:54px;padding-block:5px}

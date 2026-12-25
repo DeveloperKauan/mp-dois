@@ -22,7 +22,7 @@
 {%- endmacro %}
 
 {# O fim de cada página: a turma e o convite. #}
-{% macro convite(canais, origem='rodape', titulo='Estude com a gente, de graça', texto='Aula, questão resolvida e gente para tirar a sua dúvida, até a matrícula.', id='') -%}
+{% macro convite(canais, origem='rodape', titulo='Estude com a gente, de graça', texto='Aula de todas as matérias, questão resolvida e gente para tirar a sua dúvida, até a matrícula.', id='') -%}
 <section class="convite"{% if id %} id="{{ id }}" tabindex="-1"{% endif %} aria-labelledby="titulo-convite"><div class="miolo convite-grade">
 <div class="turma convite-turma" aria-hidden="true">{{ personagem('cerebro', 'feliz') }}{{ personagem('nuvem', 'riso') }}{{ personagem('arquivo', 'aberto') }}</div>
 <div class="convite-texto"><h2 id="titulo-convite">{{ titulo }}</h2>

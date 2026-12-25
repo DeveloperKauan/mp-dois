@@ -22,7 +22,7 @@
 {% for valor, nome, fig in (('aulas', 'Aulas', 'aulas'), ('questoes', 'Questões', 'questoes'), ('redacao', 'Redação', 'redacao'), ('apoio', 'Apoio', 'duvidas')) %}<label><input type="radio" name="turma-foco" value="{{ valor }}"><span>{{ figura(fig) }}{{ nome }}</span></label>{% endfor %}</fieldset></div>
 <div class="turma-entra">
 {% if ativo %}<a class="bt bt-g{{ ' bt-zap' if grupo.id == 'whatsapp' }}" href="{{ grupo.url }}" data-turma-ir data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">{{ icone('whatsapp' if grupo.id == 'whatsapp' else 'message-circle', 26) }}Entrar na turma</a>
-<p class="miudo" role="status" data-turma-aviso>Abre o grupo {{ 'no WhatsApp' if grupo.id == 'whatsapp' else 'no Discord' }}. É de graça e dá para sair quando quiser.</p>
+<p class="miudo" role="status" data-turma-aviso>Abre o grupo {{ 'no WhatsApp' if grupo.id == 'whatsapp' else 'no Discord' }}, onde saem os dias e horários das aulas. Dá para sair quando quiser.</p>
 {% if discord %}<p class="miudo">Não quer mostrar seu número? <a href="{{ discord.url }}" data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">Use o Discord</a></p>{% endif %}
 {% else %}<a class="bt bt-g" href="/monitoria#contatos">Ver como falar com a equipe</a><p class="miudo">O grupo está indisponível agora.</p>{% endif %}</div>
 </dialog>

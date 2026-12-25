@@ -39,6 +39,8 @@
 .turma-entra .miudo{max-width:none;margin:0;line-height:1.35}
 .turma-entra [data-turma-aviso]{display:grid;align-items:center;min-height:2.7em;text-wrap:balance}
 @media (max-width:620px){.folha-turma{max-height:94dvh;padding-top:22px}.folha-turma form[method=dialog]{top:12px}.turma-entra{margin-inline:-20px;padding-inline:20px}}
+@media (min-width:621px){.folha-turma{max-height:min(94dvh,760px)}}
+@media (min-width:621px) and (max-height:700px){.folha-turma{padding-top:17px}.folha-turma form[method=dialog]{top:9px}.carteira-foto .nuno{width:86%;margin:8px auto 0}.carteira.completa .carteira-foto .nuno{transform:translateY(1%) scale(.78)}.turma-perguntas{gap:8px;margin-top:17px}.turma-entra{padding-block:4px 11px}.turma-entra .bt{min-height:52px;margin-bottom:5px}}
 @media (max-width:360px){.carteira{grid-template-columns:minmax(0,.5fr) minmax(0,1fr);gap:0 10px}.carteira-campos dd{font-size:.98rem}.carteira-selo{padding-inline:0;font-size:.77rem}}
 
 @media (prefers-reduced-motion:no-preference){

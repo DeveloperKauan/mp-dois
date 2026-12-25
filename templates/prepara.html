@@ -29,7 +29,7 @@
 <script defer src="/static/prepara/planner.js"></script>
 <script defer src="/static/prepara/app.js"></script>
 </head>
-<body data-portal="{{ portal }}" data-grupo="{{ grupo.url if com_grupo else portal ~ '/monitoria#contatos' }}" data-canal="{{ grupo.id if com_grupo else '' }}">
+<body data-portal="{{ portal }}" data-grupo="{{ grupo.url if com_grupo else portal ~ '/monitoria#contatos' }}" data-canal="{{ grupo.id if com_grupo else '' }}"{% if canais_projeto.prepara %} data-prepara="{{ canais_projeto.prepara }}"{% endif %}>
 <a class="pular" href="#main">Pular para o conteúdo</a>
 <header class="topo"><div class="topo-miolo"><a class="marca" href="/prepara"><span class="marca-selo">{{ rosto() }}</span><span class="marca-nome">Plano da semana</span></a></div></header>
 <nav class="barra" aria-label="Seu plano no celular" hidden></nav>

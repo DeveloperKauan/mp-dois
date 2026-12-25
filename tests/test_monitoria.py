@@ -67,7 +67,7 @@ class MonitoriaTest(unittest.TestCase):
 
     def test_quem_somos_abre_a_pagina_do_projeto_na_aba_monitoria(self):
         capa, sobre = self.c.get("/").text, self.c.get("/sobre").text
-        self.assertRegex(capa, r'(?s)<a class="q-fecho[^"]*" href="/sobre">.*?<b>Quem somos</b>')
+        self.assertRegex(capa, r'(?s)<a class="tira[^"]*" href="/sobre">.*?<b>Quem somos</b>')
         for menu in ('topo-monitoria" href="/monitoria"', 'barra-monitoria" href="/monitoria"'):
             self.assertIn(menu + ' aria-current="true"', sobre)
 
@@ -76,6 +76,15 @@ class MonitoriaTest(unittest.TestCase):
             self.assertIn("Não mande RG, CPF, boletim ou senha", self.c.get(rota).text, rota)
         self.assertIn("O formulário de dúvidas não está disponível sem login", self.c.get("/monitoria").text)
         self.assertNotIn("forms.gle", self.c.get("/monitoria").text)
+
+    def test_aulas_de_todas_as_materias_e_horario_so_no_grupo(self):
+        """O Kauan confirmou as matérias. Dia e hora saem no grupo, então o site não publica nenhum."""
+        for rota in ("/", "/monitoria"):
+            texto = re.sub(r"<[^>]+>", " ", self.c.get(rota).text.split("<main", 1)[1].split("</main>", 1)[0])
+            self.assertIn("aula de todas as matérias", texto, rota)
+            self.assertRegex(texto, r"dias e horários a gente manda no grupo", rota)
+            self.assertNotRegex(texto, r"(?i)\baulas?\b[^.?]{0,60}\b(segunda|terça|quarta|quinta|sexta|sábado|domingo|\d{1,2}h)\b", rota)
+        self.assertIn("onde saem os dias e horários das aulas", self.c.get("/").text)  # a carteirinha, ao lado do botão do grupo
 
     def test_sem_whatsapp_o_discord_assume(self):
         for valor in ("", "http://chat.whatsapp.com/convite", "https://exemplo.test/grupo", "https://a:b@chat.whatsapp.com/x"):

@@ -9,7 +9,7 @@ from canais_editoriais import canais_do_projeto
 from recursos_editoriais import CADASTRO_EDITORIAL
 
 app = Flask(__name__)
-app.config["PREPARA_URL"] = os.environ.get("PREPARA_URL")
+app.config["PREPARA_URL"] = os.environ.get("PREPARA_URL", "").strip()
 app.config["MONITORIA_WHATSAPP_URL"] = os.environ.get(
     "MONITORIA_WHATSAPP_URL", CADASTRO_EDITORIAL["whatsapp"].destino_publico)
 app.config["MONITORIA_CONTATO_URL"] = os.environ.get("MONITORIA_CONTATO_URL")

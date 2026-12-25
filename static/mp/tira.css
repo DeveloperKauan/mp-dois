@@ -1,0 +1,31 @@
+/* Tira de gibi: uma linha inteira clicável. Três partes cortadas na mesma inclinação, com a tinta passando entre elas.
+   Quem usa troca as cores (--fundo, --ponto, --seta, --seta-funda, --seta-cor) e desenha a cena. */
+.tira{--c:16px;--fundo:#ffc21a;--ponto:#f09c00;--seta:var(--pista);--seta-funda:var(--vinho);--seta-cor:#fff;display:grid;grid-template-columns:minmax(0,min(27vw,118px)) minmax(min-content,1fr) min(14vw,62px);min-height:108px;padding:5px;background:var(--tinta);color:var(--tinta);text-decoration:none}
+.tira>span{position:relative}
+.tira-cena{overflow:hidden;background:radial-gradient(circle,var(--ponto) 30%,transparent 33%) 0 0/11px 11px,var(--fundo);clip-path:polygon(0 0,100% 0,calc(100% - var(--c)) 100%,0 100%)}
+.tira-fala{display:grid;align-content:center;gap:3px;margin-left:calc(5px - var(--c));padding:12px calc(var(--c) + 2px) 13px calc(var(--c) + 9px);background:#fff;clip-path:polygon(var(--c) 0,100% 0,calc(100% - var(--c)) 100%,0 100%);font-size:min(1rem,6.6vw);font-weight:600;line-height:1.28}
+.tira-fala>span{text-wrap:balance}
+.tira-fala b{font:italic 900 min(1.5rem,5.4vw)/1.05 var(--titulo);letter-spacing:-.045em;white-space:nowrap}
+.tira-segue{grid-area:1/3;display:grid;place-items:center;margin-left:calc(5px - var(--c));padding-left:8px;background:var(--seta);color:var(--seta-cor);clip-path:polygon(var(--c) 0,100% 0,100% 100%,0 100%);transition:background .15s}
+.tira-segue .ic{transition:transform .3s var(--mola)}
+.tira:active .tira-segue{background:var(--seta-funda)}
+.tira-mais{grid-area:2/1/auto/-1;width:0;min-width:100%;margin-top:5px;padding:11px 15px 13px;background:#fff;font-weight:600;line-height:1.38;text-wrap:pretty}
+@media (hover:hover){.tira:hover{color:var(--tinta)}.tira:hover .tira-segue{background:var(--seta-funda)}.tira:hover .tira-segue .ic{transform:translateX(5px)}}
+@media (max-width:359px){.tira-fala b{font-size:min(1.5rem,5.1vw)}.tira-fala{font-size:min(.96rem,6.6vw)}}
+@media (min-width:621px){
+.tira{--c:22px;grid-template-columns:minmax(0,1.15fr) minmax(min-content,1fr) 92px;min-height:132px}
+.tira-segue .ic{width:52px;height:52px}
+.tira-fala{padding:14px 34px 15px calc(var(--c) + 22px);font-size:1.15rem}.tira-fala b{font-size:min(2.25rem,8.4vw);white-space:normal}
+/* Com a frase a mais, o papel é um só: o nome em cima e a frase embaixo. */
+.com-mais .tira-cena{grid-row:1/3}.com-mais .tira-segue{grid-area:1/3/3/4}
+.com-mais::before{content:"";grid-area:1/2/3/3;margin-left:calc(5px - var(--c));background:#fff;clip-path:polygon(var(--c) 0,100% 0,calc(100% - var(--c)) 100%,0 100%)}
+.com-mais .tira-fala{grid-area:1/2;align-content:end;padding-bottom:8px;background:none;clip-path:none}.com-mais .tira-fala>span{font-weight:800}
+.tira-mais{grid-area:2/2;width:auto;min-width:0;margin:0 0 0 calc(5px - var(--c));padding:0 40px 16px calc(var(--c) + 22px);background:none}
+}
+@media (min-width:621px) and (max-width:960px){.com-mais{grid-template-columns:minmax(0,.6fr) minmax(min-content,1fr) 78px}}
+@media (prefers-reduced-motion:no-preference){
+.js .tira.surge{translate:none;transform:translateY(14px) scale(.96)}
+.js .tira.surge.visto{transform:none;transition:transform .6s var(--mola)}
+.visto .tira-segue .ic{animation:tira-aponta .8s ease-in-out 1.2s 2}
+}
+@keyframes tira-aponta{0%,100%{transform:none}40%{transform:translateX(7px)}}

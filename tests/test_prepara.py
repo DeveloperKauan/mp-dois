@@ -1,4 +1,5 @@
 """Contratos das duas formas de publicar o Prepara."""
+import re
 import unittest
 from unittest.mock import patch
 
@@ -28,9 +29,15 @@ class PreparaTest(unittest.TestCase):
         cliente = app.test_client()
         for url, aparece in (('https://prepara.example/', True), ('http://prepara.example/', False),
                              ('javascript:void(0)', False), ('', False)):
-            for rota in ('/', '/cursos-e-vagas?q=Bauru'):
+            for rota in ('/', '/cursos-e-vagas?q=Bauru', '/estudar'):
                 with self.subTest(url=url, rota=rota), patch.dict(app.config, PREPARA_URL=url):
                     html = cliente.get(rota).text
                     self.assertEqual('href="https://prepara.example/" target="_blank" rel="noopener noreferrer"' in html, aparece)
                     self.assertNotRegex(html, r'javascript:void|prepara\.example/\?|http://prepara')
                     self.assertIn('href="/prepara"', html)  # o plano da semana é deste site e continua
+                    tira = re.findall(r'<a class="tira[^"]*tira-prepara"[^>]*>', html)
+                    self.assertEqual(len(tira), 1 if aparece and '?' not in rota else 0)
+                    self.assertEqual('mp/irmao.css' in html, bool(tira))  # sem endereço, nem o desenho é baixado
+                    self.assertEqual(bool(re.search(r'>[^<]*\bPrepara\b', html)), aparece)
+            with self.subTest(url=url, rota='/prepara'), patch.dict(app.config, PREPARA_URL=url):
+                self.assertEqual('data-prepara="https://prepara.example/"' in cliente.get('/prepara').text, aparece)
