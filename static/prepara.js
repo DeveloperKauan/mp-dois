@@ -37,7 +37,7 @@
     painel.focus({preventScroll: true});
     if (innerWidth < 861 || painel.getBoundingClientRect().top < 0) painel.scrollIntoView();
   }
-  const faixa = feito => `<div class="volta-chao" aria-hidden="true" style="--feito:${100 * feito / fila.length}"><i></i>${fila.map(() => `<span style="--p:${100 / fila.length}"></span>`).join('')}</div>`;
+  const faixa = feito => `<div class="andamento" aria-hidden="true" style="--p:${100 * feito / fila.length}"><i></i></div>`;
 
   function pergunta() {
     const id = fila[pos], q = banco[id];
@@ -70,7 +70,7 @@
     else { falhas.push(id % 4); botoes[j].classList.add('errada'); }
     botoes[volta.correta].classList.add('certa');
     grupo.classList.add('respondida');
-    painel.querySelector('.volta-chao').style.setProperty('--feito', 100 * (pos + 1) / fila.length);
+    painel.querySelector('.andamento').style.setProperty('--p', 100 * (pos + 1) / fila.length);
     const texto = cria(`<div class="nota ${certo ? 'nota-certo' : 'nota-erro'}" tabindex="-1"><p><b>${certo ? 'Acertou!' : `A resposta é a ${'ABCD'[volta.correta]}.`}</b></p><p></p></div>`, painel);
     texto.lastChild.textContent = volta.explicacao + ' ' + volta.tarefa;
     botao(pos + 1 < fila.length ? 'Próxima questão' : 'Ver resultado', () => ++pos < fila.length ? pergunta() : fim());
@@ -101,10 +101,8 @@
   botao('Começar a rodada 1', () => comeca(0), 'bt cta', largada);
   botao('Começar a rodada 2', () => comeca(1), 'bt bt-2', largada);
 
-  /* Um rosto por aluno até caber na tela; acima disso, uma barra. */
-  const desenho = (n, erros, tema) => n > 60
-    ? `<progress aria-label="Erros em ${tema}" value="${erros}" max="${n}"></progress>`
-    : `<div class="turma turma-g alunos" aria-hidden="true">${Array.from({length: n}, (_, k) => `<i${k < erros ? ' class="errou"' : ''}></i>`).join('')}</div>`;
+  /* A parte vermelha da barra é quem errou. */
+  const desenho = (n, erros) => `<div class="erros" style="--p:${Math.round(100 * erros / n)}" aria-hidden="true"><i></i></div>`;
   const saida = $('relatorio');
   function gera(exemplo) {
     const codigos = $('codigos').value.toUpperCase().trim().split(/[\s,]+/);
@@ -115,7 +113,7 @@
     const n = codigos.length;
     const linhas = temas.map((tema, k) => ({tema, k, erros: codigos.filter(c => c[k] === 'B').length})).sort((a, b) => b.erros - a.erros);
     saida.innerHTML = `<h2>${exemplo ? 'Exemplo com ' : ''}${n} ${n === 1 ? 'aluno' : 'alunos'}</h2><p>Do assunto que mais precisa de aula para o que menos precisa. Uma questão por assunto dá só um primeiro sinal.</p>`;
-    linhas.forEach(({tema, k, erros}) => cria(`<div class="resultado-tema"><h3>${tema}: ${erros} de ${n} ${erros === 1 ? 'errou' : 'erraram'}</h3>${desenho(n, erros, tema)}${erros ? `<p>${plano[k]}</p>` : ''}</div>`, saida));
+    linhas.forEach(({tema, k, erros}) => cria(`<div class="resultado-tema"><h3>${tema}: ${erros} de ${n} ${erros === 1 ? 'errou' : 'erraram'}</h3>${desenho(n, erros)}${erros ? `<p>${plano[k]}</p>` : ''}</div>`, saida));
     botao('Imprimir ou salvar em PDF', () => window.print(), 'bt bt-2', cria('<div class="acoes"></div>', saida));
     saida.scrollIntoView();
   }

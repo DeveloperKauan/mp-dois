@@ -4,12 +4,12 @@ body:not(.app){--barra:0px}
 .topo-acoes{gap:22px;margin-left:auto}
 @media (min-width:861px){.app .topo-acoes{margin-left:0}}
 .topo-acoes .elo{font-size:1rem;text-decoration-color:transparent}
-.topo-acoes .elo:hover{text-decoration-color:var(--pista)}
+@media (hover:hover){.topo-acoes .elo:hover{text-decoration-color:var(--pista)}}
 .capa-texto{padding-right:0!important}
 main{display:block;min-height:60vh}
 button.elo{padding:0;border:0;background:none;text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.22em}
-button.elo:hover{color:var(--pista)}
-.elo:hover .ic{transform:none}
+@media (hover:hover){button.elo:hover{color:var(--pista)}
+.elo:hover .ic{transform:none}}
 #screen>.miolo,#turma{padding-top:clamp(26px,4vw,52px)}
 #screen>.miolo>h1+*,.hoje h1+*{margin-top:14px}
 .estreito{max-width:calc(820px + var(--lado)*2)}
@@ -29,7 +29,7 @@ legend{padding-bottom:9px;font-weight:700;font-size:.97rem}
 
 /* Escolhas que ficam apertadas: tempo por dia, matéria do exemplo e dias da semana */
 .chip,.dias-semana .date{min-height:50px;padding:10px 18px;border:1.5px solid var(--linha-forte);border-radius:12px;background:#fff;font-weight:750;transition:background .15s,color .15s,border-color .15s,transform .15s var(--sai);-webkit-tap-highlight-color:transparent}
-.chip:hover,.dias-semana .date:hover{border-color:#a98f7b}
+@media (hover:hover){.chip:hover,.dias-semana .date:hover{border-color:#a98f7b}}
 .chip:active,.dias-semana .date:active{transform:scale(.96)}
 .chip[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
 .dias-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(5px,1vw,9px)}
@@ -42,7 +42,7 @@ legend{padding-bottom:9px;font-weight:700;font-size:.97rem}
 .dia::before,.dia::after{content:"";position:absolute;left:0;bottom:0;height:7px;border-radius:2px}
 .dia::before{right:0;background:repeating-linear-gradient(90deg,transparent 0 calc(33.333% - 2px),var(--papel) calc(33.333% - 2px) 33.333%),#efd5c9}
 .dia::after{width:calc(var(--m)/45*100%);background:var(--pista);box-shadow:inset 0 -2px 0 var(--vinho);transition:width .55s var(--sai)}
-button.dia:not(:disabled):hover{background:var(--areia)}
+@media (hover:hover){button.dia:not(:disabled):hover{background:var(--areia)}}
 .dia-quando{font-size:.92rem;font-weight:600;color:var(--apagado);white-space:nowrap}
 .dia-quando b{color:var(--tinta);font-size:1.02rem}
 .dia-raia{display:flex;gap:14px;align-items:center;min-width:0}
@@ -60,34 +60,17 @@ button.dia:not(:disabled):hover{background:var(--areia)}
 .dias-curtos .dia:disabled{cursor:default;color:var(--apagado)}
 @media (max-width:600px){.dia{grid-template-columns:66px minmax(0,1fr) auto;gap:4px 10px}.dia-raia{gap:11px}}
 
-/* A sessão é uma volta: quatro trechos do tamanho do tempo de cada um. */
-.volta{--feito:0;--tempo:.9s;--jeito:cubic-bezier(.45,.05,.3,1);margin-top:clamp(12px,2vw,24px)}
-.volta-ceu,.capa-parada{position:relative}
-.volta-ceu{height:clamp(104px,10.5vw,132px)}
-.volta-nuno{position:absolute;z-index:1;bottom:-9px;left:clamp(46px,calc(var(--feito)*1%),calc(100% - 58px));width:clamp(98px,10vw,126px);translate:-50% 0;transition:left var(--tempo) var(--jeito);cursor:pointer}
-.volta-nuno svg{width:100%}.volta-nuno.vira svg{transform:scaleX(-1)}
-.volta-chao{position:relative;display:flex;height:34px;border-radius:4px;background:#efd5c9;box-shadow:inset 0 -6px 0 rgb(138 11 11/.16);overflow:hidden}
-.volta-chao i{position:absolute;inset:0 auto 0 0;width:calc(var(--feito)*1%);background:var(--pista);box-shadow:inset 0 -6px 0 var(--vinho);transition:width var(--tempo) var(--jeito)}
-.volta-chao::after{content:"";position:absolute;inset:16px 0 auto;height:2px;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 32px);opacity:.8}
-.volta-chao span{position:relative;z-index:1;flex:0 0 calc(var(--p)*1%);box-shadow:inset -4px 0 0 var(--papel)}
-.volta-chao span:last-child{box-shadow:none}
+/* A sessão é um caminho de quatro paradas (mp/trilha.css). O tempo de cada uma fica embaixo do nome. */
+.volta{margin-top:clamp(18px,2.4vw,34px)}
+.volta a small{display:block;font-size:.95rem;font-weight:600}
+.volta .aqui i{scale:0}
+.volta .aqui b{color:var(--tinta);font-weight:800}
+.volta .curto{display:none}
 .volta.parada *{transition:none!important}
-.volta-demo{--tempo:6.2s;--jeito:linear}
-.volta-trechos{display:flex;padding-top:10px}
-.volta-trechos li{position:relative;flex:0 0 calc(var(--p)*1%);min-width:0;font-size:.97rem;line-height:1.3;white-space:nowrap}
-.volta-trechos b,.volta-trechos small{display:block}
-.volta-trechos .curto{display:none}
-.volta-trechos .agora b{color:var(--pista)}
-.volta-trechos .feito b{color:var(--apagado)}
-.capa-parada{padding-top:104px}
-.capa-parada .volta-nuno{left:72%;bottom:25px}
-/* No celular o primeiro trecho é curto demais para o nome: os ímpares descem uma linha, com uma haste até a pista. */
-@media (max-width:760px){
-.volta-trechos{padding-bottom:46px}
-.volta-trechos .longo{display:none}.volta-trechos .curto{display:inline}
-.volta-trechos li:nth-child(odd){translate:0 44px}
-.volta-trechos li:nth-child(odd)::before{content:"";position:absolute;bottom:calc(100% + 3px);left:0;height:44px;border-left:2px solid var(--linha-forte)}
-}
+.volta-nuno{cursor:pointer;view-transition-name:none}
+.volta-livre{height:var(--alto);margin-top:26px}
+.volta-livre .trilha-linha::before{right:0}
+@media (max-width:760px){.volta .longo{display:none}.volta .curto{display:inline}}
 
 /* Chegada */
 .hero{overflow-x:clip}
@@ -100,14 +83,21 @@ button.dia:not(:disabled):hover{background:var(--areia)}
 .badge{font-weight:750;color:var(--pista);white-space:nowrap}
 #demoVolta{margin-top:clamp(30px,4vw,52px)}
 #demoVolta .item{max-width:none;font-size:clamp(1.45rem,1.1rem + 1.2vw,1.9rem)}
-#demoVolta .volta{margin-top:0}
+#demoVolta .volta{margin-top:16px}
 @media (max-width:860px){.hero-grade{grid-template-columns:minmax(0,1fr)}.hero .segments{display:grid;grid-template-columns:repeat(4,1fr)}.hero .chip{padding-inline:0;font-size:1rem}}
 @media (max-width:560px){.topo-acoes .elo{display:none}}
 .ajustes li{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,1.2fr);gap:4px 22px;align-items:center;padding:18px 0}
 @media (max-width:760px){.ajustes li{grid-template-columns:auto minmax(0,1fr);align-items:start}.ajustes p{grid-column:2}}
-.convite{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,52px);align-items:center}
-.convite-nuno{width:clamp(110px,17vw,200px)}
-.convite p{margin-top:10px}.convite .acoes{margin-top:20px}
+.volta-casa{margin:-10px 0 10px;text-decoration-color:transparent}
+@media (hover:hover){.volta-casa:hover{text-decoration-color:var(--pista)}.volta-casa:hover .ic{transform:translateX(-3px)}}
+.convite-texto h2{max-width:17ch}
+.ajustes+.acoes{margin-top:28px}
+
+/* A dúvida da sessão, pronta para o grupo */
+.levar-duvida{padding:clamp(22px,3vw,34px);border-radius:20px;background:var(--areia)}
+.levar-duvida .secao-topo{margin-bottom:20px}
+.levar-duvida h2{font-size:clamp(1.5rem,1.2rem + 1.3vw,2.1rem)}
+.levar-duvida .mensagem-balao textarea{min-height:0;background:#fff;field-sizing:content}
 
 /* Montar o plano */
 .montar{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(36px,6vw,88px);align-items:start}
@@ -136,11 +126,11 @@ button.dia:not(:disabled):hover{background:var(--areia)}
 .sessao-acoes>:only-child{margin-left:auto}
 .humores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
 .choice{display:grid;gap:2px;align-content:center;min-height:78px;padding:12px;border:0;border-radius:14px;background:#fff;outline:1.5px solid var(--linha-forte);outline-offset:-1.5px;box-shadow:0 4px 0 var(--linha-forte);line-height:1.3;transition:transform .12s var(--sai),box-shadow .12s var(--sai)}
-.choice:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--linha-forte)}
+@media (hover:hover){.choice:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--linha-forte)}}
 .choice:active{transform:translateY(4px);box-shadow:0 0 0 var(--linha-forte)}
 .como-foi h2{font-size:1.5rem}.como-foi p{margin-top:6px}
 .fim{display:grid;gap:18px}
-.fim .volta{margin:0}
+.fim .volta{margin:0}.fim>h2{margin-top:14px}
 @media (max-width:620px){
 .humores{grid-template-columns:1fr}.choice{min-height:64px}
 .focus .sessao-acoes:has(.primary){position:sticky;z-index:20;bottom:0;margin-inline:calc(var(--lado)*-1);padding:12px var(--lado) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--papel) 14px)}
@@ -166,27 +156,21 @@ button.dia:not(:disabled):hover{background:var(--areia)}
 .library .dobra-corpo{padding-left:68px}
 @media (max-width:560px){.library .dobra-corpo{padding-left:2px}}
 
-/* Escolas: cada carinha é um aluno; as vermelhas erraram. */
-.alunos{--cor-gente:#cdb8a5}
-.alunos .errou{--cor-gente:var(--pista)}
+/* Escolas: a parte vermelha da barra é quem errou. */
+.erros,.andamento{height:16px;margin:10px 0 4px;border-radius:4px;background:var(--linha);overflow:hidden}
+.erros i,.andamento i{display:block;width:calc(var(--p)*1%);height:100%;background:var(--pista);transition:width .6s var(--sai)}
+.andamento{height:10px;margin:0;border-radius:9px}
 .turma-exemplo{display:grid;gap:18px}
 .turma-exemplo h2{font-size:clamp(1.5rem,1.2rem + 1.2vw,2.1rem)}
-.turma-exemplo .turma-g{--t:clamp(17px,2vw,23px);--vao:5px;max-width:calc(15*(var(--t) + var(--vao)));margin-top:9px}
 .passos-turma>li{padding:14px 0 16px;border-top:2px solid var(--linha)}
 .passos-turma p{margin-top:2px}
 .turma-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start;margin-top:clamp(28px,4vw,48px)}
 .turma-grade>section{display:grid;gap:14px;scroll-margin-top:calc(var(--topo) + 16px)}
 .turma-grade .acoes{margin-top:4px}
-#treino .volta{margin-top:0}
 #treino h3{font-size:1.28rem;line-height:1.35}
 .codigo{display:flex;gap:9px}
 .codigo b{display:grid;place-items:center;width:62px;height:70px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--linha),0 5px 0 var(--linha);font:italic 900 2.3rem/1 var(--titulo);color:var(--pista)}
 .resultado-tema{padding:14px 0 16px;border-top:2px solid var(--linha)}
-.resultado-tema .turma-g{--t:18px;--vao:5px;margin:8px 0 6px}
-.resultado-tema progress{appearance:none;display:block;width:100%;height:14px;margin:8px 0 6px;border:0;border-radius:3px;background:#efd5c9;overflow:hidden}
-.resultado-tema progress::-webkit-progress-bar{background:#efd5c9}
-.resultado-tema progress::-webkit-progress-value{background:var(--pista)}
-.resultado-tema progress::-moz-progress-bar{background:var(--pista)}
 #relatorio{display:grid;gap:14px;scroll-margin-top:calc(var(--topo) + 16px)}
 #relatorio:empty{display:none}
 #relatorio h2{font-size:1.6rem}
@@ -195,10 +179,9 @@ button.dia:not(:disabled):hover{background:var(--areia)}
 @media (max-width:860px){.turma-grade,.licenca{grid-template-columns:minmax(0,1fr)}.licenca{margin-inline:calc(var(--lado)*-1);border-radius:0;padding-inline:var(--lado)}}
 
 /* Rodapé e janelas */
-.rodape{margin-top:clamp(92px,9vw,116px)}
+.rodape{margin-top:clamp(56px,7vw,92px)}.convite+.rodape,.start .rodape{margin-top:0}
 .rodape-corpo{padding-block:30px 26px}
 .rodape-base{padding-top:0;border-top:0}
-.rodape-chao .nuno{width:clamp(100px,12vw,140px);bottom:-26px}
 .barra{grid-template-columns:repeat(4,1fr)}
 .folha>.folha-fechar{position:absolute;top:18px;right:18px;margin:0}
 .folha>form{margin-top:18px}

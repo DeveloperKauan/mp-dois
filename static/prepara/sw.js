@@ -1,12 +1,13 @@
 // Apenas recursos públicos do Prepara. Nunca armazenar POST, relatórios ou dados do portal.
 const prefix = 'prepara-estudo-';
-const version = prefix + '2';
+const version = prefix + '3';
 const shell = [
   '/prepara',
   '/static/prepara/manifest.webmanifest',
   '/static/mp/base.css',
   '/static/mp/nuno.css',
   '/static/mp/questao.css',
+  '/static/mp/trilha.css',
   '/static/prepara/style.css',
   '/static/mp/app.js',
   '/static/prepara/conteudo.js',
