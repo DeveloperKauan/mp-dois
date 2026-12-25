@@ -1,0 +1,10 @@
+{# O anel da nota: 100 pontos em uma volta, divididos pelo que cada prova vale. A cor de cada prova é a mesma na conta inteira.
+   partes: [{chave, de, v}], onde `de` é quanto a prova vale e `v` vai de 0 a 1. Quem usa no navegador muda por MP.anel. #}
+{% macro anel(partes, numero='0,0', legenda='de 100 pontos', classe='', atributos='data-nota') -%}
+<div class="anel{{ ' ' ~ classe if classe }}" data-anel>
+<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">{% set volta = namespace(de=0) %}{% for p in partes %}
+<g class="cor-{{ p.chave }}{{ ' zero' if not p.v }}" data-arco="{{ p.chave }}" style="--de:{{ volta.de }};--w:{{ p.de }};--v:{{ '%.4f'|format(p.v or 0) }};--i:{{ loop.index0 }}"{% if not p.de %} hidden{% endif %}><circle class="anel-fundo" cx="100" cy="100" r="84"/><circle class="anel-valor" cx="100" cy="100" r="84"/></g>{% set volta.de = volta.de + p.de %}{% endfor %}
+</svg>
+<p class="anel-numero"><b {{ atributos }}>{{ numero }}</b><span>{{ legenda }}</span></p>
+</div>
+{%- endmacro %}

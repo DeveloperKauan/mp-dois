@@ -29,7 +29,7 @@
 <p class="ficha-lugar">{{ lugar(o) }}</p>
 <p class="vaga-numero"><b>{{ por_vaga(o.taxa) }}</b> <span>{{ 'pessoa' if o.taxa|round(1) <= 1 else 'pessoas' }} <span class="sem-quebra">por vaga</span><small>{{ posto }} de {{ panorama.total }}</small></span></p>
 </div>
-<div class="vaga-cena">{{ cena(o.taxa, voa=true) }}<p class="v-legenda">{{ legenda(o.taxa) }}</p></div>
+<div class="vaga-cena">{{ cena(o.taxa) }}<p class="v-legenda">{{ legenda(o.taxa) }}</p></div>
 <div class="ficha-acao" id="demanda-oferta">
 <p class="vaga-frase">{{ frase_da_vaga(o.taxa) }}</p>
 <div class="acoes">{{ perguntar(o, 'Perguntar a quem já entrou', 'bt bt-g') }}
@@ -44,8 +44,7 @@
 <section class="secao fundo-areia ficha-mais"><div class="miolo ficha-duas">
 <div id="outros" aria-labelledby="titulo-outros" role="region">
 <h2 id="titulo-outros">{{ 'O mesmo curso em outros lugares' if parecidos.tipo == 'curso' else 'Outros cursos em ' ~ o.cidade }}</h2>
-{% if parecidos.lista %}<ol class="cursos{{ ' em-pessoas' if parecidos.lista|map(attribute='taxa')|max <= 40 }}">{% for x in parecidos.lista %}{{ raia_curso(x, atual=x.id == o.id, botao=false, base=o if parecidos.tipo == 'curso') }}{% endfor %}</ol>
-<p class="miudo apagado">{% if parecidos.lista|map(attribute='taxa')|max <= 40 %}Cada bolinha vermelha é uma pessoa, em uma sala de 40 lugares.{% else %}Cada quadradinho vermelho é uma sala com 40 alunos.{% endif %}</p>
+{% if parecidos.lista %}<ol class="cursos">{% for x in parecidos.lista %}{{ raia_curso(x, atual=x.id == o.id, botao=false, base=o if parecidos.tipo == 'curso', maior=parecidos.lista|map(attribute='taxa')|max) }}{% endfor %}</ol>
 {% else %}<p>Este é o único curso da área nesta cidade.</p>{% endif %}
 <div class="acoes">{% if parecidos.tipo == 'curso' and parecidos.total > parecidos.lista|length %}<a class="bt bt-2" href="{{ url_for('analises.cursos', q=o.nome[:90], ordem='tranquilos', _anchor='resultado') }}">Ver as {{ parecidos.total }} opções</a>{% endif %}
 <a class="elo" href="{{ url_for('analises.cursos', q=o.cidade, _anchor='resultado') }}">Cursos em {{ o.cidade }}{{ icone('arrow-right', 18) }}</a></div>
@@ -69,7 +68,7 @@
 <details class="dobra" id="prova"><summary><span>O que mais conta na prova?{% if area %} <small>{{ materias[valores[0][0]] }}</small>{% endif %}</span></summary><div class="dobra-corpo">
 {% if area %}<p>{{ o.rotulo }} é da área de <strong>{{ area }}</strong>. É assim que cada acerto da 3ª série entra na nota final:</p>
 <ul class="pesos-curtos">{% for a, v in valores %}
-<li style="--v:{{ '%.3f'|format(v / valores[0][1]) }}"><span>{{ icone({'linguagens':'pen-line','matematica':'pi','natureza':'flask-conical','humanas':'landmark'}[a]) }}{{ materias[a] }}</span><b>{{ v|br(2) }}</b></li>
+<li style="--v:{{ '%.3f'|format(v / valores[0][1]) }}"><span>{{ icone({'linguagens':'pen-line','matematica':'pi','natureza':'flask-conical','humanas':'landmark'}[a]) }}{{ materias[a] }}</span><b>{{ v|br(2) }}</b><i class="nivel" aria-hidden="true"></i></li>
 {% endfor %}</ul>
 {% if area_inferida %}<p class="miudo apagado">O edital não escreve a área ao lado deste curso no quadro de vagas. Usamos a área dos cursos iguais.</p>{% endif %}
 {% else %}<p>Não encontramos a área deste curso no edital, então a calculadora usa o mesmo valor para todas as matérias da 3ª série.</p>{% endif %}
@@ -89,7 +88,7 @@
 <details class="dobra" id="fontes"><summary>De onde vêm os números?</summary><div class="dobra-corpo">
 <p>Inscrições: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui os dados à Vunesp, atualizados em {{ data }}. Vagas: <a href="{{ retificacao_provao }}">edital retificado</a>, código {{ o.grupo.codigo_oficial }}, {{ o.campus }}, {{ o.turno }}.</p>
 <p>Chamados: listas da Vunesp e da Fuvest do ingresso de 2026. Uma pessoa que aparece em duas listas conta duas vezes.</p>
-<p>Encontrou um número errado? <a href="{{ url_for('analises.estudar_material', material='apoio', correcao=o.id, _anchor='or-corrigir') }}">Pedir uma correção</a>.</p></div></details>
+<p>Encontrou um número errado? <a href="{{ url_for('monitoria', correcao=o.id, _anchor='or-corrigir') }}">Pedir uma correção</a>.</p></div></details>
 </section>
 
 {{ cartaz('compartilhar', 'Cartaz: ' ~ o.rotulo ~ ', ' ~ frase_lugar ~ ', ' ~ por_vaga(o.taxa) ~ ' candidatos por vaga',

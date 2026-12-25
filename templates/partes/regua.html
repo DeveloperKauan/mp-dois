@@ -4,7 +4,7 @@
 {% macro regua(id, rotulo, maximo, valor=0, quem='nuvem', humor='aberto', passo=1, unidade='acertos', nome=none, extra='') -%}
 <div class="regua" data-regua style="--x:{{ '%.4f'|format(valor / maximo) }}">
 <div class="regua-topo"><label for="{{ id }}">{{ rotulo }}</label><p><output for="{{ id }}" data-regua-valor>{{ valor }}</output> <span>de {{ maximo }}</span></p></div>
-<div class="regua-pista"><div class="regua-linha" aria-hidden="true"><div class="regua-nuno">{{ personagem(quem, humor, fita=true, sombra=false) }}</div></div>
+<div class="regua-pista"><div class="regua-linha" aria-hidden="true"><div class="regua-nuno">{{ personagem(quem, humor, sombra=false) }}</div></div>
 <input type="range" id="{{ id }}"{% if nome %} name="{{ nome }}"{% endif %} min="0" max="{{ maximo }}" step="{{ passo }}" value="{{ valor }}" aria-valuetext="{{ valor }} {{ unidade }}" data-unidade="{{ unidade }}" autocomplete="off"{{ ' ' ~ extra if extra }}></div>
 </div>
 {%- endmacro %}

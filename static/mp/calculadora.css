@@ -1,4 +1,5 @@
-/* Calculadora: uma prova por tela. A trilha no alto diz onde a pessoa está; a nota soma ao lado (no celular, na barra de baixo). */
+/* Calculadora: uma prova por tela. Os passos no alto dizem onde a pessoa está; a nota soma ao lado (no celular, na barra de baixo).
+   Cada prova tem uma cor só, na barra de acertos, nos passos e no anel. */
 .calc-topo{padding-top:clamp(18px,3vw,40px);overflow-x:clip}
 .calc-topo h1{max-width:none;font-size:clamp(1.72rem,1.2rem + 2.2vw,3.1rem)}
 .calc-topo .trilha{margin-top:clamp(4px,1.4vw,20px)}
@@ -54,29 +55,16 @@
 /* Voltar e continuar */
 .calc-anda{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px 22px;margin-top:34px}
 .calc-anda .bt{min-width:210px}
-.calc-mini{display:none}
 .calc-volta{display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:0 6px;border:0;border-radius:12px;background:none;font-weight:700}
 @media (hover:hover){.calc-volta:hover{color:var(--pista)}}
 .calc-envia{margin-top:40px}html:not(.js) .resultado-corpo{margin-top:80px}
 
 /* A nota até aqui */
 .calc-lado{position:sticky;top:calc(var(--topo) + 26px);display:grid;gap:22px}
-.calc-lado-topo{position:relative;display:flex;align-items:end}
-.calc-lado-topo .peito{min-width:214px;padding:20px 26px 16px;transform:rotate(-2deg)}
-.calc-lado-topo .peito-numero{font-size:4.5rem}
-.calc-cerebro{position:absolute;right:-8px;bottom:-14px;width:138px}
-.calc-cerebro svg{width:100%}
-[data-passo=resultado] .calc-lado-topo{display:none}
-.parcelas tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:baseline;padding:11px 0 13px;border-top:2px solid var(--linha)}
-.parcelas thead tr{padding:0;border:0}
-.parcelas th,.parcelas td{padding:0;border:0}
-.parcelas tbody tr:last-child{border-bottom:2px solid var(--linha)}
-.parcelas th a{display:inline-block;padding:4px 0;text-decoration-color:transparent}@media (hover:hover){.parcelas th a:hover{text-decoration-color:currentColor}}
-.parcelas td b{font:italic 900 1.5rem/1 var(--titulo);letter-spacing:-.04em}
-.parcelas td span{font-weight:600;color:var(--apagado)}
-.parcelas td:last-child{grid-column:1/-1;grid-row:3;font-size:.9rem;color:var(--apagado)}
-.parcelas td:last-child:empty{display:none}
-.parcelas tbody tr::after{content:"";grid-column:1/-1;grid-row:2;height:12px;margin:3px 3px 2px;background:linear-gradient(90deg,var(--pista) calc(var(--v)*100%),#efd9cc 0);transform:skewX(-14deg)}
+.calc-soma{display:grid;gap:22px}
+.calc-soma .anel{max-width:232px;justify-self:center}
+.calc-soma .anel-numero b{font-size:3.6rem}
+[data-passo=resultado] .calc-soma{display:none}
 .lembrar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 13px;cursor:pointer;line-height:1.35}
 .lembrar input{appearance:none;display:grid;place-items:center;width:26px;height:26px;margin:0;border:2px solid var(--linha-forte);border-radius:8px;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
 .lembrar input:checked{border-color:var(--pista);background:var(--pista) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/18px no-repeat}
@@ -84,48 +72,42 @@
 .calc-limpa{display:inline-flex;align-items:center;gap:9px;min-height:46px;margin-top:8px;padding:0;border:0;background:none;font-weight:700}
 @media (hover:hover){.calc-limpa:hover{color:var(--pista)}}
 
-/* O placar: a faixa vai da largada até a nota */
-.placar{--chao:#3b2620;margin-top:clamp(16px,2vw,26px);overflow-x:clip}
+/* O resultado: o anel se enche prova por prova e a legenda diz de onde veio cada ponto */
+.placar{margin-top:clamp(16px,2vw,26px)}
 .placar:focus{outline:0}
-.placar>.miolo{padding-block:clamp(34px,4vw,56px) clamp(34px,4vw,52px)}
-.placar-cima{display:grid;grid-template-columns:auto minmax(0,1fr) clamp(130px,16vw,196px);gap:22px clamp(28px,5vw,64px);align-items:center}
-.placar-peito{padding:24px 38px 18px;color:var(--tinta);transform:rotate(-2.4deg);box-shadow:0 7px 0 #cdb8a5}
-.placar-peito::before,.placar-peito::after{background:var(--tinta)}
-.placar-peito .peito-numero{font-size:clamp(4.4rem,3rem + 5.4vw,8rem)}
-.placar h2{font-size:clamp(1.85rem,1.3rem + 2.1vw,3rem);outline:0}
-.placar-texto>p{margin-top:12px;font-size:1.1rem;max-width:48ch;color:#e9d8ca}
-.placar .placar-convite{color:#fff;font-weight:700}
-.placar .acoes{margin-top:18px;gap:10px 26px}
-.placar-cerebro{align-self:end}.placar-cerebro svg{width:100%}
+.placar>.miolo{padding-block:clamp(34px,4.4vw,60px)}
+.placar-grade{display:grid;grid-template-columns:clamp(250px,27vw,320px) minmax(0,1fr) minmax(0,.86fr);grid-template-areas:"anel titulo fala" "anel partes fala";gap:18px clamp(30px,4.6vw,64px);align-items:center}
+.placar-anel{grid-area:anel}.placar-anel .anel{max-width:none}
+.placar-anel .anel-numero b{font-size:clamp(4.2rem,2.4rem + 3.8vw,5.4rem)}
+.placar-titulo{grid-area:titulo;align-self:end}
+.placar h2{font-size:clamp(1.85rem,1.3rem + 1.6vw,2.6rem);outline:0}
+.placar-titulo p{margin-top:10px;color:#e9d8ca}
+.placar-partes{grid-area:partes;align-self:start}
+.placar-fala{grid-area:fala;display:grid;gap:14px;justify-items:start}
+.placar-cerebro{width:clamp(120px,13vw,164px)}.placar-cerebro svg{display:block;width:100%;height:auto}
+.placar-convite{color:#fff;font-size:1.1rem;font-weight:700;line-height:1.4}
+.placar .acoes{gap:8px 24px}
 .placar-elo{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0;border:0;background:none;color:#fff;font-weight:700}
 @media (hover:hover){.placar-elo:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em}}
-.placar-pista{--nota:0;--teto:100;--t:clamp(96px,11vw,138px);position:relative;height:calc(var(--t)*.8 + 66px);margin-top:clamp(18px,3vw,34px);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.placar-linha{position:absolute;inset:auto 0 30px;height:calc(var(--t)*.8);pointer-events:none}
-.placar-linha::before{content:"";position:absolute;inset:auto 0 calc(var(--t)*.111);height:calc(var(--t)*.1);background:linear-gradient(90deg,#7b4a3c calc(var(--teto)*1%),var(--chao) 0);transition:background .3s}
-.placar-nuno{position:absolute;bottom:0;left:clamp(calc(var(--t)*.36),calc(var(--nota)*1%),calc(100% - var(--t)*.42));width:var(--t);translate:-54% 0;transition:left 1.15s cubic-bezier(.45,.02,.2,1)}
-.largada .placar-nuno{transition:none}
-.placar-nuno svg{width:100%}
-.placar-regua{position:absolute;inset:auto 0 0;height:24px;font-weight:700;font-size:.9rem;color:#c9b3a4;font-variant-numeric:tabular-nums}
-.placar-regua span{position:absolute;left:calc(var(--x)*1%);translate:-50% 0}
-.placar-regua span:first-child{translate:0 0}.placar-regua span:last-child{translate:-100% 0}
-.placar-bandeira{--meta:0;position:absolute;bottom:calc(30px + var(--t)*.111);left:calc(var(--meta)*1%);width:4px;height:calc(var(--t)*.8 + 8px);margin-left:-2px;border-radius:2px;background:#fff;pointer-events:none;transition:left .25s var(--sai)}
-.puxando .placar-bandeira{transition:none}
-.placar-bandeira i{position:absolute;top:2px;left:4px;width:46px;height:30px;background:var(--raio);clip-path:polygon(0 0,100% 0,76% 50%,100% 100%,0 100%);transform-origin:left center}
-.placar-bandeira.no-fim i{left:auto;right:4px;clip-path:polygon(100% 0,0 0,24% 50%,0 100%,100% 100%);transform-origin:right center}
-.placar-meta{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px clamp(18px,3vw,34px);align-items:start;margin-top:22px}
+
+/* Aonde a pessoa quer chegar: na mesma barra, o que ela já tem e a meta */
+.placar-meta{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px clamp(18px,3vw,34px);align-items:center;margin-top:clamp(28px,3.6vw,46px);padding-top:clamp(20px,2.6vw,32px);border-top:2px solid #3b2822}
 .placar-meta label{display:flex;gap:11px;align-items:center;min-height:46px}
 .placar-meta label .ic{color:var(--raio)}
 .placar-meta label b{font-size:1.16rem;line-height:1.2}
-.placar-meta .contador{color:#e9d8ca;min-height:46px}
+.placar-meta .contador{grid-area:auto;color:#e9d8ca;min-height:46px}
 .placar-meta .contador input:not([type=hidden]){width:74px;min-height:46px;border-color:transparent}
-.placar-meta .pistinha{display:none}
-.meta-resposta{padding-top:9px;color:#e9d8ca;line-height:1.45}
+.placar-meta .pistinha{--cor:var(--raio);--ate:calc(var(--t)/2 + var(--nota)*(100% - var(--t)));grid-area:auto;grid-column:3;margin:0}
+.placar-meta .pistinha::before{background:linear-gradient(90deg,#6d4a3f calc(var(--t)/2 + var(--teto)*(100% - var(--t))),#33211c 0)}
+.placar-meta .pistinha i{opacity:1;clip-path:inset(0 calc(100% - var(--ate)) 0 0 round 5px);transition:clip-path .9s var(--sai)}
+.placar-meta .pistinha::after{border-color:var(--pista)}
+.placar-meta.vazia .pistinha::after{border-color:#8f7466;background:#e9d8ca}
+.meta-resposta{grid-column:1/-1;color:#e9d8ca;line-height:1.45}
 .meta-resposta p b{color:#fff}
-.meta-resposta ul{display:grid;gap:2px;margin-top:8px}
+.meta-resposta ul{display:grid;gap:2px;margin-top:8px;max-width:560px}
 .meta-resposta li{display:grid;grid-template-columns:max-content minmax(60px,1fr) 92px;gap:14px;align-items:center;min-height:36px;font-weight:650}
-.meta-resposta li i{height:12px;background:linear-gradient(90deg,#4bb27e calc(var(--v)*100%),#4a3029 0);transform:skewX(-14deg)}
-.meta-resposta li.nao{color:#a8958a}.meta-resposta li.nao i{background:#33211c}
-@media (prefers-reduced-motion:no-preference){.placar-bandeira i{animation:bandeira 1.7s ease-in-out infinite alternate}}
+.meta-resposta li .nivel{--cor:#4bb27e}
+.meta-resposta li.nao{color:#a8958a}.meta-resposta li.nao .nivel{background:#2b1c18}
 
 /* Depois da nota */
 .resultado-corpo{display:grid;gap:clamp(44px,5.4vw,66px)}
@@ -135,10 +117,10 @@
 .pesos-curtos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:9px 0;font-weight:700;line-height:1.25}
 .pesos-curtos span{display:flex;gap:11px;align-items:center}.pesos-curtos .ic{color:var(--vinho)}
 .pesos-curtos b{font:italic 900 1.35rem/1 var(--titulo);letter-spacing:-.04em}
-.pesos-curtos i{grid-column:1/-1;height:12px;margin:3px 3px 0;background:linear-gradient(90deg,var(--pista) calc(var(--v)*100%),#efd9cc 0);transform:skewX(-14deg)}
+.pesos-curtos i{grid-column:1/-1;margin-top:3px}
 .faixas{display:grid;gap:4px;margin-top:20px}
 .faixas li{display:grid;grid-template-columns:116px minmax(0,1fr) 40px;gap:14px;align-items:center;min-height:42px;font-weight:700}
-.faixas i{width:calc(var(--v)*100%);height:22px;background:#e3b7a5;transform:skewX(-14deg)}
+.faixas i{width:calc(var(--v)*100%);height:22px;border-radius:6px;background:#e3b7a5}
 .faixas b{text-align:right;font-variant-numeric:tabular-nums}
 .faixas .aqui i{background:var(--pista)}
 .faixas .aqui span::after{content:" (você)";color:var(--pista)}
@@ -150,6 +132,7 @@
 .quadro .aqui th,.quadro .aqui td{color:var(--pista)}
 
 @media (max-width:980px) and (min-width:861px){.calc-grade{grid-template-columns:minmax(0,1fr) 292px;gap:34px}.dias{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:861px){.calc-mini{display:none}}
 @media (max-width:860px){
 .calc-grade{grid-template-columns:minmax(0,1fr);padding-top:14px}
 .dias{grid-template-columns:minmax(0,1fr);gap:22px}
@@ -167,22 +150,27 @@
 .calc-volta[hidden]+.calc-mini{grid-column:1/3}
 .calc-volta[hidden]+.calc-mini[hidden]+.bt{grid-column:1/-1}
 .calc-volta span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.calc-mini:not([hidden]){display:grid;line-height:1.1}
-.calc-mini b{font:italic 900 1.7rem/1 var(--titulo);letter-spacing:-.05em;color:var(--pista)}
-.calc-mini span{font-size:.84rem;font-weight:650;color:var(--apagado)}
+.calc-mini:not([hidden]){display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;line-height:1.1}
+.calc-mini p b{display:block;font:italic 900 1.6rem/1 var(--titulo);letter-spacing:-.05em}
+.calc-mini p span{font-size:.82rem;font-weight:650;color:var(--apagado)}
+}
+@media (max-width:1040px){
+.placar-grade{grid-template-columns:clamp(230px,38vw,300px) minmax(0,1fr);grid-template-areas:"anel titulo" "anel partes" "fala fala"}
+.placar-fala{grid-template-columns:132px minmax(0,1fr);gap:10px 22px;align-items:center;margin-top:14px}
+.placar-cerebro{grid-row:1/3;width:100%}.placar-convite{align-self:end}.placar-fala .acoes{align-self:start}
+}
+@media (max-width:640px){
+.placar-grade{grid-template-columns:minmax(0,1fr);grid-template-areas:"anel" "titulo" "partes" "fala";gap:16px}
+.placar-anel{justify-self:center;width:min(74vw,276px)}
+.placar-titulo{text-align:center}.placar-titulo p{margin-inline:auto}
+.placar-fala{grid-template-columns:96px minmax(0,1fr);gap:14px;margin-top:6px}
+.placar-cerebro{grid-row:auto}.placar-convite{align-self:center;font-size:1.05rem}
+.placar-fala .acoes{grid-column:1/-1;width:100%;justify-content:center}
+.placar-meta{grid-template-columns:minmax(0,1fr) auto}
+.placar-meta .pistinha{grid-column:1/-1}
 }
 @media (max-width:760px){
-/* número e corrida primeiro; a conversa logo abaixo */
-.placar>.miolo{display:grid;grid-template-columns:auto minmax(0,1fr);padding-top:30px}
-.placar-cima{display:contents}
-.placar-peito{padding:18px 26px 14px}
-.placar-cerebro{width:min(100%,124px);justify-self:end}
-.placar-pista{order:1;grid-column:1/-1;margin-top:16px}
-.placar-texto{order:2;grid-column:1/-1;margin-top:16px}
-.placar-meta{order:3;grid-column:1/-1;margin-top:26px;padding-top:22px;border-top:2px solid var(--chao)}
 .placar .acoes .bt{width:100%}
-.placar-meta{grid-template-columns:minmax(0,1fr) auto}
-.meta-resposta{grid-column:1/-1;padding-top:0}
 .passo-areas .escolha>span{gap:10px;padding:9px 11px;font-size:.94rem}
 .passo-areas small{font-size:.8rem}
 .modos span{padding:6px 8px;font-size:.97rem}

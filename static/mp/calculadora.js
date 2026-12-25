@@ -23,8 +23,8 @@ const frase = (forte, resto = '') => {
 const campos = Object.fromEntries($$('[data-max]', form).map(el => [el.name, el]));
 const marcado = nome => $(`[name="${nome}"]:checked`, form)?.value ?? '';
 const marca = (nome, valor) => { const el = $$(`[name="${nome}"]`, form).find(x => x.value === String(valor)); if (el) el.checked = true; };
-const {lido, escreve, pinta} = MP.raia, pista = $('[data-corrida]');
-for (const el of Object.values(campos)) MP.raia(el, agenda, {pista: el.name === 'meta' ? pista : null, segue: () => {
+const {lido, escreve, pinta} = MP.raia, aMeta = $('[data-meta]');
+for (const el of Object.values(campos)) MP.raia(el, agenda, {segue: () => {
   const visiveis = Object.values(campos).filter(x => x.offsetParent && x.name !== 'meta'), proximo = visiveis[visiveis.indexOf(el) + 1];
   if (el.name === 'meta') return el.blur();
   if (proximo) proximo.focus(); else { el.blur(); segue(); }
@@ -62,7 +62,7 @@ const rotulos = () => {
   texto($('[data-segue]'), depois === 'resultado' ? 'Ver minha nota' : 'Continuar');
   $('[data-mini]').hidden = !feitas(r);
 };
-/* A tela nova entra pelo lado para onde o Nuno está indo. */
+/* A tela nova entra pelo lado para onde a pessoa está indo. */
 function vai(passo, {historia = true, rola = true, foca = true} = {}) {
   const ordem = passos();
   if (!ordem.includes(passo)) passo = ordem[1];
@@ -106,34 +106,31 @@ for (const p of trilha.paradas) p.onclick = e => { e.preventDefault(); vai(p.dat
 for (const a of $$('[data-vai]')) a.onclick = e => { e.preventDefault(); vai(a.dataset.vai); };
 addEventListener('popstate', e => { if (e.state?.passo) vai(e.state.passo, {historia: false}); });
 
-/* ── A nota chega: o Nuno corre da largada até ela ── */
-const nunoDaNota = $('[data-nuno] svg'), cerebro = $('[data-cerebro] svg'), notas = $$('[data-nota]');
-let correndo;
+/* ── A nota chega: o anel se enche uma prova por vez, e o número sobe junto ── */
+const aneis = $$('[data-anel]', form), anelDaNota = $('.placar-anel [data-anel]'), cerebro = $('[data-cerebro] svg'), notas = $$('[data-nota]');
+let chegando;
 const poeNota = r => {
-  pista.style.setProperty('--teto', r.maximo.toFixed(2));
-  pista.style.setProperty('--nota', r.garantidos.toFixed(2));
+  const partes = r.etapas.map(e => ({e: e.chave, de: e.maximo, p: e.pontos}));
+  for (const a of aneis) MP.anel(a, partes);
+  aMeta.style.setProperty('--teto', (r.maximo / 100).toFixed(4));
+  aMeta.style.setProperty('--nota', (r.garantidos / 100).toFixed(4));
 };
 function chega() {
-  const r = leitura();
-  if (calmo()) return poeNota(r);
-  const peito = $('.placar-peito [data-nota]');
-  pista.classList.add('largada');
-  pista.style.setProperty('--nota', 0);
-  peito.dataset.valor = 0;
-  numero(peito, 0, 1);
-  void pista.offsetWidth;
-  pista.classList.remove('largada');
-  humor(nunoDaNota, 'foco');
+  const r = leitura(), n = $('[data-nota]', anelDaNota);
+  poeNota(r);
+  if (calmo()) return;
+  chegando = true;
   humor(cerebro, 'pensa');
-  correndo = true;
-  setTimeout(() => { poeNota(leitura()); numero(peito, +leitura().garantidos.toFixed(1), 1); }, 180);
-  setTimeout(() => {
-    correndo = false;
+  aMeta.style.setProperty('--nota', 0);
+  n.dataset.valor = 0;
+  numero(n, 0, 1);
+  setTimeout(() => { numero(n, +leitura().garantidos.toFixed(1), 1, 1250); poeNota(leitura()); }, 140);
+  MP.anelEntra(anelDaNota, () => {
+    chegando = false;
     const agora = leitura();
-    humor(nunoDaNota, agora.completa ? 'riso' : 'feliz');
     humor(cerebro, agora.completa ? 'oculos' : 'feliz');
-    if (agora.meta && agora.garantidos >= agora.meta) { const q = nunoDaNota.getBoundingClientRect(); MP.festeja(q.left + q.width / 2, q.top); }
-  }, 1500);
+    if (agora.meta && agora.garantidos >= agora.meta) { const q = anelDaNota.getBoundingClientRect(); MP.festeja(q.left + q.width / 2, q.top + q.height * .4); }
+  });
 }
 
 /* ── Palpite para a prova que ainda não aconteceu, com quem fez pontuação parecida antes ── */
@@ -152,18 +149,15 @@ const palpite = async (serie, acertos) => {
   b.onclick = () => { marca(`s${serie}_modo`, 'total'); escreve(campos[`s${serie}_total`], meio); pinta(campos[`s${serie}_total`]); atualiza(); };
 };
 
-/* ── Meta: a bandeira na faixa ── */
+/* ── Meta: o botão da barra é aonde a pessoa quer chegar ── */
 let alcancou = false;
 const respondeMeta = r => {
-  const caixa = $('[data-meta-resposta]'), bandeira = $('[data-bandeira]'), {meta} = r;
-  bandeira.hidden = !meta;
-  if (!meta) { alcancou = false; return caixa.replaceChildren(Object.assign(document.createElement('p'), {textContent: 'Toque na faixa ou digite a nota que você quer. A gente mostra quanto falta.'})); }
-  bandeira.style.setProperty('--meta', meta);
-  bandeira.classList.toggle('no-fim', meta > 84);
+  const caixa = $('[data-meta-resposta]'), {meta} = r;
+  if (!meta) { alcancou = false; return caixa.replaceChildren(Object.assign(document.createElement('p'), {textContent: 'Arraste a barra ou digite a nota que você quer. A gente mostra quanto falta.'})); }
   const falta = meta - r.garantidos;
   if (falta <= 1e-9) {
     caixa.replaceChildren(frase('Meta alcançada.', falta < -.05 ? ` Você está ${br(-falta)} ${-falta < 2 ? 'ponto' : 'pontos'} acima dela.` : ''));
-    if (!alcancou && pronto && atual === 'resultado' && !correndo) { const q = bandeira.getBoundingClientRect(); MP.festeja(q.left, q.top); }
+    if (!alcancou && pronto && atual === 'resultado' && !chegando) { const q = campos.meta.getBoundingClientRect(); MP.festeja(q.left + q.width / 2, q.top); }
     alcancou = true;
     return;
   }
@@ -183,6 +177,7 @@ const respondeMeta = r => {
       li.style.setProperty('--v', ((acertos ?? 0) / c.questoes).toFixed(3));
       b.textContent = acertos === null ? 'não alcança' : plural(acertos, 'acerto', 'acertos');
       if (acertos === null) li.className = 'nao';
+      i.className = 'nivel';
       li.append(a, i, b);
       return li;
     }));
@@ -216,9 +211,9 @@ const dica = (e, r, valores) => {
 function atualiza() {
   const r = leitura(), pesos = c.pesos[r.regime], quantas = feitas(r), partes = Object.fromEntries(r.etapas.map(e => [e.chave, e]));
   const garantidos = +r.garantidos.toFixed(1);
-  if (!correndo) { poeNota(r); for (const el of notas) numero(el, garantidos, 1); }
+  if (!chegando) { poeNota(r); for (const el of notas) numero(el, garantidos, 1); }
   numero($('[data-mini-numero]'), garantidos, 1);
-  texto($('[data-mini-texto]'), r.completa ? 'de 100 pontos' : `e ainda valem ${r.aberto}`);
+  texto($('[data-mini-texto]'), r.completa ? 'de 100 pontos' : `${r.aberto} em aberto`);
   texto($('[data-frase]'), r.completa ? 'Sua nota estimada' : `Você já tem ${br(r.garantidos)} pontos`);
   texto($('[data-explica]'), r.completa ? 'A Vunesp ajusta as notas antes de somar e não divulga a fórmula. O boletim pode vir um pouco diferente.'
     : `Ainda valem ${r.aberto} pontos. Se acertar tudo que falta, chega a ${br(r.maximo)}.`);
@@ -235,16 +230,16 @@ function atualiza() {
   trilha.marca('curso', !!(curso || r.area));
   trilha.marca('resultado', false, quantas ? br(r.garantidos) : '');
   for (const e of PROVAS) {
-    const peso = pesos[e === 'red' ? 3 : e - 1], x = partes[e], linha = $(`[data-parcela="${e}"]`);
-    linha.hidden = !peso;
+    const peso = pesos[e === 'red' ? 3 : e - 1], x = partes[e], linhas = $$(`[data-parcela="${e}"]`);
+    linhas.forEach(l => l.hidden = !peso);
     if (!peso) continue;
     trilha.marca(e, x.pontos !== null, x.pontos === null ? '' : br(x.pontos));
-    linha.style.setProperty('--v', ((x.pontos ?? 0) / peso).toFixed(4));
-    linha.classList.toggle('falta', x.pontos === null);
-    texto($('th a', linha), r.regime === 'eja' && e === '3' ? 'Prova da EJA' : NOMES[e]);
-    texto($('[data-parcela-pontos]', linha), x.pontos === null ? '' : br(x.pontos));
-    texto($('[data-parcela-max]', linha), `${x.pontos === null ? 'vale' : 'de'} ${peso}`);
-    texto($('[data-parcela-acertos]', linha), x.acertos === null ? '' : plural(x.acertos, 'acerto', 'acertos'));
+    for (const linha of linhas) {
+      texto($('[data-parcela-nome]', linha), r.regime === 'eja' && e === '3' ? 'Prova da EJA' : NOMES[e]);
+      texto($('[data-parcela-pontos]', linha), x.pontos === null ? '' : br(x.pontos));
+      texto($('[data-parcela-max]', linha), `${x.pontos === null ? 'vale' : 'de'} ${peso}`);
+      texto($('[data-parcela-acertos]', linha), x.acertos === null ? '' : plural(x.acertos, 'acerto', 'acertos'));
+    }
     texto($('[data-dica]', telas[e][0]), dica(e, r, valores));
     texto($('[data-nome-etapa]', telas[e][0]), nomeDaProva(e, r.regime));
     texto($('[data-peso]', telas[e][0]), String(peso));
@@ -280,7 +275,7 @@ function atualiza() {
   $('[data-elo-curso]').href = curso ? '/ofertas/2026/' + curso.id : '/cursos-e-vagas' + (r.area ? '?area=' + r.area : '');
   texto($('[data-elo-nome]'), curso ? 'Ver a disputa de ' + curso.nome : r.area ? `Ver a disputa em ${c.areas[r.area].nome.toLowerCase()}` : 'Ver a disputa dos cursos');
   MP.cartaz?.({titulo: curso ? curso.nome : 'Minha nota no Provão', linha: curso ? curso.lugar : r.completa ? 'Estimativa, matéria por matéria' : 'O que já somei até agora',
-    numero: br(r.garantidos), legenda: r.completa ? 'pontos de 100, na minha estimativa' : `pontos, e ainda valem ${r.aberto}`, rodape: 'Calcule a sua, matéria por matéria:', pose: 'corre'});
+    numero: br(r.garantidos), legenda: 'de 100 pontos', rodape: 'Calcule a sua, matéria por matéria', anel: r.etapas.map(e => ({e: e.chave, nome: e.nome, de: e.maximo, p: e.pontos}))});
   if (pronto) guarda();
 }
 let quadro;

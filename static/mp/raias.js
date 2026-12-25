@@ -1,4 +1,4 @@
-/* A raia de uma matéria: o número e a tira com um pedaço por questão, que se toca ou se arrasta. */
+/* Uma matéria: o número e a barra que se toca ou se arrasta. */
 (() => {
 'use strict';
 const lido = el => {
@@ -23,7 +23,7 @@ const pinta = el => {
   linha.classList.toggle('cheia', f === 1);
 };
 
-/* opcoes.pista: um elemento da página que serve de tira no lugar da padrão; opcoes.botoes: põe os botões de tirar e somar. */
+/* opcoes.pista: um gráfico ou uma barra da página que faz o papel da barra; opcoes.botoes: põe os botões de tirar e somar; opcoes.segue: o que o Enter faz. */
 const raia = (el, mudou, {pista, botoes = false, segue} = {}) => {
   const passo = +el.dataset.passo, linha = el.closest('[data-raia]'), caixa = el.parentElement;
   const muda = v => {
@@ -59,21 +59,19 @@ const raia = (el, mudou, {pista, botoes = false, segue} = {}) => {
     pista.innerHTML = '<i></i>';
     caixa.after(pista);
   }
-  /* Arrasta de lado, toca para marcar e rola a página sem mexer no número. Com poucos pedaços, vale o que está debaixo do dedo. */
+  /* Arrasta de lado, toca para marcar e rola a página sem mexer no número. Quem não arrasta tem o campo e as setas do teclado. */
   let toque = null;
-  const em = x => {
-    const r = pista.getBoundingClientRect(), n = Math.max(0, Math.min(1, (x - r.left) / r.width)) * el.dataset.max / passo;
-    return (+el.dataset.max > 40 ? Math.round(n) : Math.ceil(n - .05)) * passo;
+  const BOTAO = 28;
+  const vai = x => {
+    const r = pista.getBoundingClientRect(), f = (x - r.left - BOTAO / 2) / (r.width - BOTAO);
+    muda(Math.round(Math.max(0, Math.min(1, f)) * el.dataset.max / passo) * passo);
   };
-  const vai = x => muda(em(x));
-  /* Tocar de novo no único pedaço marcado volta para zero. */
-  const toca = x => { const v = em(x); muda(v === passo && lido(el) === passo ? 0 : v); };
   const agarra = e => { toque.puxa = true; pista.setPointerCapture(e.pointerId); linha.classList.add('puxando'); };
   const solta = () => { toque = null; linha.classList.remove('puxando'); };
   pista.onpointerdown = e => {
     if (e.button) return;
     toque = {x: e.clientX, y: e.clientY, puxa: false};
-    if (e.pointerType === 'mouse') { agarra(e); toca(e.clientX); }
+    if (e.pointerType === 'mouse') { agarra(e); vai(e.clientX); }
   };
   pista.onpointermove = e => {
     if (!toque) return;
@@ -84,7 +82,7 @@ const raia = (el, mudou, {pista, botoes = false, segue} = {}) => {
     }
     vai(e.clientX);
   };
-  pista.onpointerup = e => { if (toque && !toque.puxa) toca(e.clientX); solta(); };
+  pista.onpointerup = e => { if (toque && !toque.puxa) vai(e.clientX); solta(); };
   pista.onpointercancel = solta;
 
   el.addEventListener('input', () => { arruma(el, linha); pinta(el); mudou(el); });

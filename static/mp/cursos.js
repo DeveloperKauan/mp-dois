@@ -1,11 +1,11 @@
-/* Página de cursos: a lista responde enquanto a pessoa digita, filtra ou arrasta o Nuno.
+/* Página de cursos: a lista responde enquanto a pessoa digita, filtra ou arrasta a régua.
    A primeira tela vem pronta do servidor e os endereços são os mesmos; aqui só não é preciso recarregar. */
 (() => {
 'use strict';
 const MP = window.MP, {$, $$, calmo, taxa: escreveTaxa, humor} = MP;
 const topa = $('[data-topa]'), form = $('#procura'), secao = $('#resultado');
 if (!topa) return;
-const LOTE = 16, SALA = 40;
+const LOTE = 10;
 const lista = $('[data-lista]'), titulo = $('#titulo-resultado'), vazio = $('[data-vazio]'), paginas = $('[data-paginas]');
 const br = n => n.toLocaleString('pt-BR'), limpo = t => t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -84,7 +84,7 @@ addEventListener('pointermove', e => {
 const solta = e => {
   if (!dedo || e.pointerId !== dedo.id) return;
   campo.classList.remove('arrasta');
-  /* um toque simples leva o Nuno até a barra */
+  /* um toque simples leva a régua até a barra */
   if (e.type === 'pointerup' && !dedo.anda) vaiPara(Math.round(posicao(e.clientX)));
   topa.style.setProperty('--i', parada);
   dedo = null;
@@ -95,7 +95,7 @@ addEventListener('pointercancel', solta);
 alcance.addEventListener('input', () => { mexeu = true; vaiPara(+alcance.value); });
 alcance.addEventListener('change', () => guarda());
 
-/* Uma vez por visita, o Nuno mostra que dá para arrastar. */
+/* Uma vez por visita, a régua mostra que dá para arrastar. */
 if (!calmo() && parada === FIM && !MP.le('mp.topa.v1', false, 'sessionStorage')) setTimeout(() => {
   if (mexeu || scrollY > 200) return;
   MP.grava('mp.topa.v1', true, 'sessionStorage');
@@ -126,7 +126,6 @@ function raia(o, grupo) {
   $('.curso-taxa b', li).textContent = escreveTaxa(taxa);
   $('.curso-vagas', li).textContent = grupo ? `${o.grupo[GRUPOS[grupo][1]]} de ${o.vagas} vagas para ${GRUPOS[grupo][0]}`
     : `${o.vagas} ${o.vagas === 1 ? 'vaga' : 'vagas'}${o.chamados ? `, ${o.chamados} ${o.chamados === 1 ? 'chamado' : 'chamados'} em 2026` : ''}`;
-  $('.medida', li).style.setProperty('--n', taxa.toFixed(1));
   salvar.dataset.salvar = o.id;
   salvar.dataset.nome = `${o.nome}, ${ESCOLAS[o.escola]} ${o.onde}`;
   return li;
@@ -191,7 +190,6 @@ function pinta() {
   if (ajuda && novas.length) novas.splice(Math.min(5, novas.length), 0, ajuda);
   arruma(novas);
   lista.hidden = !cabem.length;
-  lista.classList.toggle('em-pessoas', cabem.every(o => o.taxa <= SALA));
   MP.salvos.pinta();
 
   const n = cabem.length, sobre = resumo(f), limpa = $('[data-limpa]', titulo);
@@ -291,4 +289,71 @@ lista.addEventListener('click', e => {
   for (const b of $$('.curso-taxa b', lista)) b.style.viewTransitionName = '';
   $('.curso-taxa b', li).style.viewTransitionName = 'numero';
 });
+
+/* ── Candidato por vaga: trocou quem entra na conta, as pilhas crescem e o número também ── */
+const divisao = $('[data-divisao]');
+divisao?.addEventListener('change', e => {
+  const n = e.target.value, taxa = $('[data-divisao-taxa]', divisao);
+  divisao.classList.toggle('so-primeira', n === '2');
+  taxa.textContent = n;
+  taxa.classList.remove('troca'); void taxa.offsetWidth; taxa.classList.add('troca');
+  $('[data-divisao-pessoas]', divisao).textContent = e.target.dataset.pessoas;
+  for (const f of $$('[data-divisao-fala]', divisao)) f.hidden = f.dataset.divisaoFala !== n;
+});
+
+/* ── A lista anda: alguém da frente sai, todo mundo sobe um lugar e entra gente nova no fim ── */
+const gente = $('[data-lista-gente]');
+{
+  const botao = $('[data-lista-anda]'), fala = $('[data-lista-fala]'), inicio = gente.innerHTML, rotulo = botao.lastChild;
+  let termina = null, primeira = true;
+  const arruma = () => [...gente.children].forEach((li, i) => {
+    $('b', li).textContent = `${i + 1}º`;
+    li.classList.toggle('vez', !i);
+    $('small', li).textContent = i ? '' : 'chamado';
+  });
+  const conta = (saiu, onde) => {
+    if (onde === 1) {
+      fala.textContent = 'Chegou a sua vez: a vaga é sua!';
+      rotulo.textContent = 'Começar de novo';
+      botao.dataset.fim = '1';
+      const eu = $('.voce', gente), r = eu.getBoundingClientRect();
+      humor($('svg', eu), 'riso');
+      MP.festeja(r.left + r.width / 2, r.top);
+    } else fala.textContent = `O ${saiu}º ${saiu === 1 ? 'preferiu outra universidade' : 'se matriculou em outro curso'}. Você subiu para o ${onde}º lugar.`;
+  };
+  botao.addEventListener('click', () => {
+    termina?.();
+    if (botao.dataset.fim) {
+      delete botao.dataset.fim;
+      gente.innerHTML = inicio;
+      rotulo.textContent = 'Tirar alguém da frente';
+      fala.textContent = 'Você está em 5º lugar. Faça a lista andar.';
+      primeira = true;
+      return;
+    }
+    const fila = [...gente.children], onde = fila.findIndex(li => li.matches('.voce')), quem = primeira ? 0 : Math.floor(Math.random() * onde), sai = fila[quem];
+    primeira = false;
+    const novo = document.createElement('li');
+    novo.innerHTML = `<b></b><i style="--w:${48 + Math.floor(Math.random() * 32)}%"></i><small></small>`;
+    const anda = () => {
+      clearTimeout(espera);
+      termina = null;
+      const antes = new Map(fila.map(li => [li, li.offsetTop]));
+      sai.remove();
+      gente.append(novo);
+      arruma();
+      if (!calmo()) for (const li of gente.children) {
+        const passo = (antes.get(li) ?? li.offsetTop + 44) - li.offsetTop;
+        if (passo) li.animate([{transform: `translateY(${passo}px)`}, {transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.3,1.25,.5,1)'});
+      }
+      conta(quem + 1, onde);
+    };
+    let espera;
+    if (calmo()) return anda();
+    sai.classList.add('saiu');
+    $('small', sai).textContent = quem ? 'foi para outro curso' : 'não quis a vaga';
+    termina = anda;
+    espera = setTimeout(anda, 620);
+  });
+}
 })();

@@ -36,13 +36,12 @@
 }
 @media (max-width:520px){.ficha-acao .bt{width:100%}.ficha-botoes .bt{padding-inline:12px;gap:7px}.ficha-topo{gap:4px}}
 
-.pesos-curtos{display:grid;gap:3px;isolation:isolate}
-.pesos-curtos li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:10px 16px;font-weight:700;line-height:1.25}
-.pesos-curtos li::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--areia);border-radius:5px}
-.pesos-curtos li::after{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:calc(var(--v)*100%);background:#fbc9bd;border-radius:5px}
-.pesos-curtos li:first-child::after{background:var(--pista)}.pesos-curtos li:first-child{color:#fff}
+.pesos-curtos{display:grid;gap:16px;max-width:680px}
+.pesos-curtos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 14px;align-items:center;font-weight:700;line-height:1.25}
 .pesos-curtos span{display:flex;align-items:center;gap:11px}
+.pesos-curtos .ic{color:var(--vinho)}
 .pesos-curtos b{font:italic 900 1.5rem/1 var(--titulo);letter-spacing:-.035em}
+.pesos-curtos .nivel{grid-column:1/-1}
 
 .vagas-grupo{max-width:760px}
 .vagas-grupo th small{font-weight:600;margin-left:6px;white-space:nowrap}

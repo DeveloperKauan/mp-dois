@@ -20,7 +20,7 @@ from ofertas import (area_inferida, buscar_ofertas, catalogo, identificador, rel
 from regras_provao import regra_informativa_2026
 from relatos_de_nota import faixas_de_relatos
 
-POR_PAGINA = 16
+POR_PAGINA = 10
 # Onde a régua para: cada parada é uma barra do desenho, e a última vale para qualquer disputa.
 PARADAS = (1, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150, 200, 300, 400, 500, 700, 1000)
 MARCAS = (1, 5, 15, 40, 100, 300, 1000)
@@ -206,7 +206,6 @@ def pagina_de_cursos():
         escolas=disputa.NOMES, resumo=_resumo_dos_filtros(c), panorama=disputa.panorama(), atalhos=ATALHOS,
         paradas=PARADAS, limites=[(f"{x:g}", f"Até {x:g} por vaga".replace(".", ",")) for x in PARADAS[:-1]],
         marcas=[(PARADAS.index(m), m) for m in MARCAS], barras=barras(achados), parada=parada,
-        em_salas=any(o["taxa"] > disputa.SALA for o in lista),
         vazio=None if lista else _por_que_vazio(c, achados), vagas_do_grupo=vagas_do_grupo,
         exemplo=disputa.comparacoes(("Psicologia",))[0]["campi"],
         data=date.fromisoformat(disputa.fonte()).strftime("%d/%m/%Y"))

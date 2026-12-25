@@ -4,7 +4,7 @@
 const {$, $$} = MP;
 const CHAVE = 'mp.redacao.v1', LETRAS = 62;
 const oficina = $('.capa-redacao'), texto = $('#rascunho-redacao'), tema = $('[data-tema]', oficina);
-const regua = $('[data-regua]', oficina), nuno = $('.nuno', regua);
+const tamanho = $('[data-tamanho]', oficina), nuno = $('.papel-nuno svg', oficina);
 const leva = $('[data-leva-redacao]', oficina), baixar = $('[data-baixar]', oficina), copiar = $('[data-copiar]', oficina), limpar = $('[data-limpar]', oficina);
 
 /* Linhas à mão: cada parágrafo ocupa pelo menos uma, com umas 60 letras em cada. */
@@ -15,26 +15,24 @@ const leitura = n =>
   n <= 20 ? 'Com mais de 20, dá para tirar a nota máxima em expressão.' :
   n <= 30 ? 'Tamanho de redação completa. Agora releia com calma.' :
   'Passou das 30 linhas da folha. Corte o que se repete.';
+const cara = n => !n ? 'dorme' : n <= 7 ? 'pensa' : n <= 15 ? 'foco' : n <= 20 ? 'feliz' : n <= 30 ? 'riso' : 'raro';
 /* No celular a folha começa curta e desce junto com o texto. */
 texto.rows = matchMedia('(max-width:760px)').matches ? 9 : 17;
 const cresce = () => { texto.style.height = 'auto'; texto.style.height = `${texto.scrollHeight}px`; };
-let antes = -1, parado;
+let antes = -1;
 const conta = () => {
   const n = linhas(texto.value), vazio = !texto.value.trim();
   baixar.hidden = copiar.hidden = limpar.hidden = leva.hidden = vazio;
   cresce();
   leva.dataset.texto = `Oi! Estou treinando redação para o Provão com o tema “${tema.textContent}”. Escrevi umas ${n} linhas. Alguém pode ler e me dizer o que melhorar?`;
   if (n === antes) return;
-  regua.style.setProperty('--l', n);
+  tamanho.style.setProperty('--l', n);
+  tamanho.dataset.fase = n <= 7 ? 'zero' : n <= 20 ? 'meio' : n <= 30 ? 'certo' : 'passou';
+  MP.humor(nuno, cara(n));
   $('[data-linhas]', oficina).textContent = n === 1 ? '1 linha' : `${n} linhas`;
   const novo = leitura(n), fala = $('[data-leitura]', oficina);
   if (fala.textContent !== novo) fala.textContent = novo;
-  if (antes >= 0) {
-    MP.pose(nuno, 'corre');
-    clearTimeout(parado);
-    parado = setTimeout(() => MP.pose(nuno, 'parado'), 700);
-    if (antes <= 20 && n > 20) { const r = nuno.getBoundingClientRect(); MP.festeja(r.left + r.width / 2, r.top); }
-  }
+  if (antes >= 0 && antes <= 20 && n > 20) { const r = nuno.getBoundingClientRect(); MP.festeja(r.left + r.width / 2, r.top + r.height / 2); }
   antes = n;
 };
 const guarda = () => MP.grava(CHAVE, texto.value.trim() ? {tema: tema.textContent, texto: texto.value} : null, 'sessionStorage');

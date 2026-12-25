@@ -1,0 +1,45 @@
+/* O anel da nota: a volta inteira são 100 pontos. Cada prova ocupa o que vale e se enche com o que a pessoa fez.
+   84 de raio dá 527,8 de volta: cada ponto da nota são 5,278 unidades do desenho. As pontas redondas comem 2,1 pontos de cada lado. */
+.cor-1{--cor:#f7b500}.cor-2{--cor:#ff511c}.cor-3{--cor:#a30a10}.cor-red{--cor:var(--tinta)}
+.fundo-tinta :is(.cor-2){--cor:#ff5a2b}.fundo-tinta .cor-3{--cor:#d3161b}.fundo-tinta .cor-red{--cor:var(--papel)}
+.anel{--vazio:#ecdccd;position:relative;display:grid;place-items:center;width:100%;max-width:300px;aspect-ratio:1}
+.fundo-areia .anel{--vazio:#e2cfbd}
+.fundo-tinta .anel{--vazio:#3b2822}
+.anel svg{grid-area:1/1;display:block;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.anel circle{fill:none;stroke-width:18;stroke-linecap:round;stroke-dashoffset:calc((var(--de) + 2.1)*-5.278px)}
+.anel-fundo{stroke:var(--vazio);stroke-dasharray:calc((var(--w) - 4.2)*5.278px) 600px}
+.anel-valor{stroke:var(--cor);stroke-dasharray:calc((var(--w) - 4.2)*var(--v)*5.278px) 600px;transition:stroke-dasharray .5s var(--sai),opacity .2s}
+.anel .zero .anel-valor{opacity:0}
+.anel-numero{grid-area:1/1;display:grid;justify-items:center;gap:2px;line-height:1;text-align:center}
+.anel-numero b{font:italic 900 clamp(3rem,2.2rem + 3.4vw,4.6rem)/.9 var(--titulo);letter-spacing:-.055em;white-space:nowrap}
+.anel-numero b i{display:inline-block;min-width:.6em;font-style:inherit;text-align:center}
+.anel-numero span{font-size:.95rem;font-weight:700;color:var(--apagado)}
+.fundo-tinta .anel-numero span{color:#d9c6b7}
+/* Pequeno, sem número dentro: o traço engrossa para continuar legível. */
+.anel-mini circle{stroke-width:30}.anel-mini .anel-numero{display:none}
+/* As quatro partes entram uma depois da outra, na ordem das provas. */
+.anel.entra .anel-valor{transition:stroke-dasharray .62s var(--sai) calc(.12s + var(--i)*.24s),opacity .1s linear calc(.12s + var(--i)*.24s)}
+.anel.largada .anel-valor{transition:none;stroke-dasharray:0 600px;opacity:0}
+@media (prefers-reduced-motion:reduce){.anel .anel-valor{transition:none!important}}
+
+/* A legenda do anel: a mesma cor, o nome da prova e quanto já entrou */
+.somas{display:grid;width:100%}
+.somas li{border-top:2px solid var(--linha)}
+.somas:not(.somas-2) li:last-child{border-bottom:2px solid var(--linha)}
+.fundo-tinta .somas li{border-color:#3b2822}
+.parte{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 13px;align-items:center;min-height:54px;padding:8px 2px;color:inherit;line-height:1.25;text-decoration:none}
+.parte::before{content:"";width:16px;height:16px;border-radius:6px;background:var(--cor)}
+.parte b{font-weight:750}
+.parte small{grid-column:2;color:var(--apagado)}
+.parte small:empty{display:none}
+.fundo-tinta .parte small{color:#c9b3a4}
+.parte>span{grid-row:1/3;grid-column:3;font-weight:600;color:var(--apagado);font-variant-numeric:tabular-nums;white-space:nowrap}
+.parte>span b{font:italic 900 1.45rem/1 var(--titulo);letter-spacing:-.04em;color:var(--tinta)}
+.fundo-tinta .parte>span{color:#c9b3a4}.fundo-tinta .parte>span b{color:#fff}
+.parte:has(>small:empty)>b{grid-row:1/3}
+@media (hover:hover){a.parte:hover{color:inherit}a.parte:hover>b{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:.22em}}
+/* em duas colunas, com o valor embaixo do nome */
+.somas-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
+.somas-2 .parte{grid-template-columns:16px minmax(0,1fr);align-content:start;min-height:80px;padding:12px 0}
+.somas-2 .parte::before{grid-area:1/1}.somas-2 .parte>b,.somas-2 .parte:has(>small:empty)>b{grid-area:1/2}
+.somas-2 .parte>span{grid-area:2/2}.somas-2 .parte small{grid-area:3/2}

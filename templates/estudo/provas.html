@@ -2,7 +2,7 @@
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import personagem, rosto %}
 {% from 'partes/pasta.html' import folha %}
-{% from 'partes/morro.html' import faixa_cem %}
+{% from 'partes/morro.html' import partes_cem %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/pasta.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/cem.css') }}">
 {{ super() }}{% endblock %}
@@ -11,7 +11,6 @@
 
 {% block chamada %}Ache a sua prova{% endblock %}
 {% block abertura %}Escolha a série, o dia e o número do caderno.{% endblock %}
-{% block faixa %}{% endblock %}
 {% block capa_fim %}
 {% if aberto %}
 <form class="acha" method="get" action="/estudar/provas" id="gabarito-2026" data-acha='{{ {'cadernos': cadernos, 'antigos': anteriores}|tojson }}'>
@@ -59,7 +58,7 @@
 {% if simulado and not simulado.erro %}
 <p class="somar-total"><b>{{ simulado.total }}</b> de 90 acertos</p>
 {% if simulado.cem %}<p>Você ficou na frente de <b>{{ simulado.cem[0] }} de cada 100</b> alunos da {{ simulado.serie }}ª série de 2025. A turma de 2026 ainda não teve os números publicados.</p>
-{{ faixa_cem(simulado.cem) }}
+{{ partes_cem(simulado.cem) }}
 {% else %}<p>A Secretaria publicou só {{ simulado.recorte.limite }} das 90 questões dessa série em 2025, então o seu total não entra direto na comparação. Por matéria dá.</p>{% endif %}
 <div class="acoes"><a class="bt" href="/calculadora">{{ icone('calculator') }}Ver quanto vale na nota</a><a class="elo" href="/analises">Comparar por matéria</a></div>
 {% else %}

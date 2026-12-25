@@ -28,7 +28,7 @@
 @media (hover:hover){.vaga-outras a:hover{background:rgb(255 255 255/.75);color:var(--tinta)}}
 .vaga-outras a:active{transform:scale(.985)}
 .vaga-outra-taxa{font:italic 900 1.4rem/1 var(--titulo);letter-spacing:-.04em}
-.vaga-outras .medida{grid-column:1/-1}
+.vaga-outras .nivel{grid-column:1/-1;height:7px;margin-top:3px}
 @media (max-width:820px){.vaga{grid-template-columns:minmax(0,1fr);gap:22px}.vaga-cena{max-width:460px;width:100%;justify-self:center}.vaga .bt{flex:1 1 auto}}
 
 /* Movimento: as janelas acendem de baixo para cima, a sala enche do meio para as pontas. */

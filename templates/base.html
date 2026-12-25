@@ -22,22 +22,8 @@
 <link rel="expect" href="#conteudo" blocking="render">
 <script>
 document.documentElement.classList.add('js');
-/* Entre duas páginas, o Nuno voa da posição antiga para a nova e a faixa vai junto. */
-addEventListener('pagehide',()=>{try{const n=document.querySelector('.capa-nuno,[data-nuno-voa]');if(n)sessionStorage['mp.nuno.x']=n.getBoundingClientRect().left}catch{}});
-addEventListener('pagereveal',e=>{
-  const troca=e.viewTransition,n=document.querySelector('.capa-nuno,[data-nuno-voa]'),s=n&&n.querySelector('svg');
-  if(!troca)return;
-  /* quem toca em outro link no meio da troca só interrompe a animação */
-  troca.ready.catch(()=>{});
-  if(!s||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  let antes=NaN;try{antes=+sessionStorage['mp.nuno.x']}catch{}
-  const andou=n.getBoundingClientRect().left-antes;
-  if(!(Math.abs(andou)>24))return;
-  s.classList.add('voando');
-  if(andou<0)n.classList.add('vira');
-  const pousa=()=>{s.classList.remove('voando');n.classList.remove('vira')};
-  troca.finished.then(pousa,pousa);
-});
+/* Entre duas páginas, quem toca em outro link no meio da troca só interrompe a animação. */
+addEventListener('pagereveal',e=>{if(e.viewTransition)e.viewTransition.ready.catch(()=>{})});
 </script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*\\?*"}},{"not":{"href_matches":"/static/*"}},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
 <link rel="stylesheet" href="{{ estatico('mp/base.css') }}">

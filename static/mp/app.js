@@ -67,9 +67,9 @@ const salvos = MP.salvos = {
       if (salvos.define(ids.filter(x => x !== id)))
         MP.recado('Curso removido dos salvos.', {nome: 'Desfazer', faz: () => salvos.define(ids)});
     } else if (ids.length >= LIMITE) {
-      MP.recado(`Você já salvou ${LIMITE} cursos. Remova um para salvar outro.`, {nome: 'Ver salvos', href: '/salvos'});
+      MP.recado(`Você já salvou ${LIMITE} cursos. Remova um para salvar outro.`, {nome: 'Ver salvos', href: '/inicio#salvos'});
     } else if (salvos.define([...ids, id])) {
-      MP.recado(nome ? `${nome} salvo.` : 'Curso salvo.', {nome: 'Ver salvos', href: '/salvos'});
+      MP.recado(nome ? `${nome} salvo.` : 'Curso salvo.', {nome: 'Ver salvos', href: '/inicio#salvos'});
     }
   },
   pinta(bateu) {
@@ -236,7 +236,7 @@ MP.pose = (svg, pose) => {
 };
 let saltos = 0;
 document.addEventListener('click', e => {
-  const n = e.target.closest('.capa-nuno, .nuno-toque, .convite-turma .nuno');
+  const n = e.target.closest('.capa-nuno, .nuno-toque, .turma .nuno');
   if (!n || calmo.matches || e.target.closest('a,button')) return;
   const r = n.getBoundingClientRect();
   n.animate([{transform: 'none'}, {transform: 'translateY(-44px)', easing: 'cubic-bezier(.4,0,.8,.4)'}, {transform: 'none'}],
@@ -244,7 +244,7 @@ document.addEventListener('click', e => {
   if (++saltos % 5 === 0) MP.festeja(r.left + r.width / 2, r.top + r.height / 3);
 });
 
-/* ── Fitas da faixa do Nuno: só quando a meta é alcançada ── */
+/* ── Papel picado: só quando a meta é alcançada ── */
 MP.festeja = (x, y, quantas = 26) => {
   if (calmo.matches) return;
   const cores = ['#d90a0a', '#f7b500', '#1a1210', '#fff', '#8a0b0b'];
@@ -253,12 +253,12 @@ MP.festeja = (x, y, quantas = 26) => {
   palco.style.cssText = 'position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden';
   for (let i = 0; i < quantas; i++) {
     const f = document.createElement('i'), a = -Math.PI / 2 + (Math.random() - .5) * 2.3, v = 120 + Math.random() * 230;
-    f.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${14 + Math.random() * 16}px;height:${6 + Math.random() * 5}px;background:${cores[i % 5]};transform:skewX(-24deg)`;
+    f.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${8 + Math.random() * 7}px;height:${8 + Math.random() * 7}px;border-radius:${i % 3 ? 3 : 50}${i % 3 ? 'px' : '%'};background:${cores[i % 5]}`;
     palco.append(f);
     const giro = (Math.random() - .5) * 900, dx = Math.cos(a) * v, dy = Math.sin(a) * v;
-    f.animate([{transform: 'skewX(-24deg)', opacity: 1},
-      {transform: `translate(${dx}px,${dy}px) rotate(${giro / 2}deg) skewX(-24deg)`, opacity: 1, offset: .38, easing: 'cubic-bezier(.4,0,1,.6)'},
-      {transform: `translate(${dx * 1.35}px,${dy + 430}px) rotate(${giro}deg) skewX(-24deg)`, opacity: 0}],
+    f.animate([{transform: 'scale(.4)', opacity: 1},
+      {transform: `translate(${dx}px,${dy}px) rotate(${giro / 2}deg) rotateX(${giro}deg)`, opacity: 1, offset: .38, easing: 'cubic-bezier(.4,0,1,.6)'},
+      {transform: `translate(${dx * 1.35}px,${dy + 430}px) rotate(${giro}deg) rotateX(${giro * 2}deg)`, opacity: 0}],
       {duration: 1300 + Math.random() * 700, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards'});
   }
   document.body.append(palco);
@@ -267,20 +267,45 @@ MP.festeja = (x, y, quantas = 26) => {
 
 /* ── Números que correm até o valor. Cada algarismo tem a mesma largura para não tremer. ── */
 const algarismos = v => [...v].map(c => /\d/.test(c) ? `<i>${c}</i>` : c).join('');
-MP.numero = (el, valor, casas = 0) => {
+MP.numero = (el, valor, casas = 0, tempo = 0) => {
   if (!el) return;
   const texto = v => v.toLocaleString('pt-BR', {minimumFractionDigits: casas, maximumFractionDigits: casas});
   const de = Number(el.dataset.valor ?? valor);
   el.dataset.valor = valor;
   cancelAnimationFrame(el.mpQuadro);
   if (calmo.matches || de === valor) { el.innerHTML = algarismos(texto(valor)); return; }
-  const inicio = performance.now(), dura = Math.min(700, 260 + Math.abs(valor - de) * 14);
+  const inicio = performance.now(), dura = tempo || Math.min(700, 260 + Math.abs(valor - de) * 14);
   const quadro = t => {
     const p = Math.min(1, (t - inicio) / dura), q = 1 - (1 - p) ** 3;
     el.innerHTML = algarismos(texto(de + (valor - de) * q));
     if (p < 1) el.mpQuadro = requestAnimationFrame(quadro);
   };
   el.mpQuadro = requestAnimationFrame(quadro);
+};
+
+/* ── O anel da nota: partes é [{e, de, p}], o que cada prova vale e o que já entrou nela (null quando falta) ── */
+MP.anel = (el, partes) => {
+  let de = 0;
+  for (const g of $$('[data-arco]', el)) {
+    const p = partes.find(x => x.e === g.dataset.arco), v = p && p.p ? p.p / p.de : 0;
+    g.toggleAttribute('hidden', !p);
+    if (!p) continue;
+    g.style.setProperty('--de', de);
+    g.style.setProperty('--w', p.de);
+    g.style.setProperty('--v', v.toFixed(4));
+    g.classList.toggle('zero', !v);
+    de += p.de;
+  }
+};
+/* Desenha do zero, uma prova por vez, quando o anel chega à tela. */
+MP.anelEntra = (el, depois) => {
+  if (calmo.matches) return depois?.();
+  el.classList.remove('entra');
+  el.classList.add('largada');
+  void el.offsetWidth;
+  el.classList.add('entra');
+  el.classList.remove('largada');
+  setTimeout(() => { el.classList.remove('entra'); depois?.(); }, 1500);
 };
 
 /* ── Pessoas por vaga: inteiro a partir de 10, uma casa abaixo disso ── */

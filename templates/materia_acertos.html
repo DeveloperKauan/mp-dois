@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/morro.html' import morro, chao, partes_cem %}
+{% from 'partes/morro.html' import morro, partes_cem %}
+{% from 'partes/nuno.html' import personagem %}
 {% from 'partes/abas.html' import abas %}
 {% block titulo %}Fiz 30 acertos na 3ª série do Provão Paulista de 2025: isso é bom?{% endblock %}
 {% block descricao %}Na 3ª série do Provão Paulista 2025, 30 acertos ficaram bem no meio de {{ r.total|br }} alunos. Veja quantos acertaram menos, o mesmo tanto e mais.{% endblock %}
@@ -8,19 +9,21 @@
 {% block dados_estruturados %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": titulo|trim, "description": descricao|trim, "inLanguage": "pt-BR", "mainEntityOfPage": canonica|trim, "author": {"@type": "Organization", "name": "Meu Provão", "url": url_publica("sobre_page")}, "publisher": {"@type": "Organization", "name": "Meu Provão"}, "citation": sed}|tojson }}</script>{% endblock %}
 {% block conteudo %}
 <article>
-<section class="capa capa-morro"><div class="miolo">
+<section class="capa"><div class="miolo">
 {{ abas('nota') }}
 <h1>Fiz 30 acertos. Isso é bom?</h1>
 <p class="capa-texto">Na 3ª série de 2025, você ficaria bem no meio da turma: metade dos {{ r.total|br }} alunos acertou até {{ r.quartis[1] }} questões.</p>
-{{ morro(r, 30) }}</div>
-{{ chao(r) }}
-<div class="miolo morro-saida"><div><h2>De cada 100 alunos</h2>
-{{ partes_cem(cem) }}</div>
-<div class="acoes"><a class="bt" href="/analises">{{ icone('chart-no-axes-column', 22) }}Comparar os meus acertos</a><a class="elo" href="/monitoria" data-abre="levar" data-assunto="nota" data-origem="resultado" data-texto="Oi! Fiz 30 acertos na 3ª série do Provão e vi que é o meio da turma de 2025. O que dá para esperar disso no meu curso?">{{ icone('message-circle') }}Perguntar na monitoria</a></div></div></section>
+<figure class="morro-cena">{{ morro(r, 30, true) }}
+<figcaption>Quanto mais alto, mais alunos fizeram aquele total.</figcaption></figure>
+<div class="saida"><div class="saida-nuno" aria-hidden="true">{{ personagem('nuvem', 'feliz', 'nuno-toque', sombra=false) }}</div>
+<h2>Você ficaria na frente de <b>{{ cem[0] }}</b> de cada 100 alunos</h2>
+<div class="saida-partes">{{ partes_cem(cem) }}</div>
+<div class="acoes"><a class="bt" href="/analises">{{ icone('chart-no-axes-column', 22) }}Comparar os meus acertos</a><a class="elo" href="/monitoria" data-abre="levar" data-assunto="nota" data-origem="resultado" data-texto="Oi! Fiz 30 acertos na 3ª série do Provão e vi que é o meio da turma de 2025. O que dá para esperar disso no meu curso?">{{ icone('message-circle') }}Perguntar na monitoria</a></div></div></div></section>
 <section class="secao" aria-labelledby="titulo-leitura"><div class="miolo grade-2">
 <div class="pilha"><h2 id="titulo-leitura">Como ler esse número</h2>
 <p>Ficar no meio não quer dizer passar nem ficar de fora. Muita gente dessa turma não disputa a mesma vaga que você, e a nota final ainda soma a redação e as provas da 1ª e da 2ª séries.</p>
-<p>O que muda o jogo é onde você ganha pontos. Cada curso dá um peso diferente para as matérias: <a href="/calculadora">veja o do seu</a>.</p></div>
+<p>O que muda o jogo é onde você ganha pontos. Cada curso dá um peso diferente para as matérias: <a href="/calculadora">veja o do seu</a>.</p>
+<div class="acoes"><a class="elo" href="/analises">{{ icone('chart-no-axes-column', 20) }}Comparar os meus acertos</a></div></div>
 <div class="pilha"><h3>De onde vêm os dados</h3>
 <p>São os <a href="{{ sed }}">microdados da Secretaria da Educação</a>. Dos {{ r.registros|br }} alunos da base, entraram os que fizeram os dois dias e têm todos os acertos publicados.</p>
 <p>{% for f in r.fora %}Nesses dados, {{ f.nome }} conta {{ f.contam }} das {{ f.itens }} questões.{% endfor %} Por isso o total vai até {{ r.limite }}, e não até 90.</p>

@@ -1,9 +1,7 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/nuno.html' import nuno %}
 {% from 'partes/abas.html' import abas %}
-{# Moldura dos materiais de estudo. Cada página fica em templates/estudo e preenche chamada, abertura e corpo.
-   As que têm o personagem no meio da tarefa esvaziam o bloco `faixa`. #}
+{# Moldura dos materiais de estudo. Cada página fica em templates/estudo e preenche chamada, abertura e corpo. #}
 {% block titulo %}{{ titulo_estudo }}{% endblock %}
 {% block descricao %}{{ descricao_estudo }}{% endblock %}
 {% block canonica %}{{ url_publica('analises.estudar_material', material=material) }}{% endblock %}
@@ -15,6 +13,6 @@
 <h1>{% block chamada %}{% endblock %}</h1>
 <p class="capa-texto">{% block abertura %}{% endblock %}</p>
 {% block capa_fim %}{% endblock %}
-</div>{% block faixa %}<div class="capa-pista"><div class="miolo"><div class="capa-nuno">{% block pose %}{{ nuno('aberto', fita=true) }}{% endblock %}</div></div></div>{% endblock %}</section>
+</div></section>
 {% block corpo %}{% endblock %}
 {% endblock %}

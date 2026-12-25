@@ -58,8 +58,7 @@ somar?.addEventListener('submit', async e => {
     erro.replaceChildren(...(falhou ? [falhou] : []));
     if (falhou) return $(`#dia${falhou.textContent.trim()[0]}`, somar).focus();
     saida.replaceChildren(...$('[data-soma-saida]', nova).childNodes);
-    const cem = $('.cem', saida), ate = cem?.style.getPropertyValue('--a');
-    if (cem && !MP.calmo()) { cem.style.setProperty('--a', 0); void cem.offsetWidth; requestAnimationFrame(() => cem.style.setProperty('--a', ate)); }
+    $('.cem', saida)?.classList.add('enche');
     saida.scrollIntoView({block: 'nearest', behavior: MP.calmo() ? 'auto' : 'smooth'});
   } catch { somar.submit(); }
   finally { botao.disabled = false; }
@@ -74,79 +73,12 @@ if (tabela && curso?.area) {
   fala.hidden = false;
 }
 
-/* ── Candidato por vaga: trocou quem entra na conta, as pilhas crescem e o número também ── */
-const divisao = $('[data-divisao]');
-divisao?.addEventListener('change', e => {
-  const n = e.target.value, taxa = $('[data-divisao-taxa]', divisao);
-  divisao.classList.toggle('so-primeira', n === '2');
-  taxa.textContent = n;
-  taxa.classList.remove('troca'); void taxa.offsetWidth; taxa.classList.add('troca');
-  $('[data-divisao-pessoas]', divisao).textContent = e.target.dataset.pessoas;
-  for (const f of $$('[data-divisao-fala]', divisao)) f.hidden = f.dataset.divisaoFala !== n;
-});
-
-/* ── A lista anda: alguém da frente sai, todo mundo sobe um lugar e entra gente nova no fim ── */
-const lista = $('[data-lista-gente]');
-if (lista) {
-  const botao = $('[data-lista-anda]'), fala = $('[data-lista-fala]'), inicio = lista.innerHTML, rotulo = botao.lastChild;
-  let termina = null, primeira = true;
-  const arruma = () => [...lista.children].forEach((li, i) => {
-    $('b', li).textContent = `${i + 1}º`;
-    li.classList.toggle('vez', !i);
-    $('small', li).textContent = i ? '' : 'chamado';
-  });
-  const conta = (saiu, onde) => {
-    if (onde === 1) {
-      fala.textContent = 'Chegou a sua vez: a vaga é sua!';
-      rotulo.textContent = 'Começar de novo';
-      botao.dataset.fim = '1';
-      const eu = $('.voce', lista), r = eu.getBoundingClientRect();
-      MP.humor($('svg', eu), 'riso');
-      MP.festeja(r.left + r.width / 2, r.top);
-    } else fala.textContent = `O ${saiu}º ${saiu === 1 ? 'preferiu outra universidade' : 'se matriculou em outro curso'}. Você subiu para o ${onde}º lugar.`;
-  };
-  botao.addEventListener('click', () => {
-    termina?.();
-    if (botao.dataset.fim) {
-      delete botao.dataset.fim;
-      lista.innerHTML = inicio;
-      rotulo.textContent = 'Tirar alguém da frente';
-      fala.textContent = 'Você está em 5º lugar. Faça a lista andar.';
-      primeira = true;
-      return;
-    }
-    const gente = [...lista.children], onde = gente.findIndex(li => li.matches('.voce')), quem = primeira ? 0 : Math.floor(Math.random() * onde), sai = gente[quem];
-    primeira = false;
-    const novo = document.createElement('li');
-    novo.innerHTML = `<b></b><i style="--w:${48 + Math.floor(Math.random() * 32)}%"></i><small></small>`;
-    const anda = () => {
-      clearTimeout(espera);
-      termina = null;
-      const antes = new Map(gente.map(li => [li, li.offsetTop]));
-      sai.remove();
-      lista.append(novo);
-      arruma();
-      if (!MP.calmo()) for (const li of lista.children) {
-        const passo = (antes.get(li) ?? li.offsetTop + 44) - li.offsetTop;
-        if (passo) li.animate([{transform: `translateY(${passo}px)`}, {transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.3,1.25,.5,1)'});
-      }
-      conta(quem + 1, onde);
-    };
-    let espera;
-    if (MP.calmo()) return anda();
-    sai.classList.add('saiu');
-    $('small', sai).textContent = quem ? 'foi para outro curso' : 'não quis a vaga';
-    termina = anda;
-    espera = setTimeout(anda, 620);
-  });
-}
-
 /* ── Provão, Fuvest ou Enem: com a escola e o ano, cada prova diz se já vale ── */
 const qual = $('[data-qual]');
 if (qual) {
   const provas = $$('[data-caminho]'), abre = (c, sim) => { c.classList.toggle('aberto', sim); $('.caminho-abre', c).setAttribute('aria-expanded', sim); };
   for (const c of provas) $('.caminho-abre', c).addEventListener('click', () => abre(c, !c.classList.contains('aberto')));
-  const doLink = () => { const c = provas.find(x => '#' + x.id === location.hash); if (c) abre(c, true); };
+  const doLink = () => { const c = provas.find(x => '#' + x.id === location.hash); if (c) { abre(c, true); c.scrollIntoView(); } };
   addEventListener('hashchange', doLink);
   doLink();
   const situacao = (prova, publica, ano) => {
@@ -170,17 +102,6 @@ if (qual) {
     });
     $('[data-qual-fala]').textContent = ditos.join(' ');
     $('[data-leva-qual]').dataset.texto = `Oi! ${ano === 'fim' ? 'Já terminei o ensino médio' : `Estou no ${ano === '3' ? '3º ano' : `${ano}º ano`}`} em escola ${escola === 'publica' ? 'pública' : 'particular'}. Quais vestibulares vale a pena eu fazer e por onde começo?`;
-  });
-}
-
-/* ── Copiar o modelo de correção ── */
-const copia = $('[data-copia-modelo]');
-if (copia) {
-  const campo = $('#modelo-correcao');
-  copia.hidden = false;
-  copia.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(campo.value); MP.recado('Modelo copiado. Agora é só colar na mensagem.'); }
-    catch { campo.select(); MP.recado('Não deu para copiar sozinho. O texto está selecionado: copie e cole na mensagem.'); }
   });
 }
 })();

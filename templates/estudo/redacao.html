@@ -1,10 +1,9 @@
 {% extends "estudar_material.html" %}
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/nuno.html' import personagem %}
+{% from 'partes/nuno.html' import personagem, rosto %}
 {% block scripts %}<script defer src="{{ estatico('mp/redacao.js') }}"></script>{% endblock %}
 {% block chamada %}Encare a folha em branco{% endblock %}
 {% block abertura %}Escolha um tema que já caiu, escreva e veja na hora se o texto tem tamanho de redação.{% endblock %}
-{% block faixa %}{% endblock %}
 
 {% block capa_fim %}
 <fieldset class="temas"><legend>Qual tema?</legend>
@@ -14,8 +13,9 @@
 
 <div class="papel" id="pratica-redacao">
 <p class="papel-tema" id="tema-escolhido" data-tema>{{ temas[0][1] }}</p>
-<div class="papel-medida so-js"><p class="papel-linhas" id="rascunho-linhas" role="status"><b data-linhas>0 linhas</b> <span data-leitura>Até 7 linhas, a nota é zero.</span></p>
-<div class="regua" data-regua style="--l:0" aria-hidden="true"><i style="--x:7"><b>7</b></i><i style="--x:15"><b>15</b></i><i style="--x:20"><b>20</b></i><i style="--x:30"><b>30</b></i><span class="regua-cheia"></span><span class="regua-nuno" data-nuno-voa>{{ personagem('nuvem', 'aberto', sombra=false) }}</span></div></div>
+<div class="papel-medida so-js"><span class="papel-nuno" aria-hidden="true">{{ rosto('dorme') }}</span>
+<p class="papel-linhas" id="rascunho-linhas" role="status"><b data-linhas>0 linhas</b> <span data-leitura>Até 7 linhas, a nota é zero.</span></p>
+<div class="tamanho" data-tamanho style="--l:0" aria-hidden="true">{% for de, ate in ((0, 7), (7, 15), (15, 20), (20, 30)) %}<i style="--de:{{ de }};--ate:{{ ate }}"><b>{{ ate }}</b></i>{% endfor %}</div></div>
 <textarea id="rascunho-redacao" rows="18" spellcheck="true" aria-labelledby="tema-escolhido" aria-describedby="rascunho-ajuda rascunho-linhas" placeholder="Comece pela sua opinião."></textarea>
 <div class="acoes papel-acoes"><a class="bt bt-p" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="estudar" data-leva-redacao hidden>{{ icone('message-circle', 18) }}Pedir uma opinião na monitoria</a>
 <button type="button" class="bt bt-p bt-2" data-baixar hidden>{{ icone('download', 18) }}Baixar o texto</button>

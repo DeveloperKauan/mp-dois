@@ -1,4 +1,4 @@
-/* Treino: uma questão por vez, corrigida no servidor. Acertou, a faixa fica lisa; errou, fica um nó para desatar depois.
+/* Treino: uma questão por vez, corrigida no servidor. As quatro pílulas guardam o que a pessoa acertou.
    Só o melhor resultado de cada rodada fica no aparelho. */
 (() => {
 'use strict';
@@ -27,7 +27,8 @@ document.addEventListener('change', e => {
 
 const palco = $('[data-treino]'), form = $('[data-questoes]');
 if (!palco || form.classList.contains('corrigida')) return;
-const rodada = palco.dataset.treino, prova = $('[data-prova]', palco), svg = $('.trilha-nuno svg', prova), trilha = MP.trilha(prova);
+const rodada = palco.dataset.treino, prova = $('[data-prova]', palco), svg = $('.treino-nuno svg', prova), pilulas = $$('[data-passo]', prova);
+const vai = i => pilulas.forEach((p, k) => k === i ? p.setAttribute('aria-current', 'step') : p.removeAttribute('aria-current'));
 const questoes = $$('.questao', form), modelo = $('[data-volta]', form).content.firstElementChild, erradas = [];
 let n = 0;
 
@@ -71,7 +72,7 @@ async function responde(b) {
     const dy = antes[i] - x.getBoundingClientRect().top;
     if (dy) x.animate({translate: [`0 ${dy}px`, 'none']}, {duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)'});
   });
-  trilha.paradas[n].classList.add(acertou ? 'feito' : 'deu-no');
+  pilulas[n].classList.add(acertou ? 'certa' : 'errada');
   humor(svg, acertou ? 'riso' : 'raro');
   if (!calmo()) svg.parentElement.animate(acertou
     ? [{transform: 'none'}, {transform: 'translateY(-26%) rotate(-7deg)', offset: .4, easing: 'ease-in'}, {transform: 'none'}]
@@ -80,14 +81,14 @@ async function responde(b) {
 
   const volta = modelo.cloneNode(true), [texto, tarefa] = $$('p', volta), segue = $('button', volta), leva = $('a', volta);
   humor($('svg', volta), acertou ? 'riso' : 'pensa');
-  $('strong', volta).textContent = acertou ? 'Acertou!' : `Deu nó. A certa é a ${'ABCD'[r.correta]}.`;
+  $('strong', volta).textContent = acertou ? 'Acertou!' : `A certa é a ${'ABCD'[r.correta]}`;
   texto.textContent = r.explicacao;
   tarefa.textContent = 'Para fixar: ' + r.tarefa[0].toLowerCase() + r.tarefa.slice(1);
   tarefa.hidden = !acertou;
   segue.textContent = n + 1 < TOTAL ? 'Próxima questão' : 'Ver como foi';
   segue.onclick = avanca;
   leva.hidden = acertou;
-  leva.dataset.texto = `Oi! Fiz esta questão de ${q.dataset.materia} no Meu Provão e deu nó:\n\n“${$('.enunciado', q).textContent}”\n\nMarquei “${falada(b)}” e a certa é “${falada(certa)}”. Alguém me explica?`;
+  leva.dataset.texto = `Oi! Fiz esta questão de ${q.dataset.materia} no Meu Provão e errei:\n\n“${$('.enunciado', q).textContent}”\n\nMarquei “${falada(b)}” e a certa é “${falada(certa)}”. Alguém me explica?`;
   q.append(volta);
   volta.focus({preventScroll: true});
   /* a questão inteira na tela, do enunciado aos botões; se não couber, os botões ganham */
@@ -98,7 +99,8 @@ async function responde(b) {
 
 function avanca() {
   if (++n >= TOTAL) return termina();
-  trilha.vai(String(n), 'aberto');
+  vai(n);
+  humor(svg, 'aberto');
   questoes[n - 1].classList.remove('atual');
   questoes[n].classList.add('atual', 'entra');
   $('.enunciado', questoes[n]).focus({preventScroll: true});
@@ -116,13 +118,13 @@ function termina() {
   const leva = $('[data-fim-levar]', fim), proxima = leva.nextElementSibling;
   for (const [i, tarefa] of erradas) {
     const li = $$('li', fim)[i], p = $('p', li);
-    li.classList.add('deu-no');
+    li.classList.add('errada');
     p.textContent = tarefa;
     p.hidden = false;
   }
   leva.hidden = !erradas.length;
   proxima.classList.toggle('bt-2', erradas.length > 0);
-  leva.dataset.texto = `Oi! Treinei no Meu Provão, acertei ${acertos} de ${TOTAL} e dei nó em ${erradas.map(([i]) => `${questoes[i].dataset.tema.toLowerCase()} (${questoes[i].dataset.materia})`).join(', ').replace(/, ([^,]*)$/, ' e $1')}. Alguém me ajuda a entender?`;
+  leva.dataset.texto = `Oi! Treinei no Meu Provão, acertei ${acertos} de ${TOTAL} e errei em ${erradas.map(([i]) => `${questoes[i].dataset.tema.toLowerCase()} (${questoes[i].dataset.materia})`).join(', ').replace(/, ([^,]*)$/, ' e $1')}. Alguém me ajuda a entender?`;
   const nome = $(`[data-rodada="${rodada}"] b`).textContent;
   MP.cartaz?.({titulo: `Acertei ${acertos} de ${TOTAL} questões`, linha: 'Matemática, português, física e geografia', numero: `${acertos}/${TOTAL}`,
     legenda: `acertos na rodada ${nome}`, rodape: 'E você, acerta quantas?'});
@@ -130,8 +132,9 @@ function termina() {
   fim.hidden = false;
   fim.focus({preventScroll: true});
   prova.scrollIntoView({behavior: calmo() ? 'auto' : 'smooth'});
-  trilha.vai('4', acertos > 2 ? 'riso' : acertos ? 'feliz' : 'pensa');
-  if (acertos === TOTAL) setTimeout(() => { const c = svg.getBoundingClientRect(); MP.festeja(c.left + c.width / 2, c.top + c.height * .4, 40); }, calmo() ? 0 : 720);
+  vai(-1);
+  humor(svg, acertos > 2 ? 'riso' : acertos ? 'feliz' : 'pensa');
+  if (acertos === TOTAL) setTimeout(() => { const c = svg.getBoundingClientRect(); MP.festeja(c.left + c.width / 2, c.top + c.height * .4, 40); }, calmo() ? 0 : 420);
 }
 form.addEventListener('click', e => { const b = e.target.closest('.alternativa'); if (b && !b.disabled) responde(b); });
 })();

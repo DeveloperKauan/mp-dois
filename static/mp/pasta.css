@@ -1,8 +1,8 @@
 /* O Arquivo com folhas saindo de trás dele (partes/pasta.html). --x, --b, --l e --g dizem onde a folha para. */
-.pasta{position:relative;isolation:isolate}
+.pasta{position:relative;isolation:isolate;container-type:inline-size}
 .pasta>svg{position:relative;z-index:1;display:block;width:100%;height:auto}
 .pasta-folha{position:absolute;z-index:0;left:var(--x,43%);bottom:var(--b,73%);width:var(--l,38%);aspect-ratio:120/150;rotate:var(--g,9deg);transition:translate .5s var(--mola),rotate .5s var(--mola)}
 .pasta-folha svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pasta-folha>b,.pasta-folha>small{position:absolute;inset:auto 0 auto;text-align:center}
-.pasta-folha>b{top:17%;font:italic 900 clamp(2.6rem,1.6rem + 3.4vw,4.4rem)/.8 var(--titulo);letter-spacing:-.07em;color:var(--pista)}
-.pasta-folha>small{top:50%;font-weight:800;font-size:clamp(.95rem,.8rem + .5vw,1.2rem)}
+.pasta-folha>b{top:15%;left:-6%;font:italic 900 17cqw/.8 var(--titulo);letter-spacing:-.07em;color:var(--pista)}
+.pasta-folha>small{top:43%;font-weight:800;font-size:max(.8rem,6cqw);line-height:1.1}

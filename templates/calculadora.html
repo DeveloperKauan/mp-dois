@@ -2,21 +2,29 @@
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import personagem, rosto %}
 {% from 'partes/trilha.html' import trilha %}
+{% from 'partes/anel.html' import anel %}
 {% from 'partes/cartaz.html' import cartaz %}
 {% from 'partes/abas.html' import abas %}
 {% block titulo %}Calculadora de nota do Provão Paulista por matéria{% endblock %}
 {% block descricao %}Coloque os acertos de cada matéria nas três séries e a redação. A calculadora usa os pesos do edital de 2026 e muda a conta conforme o curso.{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/trilha.css') }}"><link rel="stylesheet" href="{{ estatico('mp/raias.css') }}"><link rel="stylesheet" href="{{ estatico('mp/calculadora.css') }}">{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/trilha.css') }}"><link rel="stylesheet" href="{{ estatico('mp/raias.css') }}"><link rel="stylesheet" href="{{ estatico('mp/anel.css') }}"><link rel="stylesheet" href="{{ estatico('mp/calculadora.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/nota.js') }}"></script><script defer src="{{ estatico('mp/raias.js') }}"></script><script defer src="{{ estatico('mp/trilha.js') }}"></script><script defer src="{{ estatico('mp/cartaz.js') }}"></script><script defer src="{{ estatico('mp/calculadora.js') }}"></script>{% endblock %}
 
 {% set nomes_area = {'linguagens':'Português e inglês','matematica':'Matemática','natureza':'Física, química e biologia','humanas':'História, geografia, filosofia e sociologia'} %}
 {% set icones_area = {'linguagens':'pen-line','matematica':'pi','natureza':'flask-conical','humanas':'landmark'} %}
 {% set r = resultado %}
 {% set eja = reg == 'eja' %}
+{% set partes = [] %}{% for e in ('1', '2', '3', 'red') %}{% set peso = pesos[loop.index0] %}{% set x = (r.etapas|selectattr('chave', 'equalto', e)|first) if r else none %}{% set _ = partes.append({'chave': e, 'de': peso, 'x': x, 'v': (x.pontos or 0)|float / peso if x and peso else 0}) %}{% endfor %}
 
-{# Uma matéria: nome, número e, com JavaScript, a tira que se toca. #}
-{% macro raia(campo, simbolo, nome, maximo, area='', passo=1, itens=none, dica='', vazio='0') %}
-<div class="materia" data-raia style="--itens:{{ itens or maximo }}"{% if area %} data-area="{{ area }}"{% endif %}>
+{# De onde vem a nota: a legenda do anel, e o caminho para mexer em cada prova. #}
+{% macro parcelas(classe='') %}
+<ol class="somas{{ ' ' ~ classe if classe }}">{% for p in partes %}{% set x = p.x %}
+<li class="cor-{{ p.chave }}" data-parcela="{{ p.chave }}"{% if not p.de %} hidden{% endif %}><a class="parte" href="#etapa-{{ p.chave }}" data-vai="{{ p.chave }}"><b data-parcela-nome>{{ 'Prova da EJA' if eja and p.chave == '3' else nomes[p.chave] }}</b><small data-parcela-acertos>{% if x and x.acertos is not none %}{{ x.acertos }} {{ 'acerto' if x.acertos == 1 else 'acertos' }}{% endif %}</small><span><b data-parcela-pontos>{{ x.pontos|pontos if x and x.pontos is not none }}</b> <span data-parcela-max>{{ 'de' if x and x.pontos is not none else 'vale' }} {{ p.de }}</span></span></a></li>{% endfor %}</ol>
+{% endmacro %}
+
+{# Uma matéria: nome, número e, com JavaScript, a barra que se arrasta. #}
+{% macro raia(campo, simbolo, nome, maximo, area='', passo=1, dica='', vazio='0') %}
+<div class="materia" data-raia{% if area %} data-area="{{ area }}"{% endif %}>
 <label for="{{ campo }}">{{ icone(simbolo, 22) }}<span><b>{{ nome }}</b>{% if area %}<small data-cada></small>{% elif dica %}<small>{{ dica }}</small>{% endif %}</span></label>
 <div class="contador"><input id="{{ campo }}" name="{{ campo }}" inputmode="{{ 'numeric' if passo == 1 else 'decimal' }}" maxlength="{{ 2 if passo == 1 else 5 }}" autocomplete="off" value="{{ form.get(campo, '') }}" placeholder="{{ vazio }}" data-max="{{ maximo }}" data-passo="{{ passo }}" data-nome="{{ nome }}"><span>de {{ maximo }}</span></div>
 </div>
@@ -24,7 +32,7 @@
 
 {% macro etapa(serie) %}
 {% set modo = modos[serie] %}{% set s = serie|string %}
-<section class="passo" id="etapa-{{ s }}" data-etapa="{{ s }}" aria-labelledby="titulo-etapa-{{ s }}"{% if not pesos[serie-1] %} hidden{% endif %}>
+<section class="passo cor-{{ s }}" id="etapa-{{ s }}" data-etapa="{{ s }}" aria-labelledby="titulo-etapa-{{ s }}"{% if not pesos[serie-1] %} hidden{% endif %}>
 <h2 id="titulo-etapa-{{ s }}" tabindex="-1">Quantas você acertou na <span class="sem-quebra" data-nome-etapa>{{ 'prova da EJA' if eja and serie == 3 else nomes[s] }}</span>?</h2>
 <p class="dica">{{ rosto('feliz', quem='cerebro') }}<span data-dica>{% if serie == 3 %}Aqui o peso de cada matéria muda conforme o curso.{% else %}Cada acerto soma 0,28 ponto, de qualquer matéria.{% endif %}</span></p>
 <fieldset class="modos"><legend class="so-leitor">Como informar a {{ nomes[s] }}</legend>
@@ -36,7 +44,7 @@
 </div>{% endfor %}
 </div>
 <div class="passo-so" data-parte="total">
-{{ raia('s' ~ s ~ '_total', 'list-checks', 'Total de acertos', 90, itens=9, dica='nos dois dias de prova') }}
+{{ raia('s' ~ s ~ '_total', 'list-checks', 'Total de acertos', 90, dica='nos dois dias de prova') }}
 <p class="miudo apagado">{% if serie == 3 %}Com o total, a conta trata os acertos como se estivessem espalhados por igual. Por matéria ela fica mais certa.{% else %}Nesta série toda questão vale o mesmo, então o total basta.{% endif %} Faltou à prova? Coloque zero.</p>
 </div>
 <div class="passo-so" data-parte="pendente"><p>Sem problema. Estes <b data-peso>{{ pesos[serie-1] }}</b> pontos ficam na conta como o que ainda dá para somar.</p>
@@ -57,24 +65,21 @@
 {% if erro %}<div class="miolo"><p class="nota nota-erro" role="alert" id="erro">{{ icone('circle-alert', 22) }}<span>{{ erro }}</span></p></div>{% endif %}
 
 <section class="placar fundo-tinta" id="resultado" data-etapa="resultado" aria-labelledby="titulo-placar" tabindex="-1"{% if not r %} hidden{% endif %}><div class="miolo">
-<div class="placar-cima">
-<p class="peito placar-peito"><span class="peito-numero" data-nota>{{ r.garantidos|pontos if r else '0,0' }}</span><span class="peito-legenda">de 100 pontos</span></p>
-<div class="placar-texto"><h2 id="titulo-placar" tabindex="-1" data-frase>{% if r and r.completa %}Sua nota estimada{% else %}Você já tem {{ r.garantidos|pontos if r else '0,0' }} pontos{% endif %}</h2>
+<div class="placar-grade">
+<div class="placar-anel">{{ anel(partes, r.garantidos|pontos if r else '0,0') }}</div>
+<div class="placar-titulo"><h2 id="titulo-placar" tabindex="-1" data-frase>{% if r and r.completa %}Sua nota estimada{% else %}Você já tem {{ r.garantidos|pontos if r else '0,0' }} pontos{% endif %}</h2>
 <p data-explica>{% if r and r.completa %}A Vunesp ajusta as notas antes de somar e não divulga a fórmula. O boletim pode vir um pouco diferente.{% elif r %}Ainda valem {{ r.aberto }} pontos. Se acertar tudo que falta, chega a {{ r.maximo|pontos }}.{% endif %}</p>
+</div>
+<div class="placar-partes">{{ parcelas('somas-2') }}</div>
+<div class="placar-fala"><div class="placar-cerebro nuno-toque" aria-hidden="true" data-cerebro>{{ personagem('cerebro', 'feliz', sombra=false) }}</div>
 <p class="placar-convite" data-pergunta>Quer saber o que dá para fazer com essa nota? Pergunte para quem já entrou.</p>
 <div class="acoes"><a class="bt bt-g" href="/monitoria" data-abre="levar" data-assunto="nota" data-origem="resultado">{{ icone('message-circle', 22) }}Perguntar na monitoria</a>
 <button type="button" class="placar-elo" data-abre="cartaz-nota" data-so-js hidden>{{ icone('share-2') }}Compartilhar</button></div></div>
-<div class="placar-cerebro nuno-toque" aria-hidden="true" data-cerebro>{{ personagem('cerebro', 'feliz', sombra=false) }}</div>
 </div>
-<div class="placar-pista" data-corrida style="--nota:{{ '%.2f'|format(r.garantidos|float) if r else 0 }};--teto:{{ '%.2f'|format(r.maximo|float) if r else 100 }}">
-<div class="placar-linha" aria-hidden="true"><div class="placar-nuno" data-nuno>{{ personagem('nuvem', 'feliz', fita=true, sombra=false) }}</div></div>
-<div class="placar-bandeira" data-bandeira{% if r and r.meta %} style="--meta:{{ r.meta.valor }}"{% else %} hidden{% endif %} aria-hidden="true"><i></i></div>
-<div class="placar-regua" aria-hidden="true">{% for marca in (0, 25, 50, 75, 100) %}<span style="--x:{{ marca }}">{{ marca }}</span>{% endfor %}</div>
-</div>
-<div class="placar-meta" data-raia>
+<div class="placar-meta" data-raia data-meta style="--nota:{{ '%.4f'|format(r.garantidos|float / 100) if r else 0 }};--teto:{{ '%.4f'|format(r.maximo|float / 100) if r else 1 }}">
 <label for="meta">{{ icone('flag', 24) }}<b>Aonde você quer chegar?</b></label>
 <div class="contador"><input id="meta" name="meta" inputmode="decimal" maxlength="5" autocomplete="off" value="{{ form.get('meta', '') }}" placeholder="?" data-max="100" data-passo="0.5" data-nome="Minha meta"><span>pontos</span></div>
-<div class="meta-resposta" data-meta-resposta role="status">{% if r and r.meta %}<p>{% if r.meta.alcancada %}<b>Meta alcançada.</b> Você está {{ (-r.meta.falta)|pontos }} pontos acima dela.{% elif r.meta.possivel %}<b>Faltam {{ r.meta.falta|pontos }} pontos.</b> É acertar {{ (100*r.meta.ritmo)|round|int }}% do que ainda está em jogo.{% elif r.completa %}<b>Ficaram faltando {{ r.meta.falta|pontos }} pontos.</b>{% else %}<b>Essa meta passou do que ainda dá para somar.</b> O máximo agora é {{ r.maximo|pontos }}.{% endif %}</p>{% else %}<p>Toque na faixa ou digite a nota que você quer. A gente mostra quanto falta.</p>{% endif %}</div>
+<div class="meta-resposta" data-meta-resposta role="status">{% if r and r.meta %}<p>{% if r.meta.alcancada %}<b>Meta alcançada.</b> Você está {{ (-r.meta.falta)|pontos }} pontos acima dela.{% elif r.meta.possivel %}<b>Faltam {{ r.meta.falta|pontos }} pontos.</b> É acertar {{ (100*r.meta.ritmo)|round|int }}% do que ainda está em jogo.{% elif r.completa %}<b>Ficaram faltando {{ r.meta.falta|pontos }} pontos.</b>{% else %}<b>Essa meta passou do que ainda dá para somar.</b> O máximo agora é {{ r.maximo|pontos }}.{% endif %}</p>{% else %}<p>Arraste a barra ou digite a nota que você quer. A gente mostra quanto falta.</p>{% endif %}</div>
 </div>
 </div></section>
 
@@ -98,7 +103,7 @@
 </section>
 
 {% for serie in (1, 2, 3) %}{{ etapa(serie) }}{% endfor %}
-<section class="passo" id="etapa-red" data-etapa="red" aria-labelledby="titulo-etapa-red">
+<section class="passo cor-red" id="etapa-red" data-etapa="red" aria-labelledby="titulo-etapa-red">
 <h2 id="titulo-etapa-red" tabindex="-1">E a nota da redação?</h2>
 <p class="dica">{{ rosto('feliz', quem='cerebro') }}<span data-dica>Ela vale até 20 pontos e entra inteira na soma. Só escreve quem está terminando a escola.</span></p>
 <div class="passo-so">{{ raia('red', 'notebook-pen', 'Redação', 20, passo=0.5, dica='Não sabe? Deixe em branco', vazio='?') }}</div>
@@ -110,7 +115,7 @@
 <p class="nota nota-alerta" data-minimo{% if not abaixo_do_minimo %} hidden{% endif %}>{{ icone('circle-alert', 22) }}<span>USP, Unesp e Unicamp só aceitam quem fez pelo menos <b>{{ minimo }} acertos</b> na prova da 3ª série. As Fatecs não têm esse mínimo.</span></p>
 <section aria-labelledby="titulo-vale"><h2 id="titulo-vale">Onde um acerto vale mais</h2>
 <p data-area-frase>{% if area %}Na {{ 'prova da EJA' if eja else '3ª série' }}, para {{ areas[area]|lower }}. O número é quanto cada acerto soma na nota.{% else %}Escolha o curso ou a área no primeiro passo para ver os pesos. Sem isso, toda questão vale o mesmo.{% endif %}</p>
-<ul class="pesos-curtos" data-valores>{% for a, v in valores|dictsort(by='value', reverse=true) %}<li data-valor-area="{{ a }}" style="--v:{{ '%.3f'|format(v / (valores.values()|max)) }}"><span>{{ icone(icones_area[a], 22) }}{{ nomes_area[a] }}</span><b>{{ v|br(2) }}</b><i></i></li>{% endfor %}</ul></section>
+<ul class="pesos-curtos" data-valores>{% for a, v in valores|dictsort(by='value', reverse=true) %}<li data-valor-area="{{ a }}" style="--v:{{ '%.3f'|format(v / (valores.values()|max)) }}"><span>{{ icone(icones_area[a], 22) }}{{ nomes_area[a] }}</span><b>{{ v|br(2) }}</b><i class="nivel"></i></li>{% endfor %}</ul></section>
 {% if relatos %}<section class="relatos" aria-labelledby="titulo-relatos" data-relatos='{{ relatos.faixas|tojson }}'>
 <h2 id="titulo-relatos">Que nota teve quem passou em 2026?</h2>
 <p>{{ relatos.n }} aprovados contaram a nota do boletim para a gente. São de vários cursos e a prova usava outros pesos. Use como referência, não como nota de corte.</p>
@@ -119,23 +124,20 @@
 <ul class="raias">
 <li><a class="raia-elo" href="{{ '/ofertas/2026/' ~ curso.id if curso else '/cursos-e-vagas' }}" data-elo-curso><span class="raia-icone">{{ icone('graduation-cap', 24) }}</span><span><b data-elo-nome>{{ 'Ver a disputa de ' ~ curso.rotulo if curso else 'Ver a disputa dos cursos' }}</b><small>Candidatos por vaga e quantos foram chamados em 2026</small></span>{{ icone('chevron-right') }}</a></li>
 <li><a class="raia-elo" href="/analises"><span class="raia-icone">{{ icone('chart-no-axes-column', 24) }}</span><span><b>Comparar com outras turmas</b><small>Quantos alunos do estado ficaram atrás de você</small></span>{{ icone('chevron-right') }}</a></li>
-<li><a class="raia-elo" href="/nota-final"><span class="raia-icone">{{ icone('file-check', 24) }}</span><span><b>Já saiu o boletim?</b><small>O que fazer com a nota oficial e quando saem as chamadas</small></span>{{ icone('chevron-right') }}</a></li>
+<li><a class="raia-elo" href="/agenda#o-que-fazer"><span class="raia-icone">{{ icone('file-check', 24) }}</span><span><b>Já saiu o boletim?</b><small>O que fazer com a nota oficial e quando saem as chamadas</small></span>{{ icone('chevron-right') }}</a></li>
 </ul>
 </div>
 
 <div class="calc-anda" data-anda hidden>
 <button type="button" class="calc-volta" data-volta>{{ icone('arrow-left', 22) }}<span>Voltar</span></button>
-<p class="calc-mini" data-mini hidden><b data-mini-numero>0,0</b><span data-mini-texto>de 100 pontos</span></p>
+<div class="calc-mini" data-mini hidden>{{ anel(partes, '', '', 'anel-mini', 'hidden') }}<p><b data-mini-numero>0,0</b><span data-mini-texto>de 100 pontos</span></p></div>
 <button type="button" class="bt bt-g" data-segue>Continuar</button>
 </div>
 </div>
 
 <aside class="calc-lado" aria-label="Sua nota até aqui">
-<div class="calc-lado-topo"><p class="peito"><span class="peito-numero" data-nota>{{ r.garantidos|pontos if r else '0,0' }}</span><span class="peito-legenda" data-lado-texto>de 100 pontos</span></p>
-<div class="calc-cerebro nuno-toque" aria-hidden="true">{{ personagem('cerebro', 'oculos', sombra=false) }}</div></div>
-<table class="parcelas"><caption class="so-leitor">De onde vem a nota</caption><thead class="so-leitor"><tr><th scope="col">Prova</th><th scope="col">Pontos</th><th scope="col">Acertos</th></tr></thead>
-<tbody>{% for e in ('1','2','3','red') %}{% set x = (r.etapas|selectattr('chave','equalto',e)|first) if r else none %}{% set peso = pesos[3] if e == 'red' else pesos[e|int - 1] %}
-<tr data-parcela="{{ e }}"{% if not peso %} hidden{% endif %} style="--v:{{ '%.3f'|format((x.pontos or 0)|float / peso) if x and peso else 0 }}"><th scope="row"><a href="#etapa-{{ e }}" data-vai="{{ e }}">{{ 'Prova da EJA' if eja and e == '3' else nomes[e] }}</a></th><td><b data-parcela-pontos>{{ x.pontos|pontos if x and x.pontos is not none }}</b> <span data-parcela-max>{{ 'de' if x and x.pontos is not none else 'vale' }} {{ peso }}</span></td><td data-parcela-acertos>{% if x and x.acertos is not none %}{{ x.acertos }} {{ 'acerto' if x.acertos == 1 else 'acertos' }}{% endif %}</td></tr>{% endfor %}</tbody></table>
+<div class="calc-soma">{{ anel(partes, r.garantidos|pontos if r else '0,0') }}
+{{ parcelas() }}</div>
 <div class="calc-guarda" data-guarda hidden>
 <label class="lembrar"><input type="checkbox" data-lembrar><span><b>Lembrar esta nota</b><small>Fica só neste aparelho. Desmarcado, ela some quando você fecha a aba.</small></span></label>
 <button type="button" class="calc-limpa" data-limpar>{{ icone('rotate-ccw', 18) }}Começar de novo</button></div>
@@ -153,6 +155,7 @@
 <tbody>{% for codigo, (nome, linha) in quadro.items() %}<tr{% if area == codigo %} class="aqui"{% endif %} data-quadro="{{ codigo }}"><th scope="row">{{ nome }}</th>{% for p in linha[:4] %}<td>{{ p }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></div></details>
 <details class="dobra"><summary>Por que é uma estimativa?</summary><div class="dobra-corpo"><p>O edital diz que as notas são padronizadas antes da soma, mas não publica a fórmula. Também não explica como os pesos das áreas se juntam aos 30 pontos da 3ª série. Usamos a proporção de acertos em cada área, multiplicada pelo peso dela. Por isso o boletim pode vir diferente.</p></div></details>
 <details class="dobra"><summary>Quem falta a uma prova perde os pontos?</summary><div class="dobra-corpo"><p>Sim. A prova que a pessoa não fez conta como zero, e as outras continuam valendo. Quem faltou não pode fazer a aplicação extra. É a regra da Resolução SEDUC 58/2026, artigo 25.</p></div></details>
+<details class="dobra"><summary>Existe nota mínima?</summary><div class="dobra-corpo"><p>Para USP, Unesp e Unicamp, o edital pede pelo menos 22 acertos na prova da 3ª série. Para Fatec e Univesp, não há mínimo. Passar do mínimo só coloca você na disputa: quem é chamado são as maiores notas.</p></div></details>
 <details class="dobra"><summary>E se der empate?</summary><div class="dobra-corpo"><p>Ganha quem foi melhor na 3ª série com a redação. Depois contam a 2ª série, a redação sozinha e, por fim, a idade.</p></div></details>
 <p class="miudo apagado">Fontes: <a href="{{ edital_provao }}">edital de 2026</a>, Quadro V, e <a href="{{ retificacao_provao }}">retificação das vagas</a>.</p>
 </div></section>

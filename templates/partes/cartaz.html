@@ -9,7 +9,7 @@
 <div class="acoes"><button type="button" class="bt" data-cartaz-envia>{{ icone('share-2') }}Enviar imagem</button>
 <button type="button" class="bt bt-2" data-cartaz-baixa>{{ icone('download') }}Baixar</button>
 {% if link %}<button type="button" class="bt bt-2" data-compartilha="{{ link }}" data-copia>{{ icone('copy') }}Copiar link</button>{% endif %}</div>
-{% if not dados.cena %}<template data-cartaz-nuno>{{ personagem('nuvem', 'riso', fita=true, sombra=false) }}</template>{% endif %}
+{% if not dados.cena %}<template data-cartaz-nuno>{{ personagem('nuvem', 'riso', sombra=false) }}</template>{% endif %}
 {% if not link %}<p class="miudo apagado">A imagem é feita aqui no seu aparelho. Só vai para onde você mandar.</p>{% endif %}
 </dialog>
 {%- endmacro %}

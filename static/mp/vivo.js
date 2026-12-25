@@ -1,4 +1,4 @@
-/* O que faz a turma parecer viva: a faixa balança como pano e responde à velocidade,
+/* O que faz a turma parecer viva: a ponta da faixa balança como pano e responde ao movimento,
    os olhos acompanham quem usa a página e o humor muda com um apertão. Só trabalha no que está na tela. */
 (() => {
 'use strict';
@@ -10,15 +10,6 @@ const pontos = d => {
   return p;
 };
 
-/* Os trechos longos da fita ganham pontos no meio, para poderem ondular. */
-function corta(p, de, ate) {
-  const largo = Math.abs(ate[0] - de[0]);
-  if (largo < 130) return;
-  const alcance = Math.min(largo, 2000), n = Math.min(26, Math.ceil(alcance / 80)), perto = de[0] > ate[0] ? de : ate;
-  const meio = [];
-  for (let i = 1; i < n; i++) meio.push([perto[0] - alcance * i / n, perto[1]]);
-  p.push(...(perto === de ? meio : meio.reverse()));
-}
 function le(svg) {
   const pontas = $$('[data-ponta]', svg).map(el => {
     const p = pontos(el.getAttribute('d')), fim = Math.min(...p.map(a => a[0])), raiz = p.filter(a => a[0] > 118);
@@ -26,15 +17,7 @@ function le(svg) {
     return {el, rx: media(0), ry: media(1), atras: el.dataset.ponta === 'b',
       p: p.map(([x, y]) => [x, y, Math.max(0, Math.min(1, (118 - x) / (118 - fim)))])};
   });
-  const fitas = $$('[data-fita]', svg).map(el => {
-    const p = [];
-    for (const ponto of pontos(el.getAttribute('d'))) {
-      if (p.length) corta(p, p[p.length - 1], ponto);
-      p.push(ponto);
-    }
-    return {el, p};
-  });
-  return {svg, corpo: svg.querySelector('.n-corpo'), pontas, fitas, x: null, y: 0, vx: 0, vy: 0, giro: 0, vgiro: 0, fase: Math.random() * 9, ligado: false};
+  return {svg, corpo: svg.querySelector('.n-corpo'), pontas, x: null, y: 0, vx: 0, vy: 0, giro: 0, vgiro: 0, fase: Math.random() * 9, ligado: false};
 }
 
 const desenha = p => 'M' + p.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' ') + 'z';
@@ -56,13 +39,6 @@ function balanca(v, t, dt) {
       const a = (v.giro + Math.sin(tempo - 1.1) * 2.6) * (atras ? .8 : 1) * s * Math.PI / 180, dx = px - rx, dy = py - ry;
       const o = Math.sin(tempo - s * 2.5 - (atras ? .7 : 0)) * onda * s;
       return [rx + dx * Math.cos(a) - dy * Math.sin(a) + o * .35, ry + dx * Math.sin(a) + dy * Math.cos(a) + o];
-    })));
-  }
-  for (const {el, p} of v.fitas) {
-    el.setAttribute('d', desenha(p.map(([px, py]) => {
-      if (px > 40) return [px, py];
-      const d = 40 - px, onde = Math.sin(tempo * .9 - d / 170) * (9 + veloz * 26) * Math.min(1, d / 260) * Math.exp(-d / 1500);
-      return [px, py + onde - v.giro * .5 * Math.min(1, d / 200) * Math.exp(-d / 700)];
     })));
   }
 }
