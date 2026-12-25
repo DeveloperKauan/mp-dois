@@ -1,4 +1,6 @@
 """Depois do boletim: onde a nota fica entre os aprovados que contaram a sua e o que fazer em cada caso."""
+from datetime import date
+
 from flask import make_response, render_template, request
 
 from analises import analises
@@ -10,8 +12,13 @@ from relatos_de_nota import faixa_da_nota, faixas_de_relatos, texto_faixa
 
 
 def _lugar(nota, indice, faixa):
-    """Posição na plateia, em colunas: a nota anda dentro da própria faixa."""
-    return indice + .16 + .68 * float(nota - faixa["de"]) / (faixa["ate"] - faixa["de"])
+    """Posição no gráfico, em colunas: a nota anda dentro da própria faixa."""
+    return indice + .22 + .56 * float(nota - faixa["de"]) / (faixa["ate"] - faixa["de"])
+
+
+def _situacao(hoje):
+    """A situação que mais gente vive naquele dia já vem aberta."""
+    return "errada" if hoje < date(2027, 1, 18) else "chamado" if hoje < date(2027, 1, 26) else "espera"
 
 
 @analises.route("/nota-final", methods=("GET", "POST"))
@@ -29,7 +36,7 @@ def nota_final():
     pagina = render_template(
         "nota_final.html", digitada=digitada.replace(".", ","), nota=nota, erro=erro, relatos=relatos,
         texto_faixa=texto_faixa, faixa=faixa, lugar=None if faixa is None else _lugar(nota, faixa, relatos["faixas"][faixa]),
-        faltam=(boletim - hoje).days, datas=eventos_ingresso(2027, 1, hoje)[0],
+        faltam=(boletim - hoje).days, situacao=_situacao(hoje), datas=eventos_ingresso(2027, 1, hoje)[0],
         andou=dict(p, cem=round(100 * p["andaram"] / p["ligados"])), area=AREA_ESTUDANTE, portal=PORTAL)
     if request.method == "GET":
         return pagina

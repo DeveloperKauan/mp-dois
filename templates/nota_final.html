@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% from 'partes/ui.html' import icone, escola %}
-{% from 'partes/nuno.html' import nuno, rosto %}
-{% from 'partes/curso.html' import turma %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
+{% from 'partes/abas.html' import abas %}
 {% from 'partes/passos.html' import titulo_passo %}
 {% block titulo %}Saiu o boletim do Provão Paulista: o que fazer com a nota{% endblock %}
 {% block descricao %}Compare a nota do boletim com a de 173 aprovados e veja o que fazer se você foi chamado, se não foi ou se a nota parece errada.{% endblock %}
@@ -16,13 +16,17 @@
 {%- else %}<b>{{ f.n }} dos {{ relatos.n }}</b> tinham de {{ f.de }} a {{ f.ate }}, como você. Outros <b>{{ menos }}</b> entraram com menos.{% endif %}</p>
 {% endmacro %}
 
-{% macro sorte(n, titulo) %}
-<details class="sorte" name="sorte"><summary><i class="sorte-numero" aria-hidden="true">{{ n }}</i><b>{{ titulo }}</b><span class="sorte-nuno" aria-hidden="true">{{ rosto('aberto') }}</span></summary>
-<div class="sorte-corpo">{{ caller() }}</div></details>
+{# Uma situação: quem escolhe vê os passos ao lado (no celular, logo abaixo). Funciona sem JavaScript. #}
+{% macro sorte(id, titulo, quem, humor, pergunta) %}
+<div class="sorte"><label class="sorte-escolha"><input type="radio" name="sorte" value="{{ id }}"{% if id == situacao %} checked{% endif %}><span class="sorte-quem">{{ personagem(quem, humor, sombra=false) }}</span><b>{{ titulo }}</b>{{ icone('chevron-down', 24) }}</label>
+<div class="sorte-corpo" role="region" aria-label="{{ titulo }}">{{ caller() }}
+<a class="bt bt-2 sorte-pergunta" href="/monitoria" data-abre="levar" data-assunto="datas" data-origem="resultado" data-texto="{{ pergunta }}">{{ icone('message-circle', 22) }}Tirar dúvida na monitoria</a></div></div>
 {% endmacro %}
 
 {% block conteudo %}
-<section class="capa capa-boletim"><div class="miolo boletim-grade">
+<section class="capa capa-boletim"><div class="miolo">
+{{ abas('nota', 'boletim') }}
+<div class="boletim-grade">
 <div class="boletim-texto">
 <h1>Boletim na mão. E agora?</h1>
 <p class="capa-texto">{% if faltam > 1 %}Ele sai em 7 de janeiro, daqui a {{ faltam }} dias. Já dá para saber o que fazer com ele.{% elif faltam == 1 %}Ele sai amanhã, 7 de janeiro. Já dá para saber o que fazer com ele.{% else %}O edital marcou o boletim para 7 de janeiro. Procure o seu na <a href="{{ area }}">Área do Estudante</a>.{% endif %}</p>
@@ -33,67 +37,60 @@
 <button type="button" class="boletim-usa" data-usa hidden>{{ icone('calculator', 18) }}<span></span></button>
 <p class="boletim-erro" id="erro-nota" role="alert" data-erro{% if not erro %} hidden{% endif %}>Use a nota final do boletim, de 0 a 100.</p>
 <div class="boletim-leitura" role="status" data-leituras>
+<p data-leitura="-1"{% if faixa is not none %} hidden{% endif %}>Compare com <b>{{ relatos.n }} pessoas</b> que passaram em 2026 e contaram a nota para a gente.</p>
 {% for f in relatos.faixas %}{{ leitura(loop.index0) }}{% endfor %}</div>
+<div class="acoes" data-boletim-leva{% if faixa is none %} hidden{% endif %}><a class="bt" href="/monitoria" data-abre="levar" data-assunto="nota" data-origem="resultado" data-texto="Oi! Saiu a minha nota do Provão: {{ digitada or '___' }}. O que dá para fazer com ela agora?">{{ icone('message-circle', 22) }}Perguntar o que fazer com ela</a></div>
 </form>{% endif %}
 </div>
 
-{% if relatos %}<figure class="plateia" data-plateia{% if faixa is not none %} data-faixa="{{ faixa }}"{% endif %} style="--x:{{ '%.3f'|format(lugar) if lugar is not none else '2.5' }}">
-<figcaption>Cada carinha é alguém que passou em 2026 e contou a nota do boletim para a gente.</figcaption>
-<ol>{% for f in relatos.faixas %}<li data-de="{{ f.de }}" data-ate="{{ f.ate }}"{% if faixa == loop.index0 %} class="aqui"{% endif %}><b>{{ f.n }}</b>{{ turma(f.n) }}<span>{{ texto_faixa(f) }}</span></li>{% endfor %}</ol>
-<div class="plateia-chao"><div class="capa-nuno plateia-nuno" data-nuno>{% if nota is not none %}<b class="corredor-nota" data-nota-nuno>{{ digitada }}</b>{% else %}<b class="corredor-nota" data-nota-nuno hidden></b>{% endif %}{{ nuno('parado', raios=false) }}</div></div>
+{% if relatos %}{% set quantos = relatos.faixas|map(attribute='n')|list %}{% set onde = faixa if faixa is not none else quantos.index(relatos.pico) %}
+<figure class="aprovados" data-aprovados{% if faixa is not none %} data-faixa="{{ faixa }}"{% endif %} style="--x:{{ '%.3f'|format(lugar if lugar is not none else onde + 0.5) }};--h:{{ '%.3f'|format(relatos.faixas[onde].n / relatos.pico) }}">
+<div class="aprovados-cena"><ol>{% for f in relatos.faixas %}<li data-de="{{ f.de }}" data-ate="{{ f.ate }}" style="--h:{{ '%.3f'|format(f.n / relatos.pico) }}"{% if faixa is not none and loop.index0 <= faixa %} class="{{ 'aqui' if loop.index0 == faixa else 'menos' }}"{% endif %}><i><b>{{ f.n }}</b></i><span>{{ texto_faixa(f) }}</span></li>{% endfor %}</ol>
+<div class="aprovados-nuno" data-nuno data-nuno-voa aria-hidden="true"><b class="corredor-nota" data-nota-nuno{% if nota is none %} hidden{% endif %}>{{ digitada if nota is not none }}</b>{{ personagem('nuvem', 'aberto', sombra=false) }}</div></div>
+<figcaption>Quantos aprovados de 2026 tinham cada nota. É referência, não nota de corte: mistura cursos, cidades e grupos, e naquele ano os pesos eram outros. A sua nota não fica guardada.</figcaption>
 </figure>{% endif %}
-</div>
-<div class="capa-pista"></div></section>
-
-{% if relatos %}<div class="miolo boletim-aviso"><p class="miudo apagado">São {{ relatos.n }} notas da prova de 2025, de cursos, cidades e grupos diferentes, e a conta daquele ano usava outros pesos. Serve de referência, não de nota de corte. A sua nota não fica guardada.</p></div>{% endif %}
+</div></div></section>
 
 <section class="secao" id="o-que-fazer" aria-labelledby="titulo-sorte" tabindex="-1"><div class="miolo">
-<div class="secao-topo"><h2 id="titulo-sorte">O que aconteceu com você?</h2><p>Toque na sua raia.</p></div>
-<div class="sortes">
-{% call sorte(1, 'Minha nota parece errada') %}
+<div class="secao-topo"><h2 id="titulo-sorte">O que aconteceu com você?</h2></div>
+<div class="sortes" role="radiogroup" aria-labelledby="titulo-sorte" data-sortes>
+{% call sorte('errada', 'Minha nota parece errada', 'cerebro', 'pensa', 'Oi! Saiu o meu boletim e a nota parece errada. Alguém me ajuda a conferir antes de eu mandar o recurso?') %}
 <ol class="sorte-passos"><li><b>Compare com a sua folha de respostas.</b> O edital diz que a imagem dela sai junto com o resultado.</li>
 <li><b>Abra a Área do Estudante e toque em Recurso.</b> Explique o que está errado: pedido sem explicação nem é analisado.</li>
 <li><b>Mande em 7 ou 8 de janeiro.</b> Depois desses dois dias, ninguém mais lê.</li></ol>
-<div class="acoes"><a class="bt" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="{{ edital_provao }}#page=24">Ler a regra no edital, item 15</a></div>
+<div class="acoes"><a class="bt" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="{{ edital_provao }}#page=24">Regra no edital, item 15</a></div>
 {% endcall %}
-{% call sorte(2, 'Fui chamado e quero a vaga') %}
+{% call sorte('chamado', 'Fui chamado e quero a vaga', 'nuvem', 'riso', 'Oi! Fui chamado pelo Provão! Quem já fez a matrícula me ajuda a conferir os papéis e o prazo?') %}
 <ol class="sorte-passos"><li><b>Veja o prazo da sua universidade.</b> Ele é curto. Na 1ª chamada, a USP dá de 20/1 às 8h até 21/1 às 12h. A Fatec, de 19 a 21/1.</li>
-<li><b>Separe os papéis na secretaria da escola:</b> histórico escolar e certificado de conclusão.</li>
+<li><b>Peça os papéis na secretaria da escola.</b> São dois: histórico escolar e certificado de conclusão.</li>
 <li><b>Faça a matrícula no site da universidade.</b> Quando você confirma, seu nome sai das próximas listas do Provão.</li></ol>
 <div class="acoes"><a class="bt" href="/agenda#matricula-2027">Ver prazos e papéis</a></div>
 {% endcall %}
-{% call sorte(3, 'Fui chamado, mas queria outro curso') %}
-<div class="sorte-duas"><div><h3>{{ icone('circle-check', 24) }}Se você aceitar</h3><p>A vaga é sua. Seu nome sai de todas as listas seguintes, até da lista do curso que você queria mais.</p></div>
-<div><h3>{{ icone('rotate-ccw', 24) }}Se você recusar</h3><p>Você continua na disputa pelas suas outras opções. Mas ninguém garante que vai ser chamado de novo.</p></div></div>
+{% call sorte('outro', 'Fui chamado, mas queria outro curso', 'nuvem', 'pensa', 'Oi! Fui chamado pelo Provão, mas não é o curso que eu mais queria. Vale a pena recusar e esperar a próxima lista?') %}
+<div class="sorte-duas"><div><h3>{{ icone('circle-check', 26) }}Se você aceitar</h3><p>A vaga é sua. Seu nome sai de todas as listas seguintes, até da lista do curso que você queria mais.</p></div>
+<div><h3>{{ icone('rotate-ccw', 26) }}Se você recusar</h3><p>Você continua na disputa pelas suas outras opções. Mas ninguém garante que vai ser chamado de novo.</p></div></div>
 <p>Antes de decidir, olhe com a família quantas pessoas a lista do outro curso chamou em 2026.</p>
-<div class="acoes"><a class="bt" href="/cursos-e-vagas?aba=chamadas">Ver quanto a lista andou</a><a class="elo" href="{{ edital_provao }}#page=23">Ler a regra no edital, itens 14.4 a 14.6</a></div>
+<div class="acoes"><a class="bt" href="/cursos-e-vagas?aba=chamadas">Ver quanto a lista andou</a><a class="elo" href="{{ edital_provao }}#page=23">Regra no edital, itens 14.4 a 14.6</a></div>
 {% endcall %}
-{% call sorte(4, 'Ainda não fui chamado') %}
+{% call sorte('espera', 'Ainda não fui chamado', 'arquivo', 'aberto', 'Oi! Ainda não fui chamado pelo Provão. O que eu faço para não perder a próxima lista e a lista de espera?') %}
+<p class="sorte-calma"><b>{{ andou.cem }}</b><span>de cada 100 cursos chamaram mais gente do que tinham de vagas em 2026. A lista anda.</span></p>
 <ol class="sorte-passos"><li><b>Procure seu nome de novo em 26 de janeiro e em 2 de fevereiro.</b> São a 2ª e a 3ª chamada.</li>
-<li><b>Depois da 3ª, escolha um só curso para a lista de espera,</b> de 10 a 14 de fevereiro, no portal do Provão. Precisa ser um dos que você já tinha marcado.</li>
+<li><b>Depois da 3ª, escolha um só curso para a lista de espera.</b> É de 10 a 14 de fevereiro, no portal do Provão. Precisa ser um dos que você já tinha marcado.</li>
 <li><b>Fique de olho em março.</b> É quando abre a escolha de cursos do 2º semestre.</li></ol>
-<div class="acoes"><a class="bt" href="{{ portal }}">Procurar meu nome{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="/agenda">Ver todas as datas</a></div>
+<div class="acoes"><a class="bt" href="{{ portal }}">Procurar meu nome{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="/cursos-e-vagas?aba=chamadas">Ver quanto a lista andou</a></div>
 {% endcall %}
 </div>
 </div></section>
 
-<section class="secao fundo-areia" aria-labelledby="titulo-calma"><div class="miolo calma">
-<div><h2 id="titulo-calma">Não saiu na 1ª lista? Calma</h2>
-<p class="calma-frase">Em <strong>{{ andou.cem }} de cada 100 cursos</strong>, chamaram mais gente do que havia vagas.</p>
-<p>Quem é chamado e não faz a matrícula abre lugar para o próximo da fila. Foi assim em {{ andou.andaram }} dos {{ andou.ligados }} cursos que deu para comparar no ingresso de 2026.</p>
-<div class="acoes"><a class="bt bt-2" href="/cursos-e-vagas?aba=chamadas">{{ icone('search') }}Procurar o meu curso</a></div></div>
-<div class="cem" data-cem aria-hidden="true">{{ turma(andou.cem) }}{{ turma(100 - andou.cem, 'cem-resto') }}</div>
-</div></section>
-
-<section class="secao" id="titulo-datas" aria-labelledby="titulo-das-datas" tabindex="-1"><div class="miolo">
-<div class="secao-topo"><h2 id="titulo-das-datas">Datas para não perder</h2></div>
+<section class="secao fundo-areia" id="titulo-datas" aria-labelledby="titulo-das-datas" tabindex="-1"><div class="miolo">
+<div class="secao-topo com-rosto"><div><h2 id="titulo-das-datas">Datas para não perder</h2>
+<p>Fez a prova da 1ª ou da 2ª série? O seu resultado só sai em <b>maio de 2027</b>, sem dia marcado ainda.</p></div>{{ personagem('arquivo', 'feliz', 'nuno-toque', sombra=false) }}</div>
 <ol class="peitos">{% for e in datas if e.ancora in ('resultado-vunesp', 'recurso-desempenho', 'listas-vunesp', 'segunda-chamada', 'terceira-chamada', 'lista-de-chamada') %}
 <li><a class="peito" href="/agenda#{{ e.ancora }}"><b class="peito-numero">{{ e.dias }}</b><span class="peito-mes">de {{ e.mes }}</span><span class="peito-nome">{{ titulo_passo(e.ancora) }}</span></a></li>{% endfor %}</ol>
-<p class="nota">{{ icone('info', 22) }}<span>Fez a prova da 1ª ou da 2ª série? O seu resultado só sai em <b>maio de 2027</b>, sem dia marcado ainda.</span></p>
 </div></section>
 
-<section class="secao" aria-labelledby="titulo-duvidas"><div class="miolo">
-<div class="secao-topo"><h2 id="titulo-duvidas">Dúvidas sobre a nota</h2></div>
+<section class="secao" aria-labelledby="titulo-duvidas"><div class="miolo grade-2">
+<div><h2 id="titulo-duvidas">Dúvidas sobre a nota</h2></div>
 <div>
 <details class="dobra"><summary>Por que a nota não bateu com a da calculadora?</summary><div class="dobra-corpo"><p>Antes de somar, a Vunesp ajusta as notas das provas e não divulga essa conta. A <a href="/calculadora">calculadora</a> faz uma estimativa com os pesos do edital. A nota que vale é a do boletim.</p></div></details>
 <details class="dobra"><summary>Existe nota mínima?</summary><div class="dobra-corpo"><p>USP, Unesp e Unicamp só aceitam quem acertou pelo menos <strong>22 questões na prova da 3ª série</strong>. As Fatecs e a Univesp não têm esse mínimo.</p></div></details>
