@@ -7,15 +7,15 @@
 .v-noite .v-nuno{right:auto;left:58%;bottom:calc(76.6%/var(--alto));width:29%}
 
 .vaga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
-.vaga h3{font:italic 900 clamp(1.45rem,1.1rem + 1.4vw,2.1rem)/1.04 var(--titulo);letter-spacing:-.035em;text-wrap:balance}
+.vaga h3{font:italic 900 min(clamp(1.45rem,1.1rem + 1.4vw,2.1rem),9vw)/1.04 var(--titulo);letter-spacing:-.035em;text-wrap:balance}
 .vaga h3 a{display:inline-block;padding-block:8px;margin-block:-8px;text-decoration:none}
 @media (hover:hover){.vaga h3 a:hover{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:4px}}
 .vaga-lugar{margin-top:8px}
 .vaga-lugar .escola{margin-right:4px}
-.vaga-numero{display:flex;align-items:flex-end;gap:12px;margin-top:16px;font-weight:750;font-size:1.15rem;line-height:1.15}
-.vaga-numero b{font:italic 900 clamp(5rem,3rem + 7.4vw,8.6rem)/.78 var(--titulo);letter-spacing:-.065em;color:var(--pista);margin-left:-.04em}
+.vaga-numero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:16px;font-weight:750;font-size:1.15rem;line-height:1.15}
+.vaga-numero b{font:italic 900 min(clamp(5rem,3rem + 7.4vw,8.6rem),25.1vw)/.78 var(--titulo);letter-spacing:-.065em;color:var(--pista);margin-left:-.04em}
 .vaga-numero b i{display:inline-block;min-width:.62em;text-align:center;font-style:inherit}
-.vaga-numero>span{max-width:6em;padding-bottom:.1em}
+.vaga-numero>span{flex:1 1 6.4rem;max-width:6em;padding-bottom:.1em}
 .vaga-numero small{display:block;margin-top:3px;font-weight:600}
 .v-legenda{margin-top:10px;font-size:.9rem;color:var(--apagado)}
 .vaga-frase{margin-top:16px;font-size:1.15rem;font-weight:650}

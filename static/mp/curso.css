@@ -1,25 +1,26 @@
 /* Página de um curso: o número e a cena primeiro, uma pergunta para a monitoria, e o resto só para quem quiser. */
 .ficha{padding-top:clamp(6px,1vw,14px)}
-.ficha-topo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ficha-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.ficha-topo :is(.elo,.bt){font-size:min(1rem,4.5vw)}
 .ficha-botoes .bt{white-space:nowrap}
 .ficha-botoes{display:flex;align-items:center;gap:6px}
 .ficha-grade{display:grid;grid-template:"nome cena" auto "acao cena" 1fr/minmax(0,1.12fr) minmax(0,.86fr);gap:0 clamp(32px,5vw,64px);margin-top:clamp(10px,2vw,26px)}
 .ficha-nome{grid-area:nome}.ficha .vaga-cena{grid-area:cena;align-self:center}.ficha-acao{grid-area:acao}
-.ficha h1{font-size:clamp(2.6rem,1.4rem + 4.4vw,4.8rem);max-width:12ch}
-.ficha h1.longo{font-size:clamp(2.1rem,1.2rem + 2.9vw,3.5rem);max-width:17ch}
-.ficha h1.muito-longo{font-size:clamp(1.6rem,1.1rem + 1.9vw,2.5rem);max-width:24ch;line-height:1.04}
+.ficha h1{font-size:min(clamp(2.6rem,1.4rem + 4.4vw,4.8rem),13.1vw);max-width:12ch}
+.ficha h1.longo{font-size:min(clamp(2.1rem,1.2rem + 2.9vw,3.5rem),10.6vw);max-width:17ch}
+.ficha h1.muito-longo{font-size:min(clamp(1.6rem,1.1rem + 1.9vw,2.5rem),9vw);max-width:24ch;line-height:1.04}
 .ficha-lugar{margin-top:12px;font-size:1.12rem}
 .ficha .vaga-numero{margin-top:clamp(16px,2vw,24px);gap:clamp(12px,1.6vw,20px)}
 .ficha .vaga-numero>span{max-width:none;padding-bottom:0;font-size:1.25rem}
 .ficha .vaga-numero small{font-size:1rem}
-.ficha .vaga-numero b{font-size:clamp(5.4rem,2.6rem + 10vw,10.4rem);view-transition-name:numero}
+.ficha .vaga-numero b{font-size:min(clamp(5.4rem,2.6rem + 10vw,10.4rem),27.1vw);view-transition-name:numero}
 .ficha-acao .acoes{margin-top:20px;gap:14px}
 .ficha-fatos{display:grid;gap:10px;margin-top:26px;padding-top:20px;border-top:2px solid var(--linha);max-width:560px}
 .ficha-fatos li{display:grid;grid-template-columns:auto 1fr;gap:12px;line-height:1.4}
 .ficha-fatos .ic{color:var(--pista);margin-top:1px}
 .ficha-mais{margin-top:clamp(40px,5.4vw,72px);padding-block:clamp(40px,5.4vw,72px)}
 .ficha-duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(48px,6vw,92px);align-items:start}
-.ficha-duas h2{margin-bottom:20px;font-size:clamp(1.6rem,1.3rem + 1.1vw,2.2rem)}
+.ficha-duas h2{margin-bottom:20px;font-size:min(clamp(1.6rem,1.3rem + 1.1vw,2.2rem),9vw)}
 .ficha-duas .cursos+.miudo,.ficha-duas .escada+.miudo{margin-top:16px}
 .ficha-duas .acoes{margin-top:18px}
 .ficha-duas .escada{margin-top:22px}

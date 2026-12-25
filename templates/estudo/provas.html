@@ -28,7 +28,7 @@
 <div class="acha-pasta{{ ' cheia' if versao }}" data-pasta>
 <div class="pasta" aria-hidden="true">{{ folha('', 'M28 38l9 9 16-18M66 40h22M28 70l9 9 16-18M66 72h22M28 102l9 9 16-18M66 104h22', '#1e7b4f') }}{{ folha('', 'M27 34h34M27 54h62M27 74h62M27 94h62M27 114h40') }}{{ personagem('arquivo', 'riso' if versao else 'pensa', sombra=false) }}</div>
 <div class="acha-falta" data-falta{% if versao %} hidden{% endif %}><p><b>Qual é o número do caderno?</b> Ele está no pé de cada página da prova:</p>
-<p class="pe-da-prova" aria-hidden="true"><span>SEED2602 | <span data-pe="codigo">{{ codigo }}</span>-<span data-pe="area">{{ 'LT-CNT' if aberto.dia == 1 else 'MT-CHSA' }}</span>-<span data-pe="serie">{{ aberto.serie }}</span>ªSerieEM-<mark>CAD0?</mark></span></p></div>
+<p class="pe-da-prova" aria-hidden="true"><span>SEED2602 |</span><span><span data-pe="codigo">{{ codigo }}</span>-<span data-pe="area">{{ 'LT-CNT' if aberto.dia == 1 else 'MT-CHSA' }}</span>-<span data-pe="serie">{{ aberto.serie }}</span>ªSerieEM-<mark>CAD0?</mark></span></p></div>
 <div class="acha-saida" role="status" data-saida{% if not versao %} hidden{% endif %}>
 <h2 data-nome>{{ aberto.serie }}ª série, {{ aberto.dia }}º dia, caderno {{ versao }}</h2>
 <div class="acoes"><a class="bt acha-gabarito" data-elo="1" href="{{ aberto.versoes[versao][1] if versao }}" rel="noreferrer">{{ icone('check') }}Abrir o gabarito</a>

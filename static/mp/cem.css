@@ -2,7 +2,7 @@
 .cem{display:flex;gap:3px;height:18px}
 .cem i{flex:var(--n) 1 0;min-width:5px;border-radius:5px;background:#e2cfbd;transition:flex-grow .8s cubic-bezier(.3,.7,.2,1)}
 .cem i:nth-child(1){background:var(--pista)}.cem i:nth-child(2){background:var(--raio)}
-.cem-legenda{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px 18px;margin-top:14px}
+.cem-legenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(5rem,auto));justify-content:space-between;gap:6px 18px;margin-top:14px}
 .cem-legenda li{position:relative;display:grid;gap:3px;padding-left:20px;line-height:1.25;font-weight:650;font-size:.95rem}
 .cem-legenda li::before{content:"";position:absolute;left:0;top:.42em;width:12px;height:12px;border-radius:4px;background:#d3bba6}
 .cem-legenda li:nth-child(1)::before{background:var(--pista)}.cem-legenda li:nth-child(2)::before{background:var(--raio)}

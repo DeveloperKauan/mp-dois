@@ -11,13 +11,13 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 CURSO, NOME = "6a1ee0bdb1bc744f", "Medicina"
-TELAS = ("/", "/inicio", "/salvos", "/monitoria", "/novidades", "/agenda", "/sobre", "/dados", "/formulario",
-         "/cursos-e-vagas", "/cursos-e-vagas?q=psicologia", "/cursos-e-vagas?aba=chamadas", "/ofertas/2026/" + CURSO,
-         "/calculadora", "/nota-final", "/analises", "/analises/30-acertos-em-2025", "/estudar", "/estudar/provas",
-         "/estudar/redacao", "/estudar/edital", "/estudar/leituras", "/estudar/vestibulares", "/estudar/apoio",
-         "/prepara", "/pagina-que-nao-existe")
-# Largura, altura e tamanho do texto: muita gente usa a letra do celular aumentada.
-APARELHOS = ((320, 640, 100), (390, 844, 100), (390, 844, 200), (740, 360, 100), (820, 1180, 100), (1280, 800, 100))
+TELAS = ("/", "/inicio", "/salvos?ids=c1b4f548dfc53212," + CURSO, "/monitoria", "/monitoria?correcao=" + CURSO, "/novidades",
+         "/agenda", "/sobre", "/formulario", "/cursos-e-vagas", "/cursos-e-vagas?q=psicologia", "/cursos-e-vagas?aba=chamadas",
+         "/ofertas/2026/" + CURSO, "/calculadora", "/analises", "/analises/30-acertos-em-2025", "/estudar", "/estudar/provas",
+         "/estudar/redacao", "/estudar/edital", "/prepara", "/pagina-que-nao-existe")
+# Largura, altura, tamanho do texto e JavaScript: muita gente usa a letra do celular aumentada, e às vezes o script não chega.
+APARELHOS = ((320, 640, 100, True), (360, 740, 100, True), (390, 844, 100, True), (390, 844, 130, True), (390, 844, 200, True),
+             (740, 360, 100, True), (820, 1180, 100, True), (861, 1000, 100, True), (1280, 800, 100, True), (320, 640, 100, False), (1280, 800, 100, False))
 MEDIR = """() => {
   const visivel = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   const nome = e => e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.labels?.length;
@@ -26,6 +26,34 @@ MEDIR = """() => {
           sem_nome: [...document.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(e => visivel(e) && !nome(e))
             .concat([...document.querySelectorAll('a[href],button')].filter(e => visivel(e) && !nome(e) && !e.textContent.trim() && !e.querySelector('img[alt]')))
             .map(e => e.outerHTML.slice(0, 90))};
+}"""
+# Com tudo aberto, acha palavra partida no meio e texto que a moldura cortou. Os dois passam despercebidos em tela grande.
+PALAVRAS = """() => {
+  for (const d of document.querySelectorAll('details')) { d.removeAttribute('name'); d.open = true; }
+  const tela = document.documentElement.clientWidth, ruins = [];
+  const textos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (textos.nextNode()) {
+    const no = textos.currentNode, pai = no.parentElement;
+    if (!no.data.trim() || !pai.checkVisibility({visibilityProperty: true}) || pai.closest('script, style, option, svg, [aria-hidden=true]')) continue;
+    let moldura = null, escondido = false;
+    for (let e = pai; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      escondido ||= s.clipPath.startsWith('inset(50%');
+      moldura ||= s.overflowX !== 'visible' && e !== document.body && e !== document.documentElement ? {e, s} : null;
+    }
+    if (escondido) continue;
+    for (const palavra of no.data.matchAll(/[^\\s\\-\\/]{3,}/g)) {
+      const trecho = document.createRange();
+      trecho.setStart(no, palavra.index); trecho.setEnd(no, palavra.index + palavra[0].length);
+      const partes = [...trecho.getClientRects()].filter(r => r.width > 1);
+      if (!partes.length) continue;
+      const partida = Math.abs(partes[0].top - partes.at(-1).top) > 4;
+      const cortada = moldura && ['hidden', 'clip'].includes(moldura.s.overflowX) && moldura.s.textOverflow !== 'ellipsis'
+        && partes.some(r => r.right > Math.min(tela, moldura.e.getBoundingClientRect().right) + 2);
+      if (partida || cortada) ruins.push(`${partida ? 'partida' : 'cortada'}: ${palavra[0]} (${pai.outerHTML.slice(0, 70)})`);
+    }
+  }
+  return ruins.slice(0, 8);
 }"""
 
 
@@ -40,19 +68,23 @@ def abrir(navegador, base, largura, altura, **opcoes):
 
 
 def telas(navegador, base):
-    for largura, altura, texto in APARELHOS:
-        contexto, p, erros = abrir(navegador, base, largura, altura, reduced_motion="reduce")
+    for largura, altura, texto, script in APARELHOS:
+        contexto, p, erros = abrir(navegador, base, largura, altura, reduced_motion="reduce", java_script_enabled=script)
         for rota in TELAS:
             r = p.goto(base + rota, wait_until="load")
             assert r.status == (404 if "nao-existe" in rota else 200), (rota, r.status)
             if texto != 100:
                 p.evaluate("t => document.documentElement.style.fontSize = t + '%'", texto)
-            p.evaluate("document.fonts.ready")
+            if script:
+                p.evaluate("document.fonts.ready")
             m = p.evaluate(MEDIR)
-            assert m["sobra"] <= 0 and m["titulos"] == 1 and not m["sem_nome"], (rota, largura, texto, m)
+            assert m["sobra"] <= 0 and m["titulos"] == 1 and not m["sem_nome"], (rota, largura, texto, script, m)
+            if script and texto < 200:
+                ruins = p.evaluate(PALAVRAS)
+                assert not ruins, (rota, largura, texto, ruins)
         assert not erros, erros
         contexto.close()
-        print(f"{largura}x{altura}, letra {texto}%: {len(TELAS)} telas certas", flush=True)
+        print(f"{largura}x{altura}, letra {texto}%, {'com' if script else 'sem'} JavaScript: {len(TELAS)} telas certas", flush=True)
 
 
 def aluno(navegador, base, largura, altura):

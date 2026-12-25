@@ -3,7 +3,7 @@
 /* Uma raia por curso */
 .curso{position:relative;border-bottom:2px solid var(--linha)}
 .curso:first-child{border-top:2px solid var(--linha)}
-.curso-elo{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:3px 16px;align-items:start;padding:15px 58px 14px 0;color:var(--tinta);text-decoration:none}
+.curso-elo{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,auto);gap:3px 16px;align-items:start;padding:15px 58px 14px 0;color:var(--tinta);text-decoration:none}
 .curso-so .curso-elo{padding-right:0}
 @media (hover:hover){.curso-elo:hover{color:var(--tinta)}}
 .curso-nome b{display:block;font-size:1.12rem;letter-spacing:-.012em;line-height:1.24}
@@ -11,8 +11,8 @@
 .curso-lugar{display:block;margin-top:3px;font-size:.95rem;line-height:1.4;color:var(--apagado)}
 .curso .escola{margin-right:3px;color:var(--tinta)}
 .curso b>.escola{font-size:inherit}
-.curso-taxa{grid-row:1/3;grid-column:2;text-align:right;font-weight:650;font-size:.9rem;color:var(--apagado);line-height:1.2}
-.curso-taxa b{display:block;font:italic 900 clamp(2rem,1.7rem + 1vw,2.6rem)/1 var(--titulo);letter-spacing:-.05em;color:var(--tinta)}
+.curso-taxa{grid-row:1/3;grid-column:2;text-align:right;font-weight:650;font-size:.9rem;color:var(--apagado);line-height:1.2;white-space:nowrap}
+.curso-taxa b{display:block;font:italic 900 min(clamp(2rem,1.7rem + 1vw,2.6rem),10.1vw)/1 var(--titulo);letter-spacing:-.05em;color:var(--tinta)}
 .curso-vagas{display:block}
 .curso .nivel{grid-column:1/-1;height:8px;margin-top:9px}
 .curso .salvar{position:absolute;right:0;top:12px;border-color:transparent;background:none}
@@ -22,7 +22,7 @@
 .curso-atual,.curso-atual:first-child{margin:10px -14px;padding-inline:14px;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px var(--tinta)}
 .curso:has(+.curso-atual){border-bottom:0}.curso-atual+.curso{border-top:0}
 @media (max-width:760px){
-.curso-elo{grid-template-columns:minmax(0,1fr) 78px;gap:3px 12px;padding-right:42px}
+.curso-elo{grid-template-columns:minmax(0,1fr) minmax(78px,auto);gap:3px 12px;padding-right:42px}
 .curso .salvar{top:12px;right:-10px;min-height:44px}
 .curso-taxa{font-size:.85rem}
 }
@@ -31,7 +31,7 @@
 .topa-capa{position:relative;padding-top:clamp(18px,3vw,40px)}
 .topa-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:18px clamp(32px,5vw,84px);align-items:end}
 .topa-texto{padding-bottom:40px}
-.topa-texto h1{max-width:9.4ch;font-size:clamp(2.5rem,1.3rem + 4vw,4.6rem)}
+.topa-texto h1{max-width:9.4ch;font-size:min(clamp(2.5rem,1.3rem + 4vw,4.6rem),12.6vw)}
 .topa-texto .capa-texto{max-width:46ch}
 .procura{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;max-width:620px;margin-top:22px}
 
@@ -47,7 +47,7 @@
 .topa-barras{--sobra:calc(var(--t)/2 - (100% - var(--t))/var(--fim)/2);position:absolute;inset:0 var(--sobra) auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;align-items:end;height:var(--altura)}
 .topa-barras li{height:max(4px,calc(var(--h)*100%));border-radius:4px 4px 0 0;background:var(--pista);transition:height .45s var(--sai),background .14s}
 .topa-barras .fora{background:#e3d3c4}
-.topa-marcas{position:absolute;inset:calc(var(--altura) + 42px) 0 auto;height:22px;max-width:none;font-size:.875rem;font-weight:700;color:var(--apagado)}
+.topa-marcas{position:absolute;inset:calc(var(--altura) + 42px) 0 auto;height:22px;max-width:none;font-size:min(.875rem,4.4vw);font-weight:700;color:var(--apagado)}
 .topa-marcas span{position:absolute;left:calc(var(--t)/2 + var(--m)/var(--fim)*(100% - var(--t)));translate:-50% 0}
 .topa-linha{--onde:calc(var(--t)/2 + var(--i)/var(--fim)*(100% - var(--t)));position:absolute;inset:calc(var(--altura) + 12px) 0 auto;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--pista) var(--onde),#e3d3c4 0);pointer-events:none}
 .topa-linha::after{content:"";position:absolute;top:50%;left:var(--onde);width:var(--t);height:var(--t);translate:-50% -50%;border:4px solid var(--tinta);border-radius:50%;background:#fff;transition:scale .3s var(--mola)}
@@ -59,7 +59,7 @@
 @media (max-width:900px){
 .topa-capa .abas{margin-bottom:16px}.topa-grade{grid-template-columns:minmax(0,1fr);gap:8px}
 .topa-texto{padding-bottom:0}
-.topa-texto h1{max-width:none;font-size:clamp(1.6rem,.25rem + 7vw,3.4rem);line-height:1}
+.topa-texto h1{max-width:none;font-size:min(clamp(1.6rem,.25rem + 7vw,3.4rem),9vw);line-height:1}
 .topa-texto .capa-texto{margin-top:12px}
 .procura{margin-top:18px}
 .procura{grid-template-columns:1fr;max-width:none}
@@ -112,13 +112,13 @@
 /* ── Como ler o número: cada vaga é uma pilha, e a altura dela é a resposta da divisão ── */
 .ler{scroll-margin-top:var(--topo)}.ler:focus{outline:0}
 .ler-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(44px,5vw,72px) clamp(36px,6vw,92px);align-items:start}
-.ler h2{font-size:clamp(1.6rem,1.3rem + 1.2vw,2.3rem);max-width:17ch}
+.ler h2{font-size:min(clamp(1.6rem,1.3rem + 1.2vw,2.3rem),9vw);max-width:17ch}
 .ler h2+p{margin-top:12px}
 .divisao{margin-top:22px}
 .divisao legend{margin-bottom:9px;font-weight:750}
 .divisao-total{position:relative;z-index:1;display:flex;align-items:flex-end;gap:14px;max-width:none;margin-top:26px}
-.divisao-total b{font:italic 900 clamp(4.4rem,3.2rem + 3.6vw,6.4rem)/.74 var(--titulo);letter-spacing:-.07em;color:var(--pista)}
-.divisao-total strong{display:block;font:italic 900 clamp(1.4rem,1.1rem + 1vw,1.9rem)/1 var(--titulo);letter-spacing:-.04em}
+.divisao-total b{font:italic 900 min(clamp(4.4rem,3.2rem + 3.6vw,6.4rem),22.2vw)/.74 var(--titulo);letter-spacing:-.07em;color:var(--pista)}
+.divisao-total strong{display:block;font:italic 900 min(clamp(1.4rem,1.1rem + 1vw,1.9rem),9vw)/1 var(--titulo);letter-spacing:-.04em}
 .divisao-total small{display:block;margin-top:6px;font-size:1rem;font-weight:650;color:#5d473d}
 .divisao-pilhas{--u:46px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,14px);max-width:430px;margin-top:18px;transition:margin-top .4s var(--sai)}
 .divisao-pilhas span{display:grid;gap:6px}
@@ -150,7 +150,7 @@
 .ler .lista-fala{min-height:2.7em;margin-top:18px;font-size:1.12rem;font-weight:750;line-height:1.35;letter-spacing:-.012em}
 .ler .lista-fala+.acoes{margin-top:8px}
 .ler-andou{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px clamp(24px,4vw,60px);align-items:center;padding-top:clamp(34px,4.4vw,58px);border-top:2px solid var(--linha-forte)}
-.ler-andou>b{font:italic 900 clamp(5.4rem,3rem + 9vw,11rem)/.76 var(--titulo);letter-spacing:-.075em;color:var(--pista)}
+.ler-andou>b{font:italic 900 min(clamp(5.4rem,3rem + 9vw,11rem),27.1vw)/.76 var(--titulo);letter-spacing:-.075em;color:var(--pista)}
 .ler-andou h2{max-width:24ch}.ler-andou .elo{margin-top:10px}
 @media (max-width:860px){.ler-grade{grid-template-columns:minmax(0,1fr)}.divisao-pilhas{max-width:none}}
 @media (max-width:560px){.ler-andou{grid-template-columns:minmax(0,1fr)}.ler .acoes .bt{width:100%}}
@@ -168,7 +168,7 @@
 @media (hover:hover){.curso-volta:hover{color:var(--pista)}.curso-volta:hover .ic{transform:translateX(-3px)}}
 
 /* ── Listas de chamada: cada uma começa onde a anterior parou ── */
-.escada{position:relative;--rotulo:62px;--valor:64px;max-width:720px}
+.escada{position:relative;--rotulo:max(62px,3.6rem);--valor:max(64px,3.8rem);max-width:720px}
 .escada li{display:grid;grid-template-columns:var(--rotulo) minmax(0,1fr) var(--valor);gap:0 14px;align-items:center;min-height:42px;font-weight:700}
 .escada li>i{position:relative;height:26px;margin-left:calc(var(--de)/var(--total)*100%);width:max(4px,calc(var(--n)/var(--total)*100%));background:var(--gramado);border-radius:6px}
 .escada li:first-child>i{background:var(--tinta)}
@@ -197,22 +197,22 @@
 .chama h1{max-width:9ch}
 #resultado-chamadas{scroll-margin-top:calc(var(--topo) + 12px);outline:0}
 .chama .filtros{margin-top:14px}
-.chama-lista h2,.andou h2{font-size:clamp(1.5rem,1.2rem + 1vw,2rem)}
+.chama-lista h2,.andou h2{font-size:min(clamp(1.5rem,1.2rem + 1vw,2rem),9vw)}
 .chama-lista .cursos{display:grid;grid-template-columns:minmax(0,1fr);gap:0 clamp(28px,5vw,72px);margin-top:18px}
 @media (min-width:1000px){.chama-lista .cursos{grid-template-columns:repeat(2,minmax(0,1fr))}.chama-lista .curso:nth-child(2){border-top:2px solid var(--linha)}}
 .andou{display:grid;gap:20px;padding-top:clamp(0px,5vw,76px)}
 .andou .com-rosto{display:grid;margin:0}.andou .com-rosto>svg{width:clamp(88px,9vw,124px)}
-.andou .escada{--rotulo:58px;--valor:84px}.andou-um .escada{--valor:44px}
+.andou .escada{--rotulo:max(58px,3.6rem);--valor:max(84px,5.2rem)}.andou-um .escada{--valor:44px}
 .chama-nada{grid-area:andou;align-self:center}.chama-nada h2{margin-bottom:18px}
 .andou>.acoes{margin-top:0}
 .andou-semestre{display:grid;gap:16px}
 .andou:has([value="1"]:checked) [data-de="2"],.andou:has([value="2"]:checked) [data-de="1"]{display:none}
 .andou-um{padding-top:0;align-self:center}.andou-um .chamada-resumo{margin:0}
-.andou-um #titulo-resultado{margin:0;font:italic 900 clamp(1.9rem,1.4rem + 1.8vw,2.9rem)/1.02 var(--titulo);letter-spacing:-.045em}
+.andou-um #titulo-resultado{margin:0;font:italic 900 min(clamp(1.9rem,1.4rem + 1.8vw,2.9rem),9.6vw)/1.02 var(--titulo);letter-spacing:-.045em}
 @media (max-width:900px){
 .chama{grid-template-columns:minmax(0,1fr);grid-template-areas:"busca" "lista" "andou"}
 .chama-um{gap:34px}
-.chama h1{max-width:none;font-size:clamp(1.7rem,8.6vw,3.2rem)}.chama-nada{grid-area:lista}
+.chama h1{max-width:none;font-size:min(clamp(1.7rem,8.6vw,3.2rem),9vw)}.chama-nada{grid-area:lista}
 .andou{padding-top:0}.andou-um .bt{width:100%}
 }
 .partes-legenda{margin-top:16px}

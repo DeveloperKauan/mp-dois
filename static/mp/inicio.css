@@ -1,7 +1,7 @@
 /* Meu curso: em que passo você está, a escola acesa, de onde vem a nota e os cursos salvos. */
 .pn-capa{padding-block:clamp(26px,4vw,52px) clamp(44px,6vw,84px);overflow-x:clip}
 .pn-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.84fr);gap:32px clamp(36px,6vw,92px);align-items:start}
-.pn-texto h1{font-size:clamp(2.2rem,1.4rem + 3.2vw,3.7rem);max-width:none}
+.pn-texto h1{font-size:min(clamp(2.2rem,1.4rem + 3.2vw,3.7rem),11.2vw);max-width:none}
 .pn-texto .capa-texto{margin-top:14px}
 .pn-rumo .trilha{margin-top:clamp(6px,1.4vw,18px)}
 .pn-rumo .trilha a span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:15ch}
@@ -22,9 +22,9 @@
 .pn-curso .vaga-cena{max-width:none}
 .pn-curso .vaga-texto{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:start}
 .pn-curso .vaga-texto>*{grid-column:1;margin-top:0}
-.pn-curso .vaga h3{font-size:clamp(1.4rem,1.1rem + 1vw,1.85rem)}
+.pn-curso .vaga h3{font-size:min(clamp(1.4rem,1.1rem + 1vw,1.85rem),9vw)}
 .pn-curso .vaga-numero{grid-column:2;grid-row:1/5;display:grid;justify-items:end;gap:8px;font-size:1rem;text-align:right}
-.pn-curso .vaga-numero b{font-size:clamp(4rem,3rem + 3vw,5.6rem);margin:0;padding-right:.1em}
+.pn-curso .vaga-numero b{font-size:min(clamp(4rem,3rem + 3vw,5.6rem),20.1vw);margin:0;padding-right:.1em}
 .pn-curso .vaga-numero>span{max-width:none}
 .pn-curso .vaga-frase{margin-top:6px;font-size:1.05rem;font-weight:600}
 .pn-curso .vaga .acoes{margin-top:6px}

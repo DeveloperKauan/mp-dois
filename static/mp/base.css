@@ -23,8 +23,8 @@ body{margin:0;background:var(--papel);color:var(--tinta);font:500 1.0625rem/1.55
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0}
 ul,ol{list-style:none}fieldset{border:0;min-width:0}
 h1,h2,.peito-numero{font-family:var(--titulo);font-weight:900;font-style:italic;letter-spacing:-.035em;text-wrap:balance}
-h1{font-size:clamp(2.35rem,1.45rem + 3.7vw,4.1rem);line-height:.98}
-h2{font-size:clamp(1.75rem,1.3rem + 1.9vw,2.75rem);line-height:1.02}
+h1{font-size:min(clamp(2.35rem,1.45rem + 3.7vw,4.1rem),11.9vw);line-height:.98}
+h2{font-size:min(clamp(1.75rem,1.3rem + 1.9vw,2.75rem),9vw);line-height:1.02}
 h3{font-size:1.2rem;line-height:1.25;font-weight:800;letter-spacing:-.015em}
 p{max-width:66ch;text-wrap:pretty}
 strong,b{font-weight:800}
@@ -84,13 +84,13 @@ time,.num{font-variant-numeric:tabular-nums}
 .marca-selo{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--pista);transition:transform .35s var(--mola)}
 .marca-selo svg{width:38px}
 @media (hover:hover){.marca:hover .marca-selo{transform:rotate(-7deg) scale(1.05)}}
-.marca-nome{width:min-content;font:italic 900 1.2rem/.88 var(--titulo);letter-spacing:-.045em}
+.marca-nome{width:min-content;font:italic 900 min(1.2rem,6vw)/.88 var(--titulo);letter-spacing:-.045em}
 .rotas{display:flex;gap:4px;margin-left:auto}
 .rotas a{position:relative;display:grid;place-items:center;min-height:46px;padding:0 14px;color:var(--tinta);font-weight:700;font-size:1rem;letter-spacing:-.01em;text-decoration:none;border-radius:10px;transition:background .15s}
 @media (hover:hover){.rotas a:hover{background:var(--areia)}}
 .rotas a[aria-current]::after{content:"";position:absolute;bottom:3px;left:14px;right:14px;height:4px;background:var(--pista);border-radius:2px;view-transition-name:aba-topo}
 .topo-acoes{display:flex;align-items:center;gap:12px}
-.meu-curso{display:flex;align-items:center;gap:8px;min-height:44px;max-width:220px;padding:0 14px 0 11px;border-radius:22px;color:var(--tinta);font-size:.95rem;font-weight:700;text-decoration:none;background:var(--areia);transition:background .15s,color .15s}
+.meu-curso{display:flex;align-items:center;gap:8px;min-height:44px;max-width:220px;padding:0 14px 0 11px;border-radius:22px;color:var(--tinta);font-size:min(.95rem,4.8vw);font-weight:700;text-decoration:none;background:var(--areia);transition:background .15s,color .15s}
 @media (hover:hover){.meu-curso:hover{background:#ecdccb;color:var(--tinta)}}
 .meu-curso span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meu-curso.escolhido .ic{fill:var(--pista);stroke:var(--pista)}
@@ -104,7 +104,7 @@ time,.num{font-variant-numeric:tabular-nums}
 .rotas,.topo-monitoria{display:none}.topo-acoes{margin-left:auto}.meu-curso{max-width:48vw;min-height:42px}
 .marca-selo{width:40px;height:40px;border-radius:11px}.marca-selo svg{width:33px}.marca-nome{font-size:1.06rem}
 .barra{position:fixed;z-index:45;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr 1.16fr 1fr 1fr;height:var(--barra);padding:0 4px env(safe-area-inset-bottom);background:#fff;box-shadow:0 -1px 0 var(--linha),0 -10px 30px rgb(74 20 8/.07);view-transition-name:barra}
-.barra a{position:relative;display:grid;place-content:center;justify-items:center;gap:3px;color:var(--apagado);font-size:.75rem;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.barra a{position:relative;display:grid;place-content:center;justify-items:center;gap:3px;color:var(--apagado);font-size:min(.75rem,3.45vw,15px);font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .barra a .ic{transition:transform .25s var(--mola)}
 .barra a:active .ic{transform:scale(.84)}
 .barra a[data-ponto]::before{top:10px;right:calc(50% - 17px);box-shadow:0 0 0 2.5px #fff}
@@ -116,11 +116,10 @@ time,.num{font-variant-numeric:tabular-nums}
 .barra-monitoria:active i{transform:scale(.9)}
 .barra .barra-monitoria[aria-current]::before{display:none}.barra-monitoria[aria-current] i{background:var(--vinho)}
 }
-@media (max-width:340px){.barra a span{font-size:.69rem}}
 /* Celular deitado: a barra fica baixa, com o nome ao lado do ícone. */
 @media (max-width:860px) and (max-height:480px) and (min-width:560px){
 :root{--barra:calc(48px + env(safe-area-inset-bottom));--topo:54px}
-.barra a{grid-auto-flow:column;align-items:center;gap:8px;font-size:.82rem}
+.barra a{grid-auto-flow:column;align-items:center;gap:8px;font-size:min(.82rem,15px)}
 .barra a[data-ponto]::before{top:9px;right:auto;left:calc(50% - 32px)}
 .barra-monitoria i{width:46px;height:32px}
 .barra-monitoria svg{width:32px}
@@ -136,13 +135,13 @@ time,.num{font-variant-numeric:tabular-nums}
 .capa-grade{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px clamp(14px,4vw,56px);align-items:end}
 .capa-nuno{width:clamp(112px,17vw,220px)}
 .capa-nuno svg{display:block;width:100%;height:auto}
-@media (max-width:620px){.capa-grade{align-items:start}.capa-grade .capa-texto{grid-column:1/-1;margin-top:0}.capa-grade>div:has(>.capa-texto){display:contents}.capa-grade .capa-nuno{grid-row:1;grid-column:2;align-self:end}}
+@media (max-width:620px){.capa-grade{align-items:start}.capa-grade h1{font-size:min(clamp(2.35rem,1.45rem + 3.7vw,4.1rem),9.6vw)}.capa-nuno{width:min(26vw,112px)}.capa-grade .capa-texto{grid-column:1/-1;margin-top:0}.capa-grade>div:has(>.capa-texto){display:contents}.capa-grade .capa-nuno{grid-row:1;grid-column:2;align-self:end}}
 
 /* Número de peito: a nota */
 .peito{position:relative;display:inline-grid;justify-items:center;padding:16px 26px 14px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--linha),0 5px 0 var(--linha)}
 .peito::before,.peito::after{content:"";position:absolute;top:9px;width:7px;height:7px;border-radius:50%;background:var(--papel);box-shadow:inset 0 1px 1px rgb(26 18 16/.45)}
 .peito::before{left:10px}.peito::after{right:10px}
-.peito-numero{font-size:clamp(3.2rem,2.2rem + 4vw,5.2rem);line-height:.92;color:var(--pista);letter-spacing:-.05em;white-space:nowrap}
+.peito-numero{font-size:min(clamp(3.2rem,2.2rem + 4vw,5.2rem),16.1vw);line-height:.92;color:var(--pista);letter-spacing:-.05em;white-space:nowrap}
 .peito-numero i{display:inline-block;min-width:.62em;text-align:center;font-style:inherit}
 .peito-legenda{font-size:.9rem;font-weight:700;color:var(--apagado)}
 
@@ -292,7 +291,7 @@ td{font-variant-numeric:tabular-nums}
 .agora-data{view-transition-name:agora;position:relative;display:grid;gap:10px;align-content:end;min-height:330px;padding:172px 26px 22px;border-radius:26px;background:var(--raio);color:var(--tinta);text-decoration:none;overflow:hidden;transition:transform .3s var(--mola)}
 @media (hover:hover){.agora-data:hover{color:var(--tinta)}.agora-data:hover .agora-arquivo{translate:0 -7px}}
 .agora-data:active{transform:scale(.985)}
-.agora-data b{view-transition-name:faltam;font:italic 900 clamp(1.9rem,1.4rem + 1.6vw,2.6rem)/1 var(--titulo);letter-spacing:-.04em;text-wrap:balance}
+.agora-data b{view-transition-name:faltam;font:italic 900 min(clamp(1.9rem,1.4rem + 1.6vw,2.6rem),9.6vw)/1 var(--titulo);letter-spacing:-.04em;text-wrap:balance}
 .agora-data>span:not(.agora-arquivo){font-weight:650}
 .agora-prazo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:12px 14px;border-radius:14px;background:var(--papel);font-size:.97rem;line-height:1.45}
 .agora-prazo .ic{color:var(--pista)}
@@ -315,7 +314,7 @@ td{font-variant-numeric:tabular-nums}
 .convite{position:relative;background:var(--pista);color:#fff}
 .convite :focus-visible{outline-color:#fff}
 .convite-grade{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) auto;gap:22px clamp(28px,6vw,96px);align-items:center;padding-block:clamp(34px,4.4vw,58px)}
-.convite-texto h2{font-size:clamp(2.1rem,1.5rem + 2.6vw,3.5rem)}
+.convite-texto h2{font-size:min(clamp(2.1rem,1.5rem + 2.6vw,3.5rem),10.6vw)}
 .convite-texto p{margin-top:12px;font-size:1.15rem;max-width:40ch}
 .convite .acoes{gap:12px 26px}
 .convite-elo{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:750;text-decoration-color:#fff}
@@ -342,7 +341,7 @@ td{font-variant-numeric:tabular-nums}
 .rodape-base p{flex:1 1 340px}
 .rodape-base a,.rodape-dados{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:#fff;font-weight:650;font-size:.9rem}
 @media (hover:hover){.rodape-dados:hover{text-decoration:underline;text-decoration-color:var(--raio);text-decoration-thickness:2px;text-underline-offset:.22em}}
-@media (max-width:760px){.rodape-mapa{grid-template-columns:1fr 1fr;gap:26px 20px}}
+@media (max-width:760px){.rodape-mapa{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8rem,38%)),1fr));gap:26px 20px}}
 
 /* Seções */
 .secao{padding-block:clamp(52px,7.4vw,100px)}
@@ -375,7 +374,6 @@ html{scroll-behavior:smooth}
 .folha[open]::backdrop{opacity:1}
 .barra a[aria-current] .ic{animation:pousa .6s var(--mola) .06s backwards}
 .barra-monitoria svg{animation:chama .9s ease-in-out 2.2s}
-@view-transition{navigation:auto}
 ::view-transition{pointer-events:none}
 ::view-transition-group(root){animation-duration:.18s}
 ::view-transition-old(root){animation:some .1s ease-out both}

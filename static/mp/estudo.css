@@ -9,7 +9,7 @@
 .capa-provas .miolo>*{grid-column:1}
 .capa-provas .miolo>.abas{grid-column:1/-1}
 .acha{display:grid;gap:20px;margin-top:26px}
-.acha-dias{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.acha-dias{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.6rem),1fr));gap:12px}
 .acha-dias legend{margin-bottom:8px;font-weight:750}
 .dia{position:relative;display:grid}
 .dia input,.acha-versoes input,.acha-outras input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -36,7 +36,7 @@
 .acha-versoes label:active span{scale:.93}
 .acha-versoes input:checked+span{background:var(--pista);color:#fff;scale:1.06}
 
-.capa-provas .miolo>.acha-pasta{grid-column:2;grid-row:2/6;display:grid;gap:18px;align-content:end;min-height:min(560px,70vh);padding:150px clamp(22px,2.8vw,38px) 28px;border-radius:30px;background:var(--raio);overflow:clip}
+.capa-provas .miolo>.acha-pasta{grid-column:2;grid-row:2/6;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:end;min-height:min(560px,70vh);padding:150px clamp(22px,2.8vw,38px) 28px;border-radius:30px;background:var(--raio);overflow:clip}
 .acha-pasta .pasta{width:min(290px,78%);margin-inline:auto}
 .acha-pasta .n-raios{display:none}
 .acha-pasta .pasta-folha{--l:43%;--b:56%;translate:0 44%;scale:.62;transition:translate .5s var(--mola),scale .4s var(--sai)}
@@ -45,10 +45,12 @@
 .acha-pasta.cheia .pasta-folha{translate:0 0;scale:1}
 .acha-pasta p{max-width:none}
 .acha-falta p+p{margin-top:12px}
-.pe-da-prova{padding:12px 14px;border-radius:4px;background:#fff;box-shadow:0 -2px 0 #e6d9cc inset;font-size:clamp(.78rem,.6rem + .7vw,1rem);font-weight:650;white-space:nowrap;overflow:hidden}
+/* Sem espaço para a linha inteira, some o começo do código: o que a pessoa procura está no fim. */
+.pe-da-prova{display:flex;flex-wrap:wrap;align-content:flex-end;height:calc(1.7em + 22px);padding:11px 12px;border-radius:4px;background:#fff;background-clip:padding-box;box-shadow:0 -2px 0 #e6d9cc inset;font-size:min(clamp(.78rem,.6rem + .7vw,1rem),3.95vw);font-weight:650;line-height:1.7;white-space:nowrap;overflow:clip;overflow-clip-margin:content-box}
+.pe-da-prova>span:first-child{margin-right:.55em}
 .pe-da-prova mark{padding:2px 6px;border-radius:4px;background:var(--pista);color:#fff;font-weight:850}
 .acha-saida{display:grid;gap:12px;justify-items:start}
-.acha-saida h2{font-size:clamp(1.4rem,1.1rem + 1vw,1.9rem)}
+.acha-saida h2{font-size:min(clamp(1.4rem,1.1rem + 1vw,1.9rem),9vw)}
 .acha-saida .miudo{font-weight:600}
 .acha-saida .elo{margin-top:-6px;text-decoration-color:currentColor}
 .acha-gabarito{--fundo:var(--gramado);--sola:#125437}
@@ -74,7 +76,7 @@
 .somar-dias .bt{min-height:58px;margin-bottom:4px}
 .somar-saida{display:grid;gap:16px;align-content:center}
 .somar-total{font-size:1.12rem;font-weight:700}
-.somar-total b{font:italic 900 clamp(4rem,3rem + 4vw,6rem)/.86 var(--titulo);letter-spacing:-.055em;color:var(--pista);margin-right:6px}
+.somar-total b{font:italic 900 min(clamp(4rem,3rem + 4vw,6rem),20.1vw)/.86 var(--titulo);letter-spacing:-.055em;color:var(--pista);margin-right:6px}
 .somar-antes{width:min(230px,56%)}
 @media (max-width:480px){.somar-dias{grid-template-columns:1fr 1fr}.somar-dias .bt{grid-column:1/-1}.somar-antes{display:none}}
 
@@ -91,7 +93,7 @@
 /* Redação: a folha pautada e a régua de linhas. */
 .capa-redacao .miolo{display:grid;grid-template-columns:minmax(260px,4.4fr) minmax(0,7.6fr);grid-template-rows:auto auto auto 1fr;gap:0 clamp(30px,4.6vw,64px);align-items:start}
 .capa-redacao .miolo>*{grid-column:1}.capa-redacao .miolo>.abas{grid-column:1/-1}
-.capa-redacao h1{font-size:clamp(2.35rem,1.5rem + 2.6vw,3.5rem)}
+.capa-redacao h1{font-size:min(clamp(2.35rem,1.5rem + 2.6vw,3.5rem),11.9vw)}
 .capa-redacao{padding-bottom:clamp(52px,6vw,84px)}
 .temas{margin-top:28px}
 .temas legend{margin-bottom:12px;font-size:1.2rem;font-weight:800;letter-spacing:-.015em}
@@ -177,7 +179,8 @@ html:not(.js) .so-js{display:none}
 .regras .noticia-selo b{font-size:1.8rem;letter-spacing:-.07em}
 .regras .passo-corpo{gap:16px}
 .capa-atalho{margin-top:14px}
-.regra-soma{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:26px;align-items:center;width:100%}
+.regra-soma{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 26px;align-items:center;width:100%}
+.regra-soma .anel{flex:0 0 190px}.regra-soma .somas{flex:1 1 14rem;width:auto}
 .regra-soma .anel-numero b{font-size:2.9rem}
 .regra-soma .parte{min-height:46px;padding-block:6px}
 .regra-soma .parte>span b{font-size:1.3rem}
@@ -188,6 +191,7 @@ html:not(.js) .so-js{display:none}
 .pesos-tabela th small{display:block;font-weight:500}
 .pesos-tabela tbody td{width:23%;text-align:center}
 .peso{display:inline-grid;grid-auto-flow:column;place-content:center;width:46px;height:38px;border-radius:12px;background:var(--areia);font:italic 900 1.15rem/1 var(--titulo);letter-spacing:-.03em;color:var(--apagado)}
+.pesos{container-type:inline-size;width:100%}
 .peso-2{background:#f7d3c9;color:var(--vinho)}.peso-3{background:var(--pista);color:#fff}
 .pesos-tabela .minha{background:#ffeec2}
 .pesos-tabela thead .minha{padding-top:8px;border-radius:10px 10px 0 0;background:var(--raio)}
@@ -209,7 +213,7 @@ html:not(.js) .so-js{display:none}
 @media (max-width:980px){.regras{grid-template-columns:minmax(0,1fr)}.regras-lado{position:static;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center}.regras-arquivo{width:104px;margin:0}.regras-lado p{font-size:1.1rem}.regras-lado>.acoes,.regras-lado>.elo{grid-column:1/-1}}
 @media (max-width:760px){
 .regras .noticia-selo b{font-size:1.45rem}
-.regra-soma{grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:16px}
+.regra-soma{gap:16px}.regra-soma .anel{flex-basis:118px}.regra-soma .somas{flex-basis:7.6rem}
 .regra-soma .anel-numero b{font-size:1.9rem}.regra-soma .anel-numero span{font-size:.8rem}
 .regra-soma .parte{grid-template-columns:14px minmax(0,1fr) auto;gap:2px 9px;min-height:40px;padding-block:4px}
 .regra-pontos{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -217,6 +221,15 @@ html:not(.js) .so-js{display:none}
 .pesos-tabela th[scope=row]{padding-right:8px;font-size:.93rem}
 .pesos-tabela th small{font-size:.8rem;line-height:1.35}
 .peso{width:42px;height:36px}
+}
+/* Sem espaço para quatro colunas, o nome da prova sobe e os três pesos ficam embaixo dele. */
+@container (max-width:17rem){
+.pesos-tabela,.pesos-tabela :is(thead,tbody){display:block}
+.pesos-tabela tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pesos-tabela thead td{display:none}
+.pesos-tabela tbody th{grid-column:1/-1;padding:11px 0 0}
+.pesos-tabela tbody td{width:auto;padding:7px 0 12px;border:0}
+.pesos-tabela thead th{padding-bottom:9px}
 }
 
 /* Provão, Fuvest e Enem: a pessoa conta onde está e cada prova diz se já vale para ela. */
@@ -228,7 +241,7 @@ html:not(.js) .so-js{display:none}
 .caminho:focus{outline:0}
 .caminho header{position:relative;display:grid;gap:12px;align-content:start}
 .caminho-quem{width:104px}
-.caminho h3{font:italic 900 clamp(1.6rem,1.15rem + 1.3vw,2.1rem)/1 var(--titulo);letter-spacing:-.04em}
+.caminho h3{font:italic 900 min(clamp(1.6rem,1.15rem + 1.3vw,2.1rem),9vw)/1 var(--titulo);letter-spacing:-.04em}
 .caminho header p{margin-top:7px;font-weight:600}
 .caminho .caminho-vale{display:flex;align-items:center;gap:8px;width:fit-content;margin-top:12px;padding:7px 13px 7px 10px;border-radius:10px;background:var(--areia);font-weight:750;line-height:1.25}
 .caminho-vale[hidden]{display:none!important}
@@ -243,7 +256,7 @@ html:not(.js) .so-js{display:none}
 .caminho-corpo{margin-top:20px}
 .caminho-fim{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-top:18px;border-top:2px solid var(--linha)}
 .juntar{margin-top:clamp(36px,5vw,64px)}
-.juntar h3{font:italic 900 clamp(1.5rem,1.2rem + 1.1vw,2rem)/1.05 var(--titulo);letter-spacing:-.035em}
+.juntar h3{font:italic 900 min(clamp(1.5rem,1.2rem + 1.1vw,2rem),9vw)/1.05 var(--titulo);letter-spacing:-.035em}
 .vestibulares .dobra{border-color:#dcc9b6}
 @media (min-width:861px){
 /* as mesmas perguntas ficam na mesma altura nos três cartões */

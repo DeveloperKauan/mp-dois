@@ -2,7 +2,8 @@
 .treino{padding:clamp(14px,2vw,26px) 0 0;overflow-x:clip}
 .treino-cabeca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 clamp(14px,4vw,64px);align-items:end;margin-top:clamp(12px,1.6vw,22px);scroll-margin-top:calc(var(--topo) + 10px)}
 .treino h1{max-width:17ch}
-.treino-nuno{width:clamp(96px,14vw,190px)}
+.treino-nuno{width:clamp(84px,14vw,190px)}
+@media (max-width:620px){.treino h1{font-size:min(clamp(2.35rem,1.45rem + 3.7vw,4.1rem),9.6vw)}.treino-nuno{width:min(25vw,96px)}}
 .treino-nuno svg{display:block;width:100%;height:auto}
 .quatro{display:grid;grid-template-columns:repeat(4,minmax(0,66px));gap:8px;margin-top:clamp(14px,1.8vw,22px)}
 .quatro li{display:grid;place-items:center;height:46px;border-radius:12px;background:var(--areia);color:#6d564b;font:italic 900 1.25rem/1 var(--titulo);transition:background .3s,color .3s}
@@ -44,7 +45,7 @@
 /* Fim da rodada */
 .fim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:30px clamp(28px,5vw,72px);align-items:start;padding-top:clamp(20px,3vw,40px)}
 .fim:focus{outline:0}
-.fim h2{font-size:clamp(2rem,1.5rem + 1.8vw,3rem)}
+.fim h2{font-size:min(clamp(2rem,1.5rem + 1.8vw,3rem),10.1vw)}
 .fim h2+p{margin-top:10px;font-size:1.12rem}
 .fim .acoes{margin-top:22px}
 .fim-elos{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:16px}
@@ -61,9 +62,9 @@
 .fim-lista p{margin-top:5px;font-size:.98rem}
 @media (max-width:820px){.fim{grid-template-columns:minmax(0,1fr);gap:22px}.fim .bt{width:100%}}
 
-.rodadas{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:clamp(30px,4vw,52px)}
+.rodadas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:clamp(30px,4vw,52px);border-radius:13px;overflow:clip}
 .rodadas a{display:grid;gap:7px;padding:13px 16px 14px;background:var(--areia);color:var(--tinta);text-decoration:none;transition:background .18s}
-.rodadas a:first-child{border-radius:13px 0 0 13px}.rodadas a:last-child{border-radius:0 13px 13px 0}
+.rodadas a:focus-visible{outline-offset:-5px}.rodadas a[aria-current]:focus-visible{outline-color:var(--raio)}
 .rodadas a[aria-current]{background:var(--tinta);color:#fff}
 .rodadas b{line-height:1.2}
 .rodadas small{color:inherit;opacity:.78}
@@ -72,7 +73,7 @@
 .rodadas [aria-current] .rodada-marcas i{background:rgb(255 255 255/.26)}
 .rodadas .rodada-marcas i.passou{background:var(--pista)}
 .rodadas [aria-current] .rodada-marcas i.passou{background:var(--raio)}
-@media (max-width:760px){.rodadas{grid-template-columns:1fr 1fr}.rodadas a:nth-child(1){border-radius:13px 0 0}.rodadas a:nth-child(2){border-radius:0 13px 0 0}.rodadas a:nth-child(3){border-radius:0 0 0 13px}.rodadas a:nth-child(4){border-radius:0 0 13px}}
+@media (max-width:760px){.rodadas{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.2rem,38%)),1fr))}}
 
 /* Provas de 2026: um toque na série */
 .provas-ja{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px clamp(28px,5vw,72px);align-items:end}

@@ -19,9 +19,9 @@
 .passo-no .ic{stroke-width:4}
 .passo-nome>b{display:block;font-size:1.2rem;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
 .passo-nome>small{display:block;margin-top:1px;font-weight:600;color:var(--apagado);text-wrap:balance}
-details[open]>summary .passo-nome>b{font:italic 900 clamp(1.45rem,1.2rem + .8vw,1.8rem)/1.08 var(--titulo);letter-spacing:-.035em}
+details[open]>summary .passo-nome>b{font:italic 900 min(clamp(1.45rem,1.2rem + .8vw,1.8rem),9vw)/1.08 var(--titulo);letter-spacing:-.035em}
 details[open]>summary .noticia-selo b{color:var(--pista)}
-.passo-corpo{display:grid;gap:14px;justify-items:start;padding:2px 26px 24px 90px;max-width:66ch}
+.passo-corpo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:start;padding:2px 26px 24px 90px;max-width:66ch}
 .passo-corpo details{width:100%}
 .passo-corpo summary{width:fit-content;min-height:44px;padding:10px 0;font-weight:700;cursor:pointer;list-style:none;text-decoration:underline;text-decoration-color:var(--linha-forte);text-decoration-thickness:2px;text-underline-offset:.22em}
 .passo-corpo summary::-webkit-details-marker{display:none}
@@ -49,7 +49,7 @@ details[open]>summary .noticia-selo b{color:var(--pista)}
 .rota{--eixo:14px}
 .passo{padding-left:calc(var(--eixo)*2 + 14px)}
 .passo-no{left:calc((var(--eixo) + 14px)*-1);width:22px;height:22px;margin:-11px 0 0 -11px}
-.passo>details>summary{grid-template-columns:54px minmax(0,1fr);gap:12px;padding:12px 10px 12px 8px}
+.passo>details>summary{grid-template-columns:minmax(3.4rem,auto) minmax(0,1fr);gap:12px;padding:12px 10px 12px 8px}
 .passo-nome>b{font-size:1.1rem}
 .passo-corpo{padding:2px 16px 18px}
 }

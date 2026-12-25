@@ -1,6 +1,6 @@
 /* Cursos salvos: a mesma linha da lista de cursos, com o que muda de um para o outro logo embaixo. */
 .salvos-topo{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:18px}
-.salvos-topo h2{font-size:clamp(1.5rem,1.2rem + 1.2vw,2.1rem)}
+.salvos-topo h2{font-size:min(clamp(1.5rem,1.2rem + 1.2vw,2.1rem),9vw)}
 .salvos .curso{transition:opacity .25s,transform .35s var(--sai)}
 .salvos .curso.saindo{opacity:0;transform:translateX(-40px)}
 .salvos .curso-vagas{display:none}

@@ -42,10 +42,10 @@
 
 {% call regra('pesos', '3x', 'o peso', 'O curso muda o valor da matéria?', 'Só na 3ª série. Matemática pode contar o triplo.') %}
 <p>Na 1ª e na 2ª séries, todo acerto vale igual. Na 3ª, cada prova conta de um jeito em cada área:</p>
-<table class="pesos-tabela"><caption class="so-leitor">Peso de cada prova da 3ª série, por área do curso</caption>
-<thead><tr><td></td>{% for codigo in ('humanas', 'exatas', 'biologicas') %}<th scope="col" data-area="{{ codigo }}"><span aria-hidden="true">{{ areas[codigo][0].split(' ')[0] }}</span><span class="so-leitor">{{ areas[codigo][0] }}</span></th>{% endfor %}</tr></thead>
-<tbody>{% for nome, detalhe in [('Português e inglês', ''), ('Matemática', ''), ('Humanas', 'história, geografia, filosofia e sociologia'), ('Natureza', 'biologia, física e química'), ('Redação', '')] %}{% set i = loop.index0 %}
-<tr><th scope="row">{{ nome }}{% if detalhe %}<small>{{ detalhe }}</small>{% endif %}</th>{% for codigo in ('humanas', 'exatas', 'biologicas') %}{% set p = areas[codigo][1][i] %}<td data-area="{{ codigo }}"><b class="peso peso-{{ p }}"><span class="so-leitor">peso </span>{{ p }}<span aria-hidden="true">x</span></b></td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<div class="pesos"><table class="pesos-tabela" role="table"><caption class="so-leitor">Peso de cada prova da 3ª série, por área do curso</caption>
+<thead role="rowgroup"><tr role="row"><td role="cell"></td>{% for codigo in ('humanas', 'exatas', 'biologicas') %}<th scope="col" role="columnheader" data-area="{{ codigo }}"><span aria-hidden="true">{{ areas[codigo][0].split(' ')[0] }}</span><span class="so-leitor">{{ areas[codigo][0] }}</span></th>{% endfor %}</tr></thead>
+<tbody role="rowgroup">{% for nome, detalhe in [('Português e inglês', ''), ('Matemática', ''), ('Humanas', 'história, geografia, filosofia e sociologia'), ('Natureza', 'biologia, física e química'), ('Redação', '')] %}{% set i = loop.index0 %}
+<tr role="row"><th scope="row" role="rowheader">{{ nome }}{% if detalhe %}<small>{{ detalhe }}</small>{% endif %}</th>{% for codigo in ('humanas', 'exatas', 'biologicas') %}{% set p = areas[codigo][1][i] %}<td role="cell" data-area="{{ codigo }}"><b class="peso peso-{{ p }}"><span class="so-leitor">peso </span>{{ p }}<span aria-hidden="true">x</span></b></td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
 <p data-minha-area hidden></p>
 <p class="miudo apagado">Quadro V do edital. As áreas se chamam {{ areas.humanas[0] }}, {{ areas.exatas[0] }} e {{ areas.biologicas[0] }}.</p>
 {% endcall %}

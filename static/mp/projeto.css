@@ -5,7 +5,7 @@
 .corrente>li{display:grid;gap:18px;align-content:start}
 .corrente-quem{width:clamp(108px,11.5vw,152px);cursor:pointer}
 .corrente-quem svg{display:block;width:100%;height:auto}
-.corrente h2{font-size:clamp(1.4rem,1.15rem + .9vw,1.9rem)}
+.corrente h2{font-size:min(clamp(1.4rem,1.15rem + .9vw,1.9rem),9vw)}
 .corrente p{max-width:34ch;margin-top:6px}
 .corrente .elo{margin-top:8px}
 @media (max-width:760px){
@@ -16,9 +16,9 @@
 }
 
 .equipe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px clamp(32px,6.4vw,96px);align-items:center;padding-block:clamp(38px,5vw,64px)}
-.equipe-numero b{display:block;font:italic 900 clamp(4.6rem,3.2rem + 5vw,7.6rem)/.82 var(--titulo);letter-spacing:-.06em}
+.equipe-numero b{display:block;font:italic 900 min(clamp(4.6rem,3.2rem + 5vw,7.6rem),23.1vw)/.82 var(--titulo);letter-spacing:-.06em}
 .equipe-numero span{display:block;margin-top:10px;font-size:1.12rem;font-weight:750}
-.equipe h2{font-size:clamp(1.6rem,1.25rem + 1.4vw,2.3rem)}
+.equipe h2{font-size:min(clamp(1.6rem,1.25rem + 1.4vw,2.3rem),9vw)}
 .equipe div>p{max-width:54ch;margin-top:12px;font-size:1.08rem}.equipe div>.miudo{font-size:.95rem}
 @media (max-width:760px){.equipe{grid-template-columns:minmax(0,1fr)}}
 
@@ -62,7 +62,7 @@
 @media (max-width:860px){
 .fontes-grade{grid-template-columns:minmax(0,1fr)}
 .fontes-topo p{max-width:none}
-.fonte>summary{grid-template-columns:86px minmax(0,1fr) auto;gap:4px 14px}
+.fonte>summary{grid-template-columns:minmax(5.4rem,auto) minmax(0,1fr) auto;gap:4px 14px}
 .fonte .dobra-corpo{padding-left:2px}
 }
 

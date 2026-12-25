@@ -1,17 +1,17 @@
 /* Calculadora: uma prova por tela. Os passos no alto dizem onde a pessoa está; a nota soma ao lado (no celular, na barra de baixo).
    Cada prova tem uma cor só, na barra de acertos, nos passos e no anel. */
 .calc-topo{padding-top:clamp(18px,3vw,40px);overflow-x:clip}
-.calc-topo h1{max-width:none;font-size:clamp(1.72rem,1.2rem + 2.2vw,3.1rem)}
+.calc-topo h1{max-width:none;font-size:min(clamp(1.72rem,1.2rem + 2.2vw,3.1rem),9vw)}
 .calc-topo .trilha{margin-top:clamp(4px,1.4vw,20px)}
 .calc-topo .abas{margin-bottom:clamp(14px,2.4vw,30px)}
 /* No celular, depois do primeiro passo só ficam a trilha e a pergunta. */
-@media (max-width:860px){.calc-topo h1{font-size:clamp(1.6rem,.35rem + 5.6vw,2.4rem)}.no-meio .calc-topo :is(.abas,h1){display:none}}
+@media (max-width:860px){.calc-topo h1{font-size:min(clamp(1.6rem,.35rem + 5.6vw,2.4rem),9vw)}.no-meio .calc-topo :is(.abas,h1){display:none}}
 .calculadora{overflow-x:clip}
 .calculadora .nota-erro{margin-top:20px}
 .calc-grade{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:clamp(36px,6.4vw,92px);align-items:start;padding-top:clamp(24px,3vw,40px)}
 .passo+.passo{margin-top:64px}
 .js .passo+.passo{margin-top:0}
-.passo h2{font-size:clamp(1.75rem,1.4rem + 1.1vw,2.2rem);outline:0}
+.passo h2{font-size:min(clamp(1.75rem,1.4rem + 1.1vw,2.2rem),9vw);outline:0}
 .dica{display:grid;grid-template-columns:50px minmax(0,1fr);gap:12px;align-items:center;max-width:58ch;margin-top:14px;line-height:1.4}
 .dica svg{width:50px}
 
@@ -24,8 +24,12 @@
 .modos input:checked+span{background:#fff;box-shadow:0 2px 0 var(--linha-forte);color:var(--pista)}
 .modos input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:1px}
 .passo .modos{max-width:520px}
-.modos:has(legend:not(.so-leitor)){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:46px;position:relative}
-.modos legend:not(.so-leitor){position:absolute;top:-34px;left:0;font-weight:700}
+/* Com pergunta em cima, o fundo fica só atrás das opções. */
+.modos:has(legend:not(.so-leitor)){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:14px;padding:0;background:none}
+.modos legend:not(.so-leitor){float:left;grid-column:1/-1;margin-bottom:8px;font-weight:700}
+.modos legend:not(.so-leitor)~label{padding:5px 2px;background:var(--areia)}
+.modos legend:not(.so-leitor)~label:first-of-type{padding-left:5px;border-radius:15px 0 0 15px}
+.modos legend:not(.so-leitor)~label:last-of-type{padding-right:5px;border-radius:0 15px 15px 0}
 .modos .so-leitor{position:absolute}
 
 .passo:has([value=total]:checked) [data-parte]:not([data-parte=total]),
@@ -41,7 +45,7 @@
 
 /* O curso */
 .passo-busca{position:relative;margin-top:20px}
-.passo-areas{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.passo-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.2rem,40%)),1fr));gap:9px;margin-top:18px}
 .passo-areas legend{float:left;grid-column:1/-1;margin-bottom:2px;font-weight:700}
 [data-curso-busca]:has(.passo-busca[hidden]) .passo-areas legend{display:none}
 .passo-areas .escolha>span{width:100%;gap:12px;padding:9px 14px;text-align:left}
@@ -78,9 +82,9 @@
 .placar>.miolo{padding-block:clamp(34px,4.4vw,60px)}
 .placar-grade{display:grid;grid-template-columns:clamp(250px,27vw,320px) minmax(0,1fr) minmax(0,.86fr);grid-template-areas:"anel titulo fala" "anel partes fala";gap:18px clamp(30px,4.6vw,64px);align-items:center}
 .placar-anel{grid-area:anel}.placar-anel .anel{max-width:none}
-.placar-anel .anel-numero b{font-size:clamp(4.2rem,2.4rem + 3.8vw,5.4rem)}
+.placar-anel .anel-numero b{font-size:min(clamp(4.2rem,2.4rem + 3.8vw,5.4rem),21.1vw)}
 .placar-titulo{grid-area:titulo;align-self:end}
-.placar h2{font-size:clamp(1.85rem,1.3rem + 1.6vw,2.6rem);outline:0}
+.placar h2{font-size:min(clamp(1.85rem,1.3rem + 1.6vw,2.6rem),9.4vw);outline:0}
 .placar-titulo p{margin-top:10px;color:#e9d8ca}
 .placar-partes{grid-area:partes;align-self:start}
 .placar-fala{grid-area:fala;display:grid;gap:14px;justify-items:start}
@@ -111,7 +115,7 @@
 
 /* Depois da nota */
 .resultado-corpo{display:grid;gap:clamp(44px,5.4vw,66px)}
-.resultado-corpo h2{font-size:clamp(1.5rem,1.2rem + 1.2vw,2rem)}
+.resultado-corpo h2{font-size:min(clamp(1.5rem,1.2rem + 1.2vw,2rem),9vw)}
 .resultado-corpo section>p{margin-top:10px;color:#40312b}
 .pesos-curtos{display:grid;margin-top:14px}
 .pesos-curtos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:9px 0;font-weight:700;line-height:1.25}
