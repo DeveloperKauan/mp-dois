@@ -253,7 +253,7 @@ def referencias_relatadas(codigo):
                   key=lambda r: (-r["ingresso"], r["semestre"], r["grupo"], r["modalidade_rotulo"]))
 
 
-def parecidos(oferta, limite=6):
+def parecidos(oferta, limite=4):
     """O mesmo curso em outros lugares ou, se ele for único, a mesma área na mesma cidade."""
     iguais = disputa.mesmo_curso(oferta)
     if len(iguais) > 1:

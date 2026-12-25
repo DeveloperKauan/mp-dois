@@ -159,7 +159,7 @@ class PaginaDoCursoTest(unittest.TestCase):
                 self.assertEqual(soma, o["chamados"]["total"], o["id"])
         html = self.c.get(f"/ofertas/2026/{PSICOLOGIA_USP}").text
         self.assertIn('id="meu-grupo"', html)
-        self.assertIn("Vagas para cada escola", html)
+        self.assertIn("Vagas por escola", html)
         self.assertIn("de todos os cursos juntos", html)
 
     def test_todas_as_paginas_abrem_inclusive_as_de_nome_longo_e_sem_fila(self):
