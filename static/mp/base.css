@@ -274,7 +274,7 @@ body:has(.sem-rodape-folga) .rodape{margin-top:0}
 /* Seções */
 .secao{padding-block:clamp(52px,7.4vw,100px)}
 .secao-topo{display:grid;gap:14px;margin-bottom:clamp(26px,3.4vw,44px)}
-.secao+.secao:not([class*=fundo]){padding-top:0}
+.secao:not([class*=fundo])+.secao:not([class*=fundo]){padding-top:0}
 .fundo-areia{background:var(--areia)}
 .fundo-tinta{background:var(--tinta);color:#f6e9dc}
 .fundo-pista{background:var(--pista);color:#fff}

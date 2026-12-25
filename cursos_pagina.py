@@ -253,6 +253,8 @@ def ficha(codigo):
     area, regra = o["area"], regra_informativa_2026()[2]
     valores = nota.valor_do_acerto(area) if area else {}
     semelhantes = parecidos(o)
+    maior = max((x["taxa"] for x in semelhantes["lista"]), default=0)
+    por_coluna = 5 if maior <= 5 * COLUNAS_MINIMAS else 10
     return render_template(
         "curso.html", o=o, panorama=disputa.panorama(), chao=chao(), grupos=GRUPOS,
         data=date.fromisoformat(disputa.fonte()).strftime("%d/%m/%Y"),
@@ -261,7 +263,7 @@ def ficha(codigo):
         valores=sorted(((a, float(v)) for a, v in valores.items()), key=lambda x: -x[1]),
         minimo=regra["minimo"] if o["escola"] in regra["instituicoes"] else None,
         parecidos=semelhantes, relatos=faixas_de_relatos(), referencias=referencias_relatadas(codigo),
-        maior=max(COLUNAS_MINIMAS, ceil(max((x["taxa"] for x in semelhantes["lista"]), default=0) / 10)))
+        por_coluna=por_coluna, maior=max(COLUNAS_MINIMAS * por_coluna // 10, ceil(maior / por_coluna)))
 
 
 def cartao_publico(oferta, detalhes=False):

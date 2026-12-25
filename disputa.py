@@ -62,10 +62,16 @@ def _quando(o):
     return ("tarde" if "tarde" in turno else "manhã") + ", depois noite"
 
 
+def _nome_falado(nome):
+    """Troca "Pedagogia - Licenciatura" por "Pedagogia, licenciatura"."""
+    curso, *resto = nome.replace("/ ", ", ").split(" - ")
+    return ", ".join([curso, *(p[0].lower() + p[1:].replace(" e Licenciatura", " e licenciatura") for p in resto)])
+
+
 def _com_rotulos(ofertas):
     """Nome, lugar e horário do jeito que se fala. O grau só aparece quando separa dois cursos iguais."""
     vestidas = [dict(o, universidade=NOMES[o["escola"]], onde=_onde(o), quando=_quando(o),
-                     rotulo=o["nome"].replace("/ ", ", ")) for o in ofertas]
+                     rotulo=_nome_falado(o["nome"])) for o in ofertas]
     iguais = Counter((o["rotulo"], o["escola"], o["onde"], o["quando"]) for o in vestidas)
     for o in vestidas:
         grau = o["curso"].partition("(")[2].rstrip(")").lower()
