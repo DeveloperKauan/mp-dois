@@ -1,20 +1,22 @@
 // Apenas recursos públicos do Prepara. Nunca armazenar POST, relatórios ou dados do portal.
 const prefix = 'prepara-estudo-';
-const version = prefix + '1';
+const version = prefix + '2';
 const shell = [
   '/prepara',
   '/static/prepara/manifest.webmanifest',
+  '/static/mp/base.css',
+  '/static/mp/nuno.css',
+  '/static/mp/questao.css',
   '/static/prepara/style.css',
-  '/static/prepara/app.js',
-  '/static/prepara/planner.js',
+  '/static/mp/app.js',
   '/static/prepara/conteudo.js',
+  '/static/prepara/planner.js',
+  '/static/prepara/app.js',
   '/static/prepara.js',
-  '/static/logo-nuno.svg',
-  '/static/arquivo.svg',
-  '/static/cerebro.svg',
+  '/static/icones.svg',
   '/static/icone-nuno.png',
+  '/static/fontes/montserrat-900i.woff2',
   '/static/fontes/plus-jakarta-sans.woff2',
-  '/static/fontes/inter.woff2',
 ];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(version).then((cache) => cache.addAll(shell)));

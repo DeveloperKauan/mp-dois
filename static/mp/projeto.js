@@ -11,12 +11,13 @@ async function corrida() {
   correndo = true;
   time.forEach(c => c.getAnimations().forEach(a => a.effect.target === c && a.cancel()));
   const passo = time[1].offsetLeft - time[0].offsetLeft, largura = time[0].offsetWidth;
+  const folga = Math.max(0, Math.min(passo * .3, pista.clientWidth - time.at(-1).offsetLeft - largura * .56));
   for (const [i, c] of time.entries()) {
     const svg = MP.$('.nuno', c), ultimo = i === time.length - 1;
     vez(c);
     await espera(i ? 160 : 500);
     MP.pose(svg, 'corre');
-    await c.animate([{transform: 'none'}, {transform: `translateX(${ultimo ? passo * .3 : passo - largura * .7}px)`}],
+    await c.animate([{transform: 'none'}, {transform: `translateX(${ultimo ? folga : passo - largura * .7}px)`}],
       {duration: ultimo ? 620 : 1150, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards'}).finished;
     MP.pose(svg, 'parado');
   }

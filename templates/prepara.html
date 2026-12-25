@@ -1,3 +1,6 @@
+{% from 'partes/nuno.html' import nuno, rosto %}
+{# O Prepara funciona dentro do Meu Provão ou sozinho, e abre sem internet: por isso os endereços não levam versão. #}
+{% macro i(nome, tamanho=20) %}<svg class="ic" width="{{ tamanho }}" height="{{ tamanho }}" aria-hidden="true" focusable="false"><use href="/static/icones.svg#{{ nome }}"/></svg>{% endmacro %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -10,56 +13,72 @@
 <link rel="icon" href="/static/icone-nuno.png">
 <link rel="manifest" href="/static/prepara/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/static/icone-nuno.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fontes/montserrat-900i.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fontes/plus-jakarta-sans.woff2">
+<link rel="stylesheet" href="/static/mp/base.css">
+<link rel="stylesheet" href="/static/mp/nuno.css">
+<link rel="stylesheet" href="/static/mp/questao.css">
 <link rel="stylesheet" href="/static/prepara/style.css">
+<script defer src="/static/mp/app.js"></script>
 <script defer src="/static/prepara/conteudo.js"></script>
 <script defer src="/static/prepara/planner.js"></script>
 <script defer src="/static/prepara/app.js"></script>
 </head>
 <body data-portal="{{ portal }}">
-<a class="skip" href="#main">Pular para o conteúdo</a>
-<header><div class="wrap bar"><a class="logo" href="/prepara"><img src="/static/logo-nuno.svg" width="43" height="43" alt="">Prepara</a></div></header>
+<a class="pular" href="#main">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-miolo"><a class="marca" href="/prepara"><span class="marca-selo">{{ rosto() }}</span><span class="marca-nome">Prepara</span></a></div></header>
+<nav class="barra" aria-label="Seu plano no celular" hidden></nav>
 <main id="main" tabindex="-1">
 <div id="screen">
-  <div class="wrap space"><h1>Quanto tempo você tem hoje?</h1>
-  <p>Escolha seu tempo e organize seus próximos sete dias de estudo.</p>
-  <noscript><p>O planejamento interativo precisa de JavaScript. Para estudar agora, reserve 2 minutos para lembrar, 4 para ver um exemplo, 6 para praticar e 3 para rever.</p>
-  <a href="{{ portal }}/estudar?treino=1#treino">Resolver um treino sem JavaScript</a> · <a href="{{ portal }}/biblioteca">Provas e gabaritos</a></noscript></div>
+<section class="capa hero"><div class="miolo hero-grade"><div class="hero-texto"><h1>Quanto tempo você tem hoje?</h1>
+<p class="capa-texto">Escolha o tempo e veja a sua semana de estudo pronta.</p>
+<noscript><p class="capa-texto">Para montar a semana é preciso ligar o JavaScript do navegador. Se não der, reserve 2 minutos para lembrar, 4 para ver um exemplo, 6 para praticar e 3 para rever.</p>
+<div class="acoes"><a class="bt" href="{{ portal }}/estudar?treino=1#treino">Resolver questões sem JavaScript</a><a class="elo" href="{{ portal }}/estudar/provas">Provas e gabaritos</a></div></noscript></div></div></section>
 </div>
-<div id="turma" class="wrap space" hidden>
-<div class="eyebrow"><i></i>Prepara para escolas</div>
-<h1>Diagnóstico da turma</h1>
-<p>Quatro questões por rodada. A correção do diagnóstico precisa de internet.</p>
-<div class="board">
-<section class="next" id="treino" aria-live="polite">
-<h2>Sou estudante</h2><p>Escolha a rodada combinada com o professor. No final, compartilhe apenas o código de quatro letras.</p>
+<div id="turma" class="miolo" hidden>
+<h1>Descubra onde a turma travou</h1>
+<p class="capa-texto">Cada aluno responde quatro questões e recebe um código de quatro letras. Com os códigos, o professor vê por onde começar a próxima aula. A correção precisa de internet.</p>
+<div class="turma-grade">
+<section id="treino" aria-live="polite">
+<h2>Sou estudante</h2><p>Escolha a rodada que o professor combinou. No fim, mande para ele só o código.</p>
 </section>
-<section id="turmas" class="painel">
-<div class="kicker">✦ Prepara para escolas e cursinhos</div>
-<h2>Planeje a próxima aula com a sua turma</h2>
-<p>Peça a todos que façam a mesma rodada. Reúna somente os códigos de quatro letras que aparecem no fim do diagnóstico. Cada código representa um aluno. Códigos repetidos são válidos.</p>
-<label for="codigos">Códigos da turma</label><textarea id="codigos" placeholder="Ex. ABBA BABA BAAB" maxlength="6000" rows="3"></textarea>
-<small>Use apenas os códigos. Não inclua nomes. O relatório é calculado neste aparelho e se perde ao fechar a página.</small>
-<div class="acoes"><button class="cta" id="gerar">Gerar relatório</button><button id="demo">Usar exemplo</button></div>
+<section id="turmas">
+<h2>Sou professor</h2>
+<p>Peça que todos façam a mesma rodada e cole aqui os códigos. Cada código é um aluno, e códigos repetidos valem.</p>
+<label class="campo" for="codigos">Códigos da turma</label>
+<textarea id="codigos" placeholder="Ex. ABBA BABA BAAB" maxlength="6000" rows="3" aria-describedby="codigos-ajuda"></textarea>
+<small id="codigos-ajuda">Não escreva nomes. O relatório é calculado neste aparelho e some quando você fecha a página.</small>
+<div class="acoes"><button type="button" class="bt cta" id="gerar">Gerar relatório</button><button type="button" class="bt bt-2" id="demo">Ver com um exemplo</button></div>
 <div id="relatorio" aria-live="polite"></div>
-<div class="licenca"><h3>Leve o Prepara para sua escola</h3>
-<p>Proposta de licença por turma com diagnóstico, atividades de reforço e relatório pedagógico. Valor e condições sob consulta. O piloto acima é aberto e não gera cobrança.</p>
-<form class="campos" id="proposta">
-<label>Tipo de instituição<select name="tipo"><option>Escola</option><option>Cursinho</option><option>Projeto social</option></select></label>
-<label>Quantas turmas?<input name="turmas" required type="number" min="1" max="999" value="1"></label>
-<label>Total de estudantes<input name="alunos" type="number" min="1" max="99999" required placeholder="Ex. 35"></label>
-<button class="cta">Preparar pedido de proposta →</button>
-</form>
-<div id="pedido" hidden><p>Revise a mensagem e envie pelo direct do projeto. Nenhuma informação foi enviada automaticamente.</p>
-<textarea aria-label="Pedido de proposta" rows="4"></textarea>
-<button id="copiar">Copiar mensagem</button></div>
-{% if canais_projeto.instagram %}<a class="plus" id="contato" href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Falar com o projeto no Instagram ↗</a>{% endif %}</div>
 </section>
-</div></div>
+</div>
+<section class="licenca" id="licenca">
+<div><h2>Leve o Prepara para a sua escola</h2>
+<p>A licença por turma reúne o diagnóstico, atividades de reforço e o relatório para o professor. Valor e condições são combinados com a equipe. O teste acima é aberto e não gera cobrança.</p></div>
+<div><form id="proposta" class="pilha">
+<label class="campo">Tipo de instituição<select name="tipo"><option>Escola</option><option>Cursinho</option><option>Projeto social</option></select></label>
+<div class="campos-2"><label class="campo">Quantas turmas?<input name="turmas" required type="number" inputmode="numeric" min="1" max="999" value="1"></label>
+<label class="campo">Total de estudantes<input name="alunos" type="number" inputmode="numeric" min="1" max="99999" required placeholder="Ex. 35"></label></div>
+<div><button class="bt cta">Preparar pedido de proposta</button></div>
+</form>
+<div id="pedido" class="pilha" hidden><p>Confira a mensagem e envie pelo direct do projeto. Nada foi enviado por aqui.</p>
+<textarea aria-label="Pedido de proposta" rows="5"></textarea>
+<div><button type="button" class="bt bt-2" id="copiar">Copiar mensagem</button></div></div>
+{% if canais_projeto.instagram %}<a class="elo" id="contato" href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Falar com o projeto no Instagram{{ i('arrow-up-right') }}</a>{% endif %}</div>
+</section>
+</div>
 </main>
-<footer></footer>
-<dialog aria-labelledby="modalTitle"></dialog>
-<div role="status" class="toast"></div>
+<footer class="rodape"></footer>
+<dialog class="folha" aria-labelledby="modalTitle"></dialog>
+<div role="status" class="recado toast" hidden></div>
+<template id="nunos">
+<div data-pose="corre">{{ nuno('corre', raios=false) }}</div>
+<div data-pose="parado">{{ nuno('parado', raios=false) }}</div>
+<div data-pose="pensa">{{ nuno('pensa', raios=false) }}</div>
+<div data-pose="acena">{{ nuno('acena', raios=false) }}</div>
+<div data-pose="festa">{{ nuno('festa') }}</div>
+<div data-pose="rosto">{{ rosto() }}</div>
+</template>
 <script type="application/json" id="itens">{{ itens|tojson }}</script>
 <script defer src="/static/prepara.js"></script>
 </body></html>
