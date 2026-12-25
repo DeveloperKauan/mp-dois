@@ -1,0 +1,80 @@
+/* Agenda: a pista da capa vira para baixo e leva até a matrícula. */
+.capa-agenda h1{max-width:17ch}
+.caminho-grade{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:clamp(36px,6vw,88px);align-items:start}
+.caminho{--data:148px;--pista-l:26px;position:relative;padding:clamp(38px,5vw,60px) 0 clamp(56px,7vw,90px)}
+.caminho-pista{position:absolute;z-index:0;inset:0 auto 0 var(--data);width:var(--pista-l);background:var(--pista);box-shadow:inset -5px 0 0 var(--vinho)}
+.caminho-pista::after{content:"";position:absolute;inset:0 auto 0 9px;width:2px;background:repeating-linear-gradient(#fff 0 26px,transparent 26px 46px);opacity:.75}
+.caminho-pista i{position:sticky;z-index:3;top:46vh;display:grid;place-items:center;width:62px;height:62px;margin-left:-18px;border-radius:50%;background:var(--papel);box-shadow:0 0 0 4px var(--pista),0 8px 20px rgb(74 20 8/.22)}
+.caminho-pista svg{width:50px;translate:1px 0}
+.passo{position:relative;display:grid;grid-template-columns:var(--data) minmax(0,1fr);gap:0 calc(var(--pista-l) + 46px);padding-block:26px 34px}
+.passo:focus{outline:0}
+.passo::before{content:"";position:absolute;z-index:1;left:calc(var(--data) - 6px);top:39px;width:calc(var(--pista-l) + 12px);height:7px;background:#fff;box-shadow:0 0 0 1.5px var(--vinho);border-radius:2px}
+.passo-data{line-height:1.25;font-weight:700;text-align:right;padding-right:22px}
+.passo-data b{display:block;font:italic 900 clamp(2rem,3vw,2.7rem)/.95 var(--titulo);letter-spacing:-.05em;white-space:nowrap}
+.passo-data small{display:block;font-weight:600}
+.passo-corpo{display:grid;gap:12px;justify-items:start;max-width:60ch}
+.passo-corpo h3{font-size:1.38rem;line-height:1.18}
+.passo-corpo details{width:100%}
+.passo-corpo summary{width:fit-content;min-height:40px;padding:8px 0;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:var(--linha-forte);text-decoration-thickness:2px;text-underline-offset:.22em}
+.passo-corpo summary:hover{color:var(--pista)}
+.passo-corpo details p{margin-top:8px}
+.passo-agora .passo-data b{color:var(--pista)}
+.passo-agora .passo-corpo{padding:22px 24px 24px;margin:-12px 0 0;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px var(--pista),0 6px 0 var(--linha)}
+.passo-agora .passo-corpo h3{font:italic 900 clamp(1.6rem,2.4vw,2.1rem)/1.05 var(--titulo);letter-spacing:-.035em}
+.passo:target .passo-corpo h3{text-decoration:underline;text-decoration-color:var(--raio);text-decoration-thickness:5px;text-underline-offset:.12em}
+.passo-feito{position:relative;display:inline-flex;cursor:pointer}
+.passo-feito input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.passo-feito>span{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight:700;font-size:.95rem;color:var(--apagado)}
+.passo-feito .ic{width:26px;height:26px;padding:3px;border-radius:8px;border:2px solid var(--linha-forte);color:transparent;transition:background .15s,border-color .15s,transform .3s var(--mola)}
+.passo-feito:hover .ic{border-color:#a98f7b}
+.passo-feito input:checked+span{color:var(--gramado)}
+.passo-feito input:checked+span .ic{background:var(--gramado);border-color:var(--gramado);color:#fff;transform:scale(1.12)}
+.passo-feito input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px;border-radius:8px}
+.caminho-antes{position:relative}
+.caminho-antes>summary{display:block;margin-left:calc(var(--data) + var(--pista-l) + 46px);padding:9px 0;width:fit-content;min-height:44px;font-weight:700;cursor:pointer;list-style:none}
+.caminho-antes>summary::-webkit-details-marker{display:none}
+.caminho-antes>summary span{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.22em}
+.caminho-antes>summary::after{content:" Ver";color:var(--apagado);font-weight:600}
+.caminho-antes[open]>summary::after{content:" Esconder"}
+.caminho-antes .passo-data b,.caminho-antes .passo-corpo h3{color:var(--apagado)}
+.meses{display:grid;gap:0;width:100%}
+.meses div{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:12px 0;border-top:2px solid var(--linha)}
+.meses dt{font-weight:800}
+.meses-lado{position:sticky;top:calc(var(--topo) + 18px);display:grid;gap:18px;padding-block:clamp(38px,5vw,60px)}
+.meses-lado h2{font-size:1.5rem}
+.meses-grade{display:grid;gap:22px}
+.mes{table-layout:fixed;font-size:.94rem}
+.mes caption{padding-bottom:4px}
+.mes th,.mes td{padding:0;border:0;text-align:center;height:32px;vertical-align:middle}
+.mes thead th{font-size:.8125rem;height:24px}
+.mes td>*{display:grid;place-items:center;width:32px;height:32px;margin:auto;border-radius:9px}
+.mes a{background:var(--pista);color:#fff;font-weight:800;text-decoration:none;transition:transform .2s var(--mola)}
+.mes a:hover{transform:scale(1.16)}
+.mes a.ja{background:var(--linha);color:var(--tinta)}
+.mes .hoje{box-shadow:inset 0 0 0 2.5px var(--tinta);font-weight:800}
+.prazos th,.prazos td{padding-block:11px}
+.prazos td:nth-child(2){font:italic 900 1.4rem/1.1 var(--titulo);letter-spacing:-.03em}
+.matriculas{align-items:start}
+.matriculas>.pilha{gap:18px}
+.matriculas>.pilha>h3 .escola{font:italic 900 2rem/1 var(--titulo);letter-spacing:-.04em;gap:12px}
+.matriculas>.pilha>h3 .escola::before{width:34px;height:19px}
+.matriculas .nota{background:#fff}.matriculas .nota-alerta{background:#ffeec2}
+.matricula-outras{display:grid;gap:10px;margin-top:14px;padding-top:24px;border-top:2px solid var(--linha-forte)}
+.matricula-outras h3{display:flex;gap:18px}
+@media (max-width:980px){
+.caminho-grade{grid-template-columns:minmax(0,1fr);gap:0}
+.meses-lado{position:static;padding-top:30px}
+.meses-grade{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px 40px}
+}
+@media (max-width:700px){
+.caminho{--data:0px;--pista-l:18px;padding-left:0}
+.caminho-pista::after{left:6px}
+.caminho-pista i{width:46px;height:46px;margin-left:-14px}.caminho-pista svg{width:38px}
+.passo{grid-template-columns:minmax(0,1fr);gap:8px;padding:20px 0 28px 48px}
+.passo::before{left:-6px;top:34px}
+.passo-data{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;text-align:left;padding:0}
+.passo-data b{display:inline;font-size:2.1rem}
+.passo-agora .passo-corpo{margin:0 0 0 -8px;padding:18px 18px 20px}
+.caminho-antes>summary{margin-left:48px}
+}
+@media (prefers-reduced-motion:reduce){.caminho-pista i{position:absolute;top:18px}}

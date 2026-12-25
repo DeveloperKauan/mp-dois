@@ -55,6 +55,19 @@ class Evento:
         return self.divulgacao.strftime("%Hh%M") if self.divulgacao.minute else self.divulgacao.strftime("%Hh")
 
     @property
+    def dias(self):
+        """'7', '7 e 8' ou '10 a 14'."""
+        return f"{self.inicio.day}{self.separador}{self.fim.day}" if self.fim else str(self.inicio.day)
+
+    @property
+    def mes(self):
+        return MESES[self.ultimo_dia_na_grade.month - 1]
+
+    @property
+    def semana(self):
+        return SEMANA[self.inicio.weekday()][1]
+
+    @property
     def data_inicial(self):
         return data_curta(self.inicio)
 

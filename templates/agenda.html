@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone, escola %}
+{% from 'partes/nuno.html' import nuno, rosto %}
+{% from 'partes/passos.html' import titulo_passo, nome_passo, contagem %}
+{% block titulo %}Datas do Provão Paulista 2026: boletim, chamadas e matrícula{% endblock %}
+{% block descricao %}Quando sai o boletim, a 1ª, a 2ª e a 3ª chamada do Provão Paulista 2026 e o que fazer em cada data, até a matrícula na USP e na Fatec.{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/agenda.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ estatico('mp/agenda.js') }}"></script>{% endblock %}
+{% set EDITAL = edital_provao %}
+
+{% macro data(dia, texto) %}<time datetime="{{ dia }}">{{ texto }}</time>{% endmacro %}
+
+{% macro corpo(e) %}
+{% if e.ancora == 'gabarito' %}
+<p>{% if e.publicado %}Publicado em{% else %}Previsto no edital para{% endif %} {{ e.inicio.day }} de {{ e.mes }}{% if e.divulgacao %}, às {{ e.horario_divulgacao }}{% endif %}. Use o caderno que você levou para casa e confira a série, o dia e a versão antes de comparar.</p>
+<div class="acoes"><a class="bt bt-p" href="/estudar/provas">{{ icone('file-check') }}Ver provas e gabaritos</a><a class="elo" href="/calculadora">Calcular minha nota</a></div>
+<details><summary>Onde vejo o que marquei na prova?</summary><p>O gabarito mostra só as respostas certas. O edital diz que a imagem da sua folha de respostas sai junto com o resultado da sua série. <a href="{{ EDITAL }}#page=24">Ler a regra no edital, item 15.12</a>.</p></details>
+{% elif e.ancora == 'recurso-gabarito' %}
+<p>Depois que o gabarito sai, você tem <strong>até {{ e.horas_recurso }} horas</strong> para dizer que uma questão está errada.{% if e.prazo_vence %} {{ e.texto }}{% endif %}</p>
+<div class="acoes"><a class="bt bt-p" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a></div>
+<details><summary>Como enviar o recurso?</summary><p>Na Área do Estudante, abra <strong>Recurso</strong> e mande uma explicação para cada questão, como pedem os itens 15.2 e 15.4 do edital. Se uma questão for anulada, quem fez a prova ganha o ponto, mesmo sem enviar nada.</p>
+<p>Quem é da rede estadual ou municipal de SP ou de Etec entra com o RA, com o dígito. As outras redes públicas usam o CPF. <a href="https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-06609/pt-br">Não sei o meu RA</a>.</p></details>
+{% elif e.ancora == 'aplicacao-extra' %}
+<p>Só para quem foi convocado. Portões até as 7h45 e prova às 8h nos dois dias. Faltar à prova principal, por si só, não dá direito a esta.</p>
+<details><summary>Quem podia fazer?</summary><p>Estudantes convocados por feriado na cidade, da Fundação CASA e de escolas com problema de logística reconhecido pela organização. <a href="{{ e.url }}">Ver o cronograma da Secretaria da Educação</a>.</p>
+<p>Precisa de comprovante para o trabalho? Peça à direção da escola. <a href="{{ url_for('analises.edicao_atual', baixar='aplicacao-extra.ics') }}" download>Baixar os dois dias para o calendário</a>.</p></details>
+{% elif e.ancora == 'resposta-gabarito' %}
+<p>A Vunesp publica o que decidiu sobre cada questão contestada. O gabarito pode mudar.</p>
+<div class="acoes"><a class="elo" href="{{ portal }}">Ver no portal do Provão{{ icone('arrow-up-right', 18) }}</a></div>
+{% elif e.ancora == 'resultado-vunesp' %}
+<p>Entre na Área do Estudante e veja sua nota da prova e da redação da 3ª série. Guarde uma cópia da tela.</p>
+<div class="acoes"><a class="bt bt-p" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="/nota-final">Entender meu boletim</a></div>
+{% elif e.ancora == 'recurso-desempenho' %}
+<p>Se a nota da prova ou da redação parece errada, você só tem <strong>estes dois dias</strong> para reclamar. Abra Área do Estudante, depois Recurso.</p>
+<div class="acoes"><a class="bt bt-p" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a></div>
+{% elif e.ancora in ('listas-vunesp', 'segunda-chamada', 'terceira-chamada') %}
+<p>{% if e.ancora == 'listas-vunesp' %}Sai o resultado final e a lista de quem entrou primeiro. Procure seu nome no portal.{% elif e.ancora == 'segunda-chamada' %}As vagas de quem não fez a matrícula vão para os próximos da fila. Procure seu nome de novo.{% else %}É a última lista em que todas as universidades chamam juntas. Depois dela vem a lista de espera.{% endif %}</p>
+<div class="acoes"><a class="bt bt-p" href="{{ portal }}">Procurar meu nome{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="#matricula-2027">Fui chamado, e agora?</a></div>
+{% elif e.ancora == 'lista-de-chamada' %}
+<p>Se você não entrou em nenhuma das três listas, escolha <strong>um só curso</strong> entre os que você já tinha marcado. Isso é feito no portal do Provão, não aqui.</p>
+<div class="acoes"><a class="bt bt-p" href="{{ portal }}">Abrir o portal do Provão{{ icone('arrow-up-right', 18) }}</a></div>
+<details><summary>Fui chamado, mas queria outro curso. Posso esperar?</summary><p>Se você recusar a vaga, continua concorrendo nas próximas listas, sem garantia de ser chamado de novo. <strong>Se fizer a matrícula, sai de todas as listas seguintes.</strong> <a href="{{ EDITAL }}#page=23">Ler a regra no edital, itens 14.4 a 14.7</a>.</p></details>
+{% endif %}
+{% endmacro %}
+
+{% macro passo(e, agora=false) %}
+<li class="passo{{ ' passo-agora' if agora }}" id="{{ e.ancora }}" tabindex="-1">
+<p class="passo-data"><b>{{ e.dias }}</b> <span>de {{ e.mes }}</span>{% if not e.fim %} <small>{{ e.semana }}</small>{% endif %}</p>
+<div class="passo-corpo"><h3>{{ titulo_passo(e.ancora) }}</h3>
+{{ corpo(e) }}
+<label class="passo-feito" data-so-js hidden><input type="checkbox" data-evento="{{ e.ancora }}"><span>{{ icone('check', 18) }}Já vi<span class="so-leitor">: {{ titulo_passo(e.ancora) }}</span></span></label></div></li>
+{% endmacro %}
+
+{% macro janelas(linhas, verbo) %}
+<table class="prazos"><thead><tr><th scope="col">Lista</th><th scope="col">Sai em</th><th scope="col">{{ verbo }}</th></tr></thead><tbody>
+{% for nome, sai, sai_texto, quando in linhas %}<tr><th scope="row">{{ nome }}</th><td>{{ data(sai, sai_texto) }}</td><td>{{ quando }}</td></tr>{% endfor %}</tbody></table>
+{% endmacro %}
+
+{% block conteudo %}
+<section class="capa capa-agenda"><div class="miolo">
+{% if proximo %}<h1>{{ contagem(proximo, dias, hoje) }}</h1>
+<p class="capa-texto">{{ proximo.semana|capitalize }}, {{ proximo.inicio.day }} de {{ proximo.mes }} de {{ proximo.inicio.year }}. Aqui está o que fazer nesse dia e em todos os outros, até a matrícula.</p>
+{% else %}<h1>As datas de 2026 já passaram</h1><p class="capa-texto">Veja abaixo o que aconteceu em cada uma e o que ainda vem em 2027.</p>{% endif %}
+<div class="acoes"><a class="bt" href="{{ url_for('analises.edicao_atual', baixar='ingresso.ics') }}" download>{{ icone('calendar-days') }}Salvar no calendário</a></div></div>
+<div class="capa-pista"><div class="miolo"><div class="capa-nuno" style="--onde:78%">{{ nuno('acena' if proximo and dias < 2 else 'parado', raios=false) }}</div></div></div>
+</section>
+
+<div class="miolo caminho-grade">
+<section class="caminho" aria-labelledby="titulo-caminho">
+<h2 class="so-leitor" id="titulo-caminho">Todas as datas</h2>
+<div class="caminho-pista" aria-hidden="true"><i>{{ rosto('normal') }}</i></div>
+{% if passadas %}<details class="caminho-antes"><summary><span>{{ passadas|length }} {{ 'data já passou' if passadas|length == 1 else 'datas já passaram' }}</span></summary>
+<ol>{% for e in passadas %}{{ passo(e) }}{% endfor %}</ol></details>{% endif %}
+<ol>{% for e in proximas %}{{ passo(e, proximo and e.ancora == proximo.ancora) }}{% endfor %}
+<li class="passo" id="meses-sem-dia" tabindex="-1"><p class="passo-data"><b>Depois</b> <span>sem dia marcado</span></p>
+<div class="passo-corpo"><h3>O que ainda vem em 2027</h3>
+<dl class="meses">{% for m in meses_sem_dia %}<div><dt><time datetime="{{ m.mes }}">{{ m.data_falada.split(' ')[0] }}</time></dt><dd>{{ {'2027-03': 'Abre a escolha de cursos do 2º semestre', '2027-04': 'Sai a chamada do 2º semestre', '2027-05': 'Sai o resultado da 1ª e da 2ª séries', '2027-06': 'Prazo para contestar a nota da 1ª e da 2ª séries'}.get(m.mes, m.texto) }}</dd></div>{% endfor %}</dl>
+<p>O edital só diz o mês. Quando a Vunesp marcar o dia, a data entra aqui.</p></div></li></ol>
+</section>
+
+<aside class="meses-lado" aria-labelledby="titulo-mes">
+<h2 id="titulo-mes">No calendário</h2>
+<div class="meses-grade">{% for mes in meses %}
+<table class="mes" id="{{ mes.id }}"><caption>{{ mes.nome }}</caption>
+<thead><tr>{% for sigla, nome in semana %}<th scope="col" abbr="{{ nome }}">{{ sigla[0] }}</th>{% endfor %}</tr></thead>
+<tbody>{% for linha in mes.grade %}<tr>{% for c in linha %}<td>{% if c and c.eventos %}<a href="#{{ c.eventos[0].ancora }}" aria-label="{{ c.falada }}: {{ titulo_passo(c.eventos[0].ancora) }}"{% if c.dia < hoje %} class="ja"{% endif %}>{{ c.dia.day }}</a>{% elif c %}<span{% if c.dia == hoje %} class="hoje" title="Hoje"{% endif %}>{{ c.dia.day }}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+{% endfor %}</div>
+<p class="miudo apagado">O arquivo do calendário é uma cópia. As datas são as previstas no edital: se a Vunesp mudar alguma, baixe de novo.</p>
+</aside>
+</div>
+
+<section class="secao fundo-areia" id="matricula-2027" aria-labelledby="titulo-matricula" tabindex="-1"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-matricula">Fui chamado. E agora?</h2>
+<p>O prazo da matrícula é curto e muda em cada universidade. Não espere a lista para separar os papéis: peça já na secretaria da escola o <strong>histórico escolar</strong> e o <strong>certificado de conclusão</strong>. <a href="https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-13870/pt-br">Como pedir</a>.</p></div>
+<div class="grade-2 matriculas">
+<div id="matricula-usp-2027" tabindex="-1" class="pilha">
+<h3>{{ escola('USP') }}</h3>
+{{ janelas([('1ª', '2027-01-18', '18/1', '20/1 às 8h até 21/1 às 12h'), ('2ª', '2027-01-26', '26/1', '28/1 às 8h até 29/1 às 12h'), ('3ª', '2027-02-02', '2/2', '4/2 às 8h até 5/2 às 12h')], 'Faça a pré-matrícula') }}
+<p>Depois, volte para <strong>efetivar a matrícula de 26/2 às 8h até 3/3 às 12h</strong>. Quem esquece essa segunda parte perde a vaga.</p>
+<div class="acoes"><a class="bt bt-p" href="https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressante">Fazer a pré-matrícula{{ icone('arrow-up-right', 18) }}</a>
+<a class="elo" href="https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressanteConfirm">Efetivar a matrícula</a></div>
+<p class="nota nota-alerta">{{ icone('circle-alert', 22) }}<span>Confirmar a pré-matrícula já tira você das próximas listas do Provão.</span></p>
+<div><details class="dobra"><summary>Os papéis da escola ainda não saíram</summary><div class="dobra-corpo"><p>Em caso excepcional e comprovado, a USP aceita por um tempo uma declaração de conclusão em papel timbrado, com o ano em que você terminou e a assinatura da direção. Se a sua vaga exige escola pública, a declaração também precisa dizer onde e em que ano você fez cada série.</p>
+<p>O histórico e o certificado são entregues na hora de efetivar. Se ainda não estiverem prontos, leve outra declaração com o prazo máximo para eles saírem, que não pode passar do fim do 1º semestre de aulas. <a href="https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=10">Regra da USP, art. 30</a>.</p></div></details>
+<details class="dobra" id="lista-espera-usp-2027"><summary>Como entro na lista de espera da USP?</summary><div class="dobra-corpo"><p>De <strong>10 a 14 de fevereiro</strong>, escolha no <a href="{{ portal }}">portal do Provão</a> um curso da USP que você já tinha marcado. As listas saem no <a href="https://www.fuvest.br/">site da Fuvest</a>:</p>
+{{ janelas([('1ª', '2027-03-08', '8/3', '10/3 às 8h até 11/3 às 12h'), ('2ª', '2027-03-15', '15/3', '17/3 às 8h até 18/3 às 12h'), ('3ª', '2027-03-22', '22/3', '24/3 às 8h até 25/3 às 12h')], 'Faça a pré-matrícula') }}
+<p>Quem entra pela lista de espera efetiva a matrícula de 30/3 às 8h até 1/4 às 12h.</p></div></details>
+<details class="dobra" id="pre-matricula-usp-2027"><summary>Passei na USP por mais de uma seleção</summary><div class="dobra-corpo"><p><strong>Em cursos ou períodos diferentes:</strong> se você já fez uma pré-matrícula e enviar outra, a primeira vaga é perdida na hora do envio, sem volta.</p>
+<p><strong>No mesmo curso e período:</strong> se as datas coincidirem, só uma seleção chama você. A chamada regular do Provão vale antes da Fuvest, do ENEM-USP e das Olimpíadas. Se a chamada do Provão for da lista de espera, vale a outra seleção. <a href="https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=13">Regra da USP, arts. 46 a 48</a>.</p></div></details></div>
+<p class="miudo apagado">Fonte: <a href="https://www.fuvest.br/wp-content/uploads/provao2027-resolucao.pdf#page=20">calendário oficial da USP para o Provão</a>. Horário de Brasília.</p>
+</div>
+<div id="matricula-fatec-2027" tabindex="-1" class="pilha">
+<h3>{{ escola('FATEC') }}</h3>
+{{ janelas([('1ª', '2027-01-18', '18/1', '19/1 até 21/1'), ('2ª', '2027-01-26', '26/1', '27/1 até 29/1'), ('3ª', '2027-02-02', '2/2', '3/2 até 5/2')], 'Faça a matrícula') }}
+<p>As listas saem a partir das 14h. A matrícula é pela internet, no SIGA: mande os documentos e confirme o envio.</p>
+<div class="acoes"><a class="bt bt-p" href="https://siga.cps.sp.gov.br/matricula/matricularemota.aspx">Abrir a matrícula no SIGA{{ icone('arrow-up-right', 18) }}</a></div>
+<div><details class="dobra"><summary>Não tenho computador ou internet</summary><div class="dobra-corpo"><p>Quem foi chamado pode usar o computador e a internet da Fatec para fazer a matrícula. Se o SIGA não abrir, procure a secretaria da unidade.</p></div></details>
+<details class="dobra"><summary>E se sobrarem vagas?</summary><div class="dobra-corpo"><p>Depois das três listas, elas passam para o Vestibular Fatec em 12 de fevereiro. Não é uma nova chamada do Provão.</p></div></details></div>
+<p class="miudo apagado">Fonte: <a href="https://do-api-publication-pdf.doe.sp.gov.br/v1/publications/f8da1348-612c-4a66-be2c-08df2483973a#page=2">portaria no Diário Oficial</a>. O Vestibular Fatec tem outro calendário.</p>
+<div class="matricula-outras"><h3>{{ escola('UNESP') }} {{ escola('UNICAMP') }}</h3>
+<p>Ainda não achamos as datas de matrícula do Provão publicadas pela Unesp e pela Unicamp. A lista de chamada vai dizer o prazo. Olhe também o site da <a href="https://vestibular.unesp.br/">Unesp</a> e o da <a href="https://www.comvest.unicamp.br/">Comvest, da Unicamp</a>.</p></div>
+</div></div>
+</div></section>
+
+<section class="miolo secao" id="perguntas" aria-labelledby="titulo-perguntas">
+<div class="secao-topo"><h2 id="titulo-perguntas">Perguntas desta reta final</h2></div>
+<details class="dobra"><summary>Já sei meus acertos. Dá para saber se passei?</summary><div class="dobra-corpo"><p>Ainda não. A lista depende da nota de todo mundo que quer o mesmo curso, do tipo de escola e das vagas. Você pode <a href="/calculadora">estimar sua nota</a> e ver <a href="/cursos-e-vagas">quantas pessoas disputam o curso</a>.</p></div></details>
+<details class="dobra"><summary>Não fui chamado na 1ª lista. Acabou?</summary><div class="dobra-corpo"><p>Não. No ingresso passado, quase todos os cursos chamaram mais gente nas listas seguintes. <a href="/cursos-e-vagas?aba=chamadas">Veja quantos foram chamados em cada lista</a> e confira o portal nas próximas datas.</p></div></details>
+<details class="dobra"><summary>Como sei qual é o meu grupo de vagas?</summary><div class="dobra-corpo"><p>Depende da escola: A é a rede estadual, C são as Etecs e B são as outras públicas e a EJA. <a href="/estudar/edital#grupos">Ver os três grupos</a>.</p></div></details>
+<details class="dobra"><summary>Fiz a prova, mas não escolhi os cursos. E agora?</summary><div class="dobra-corpo"><p>Pelo edital, a escolha para o 1º semestre de 2027 terminou em 27 de novembro de 2026. Quem não escolheu não concorre a essas vagas. Em março está prevista a escolha para o 2º semestre: confira na Vunesp quem pode participar.</p></div></details>
+<details class="dobra"><summary>De onde vêm as datas?</summary><div class="dobra-corpo"><p>Do <a href="{{ EDITAL }}#page=27">cronograma do edital de 2026</a> e da <a href="{{ retificacao_provao }}">retificação</a>. São previsões e podem mudar. O que vale é o <a href="{{ portal }}">portal do Provão</a>.</p></div></details>
+</section>
+
+{% if avisos %}<section class="secao fundo-areia" id="avisos" aria-labelledby="titulo-avisos"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-avisos">Outros prazos abertos</h2></div>
+{% include 'partes/avisos.html' %}</div></section>{% endif %}
+{% endblock %}

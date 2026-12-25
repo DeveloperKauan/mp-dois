@@ -66,13 +66,18 @@ def configurar(app):
     @app.get("/agenda")
     def agenda():
         registrar("agenda_consultada", "pagina")
-        datas, meses = edicao.agenda_edicao()
+        datas, sem_dia = edicao.agenda_edicao()
         hoje = edicao.relogio_brasilia().date()
         proximo = edicao.proxima_data(datas=datas)
-        return render_template("agenda.html", datas=datas, meses_sem_dia=meses, proximo=proximo, hoje=hoje,
+        calendario = edicao.calendario_mensal(datas)
+        eventos = [e for mes in calendario for e in mes["eventos"]]
+        ultimo = f"mes-{hoje:%Y-%m}"
+        return render_template("agenda.html", meses_sem_dia=sem_dia, proximo=proximo, hoje=hoje,
                                dias=max(0, (proximo.inicio - hoje).days) if proximo else None, avisos=avisos_ativos(),
-                               calendario=edicao.calendario_mensal(datas), semana=edicao.SEMANA,
-                               portal=edicao.PORTAL, area=edicao.AREA_ESTUDANTE)
+                               passadas=[e for e in eventos if e.ultimo_dia_na_grade < hoje],
+                               proximas=[e for e in eventos if e.ultimo_dia_na_grade >= hoje],
+                               meses=[m for m in calendario if m["id"] >= ultimo] or calendario[-1:],
+                               semana=edicao.SEMANA, portal=edicao.PORTAL, area=edicao.AREA_ESTUDANTE)
 
     @app.get("/dados")
     def dados_publicos():
