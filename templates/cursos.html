@@ -29,7 +29,7 @@
 <button class="bt bt-g procura-ir">Procurar</button>
 <ul class="sugestoes" data-sugestoes hidden></ul>
 </form>
-<p class="atalhos"><span class="so-leitor">Cursos muito procurados: </span>{% for nome in atalhos %}<a href="{{ url_for('analises.cursos', q=nome|lower) }}#resultado" data-atalho>{{ nome }}</a>{% endfor %}</p>
+<p class="atalhos desliza"><span class="so-leitor">Cursos muito procurados: </span>{% for nome in atalhos %}<a href="{{ url_for('analises.cursos', q=nome|lower) }}#resultado" data-atalho>{{ nome }}</a>{% endfor %}</p>
 </div>
 <div class="topa" data-topa style="--i:{{ parada }};--fim:{{ fim }}">
 <div class="topa-cabeca"><div class="topa-nuno nuno-toque" aria-hidden="true">{{ personagem('nuvem', 'aberto') }}</div>
@@ -83,35 +83,26 @@
 <template data-raia>{{ raia_curso({'id': '', 'rotulo': '', 'escola': 'USP', 'universidade': '', 'onde': '', 'quando': '', 'taxa': 0, 'vagas': 0, 'chamados': none}) }}</template>
 
 <section class="secao fundo-areia ler" id="como-ler" aria-labelledby="titulo-ler" tabindex="-1"><div class="miolo ler-grade">
-<div class="ler-conta"><h2 id="titulo-ler">Como ler o candidato por vaga</h2>
-<p>É uma divisão: quem quer o curso, dividido pelas vagas.</p>
+<div class="ler-conta"><div class="ler-topo"><div><h2 id="titulo-ler">Como ler o candidato por vaga</h2>
+<p>É uma divisão: quem quer o curso, dividido pelas vagas.</p></div>
+<div class="ler-cerebro nuno-toque" aria-hidden="true">{{ personagem('cerebro', 'aberto', sombra=false) }}</div></div>
 <div class="divisao so-primeira" data-divisao>
 <fieldset class="escolhas divisao-quem" data-so-js hidden><legend>Quem entra na conta?</legend>
 <label class="escolha"><input type="radio" name="conta" value="2" data-pessoas="8" checked><span>Só a 1ª opção</span></label>
 <label class="escolha"><input type="radio" name="conta" value="3" data-pessoas="12"><span>Todas as opções</span></label></fieldset>
 <p class="divisao-total" role="status"><b data-divisao-taxa>2</b><span><strong>por vaga</strong><small><span data-divisao-pessoas>8</span> pessoas para 4 vagas</small></span></p>
 <div class="divisao-pilhas" aria-hidden="true">{% for v in range(4) %}<span style="--v:{{ v }}"><i class="segunda">{{ icone('user-round', 24) }}</i><i>{{ icone('user-round', 24) }}</i><i>{{ icone('user-round', 24) }}</i><b>vaga</b></span>{% endfor %}</div>
-<p class="divisao-fala"><span data-divisao-fala="2">Aqui no site o número é sempre este: quem quer <b>primeiro</b> aquele curso.</span><span data-divisao-fala="3" hidden>Subiu, mas parte dessa gente prefere outra vaga. Quando vir um print por aí, confira qual das duas contas ele usa.</span></p>
-</div></div>
-<div class="ler-lista"><h2>“10 por vaga” não é 1 chance em 10</h2>
-<p>A vaga não é sorteada. Quem tem a maior nota é chamado primeiro, e a lista anda quando alguém da frente vai para outro curso.</p>
+<p class="divisao-fala"><span data-divisao-fala="2">Aqui no site o número é sempre este: quem quer <b>primeiro</b> aquele curso.</span><span data-divisao-fala="3" hidden>Subiu, mas cada pessoa marca até quatro cursos e fica com uma vaga só. Quando vir um print por aí, confira qual das duas contas ele usa.</span></p>
+</div>
+<p class="ler-andou"><b>98</b><span>de cada 100 cursos chamaram mais gente do que tinham de vagas em 2026. <a href="/cursos-e-vagas?aba=chamadas">Ver quanto o meu curso andou</a></span></p></div>
+<div class="ler-duvidas">
+<details class="dobra"><summary>“10 por vaga” é 1 chance em 10?</summary><div class="dobra-corpo"><p>Não, porque a vaga não é sorteada. Quem tem a maior nota é chamado primeiro, e a lista anda quando alguém da frente vai para outro curso.</p>
 <div class="lista-papel"><p class="lista-cabeca"><b>Lista de classificação</b><span>1 vaga</span></p>
 <ol class="lista-anda" data-lista-gente>{% for largura in (66, 52, 78, 60, 0, 57, 74) %}<li class="{{ 'voce' if not largura }}{{ 'vez' if loop.first }}"><b>{{ loop.index }}º</b>{% if largura %}<i style="--w:{{ largura }}%"></i>{% else %}<strong>{{ rosto('feliz') }}Você</strong>{% endif %}<small>{{ 'chamado' if loop.first }}</small></li>{% endfor %}</ol></div>
 <p class="lista-fala" role="status" data-lista-fala>Você está em 5º lugar. Faça a lista andar.</p>
-<div class="acoes"><button type="button" class="bt" data-lista-anda data-so-js hidden>{{ icone('user-round', 20) }}Tirar alguém da frente</button></div></div>
-<div class="ler-andou"><b aria-hidden="true">98</b>
-<div><h2><span class="so-leitor">98 </span>de cada 100 cursos chamaram mais gente do que tinham de vagas</h2>
-<p>Foi assim no ingresso de 2026, nos 820 cursos que conseguimos acompanhar. Em metade deles, foram quase 2 pessoas chamadas por vaga, ou mais.</p>
-<a class="elo" href="/cursos-e-vagas?aba=chamadas">Ver quanto o meu curso andou{{ icone('arrow-right', 18) }}</a></div></div>
-</div></section>
-
-<section class="miolo secao antes" aria-labelledby="titulo-antes">
-<div class="antes-topo"><h2 id="titulo-antes">Antes de desistir de um curso</h2>
-<div class="antes-cerebro nuno-toque" aria-hidden="true">{{ personagem('cerebro', 'aberto') }}</div></div>
-<div class="antes-lista">
+<button type="button" class="bt" data-lista-anda data-so-js hidden>{{ icone('user-round', 20) }}Tirar alguém da frente</button></div></details>
+<details class="dobra"><summary>E se eu não estiver na 1ª lista?</summary><div class="dobra-corpo"><p>A lista anda. Quem é chamado e não faz a matrícula abre lugar para o próximo. Em 2026, metade dos 820 cursos que conseguimos acompanhar chamou quase 2 pessoas por vaga, ou mais. Um curso com 40 por vaga que chama 5 pessoas para cada lugar é diferente de um que chama só 1. Na Unesp, metade dos cursos chamou {{ panorama.escolas.UNESP.chamados_por_vaga|br(0) }} pessoas ou mais para cada vaga. <a href="/cursos-e-vagas?aba=chamadas">Ver as listas de 2026</a>.</p></div></details>
 <details class="dobra"><summary>Muita gente por vaga quer dizer nota alta?</summary><div class="dobra-corpo"><p>Não necessariamente. O número diz quantas pessoas querem a vaga. Não diz quanto elas tiraram, nem qual foi a última nota chamada. Não encontramos nota de corte oficial publicada para nenhum curso.</p></div></details>
-<details class="dobra"><summary>E se eu não estiver na 1ª lista?</summary><div class="dobra-corpo"><p>A lista anda. Quem é chamado e não faz a matrícula abre lugar para o próximo. Um curso com 40 por vaga que chama 5 pessoas para cada lugar é diferente de um que chama só 1. No ingresso de 2026, metade dos cursos da Unesp chamou {{ panorama.escolas.UNESP.chamados_por_vaga|br(0) }} pessoas ou mais para cada vaga. <a href="/cursos-e-vagas?aba=chamadas">Ver as listas de 2026</a>.</p></div></details>
-<details class="dobra"><summary>Quem marcou como 2ª opção entra na conta?</summary><div class="dobra-corpo"><p>Aqui contamos só quem pôs o curso em 1º lugar. Cada pessoa marca até quatro cursos, e quem marcou como 2ª, 3ª ou 4ª opção também concorre. No fim, cada um fica com uma vaga só.</p></div></details>
 <details class="dobra"><summary>Vale a pena olhar outra cidade?</summary><div class="dobra-corpo"><p>{% set menor, grande = exemplo[0], exemplo[-1] %}Vale. {{ grande.rotulo }} tem {{ por_vaga(grande.taxa) }} pessoas por vaga na {{ grande.universidade }} em {{ grande.cidade }} e {{ por_vaga(menor.taxa) }} na {{ menor.universidade }} em {{ menor.cidade }}. O diploma é de universidade pública nos dois. <a href="{{ url_for('analises.cursos', q='psicologia', ordem='tranquilos') }}#resultado">Comparar as cidades</a>.</p></div></details>
 <details class="dobra"><summary>As matérias que eu acerto mais ajudam?</summary><div class="dobra-corpo"><p>Ajudam. Cada área dá mais peso a algumas matérias na prova da 3ª série. Se o curso valoriza o que você mais acerta, a sua nota sobe. <a href="/calculadora">Testar na calculadora</a>.</p></div></details>
 <details class="dobra"><summary>Por que um curso com poucas vagas assusta tanto?</summary><div class="dobra-corpo"><p>Com uma vaga só, cada pessoa a mais já soma 1 inteiro na conta. O número assusta mais do que a disputa. Veja quantas vagas o curso tem antes de comparar.</p></div></details>
@@ -121,7 +112,6 @@
 <details class="dobra" id="fontes"><summary>De onde vêm os números?</summary><div class="dobra-corpo">
 <p>As inscrições são do <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui os dados à Vunesp, com atualização de {{ data }}. Dividimos as pessoas que marcaram o curso como 1ª opção pelas vagas do <a href="{{ retificacao_provao }}">edital retificado</a>, para entrar no 1º semestre de 2027.</p>
 <p>Os chamados vêm das listas da Vunesp e da Fuvest para o ingresso de 2026. Quem apareceu em mais de uma lista do mesmo curso conta mais de uma vez. <a href="/sobre#fontes">Ver todas as fontes</a>.</p></div></details>
-</div>
 <div class="acoes"><a class="bt" href="/monitoria" data-abre="levar" data-assunto="curso" data-origem="curso">{{ icone('message-circle', 22) }}Perguntar a quem já cursa</a></div>
-</section>
+</div></div></section>
 {% endblock %}

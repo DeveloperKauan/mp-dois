@@ -70,7 +70,7 @@ def panorama():
     return dict(semestres={s: _passos(c) for s, c in soma.items()}, ligados=len(ligados),
                 andaram=sum(c["chamados"]["alem"] > 0 for c in ligados),
                 destaques=sorted((c for c in ligados if c["chamados"]["vagas"] >= 5),
-                                 key=lambda c: (-c["chamados"]["por_vaga"], c["rotulo"]))[:8])
+                                 key=lambda c: (-c["chamados"]["por_vaga"], c["rotulo"]))[:6])
 
 
 def pagina_de_chamadas():

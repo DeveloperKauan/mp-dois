@@ -3,7 +3,7 @@
 /* Uma raia por curso */
 .curso{position:relative;border-bottom:2px solid var(--linha)}
 .curso:first-child{border-top:2px solid var(--linha)}
-.curso-elo{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,auto);gap:3px 16px;align-items:start;padding:15px 58px 14px 0;color:var(--tinta);text-decoration:none}
+.curso-elo{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,auto);gap:3px 16px;align-items:start;padding:13px 58px 12px 0;color:var(--tinta);text-decoration:none}
 .curso-so .curso-elo{padding-right:0}
 @media (hover:hover){.curso-elo:hover{color:var(--tinta)}}
 .curso-nome b{display:block;font-size:1.12rem;letter-spacing:-.012em;line-height:1.24}
@@ -88,11 +88,12 @@
 .cursos-fim{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;margin-top:22px}
 .cursos[hidden]~.cursos-fim{display:none}
 .lista-ajuda{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-block:14px;padding:14px 16px 14px 12px;border-radius:16px;background:var(--pista);color:#fff}
-.lista-ajuda svg{width:62px}
+.lista-ajuda svg{width:52px}
 .lista-ajuda b{display:block}
 .lista-ajuda p{line-height:1.35}
 .lista-ajuda+.curso{border-top:2px solid var(--linha)}
-@media (max-width:480px){.lista-ajuda{grid-template-columns:auto minmax(0,1fr)}.lista-ajuda .bt{grid-column:1/-1}}
+@media (max-width:480px){.lista-ajuda{gap:10px;margin-block:12px;padding:11px 12px 11px 10px}.lista-ajuda svg{width:44px}.lista-ajuda p{font-size:.95rem}.lista-ajuda .bt{padding-inline:14px}}
+@media (max-width:359px){.lista-ajuda{grid-template-columns:auto minmax(0,1fr)}.lista-ajuda .bt{grid-column:1/-1}}
 .vazio{display:grid;grid-template-columns:auto 1fr;gap:20px clamp(20px,4vw,54px);align-items:center;padding:clamp(26px,4vw,48px) 0;border-block:2px solid var(--linha)}
 .vazio .nuno{width:clamp(140px,18vw,190px)}
 .vazio h3{font-size:1.4rem}.vazio p{margin:10px 0 20px}
@@ -100,69 +101,61 @@
 
 /* No computador, o curso apontado aparece ao lado enquanto a lista anda */
 .painel{position:sticky;top:calc(var(--topo) + 18px)}
-.painel .vaga{grid-template-columns:minmax(0,1fr);gap:16px}
-.painel .v-cena{--alto:.88}
-.painel .vaga-numero{margin-top:10px}.painel .vaga-numero b{font-size:5.2rem}
-.painel .vaga-frase{margin-top:12px;font-size:1.05rem}
-.painel .vaga .acoes{margin-top:14px}
-.painel .v-legenda,.painel .vaga-outras,.painel .v-nuno{display:none}
+.painel .vaga-outras{display:none}
 @media (max-width:1000px){.painel{display:none}.resultado{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1001px){.curso.apontado::before{content:"";position:absolute;inset:10px auto 10px -20px;width:6px;background:var(--pista);border-radius:3px}}
 
 /* ── Como ler o número: cada vaga é uma pilha, e a altura dela é a resposta da divisão ── */
 .ler{scroll-margin-top:var(--topo)}.ler:focus{outline:0}
-.ler-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(44px,5vw,72px) clamp(36px,6vw,92px);align-items:start}
+.ler-grade{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:26px clamp(36px,6vw,92px);align-items:start}
+.ler-topo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.ler-cerebro{width:clamp(84px,9vw,124px)}.ler-cerebro svg{display:block;width:100%;height:auto}
+.ler .dobra{border-color:#dcc9b6}
+.ler-duvidas>.acoes{margin-top:22px}
 .ler h2{font-size:min(clamp(1.6rem,1.3rem + 1.2vw,2.3rem),9vw);max-width:17ch}
-.ler h2+p{margin-top:12px}
-.divisao{margin-top:22px}
+.ler h2+p{margin-top:10px}
+.divisao{margin-top:16px}
 .divisao legend{margin-bottom:9px;font-weight:750}
-.divisao-total{position:relative;z-index:1;display:flex;align-items:flex-end;gap:14px;max-width:none;margin-top:26px}
-.divisao-total b{font:italic 900 min(clamp(4.4rem,3.2rem + 3.6vw,6.4rem),22.2vw)/.74 var(--titulo);letter-spacing:-.07em;color:var(--pista)}
-.divisao-total strong{display:block;font:italic 900 min(clamp(1.4rem,1.1rem + 1vw,1.9rem),9vw)/1 var(--titulo);letter-spacing:-.04em}
+.divisao-total{position:relative;z-index:1;display:flex;align-items:flex-end;gap:14px;max-width:none;margin-top:20px}
+.divisao-total b{font:italic 900 min(clamp(3.6rem,3rem + 1.8vw,4.8rem),18vw)/.74 var(--titulo);letter-spacing:-.07em;color:var(--pista)}
+.divisao-total strong{display:block;font:italic 900 min(clamp(1.3rem,1.1rem + .6vw,1.6rem),9vw)/1 var(--titulo);letter-spacing:-.04em}
 .divisao-total small{display:block;margin-top:6px;font-size:1rem;font-weight:650;color:#5d473d}
-.divisao-pilhas{--u:46px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,14px);max-width:430px;margin-top:18px;transition:margin-top .4s var(--sai)}
-.divisao-pilhas span{display:grid;gap:6px}
-.divisao-pilhas i,.divisao-pilhas b{display:grid;place-items:center;height:var(--u);border-radius:11px}
+.divisao-pilhas{--u:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,14px);max-width:430px;margin-top:14px;transition:margin-top .4s var(--sai)}
+.divisao-pilhas span{display:grid;gap:5px}
+.divisao-pilhas i,.divisao-pilhas b{display:grid;place-items:center;height:var(--u);border-radius:9px}
 .divisao-pilhas i{background:var(--pista);color:#fff}
 .divisao-pilhas .segunda{background:#fbd5cb;color:var(--vinho);transition:translate .5s var(--mola) calc(var(--v)*70ms),opacity .16s calc(var(--v)*70ms)}
 .so-primeira .divisao-pilhas{margin-top:calc(12px - var(--u))}
 .so-primeira .divisao-pilhas .segunda{translate:0 -20px;opacity:0;transition:translate .24s ease-in,opacity .14s}
 .divisao-pilhas b{background:var(--raio);font-size:1rem;font-weight:800}
-.divisao-fala{max-width:46ch;margin-top:18px}
+.divisao-fala{max-width:46ch;margin-top:14px}
 /* a lista de classificação: alguém da frente sai, todo mundo sobe um lugar */
-.lista-papel{margin-top:22px;padding:16px clamp(12px,1.6vw,22px) 8px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--linha-forte)}
+.lista-papel{max-width:520px;padding:14px clamp(10px,1.4vw,18px) 6px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--linha-forte)}
 .lista-cabeca{display:flex;justify-content:space-between;gap:12px;max-width:none;padding:0 8px 11px;border-bottom:3px solid var(--tinta)}
 .lista-cabeca span{font-weight:700;color:var(--apagado)}
 .lista-anda{position:relative;overflow:hidden}
-.lista-anda li{position:relative;display:grid;grid-template-columns:3.1em minmax(0,1fr) auto;align-items:center;gap:8px;height:40px;padding-inline:8px;border-bottom:1.5px solid var(--linha);background:#fff}
+.lista-anda li{position:relative;display:grid;grid-template-columns:3.1em minmax(0,1fr) auto;align-items:center;gap:8px;height:36px;padding-inline:8px;border-bottom:1.5px solid var(--linha);background:#fff}
 .lista-anda li:last-child{border:0}
 .lista-anda b{font:italic 900 1.22rem/1 var(--titulo);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .lista-anda i{width:var(--w);height:11px;border-radius:6px;background:#e4d5c6}
 .lista-anda small{font-weight:750;color:var(--gramado)}
 .lista-anda .vez{background:#e6f3ec}.lista-anda .vez i{background:#a9cfbb}
-.lista-anda .voce{z-index:1;height:52px;border-color:transparent;border-radius:10px;background:var(--raio)}
+.lista-anda .voce{z-index:1;height:46px;border-color:transparent;border-radius:10px;background:var(--raio)}
 .lista-anda .voce strong{display:flex;align-items:center;gap:8px;font-size:1.12rem;font-weight:800}
 .lista-anda .voce svg{width:44px;margin-block:-4px}
 .lista-anda .voce small{color:var(--tinta)}
 .lista-anda .saiu{background:#fff}.lista-anda .saiu i{background:#efdfd2}
 .lista-anda .saiu b{color:var(--apagado)}.lista-anda .saiu small{color:var(--vinho)}
 .lista-anda .saiu::after{content:"";position:absolute;left:8px;right:172px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--pista);transform-origin:0 50%}
-.ler .lista-fala{min-height:2.7em;margin-top:18px;font-size:1.12rem;font-weight:750;line-height:1.35;letter-spacing:-.012em}
-.ler .lista-fala+.acoes{margin-top:8px}
-.ler-andou{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px clamp(24px,4vw,60px);align-items:center;padding-top:clamp(34px,4.4vw,58px);border-top:2px solid var(--linha-forte)}
-.ler-andou>b{font:italic 900 min(clamp(5.4rem,3rem + 9vw,11rem),27.1vw)/.76 var(--titulo);letter-spacing:-.075em;color:var(--pista)}
-.ler-andou h2{max-width:24ch}.ler-andou .elo{margin-top:10px}
+.ler .lista-fala{min-height:2.7em;font-size:1.08rem;font-weight:750;line-height:1.35;letter-spacing:-.012em}
+.ler .lista-fala+.bt{justify-self:start;margin-top:-6px}
+.ler-andou{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;max-width:none;margin-top:20px;padding-top:18px;border-top:2px solid #dcc9b6;font-weight:650;line-height:1.38}
+.ler-andou>b{font:italic 900 min(clamp(3.6rem,3rem + 1.8vw,4.8rem),18vw)/.8 var(--titulo);letter-spacing:-.07em;color:var(--pista)}
 @media (max-width:860px){.ler-grade{grid-template-columns:minmax(0,1fr)}.divisao-pilhas{max-width:none}}
-@media (max-width:560px){.ler-andou{grid-template-columns:minmax(0,1fr)}.ler .acoes .bt{width:100%}}
+@media (max-width:560px){.ler :is(.acoes,.dobra-corpo) .bt{width:100%}}
 @media (prefers-reduced-motion:no-preference){.lista-anda .saiu::after{animation:risca .26s var(--sai)}.divisao-total b.troca{animation:cresce-nota .4s var(--mola)}}
 @keyframes risca{from{transform:scaleX(0)}}
 @keyframes cresce-nota{from{transform:scale(.7)}}
-
-.antes{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:22px clamp(30px,5vw,80px);align-items:start}
-.antes-topo{grid-row:1/3}
-.antes-cerebro{width:clamp(110px,14vw,190px);margin-top:18px}
-.antes-lista{border-bottom:0}
-@media (max-width:860px){.antes{grid-template-columns:minmax(0,1fr)}.antes-topo{grid-row:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}.antes-cerebro{width:92px;margin:0}.antes>.acoes .bt{width:100%}}
 
 .curso-volta{color:var(--apagado);font-weight:650;text-decoration:none}
 @media (hover:hover){.curso-volta:hover{color:var(--pista)}.curso-volta:hover .ic{transform:translateX(-3px)}}
