@@ -53,10 +53,12 @@ def configurar(app):
     @app.get("/inicio")
     def inicio_page():
         import disputa
-        evento = edicao.proxima_data()
-        hoje = edicao.relogio_brasilia().date()
-        return render_template("inicio.html", evento=evento, avisos=avisos_ativos(), panorama=disputa.panorama(),
-                               hoje=hoje, dias=max(0, (evento.inicio - hoje).days) if evento else None)
+        import novidades
+        evento, agora = edicao.proxima_data(), edicao.relogio_brasilia()
+        hoje = agora.date()
+        return render_template("inicio.html", evento=evento, hoje=hoje, agora=agora, conhecidos=disputa.CONHECIDOS,
+                               novidades=novidades.principais(agora, 3),
+                               dias=max(0, (evento.inicio - hoje).days) if evento else None)
 
     @app.get("/salvos")
     def salvos():

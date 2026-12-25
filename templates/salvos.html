@@ -1,39 +1,41 @@
 {% extends "base.html" %}
-{% from 'partes/ui.html' import icone, escola %}
-{% from 'partes/nuno.html' import nuno %}
-{% from 'partes/curso.html' import raia_curso, por_vaga %}
-{% block titulo %}Cursos salvos{% endblock %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
+{% from 'partes/curso.html' import raia_curso %}
+{% from 'partes/vaga.html' import quero %}
+{% block titulo %}Compare seus cursos salvos{% endblock %}
 {% block descricao %}Compare os cursos que você salvou: candidatos por vaga, vagas, chamados em 2026 e a sua nota com o peso de cada área.{% endblock %}
 {% block canonica %}{{ url_publica('salvos') }}{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}"><link rel="stylesheet" href="{{ estatico('mp/salvos.css') }}">{% endblock %}
+{% block estilos %}{% for folha in ('cursos', 'salvos') %}<link rel="stylesheet" href="{{ estatico('mp/' ~ folha ~ '.css') }}">{% endfor %}{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/salvos.js') }}"></script>{% endblock %}
 
 {% block conteudo %}
-<section class="capa capa-salvos"><div class="miolo">
-<h1>Cursos salvos</h1>
-<p class="capa-texto" data-explica>Compare a disputa e veja como a sua nota muda com o peso de cada área. A lista fica só neste aparelho.</p></div>
-<div class="capa-pista"><div class="miolo"><div class="capa-nuno" style="--onde:80%">{{ nuno('parado', fita=true) }}</div></div></div>
-</section>
+<section class="salvos-capa"><div class="miolo">
+<a class="elo salvos-volta" href="/inicio">{{ icone('arrow-left', 20) }}Meu painel</a>
+<h1>Compare seus cursos</h1>
+<p class="capa-texto" data-explica>Do mais disputado ao mais tranquilo. Escolha um para ser o seu e o site inteiro acompanha.</p>
+<div class="salvos-arquivo capa-nuno" aria-hidden="true">{{ personagem('arquivo', 'feliz', sombra=false) }}</div>
+</div></section>
 
-<section class="miolo secao salvos" data-salvos{% if lista %} data-lista-na-url{% endif %} aria-label="Lista de cursos">
+<section class="miolo salvos" data-salvos{% if lista %} data-lista-na-url{% endif %} aria-label="Lista de cursos">
 {% if cursos %}
 <div class="salvos-topo"><h2 role="status" data-quantos>{{ cursos|length }} {{ 'curso' if cursos|length == 1 else 'cursos' }}</h2>
-<div class="acoes"><button type="button" class="bt bt-p" data-guardar hidden>{{ icone('bookmark') }}Salvar neste aparelho</button>
-<button type="button" class="bt bt-2 bt-p" data-compartilha="/salvos?ids={{ cursos|map(attribute='id')|join(',') }}" data-titulo="Cursos do Provão Paulista" data-mandar>{{ icone('send') }}Mandar para alguém</button></div></div>
-<ol class="cursos" style="--maior:{{ [(maior / 10)|round(0, 'ceil')|int, 6]|max }}" data-lista>
+<div class="acoes"><button type="button" class="bt bt-p" data-guardar hidden>{{ icone('bookmark') }}Salvar a lista</button>
+<button type="button" class="bt bt-2 bt-p" data-compartilha="/salvos?ids={{ cursos|map(attribute='id')|join(',') }}" data-titulo="Cursos do Provão Paulista" data-mandar>{{ icone('send') }}Mandar a lista</button></div></div>
+<ol class="cursos{{ ' em-pessoas' if maior <= 40 }}" data-lista>
 {% for o in cursos %}{% call raia_curso(o) %}
-<dl class="curso-extra">
-<div><dt>Nomes chamados em 2026</dt><dd>{% if o.chamados %}{{ o.chamados.total }} para {{ o.chamados.vagas }} {{ 'vaga' if o.chamados.vagas == 1 else 'vagas' }}{% else %}sem dado{% endif %}</dd></div>
-<div><dt>Área da prova</dt><dd>{{ areas[o.area].split(' e ')[0] if o.area else 'não informada' }}</dd></div>
-<div class="curso-minha"><dt>Sua nota aqui</dt><dd data-nota-area="{{ o.area or '' }}"><a href="/calculadora?curso={{ o.id }}">Calcular</a></dd></div>
-</dl>
+<div class="curso-extra"><dl>
+<div><dt>{{ 'vaga' if o.vagas == 1 else 'vagas' }}</dt><dd>{{ o.vagas }}</dd></div>
+<div><dt>{% if o.chamados %}{{ 'chamado' if o.chamados.total == 1 else 'chamados' }} em 2026{% else %}sem dado de chamadas{% endif %}</dt><dd>{{ o.chamados.total if o.chamados else '?' }}</dd></div>
+<div class="curso-minha" data-nota-area="{{ o.area or '' }}"><dt><a href="/calculadora?curso={{ o.id }}" data-minha-legenda>calcular a sua nota</a></dt><dd data-minha-nota>?</dd></div>
+</dl>{{ quero(o, 'bt bt-2 bt-p') }}</div>
 {% endcall %}{% endfor %}</ol>
-<p class="miudo apagado cursos-fim">Cada ponto vermelho é uma pessoa que quer a mesma vaga. A nota é uma estimativa da calculadora, com os pesos do edital.</p>
-<div class="acoes salvos-fim"><a class="bt bt-2" href="/cursos-e-vagas">{{ icone('plus') }}Salvar outro curso</a></div>
+<p class="miudo apagado salvos-nota">{% if maior <= 40 %}Cada bolinha vermelha é uma pessoa em uma sala de 40.{% else %}Cada quadradinho é uma sala com 40 alunos querendo a mesma vaga.{% endif %} A sua nota é a estimativa da calculadora, com o peso que cada curso dá às matérias.</p>
+<div class="acoes"><a class="bt bt-2" href="/cursos-e-vagas">{{ icone('plus') }}Procurar outro curso</a></div>
 {% else %}
-<div class="vazio" data-vazio>{{ nuno('pensa', raios=false) }}<div>
-<h2>{{ 'Essa lista não tem cursos' if lista else 'Você ainda não salvou nenhum curso' }}</h2>
-<p>Toque na fitinha {{ icone('bookmark', 20, 'na-linha') }} de um curso para ele aparecer aqui. Cabem {{ limite }}.</p>
+<div class="vazio" data-vazio><div>
+<h2>{{ 'Essa lista não tem cursos' if lista else 'A pasta ainda está vazia' }}</h2>
+<p>Toque na fitinha {{ icone('bookmark', 20, 'na-linha') }} de um curso para guardar aqui. Cabem {{ limite }}.</p>
 <div class="acoes"><a class="bt" href="/cursos-e-vagas">{{ icone('search') }}Procurar cursos</a></div></div></div>
 <p class="salvos-carrega" data-carrega role="status" hidden>Buscando seus cursos</p>
 {% endif %}

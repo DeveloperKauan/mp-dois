@@ -6,7 +6,7 @@
 {% from 'partes/monitoria.html' import entrar, mensagem %}
 {% from 'partes/conversa.html' import conversa %}
 {% from 'partes/novidades.html' import linhas %}
-{% from 'partes/passos.html' import contagem %}
+{% from 'partes/passos.html' import contagem, proxima %}
 {% set grupo = canais_projeto.estudo %}
 {% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
 {% set sem_ajuda = true %}
@@ -87,9 +87,7 @@
 </div></section>
 
 <section class="secao agora" id="avisos" aria-labelledby="titulo-agora" tabindex="-1"><div class="miolo agora-grade">
-{% if evento %}<a class="agora-data" href="/agenda#{{ evento.ancora }}">
-<span class="agora-arquivo" aria-hidden="true">{{ personagem('arquivo', 'aberto', sombra=false) }}</span>
-<b>{{ contagem(evento, dias, hoje) }}</b><span>{{ evento.semana|capitalize }}, {{ evento.inicio.day }} de {{ evento.mes }}</span><i>Ver todas as datas{{ icone('arrow-right', 18) }}</i></a>{% endif %}
+{% if evento %}{{ proxima(evento, dias, hoje) }}{% endif %}
 <div><h2 id="titulo-agora">O que abriu e o que mudou</h2>
 {{ linhas(novidades, agora) }}
 <a class="elo" href="/novidades">Todas as novidades{{ icone('arrow-right', 18) }}</a></div>

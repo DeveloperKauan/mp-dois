@@ -99,8 +99,6 @@ novidades.configurar(app)
 import disputa
 
 
-# Os mais procurados que todo mundo reconhece, para quem ainda não sabe o que buscar.
-CURSOS_DA_CAPA = ("Psicologia", "Medicina", "Enfermagem", "Direito", "Administração", "Pedagogia")
 # O exemplo da conversa: o mesmo curso, no mesmo campus, de dia e à noite.
 ENFERMAGEM_RIBEIRAO = ("940d4f59533cbcfa", "1291c1c11f008753")
 
@@ -119,7 +117,7 @@ def index_page():
         depois=[e for e in agenda_edicao()[0] if evento and e.ingresso == evento.ingresso and e.inicio > evento.inicio][:2],
         novidades=novidades.principais(agora, 4), enfermagem=exemplo if len(exemplo) == 2 else None,
         destaque=destaque, outros=disputa.em_outros_lugares(destaque),
-        atalhos=[(nome, max(itens, key=lambda o: o["primeira"])["id"]) for nome in CURSOS_DA_CAPA
+        atalhos=[(nome, max(itens, key=lambda o: o["primeira"])["id"]) for nome in disputa.CONHECIDOS
                  if (itens := [o for o in cursos.values() if o["rotulo"].split(",")[0] == nome])],
         data=date.fromisoformat(disputa.fonte()).strftime("%d/%m/%Y"))
 

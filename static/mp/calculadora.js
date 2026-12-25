@@ -223,6 +223,8 @@ function atualiza() {
     : `Ainda valem ${r.aberto} pontos. Se acertar tudo que falta, chega a ${br(r.maximo)}.`);
   const nome = curso?.nome.split(/[,(]/)[0].trim();
   texto($('[data-pergunta]'), nome ? `Será que dá para ${nome}? Pergunte para quem já entrou.` : 'Quer saber o que dá para fazer com essa nota? Pergunte para quem já entrou.');
+  /* a mensagem fala do curso desta conta, não do que ficou guardado antes */
+  $('.placar [data-abre=levar]').dataset.curso = JSON.stringify(curso && {...curso, area: r.area || ''});
   $('[data-guarda]').hidden = !quantas;
   $('[data-mini]').hidden = !quantas;
 
@@ -286,11 +288,12 @@ function agenda() { cancelAnimationFrame(quadro); quadro = requestAnimationFrame
 /* ── Guardar: na aba, por padrão; no aparelho, só se a pessoa marcar ── */
 const lembrar = $('[data-lembrar]');
 let tempo;
-/* O resumo serve ao painel e aos salvos: a nota agora e como ela ficaria com os pesos de cada área. */
+/* O resumo serve ao painel e aos salvos: a nota agora, de onde ela veio e como ficaria com os pesos de cada área. */
 const resumo = () => {
   const l = leitura();
   if (!feitas(l)) return null;
-  return {nota: l.garantidos, maximo: l.maximo, completa: l.completa, meta: l.meta,
+  return {nota: l.garantidos, maximo: l.maximo, completa: l.completa, meta: l.meta, regime: l.regime,
+    partes: l.etapas.map(e => ({e: e.chave, de: e.maximo, p: e.pontos})),
     areas: Object.fromEntries(['', ...Object.keys(c.areas)].map(a => [a, Nota.calcular(c, l.series, l.red, l.regime, a || null).garantidos]))};
 };
 const estado = () => ({v: 2, resumo: resumo(), conclusao: marcado('conclusao'), area: marcado('area'), curso, modos: [1, 2, 3].map(s => marcado(`s${s}_modo`)),

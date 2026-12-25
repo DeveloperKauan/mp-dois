@@ -1,7 +1,7 @@
 /* Cursos salvos: os códigos saem deste navegador, a página volta com os dados de cada um. */
 (() => {
 'use strict';
-const {$, $$, salvos, calmo, recado} = window.MP;
+const {$, $$, alvo, salvos, calmo, recado} = window.MP;
 const br = v => v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 let caixa = $('[data-salvos]');
 const daUrl = caixa.hasAttribute('data-lista-na-url');
@@ -10,8 +10,11 @@ function notas() {
   const n = window.MP.nota();
   if (!n) return;
   for (const el of $$('[data-nota-area]', caixa)) {
-    const v = n.areas[el.dataset.notaArea];
-    if (Number.isFinite(v)) el.textContent = br(v);
+    const v = n.areas[el.dataset.notaArea], d = $('[data-minha-nota]', el);
+    if (!Number.isFinite(v)) continue;
+    d.textContent = br(v);
+    d.classList.add('tem');
+    $('[data-minha-legenda]', el).textContent = n.completa ? 'sua nota aqui' : 'sua nota até agora';
   }
 }
 
@@ -38,7 +41,9 @@ async function busca() {
     nova.removeAttribute('data-lista-na-url');
     caixa.replaceWith(nova);
     caixa = nova;
+    $$('[data-quero]', caixa).forEach(b => b.hidden = false);
     salvos.pinta();
+    alvo.pinta();
     notas();
   } catch {
     if (carrega) carrega.textContent = 'Não deu para buscar os cursos agora. Confira a internet e abra a página de novo.';

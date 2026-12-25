@@ -34,10 +34,6 @@
 .topa-texto h1{max-width:9.4ch;font-size:clamp(2.5rem,1.3rem + 4vw,4.6rem)}
 .topa-texto .capa-texto{max-width:46ch}
 .procura{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;max-width:620px;margin-top:22px}
-.atalhos{display:flex;flex-wrap:wrap;gap:8px;max-width:none;margin-top:14px}
-.atalhos a{display:inline-grid;place-items:center;min-height:42px;padding:6px 15px;border-radius:21px;background:var(--areia);color:var(--tinta);font-weight:700;font-size:.95rem;text-decoration:none;white-space:nowrap;transition:background .15s,transform .15s var(--sai)}
-.atalhos a:hover{background:#ecdccb;color:var(--tinta)}
-.atalhos a:active{transform:scale(.95)}
 
 .topa{--t:128px;--altura:clamp(180px,19vw,248px);position:relative}
 .topa-frase{display:grid;align-content:end;min-height:3.15em;margin-bottom:14px;font-size:clamp(1.15rem,1rem + .6vw,1.4rem);font-weight:750;line-height:1.15;letter-spacing:-.015em;text-wrap:balance}
@@ -66,8 +62,6 @@
 .procura{margin-top:18px}
 .procura{grid-template-columns:1fr;max-width:none}
 .procura-ir{display:none}
-.atalhos{flex-wrap:nowrap;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado);overflow-x:auto;scrollbar-width:none}
-.atalhos::-webkit-scrollbar{display:none}
 .topa{--t:92px;--altura:92px}
 .topa-campo{height:calc(var(--altura) + 98px)}
 .topa-barras{gap:2px;border-bottom-width:2px}

@@ -43,6 +43,8 @@ MP.nota = () => {
   const e = MP.le('mp.nota.v2', null, 'sessionStorage') || MP.le('mp.nota.v2'), r = e?.v === 2 && e.resumo;
   return r && [r.nota, r.maximo].every(Number.isFinite) && typeof r.areas === 'object' ? r : null;
 };
+/* A mesma conta com os pesos do curso c, ainda que ela tenha sido feita para outro. */
+MP.pontos = (r, c) => r.areas[c?.area || ''] ?? r.nota;
 
 /* ── Cursos salvos ── */
 const FAVORITOS = 'mp.favoritos.2026.v1', LIMITE = 24;
@@ -110,7 +112,8 @@ const alvo = MP.alvo = {
     if (novo && !ids.includes(novo.id) && ids.length < LIMITE) salvos.define([novo.id, ...ids]);
     alvo.pinta(!!novo);
     document.dispatchEvent(new CustomEvent('mp-curso', {detail: novo}));
-    if (novo && !quieto) MP.recado(`${novo.nome} é o seu curso agora.`, {nome: 'Ver', href: '/inicio'});
+    /* no painel, a própria tela mostra o que mudou */
+    if (novo && !quieto && !$('[data-painel]')) MP.recado(`${novo.nome} é o seu curso agora.`, {nome: 'Ver', href: '/inicio'});
     return true;
   },
   pinta(bateu) {
@@ -143,6 +146,9 @@ document.addEventListener('click', e => {
   const chip = e.target.closest('[data-meu-curso]');
   if (chip && !alvo.le() && !e.metaKey && !e.ctrlKey && !chip.hasAttribute('aria-current')) { e.preventDefault(); MP.abre('escolher-curso', chip); }
 });
+
+/* Quem já abriu o grupo não precisa ver o convite como se fosse a primeira vez. */
+document.addEventListener('click', e => { if (e.target.closest('[data-grupo-monitoria]')) MP.grava('mp.monitoria.v1', 1); });
 
 /* ── Um ponto na aba Novidades enquanto a última notícia não foi vista neste aparelho ── */
 for (const a of $$('[data-novidade]')) {
@@ -312,7 +318,8 @@ MP.sugere = (campo, lista, escolhe) => {
     campo.setAttribute('aria-expanded', String(!lista.hidden));
     ativo = -1;
   };
-  campo.addEventListener('input', () => {
+  const fixa = lista.matches('.sugestoes-fixas');
+  const busca = espera => {
     clearTimeout(tempo);
     pedido?.abort();
     const q = campo.value.trim();
@@ -323,9 +330,18 @@ MP.sugere = (campo, lista, escolhe) => {
         const r = await fetch('/api/catalogo', {method: 'POST', body: new URLSearchParams({q, detalhes: 'disputa'}), signal: pedido.signal});
         if (!r.ok) return;
         itens = (await r.json()).itens || [];
-        if (document.activeElement === campo) mostra();
+        if (fixa || document.activeElement === campo) mostra();
       } catch { /* sem sugestões, o botão de buscar continua funcionando */ }
-    }, 160);
+    }, espera);
+  };
+  campo.addEventListener('input', () => busca(160));
+  /* os nomes prontos ao lado do campo fazem a busca sem abrir o teclado */
+  campo.closest('dialog, [data-escolhe-curso]')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-sugere]');
+    if (!b) return;
+    e.preventDefault();
+    campo.value = b.dataset.sugere;
+    busca(0);
   });
   campo.addEventListener('keydown', e => {
     if (lista.hidden || !itens.length) return;
@@ -334,7 +350,7 @@ MP.sugere = (campo, lista, escolhe) => {
     else if (e.key === 'Escape') { e.preventDefault(); fecha(); }
     else if (e.key === 'Enter' && ativo >= 0) { e.preventDefault(); const o = itens[ativo]; fecha(); escolhe(o); }
   });
-  campo.addEventListener('blur', () => { if (!lista.matches('.sugestoes-fixas')) setTimeout(fecha, 120); });
+  campo.addEventListener('blur', () => { if (!fixa) setTimeout(fecha, 120); });
   campo.addEventListener('focus', () => {
     if (itens.length && campo.value.trim().length > 1) mostra();
     /* No celular o teclado cobre a metade de baixo: o campo sobe para as sugestões caberem. */
@@ -345,7 +361,7 @@ const escolher = $('#escolher-curso');
 if (escolher) {
   const campo = $('[data-escolher-texto]', escolher);
   MP.sugere(campo, $('[data-sugestoes]', escolher), o => { escolher.close(); campo.value = ''; alvo.define(o); });
-  escolher.addEventListener('mp-abriu', () => { campo.value = ''; if (matchMedia('(pointer:fine)').matches) campo.focus(); });
+  escolher.addEventListener('mp-abriu', () => { campo.value = ''; campo.dispatchEvent(new Event('input')); if (matchMedia('(pointer:fine)').matches) campo.focus(); });
 }
 for (const f of $$('[data-busca]')) MP.sugere($('input[type=search]', f), $('[data-sugestoes]', f), o => location.assign(o.url));
 
@@ -383,6 +399,7 @@ const NOMES = {
   'mp.curso.v1': ['Meu curso', v => v.nome || ''],
   'mp.favoritos.2026.v1': ['Cursos salvos', v => `${v.length} ${v.length === 1 ? 'curso' : 'cursos'}`],
   'mp.nota.v2': ['Nota da calculadora', () => 'acertos e meta'],
+  'mp.monitoria.v1': ['Monitoria', () => 'você já abriu o grupo'],
   'mp.agenda.2026.v1': ['Agenda', v => `${v.length} ${v.length === 1 ? 'etapa marcada' : 'etapas marcadas'}`],
   'mp.treino.v1': ['Treino', v => `${Object.keys(v).length} ${Object.keys(v).length === 1 ? 'rodada feita' : 'rodadas feitas'}`],
   'mp.novidades.v1': ['Novidades', () => 'quais você já viu'],

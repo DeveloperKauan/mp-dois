@@ -3,13 +3,13 @@
 (() => {
 'use strict';
 const {$, $$, alvo, nota, recado} = window.MP;
-const br = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 1});
+const {pontos} = window.MP, br = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 1});
 const quero = c => c ? ` Quero ${c.nome}, ${c.lugar}.` : '';
 const penso = c => c ? ` Penso em ${c.nome}, ${c.lugar}.` : '';
 const MODELOS = {
   nota(c, r) {
     if (!r) return `Oi! Quero entender minha nota do Provão.${penso(c)} Acertei ___ na 1ª série, ___ na 2ª e ___ na 3ª. Podem me ajudar com a conta?`;
-    return `Oi! Fiz a conta no Meu Provão e minha estimativa ${r.completa ? `deu ${br(r.nota)} de 100` : `está em ${br(r.nota)}, com ${br(r.maximo - r.nota)} pontos ainda por vir`}.${quero(c)} O que vocês acham que eu faço agora?`;
+    return `Oi! Fiz a conta no Meu Provão e minha estimativa ${r.completa ? `deu ${br(pontos(r, c))} de 100` : `está em ${br(pontos(r, c))}, com ${br(r.maximo - r.nota)} pontos ainda por vir`}.${quero(c)} O que vocês acham que eu faço agora?`;
   },
   curso(c) {
     return c ? `Oi!${quero(c)}${c.taxa ? ` São ${window.MP.taxa(c.taxa)} pessoas por vaga.` : ''} Alguém aqui faz esse curso ou já tentou? Queria saber como é.`

@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 from flask import current_app
 
-ORIGENS_MONITORIA = frozenset({"home", "resultado", "estudar", "capa", "rodape", "curso"})
+ORIGENS_MONITORIA = frozenset({"home", "resultado", "estudar", "capa", "rodape", "curso", "painel"})
 MODOS = {
     "treino_corrigido": {"diagnostico", "revisao"},
     "agenda_consultada": {"pagina", "arquivo"},

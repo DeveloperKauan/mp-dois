@@ -1,63 +1,87 @@
 {% extends "base.html" %}
-{% from 'partes/ui.html' import icone, escola %}
-{% from 'partes/nuno.html' import nuno, rosto %}
-{% from 'partes/passos.html' import contagem, titulo_passo %}
-{% block titulo %}Início: sua nota, seus cursos e a próxima data{% endblock %}
-{% block descricao %}Sua nota estimada, os cursos que você salvou e a próxima data do Provão Paulista em um lugar só. Tudo fica guardado no seu aparelho.{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}"><link rel="stylesheet" href="{{ estatico('mp/inicio.css') }}">{% endblock %}
-{% block scripts %}<script defer src="{{ estatico('mp/inicio.js') }}"></script>{% endblock %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
+{% from 'partes/trilha.html' import trilha %}
+{% from 'partes/vaga.html' import predio %}
+{% from 'partes/monitoria.html' import mensagem %}
+{% from 'partes/novidades.html' import linhas %}
+{% from 'partes/passos.html' import proxima %}
+{% block titulo %}Meu painel: curso, nota e próxima data{% endblock %}
+{% block descricao %}Seu curso, sua nota estimada e a próxima data do Provão Paulista em um lugar só. Tudo fica guardado no seu aparelho.{% endblock %}
+{% block estilos %}{% for folha in ('cursos', 'vaga', 'trilha', 'inicio') %}<link rel="stylesheet" href="{{ estatico('mp/' ~ folha ~ '.css') }}">{% endfor %}{% endblock %}
+{% block scripts %}{% for script in ('trilha', 'vaga', 'inicio') %}<script defer src="{{ estatico('mp/' ~ script ~ '.js') }}"></script>{% endfor %}{% endblock %}
+
+{# O título e a frase de cada momento. O navegador escolhe qual vale com o que está guardado nele. #}
+{% set momentos = {
+ 'vazio': ['Comece pelo curso', 'Escolha o que você quer fazer. O painel guarda a disputa, soma a sua nota e mostra o que falta.'],
+ 'curso': ['Falta somar a nota', 'O curso você já tem. Agora coloque seus acertos: é uma prova por tela e um toque por matéria.'],
+ 'nota': ['Falta escolher o curso', 'A nota você já tem. O curso muda o peso das matérias e mostra com quantas pessoas você disputa.'],
+ 'pronto': ['Agora leve para a monitoria', 'A mensagem já está escrita com o seu curso e a sua nota. Ajuste o que quiser, copie e cole no grupo.'],
+ 'turma': ['Dúvida nova? Manda pra turma', 'Seu curso e sua nota já estão na mensagem. Complete com o que você quer saber.'],
+} %}
 
 {% block conteudo %}
-<section class="capa capa-inicio"><div class="miolo">
-<h1 data-minha-frase>Você está na largada</h1>
-<p class="capa-texto" data-minha-explica>Conte seus acertos por matéria e veja o Nuno correr até a sua nota.</p>
-<div class="acoes"><a class="bt bt-g" href="/calculadora" data-minha-acao>{{ icone('calculator', 22) }}<span>Calcular minha nota</span></a></div>
-<div class="corrida-nota" data-minha-pista>
-<div class="corrida-ceu"><div class="pista-meta" data-minha-meta hidden aria-hidden="true"><i></i></div>
-<div class="capa-nuno corredor"><b class="corredor-nota" data-minha-nota aria-hidden="true">0</b>{{ nuno('parado', raios=false) }}</div></div>
-<div class="pista-chao" aria-hidden="true"><span class="pista-parte" style="--p:0.00"></span></div>
-<div class="pista-regua" aria-hidden="true">{% for marca in (0, 25, 50, 75, 100) %}<span style="--x:{{ marca }}">{{ marca }}</span>{% endfor %}</div>
+<section class="pn-capa" data-painel data-momentos="{{ momentos|tojson|forceescape }}"><div class="miolo pn-grade">
+<div class="pn-rumo">
+<div class="pn-texto" data-pn-texto><h1>{{ momentos.vazio[0] }}</h1><p class="capa-texto">{{ momentos.vazio[1] }}</p></div>
+{{ trilha([('curso','Curso','#cursos'),('nota','Nota','/calculadora'),('monitoria','Monitoria','/monitoria')], 'O seu caminho') }}
+<div class="pn-passo" data-pn-passo>
+<div data-se="vazio nota" data-escolhe-curso>
+<form action="/cursos-e-vagas" role="search"><label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search" data-pn-busca></label></form>
+<p class="atalhos atalhos-soltos">{% for nome in conhecidos %}<a href="{{ url_for('analises.cursos', q=nome|lower) }}#resultado" data-sugere="{{ nome }}">{{ nome }}</a>{% endfor %}</p>
+<ul class="sugestoes sugestoes-fixas" data-sugestoes hidden></ul>
+<p class="pn-duvida">Em dúvida entre dois? <a href="/monitoria" data-abre="levar" data-assunto="curso" data-origem="painel">Pergunte para quem já faz</a>.</p>
 </div>
-</div></section>
+<div class="acoes" data-se="curso" hidden><a class="bt bt-g" href="/calculadora">{{ icone('calculator', 22) }}Calcular minha nota</a>
+<a class="elo" href="/monitoria" data-abre="levar" data-assunto="curso" data-origem="painel">{{ icone('message-circle', 22) }}Perguntar sobre o curso</a></div>
+<div data-se="pronto turma" hidden>{{ mensagem(canais_projeto, 'painel', 'painel', assuntos=false) }}</div>
+</div>
+</div>
 
-<div class="miolo secao inicio-grade">
-<section id="cursos" class="inicio-cursos" aria-labelledby="titulo-cursos" tabindex="-1">
-<div class="inicio-topo"><h2 id="titulo-cursos">Seus cursos</h2><a class="elo" href="/salvos" data-meus-todos hidden><span>Ver todos</span>{{ icone('arrow-right', 18) }}</a></div>
-<div data-meus-cursos></div>
-<div class="inicio-procura" data-procura>
-<p data-sem-cursos>Quantas pessoas querem a mesma vaga que você? Procure o curso e toque na fitinha para guardar aqui.</p>
-<form class="procura" action="/cursos-e-vagas" role="search" data-busca>
-<label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
-<button class="bt bt-g">Procurar</button><ul class="sugestoes" data-sugestoes hidden></ul></form>
-</div>
+<section class="pn-curso" id="cursos" aria-label="Seu curso" tabindex="-1">
+<div data-vaga-palco data-fica><div class="v-cena v-noite pn-escura">{{ predio(0) }}</div>
+<p class="pn-legenda">Cada janela é uma sala com 40 alunos. Escolha um curso e veja quantas acendem.</p></div>
+<button type="button" class="pn-troca" data-abre="escolher-curso" data-pn-troca hidden>{{ icone('arrow-down-up', 18) }}Trocar</button>
 </section>
-{% if evento %}<section class="inicio-data" aria-labelledby="titulo-data">
-<h2 id="titulo-data" class="so-leitor">Próxima data</h2>
-<a class="peito inicio-dias" href="/agenda#{{ evento.ancora }}">
-<span class="peito-numero">{{ dias if dias else 'Hoje' }}</span>
-<b>{{ contagem(evento, dias, hoje)|replace('Faltam ' ~ dias ~ ' ', '')|replace('Falta 1 ', '')|replace('É hoje: ', '') }}</b>
-<span class="peito-legenda">{{ evento.dias }} de {{ evento.mes }}, {{ evento.semana }}</span></a>
-<a class="elo" href="/agenda">{{ icone('calendar-days') }}Ver todas as datas</a>
-</section>{% endif %}
-</div>
-
-<section class="secao fundo-areia" aria-labelledby="titulo-mais"><div class="miolo">
-<div class="secao-topo"><h2 id="titulo-mais">O que mais dá para fazer aqui</h2></div>
-<ul class="raias inicio-mais">
-{% for alvo, simbolo, nome, texto in [
- ('/cursos-e-vagas', 'users-round', 'Candidatos por vaga', 'A disputa em ' ~ panorama.total ~ ' cursos, um por um'),
- ('/cursos-e-vagas?aba=chamadas', 'megaphone', 'Quem foi chamado em 2026', 'Quanto a lista de cada curso andou'),
- ('/nota-final', 'file-text', 'Boletim e chamadas', 'O que fazer quando a nota sair'),
- ('/analises', 'chart-no-axes-column', 'Comparar meus acertos', 'Quantos alunos ficaram atrás de você'),
- ('/estudar/provas', 'file-check', 'Provas e gabaritos', 'Os cadernos de 2026 e de 2025'),
- ('/estudar', 'pen-line', 'Treinar com questões', 'Com a explicação na hora'),
- ('/estudar/redacao', 'notebook-pen', 'Oficina de redação', 'Planeje e escreva o seu texto'),
- (canais_projeto.prepara, 'route', 'Prepara', 'Monte a sua semana de estudo')] %}
-<li><a class="raia-elo" href="{{ alvo }}"><span class="raia-icone">{{ icone(simbolo, 24) }}</span><span><b>{{ nome }}</b><small>{{ texto }}</small></span>{{ icone('chevron-right', 22) }}</a></li>
-{% endfor %}</ul>
 </div></section>
+<script>
+/* Antes da primeira pintura, a página já abre no passo em que a pessoa parou. O mesmo código responde às mudanças. */
+(window.mpPainel = () => {
+  const caixa = document.querySelector('[data-painel]'), le = (k, onde) => { try { return JSON.parse(window[onde].getItem(k)); } catch { return null; } };
+  const curso = le('mp.curso.v1', 'localStorage'), nota = (le('mp.nota.v2', 'sessionStorage') || le('mp.nota.v2', 'localStorage'))?.resumo;
+  const momento = curso && nota ? le('mp.monitoria.v1', 'localStorage') ? 'turma' : 'pronto' : curso ? 'curso' : nota ? 'nota' : 'vazio';
+  const [titulo, frase] = JSON.parse(caixa.dataset.momentos)[momento];
+  caixa.dataset.momento = momento;
+  caixa.querySelector('h1').textContent = titulo;
+  caixa.querySelector('.capa-texto').textContent = frase;
+  for (const el of caixa.querySelectorAll('[data-se]')) el.hidden = !el.dataset.se.split(' ').includes(momento);
+  return momento;
+})();
+document.querySelector('[data-trilha]').style.setProperty('--i', {curso: 1, pronto: 2, turma: 2}[document.querySelector('[data-painel]').dataset.momento] || 0);
+</script>
 
-{% if avisos %}<section class="miolo secao" id="avisos" aria-labelledby="titulo-avisos">
-<div class="secao-topo"><h2 id="titulo-avisos">Avisos e inscrições</h2></div>
-{% include 'partes/avisos.html' %}</section>{% endif %}
+<section class="secao fundo-areia pn-nota" id="nota" aria-labelledby="titulo-nota"><div class="miolo pn-nota-grade">
+<div class="pn-peito"><p class="peito"><span class="peito-numero" data-pn-nota>?</span><span class="peito-legenda">de 100 pontos</span></p>
+<div class="pn-cerebro nuno-toque" aria-hidden="true" data-pn-cerebro>{{ personagem('cerebro', 'pensa', sombra=false) }}</div></div>
+<div class="pn-soma">
+<h2 id="titulo-nota" data-pn-nota-titulo>De onde vem a sua nota</h2>
+<p data-pn-nota-texto>São 100 pontos divididos em quatro partes. Toque em uma para colocar os seus acertos.</p>
+<ol class="partes-nota" data-pn-partes>
+{% for e, nome, peso in (('1', '1ª série', 25), ('2', '2ª série', 25), ('3', '3ª série', 30), ('red', 'Redação', 20)) %}
+<li style="--peso:{{ peso }};--i:{{ loop.index0 }}" data-parte-nota="{{ e }}"><a href="/calculadora#etapa-{{ e }}"><i aria-hidden="true"></i><b>{{ nome }}</b><span>vale {{ peso }}</span></a></li>{% endfor %}</ol>
+<div class="acoes" data-pn-nota-acoes><a class="bt bt-2" href="/calculadora" data-pn-conta>{{ icone('calculator') }}<span>Abrir a calculadora</span></a>
+<a class="elo" href="/estudar">Treinar com questões{{ icone('arrow-right', 18) }}</a></div>
+</div></div></section>
+
+<section class="miolo secao pn-salvos" aria-labelledby="titulo-salvos" data-pn-salvos hidden>
+<div class="pn-salvos-topo"><h2 id="titulo-salvos">Você também salvou</h2><a class="elo" href="/salvos"><span data-pn-comparar>Comparar</span>{{ icone('arrow-right', 18) }}</a></div>
+<div data-pn-lista></div>
+</section>
+
+<section class="secao agora" id="avisos" aria-labelledby="titulo-agora"><div class="miolo agora-grade">
+{% if evento %}{{ proxima(evento, dias, hoje) }}{% endif %}
+<div><h2 id="titulo-agora">O que abriu e o que mudou</h2>
+{{ linhas(novidades, agora) }}
+<a class="elo" href="/novidades">Todas as novidades{{ icone('arrow-right', 18) }}</a></div>
+</div></section>
 {% endblock %}

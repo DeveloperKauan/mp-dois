@@ -6,6 +6,7 @@
 <div class="folha-cabeca">{{ rosto('feliz') }}<h2 id="escolher-titulo">Qual curso você quer?</h2></div>
 <p>Escolha uma vez. A disputa, o peso das matérias e os próximos passos acompanham.</p>
 <div><label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search" data-escolher-texto></label>
+<p class="atalhos atalhos-soltos">{% for nome in ('Psicologia','Medicina','Enfermagem','Direito','Pedagogia') %}<button type="button" data-sugere="{{ nome }}">{{ nome }}</button>{% endfor %}</p>
 <ul class="sugestoes sugestoes-fixas" data-sugestoes hidden></ul></div>
 <p class="folha-dica">Ainda não sabe? <a href="/cursos-e-vagas">Veja todos os cursos</a> e volte quando quiser.</p>
 </dialog>

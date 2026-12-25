@@ -21,8 +21,6 @@
 .vaga-frase{margin-top:16px;font-size:1.15rem;font-weight:650}
 .vaga .acoes{margin-top:20px;gap:6px 24px}
 .vaga .acoes .bt{margin-right:4px}
-[data-quero][aria-pressed=true]{--fundo:var(--gramado);--sola:#125437}
-[data-quero][aria-pressed=true] .ic{fill:currentColor}
 .vaga-outras{margin-top:26px;padding-top:18px;border-top:2px solid var(--linha)}
 .fundo-areia .vaga-outras{border-color:var(--linha-forte)}
 .vaga-outras h4{font-size:1rem;font-weight:750}

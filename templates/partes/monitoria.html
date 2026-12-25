@@ -8,13 +8,14 @@
 {%- endmacro %}
 
 {# A mensagem pronta: a pessoa escolhe o assunto, ajusta o texto, copia e cola no grupo. Nada sai do aparelho. #}
-{% macro mensagem(canais, origem, id) -%}
+{# assuntos=false: a tela já escolheu o assunto e mostra só a mensagem. #}
+{% macro mensagem(canais, origem, id, assuntos=true) -%}
 {% set grupo = canais.estudo %}{% set ativo = grupo.id in ('whatsapp', 'discord') %}
 <div class="mensagem" data-mensagem>
-<fieldset class="escolhas mensagem-assuntos"><legend class="so-leitor">Sobre o que é a dúvida</legend>
+{% if assuntos %}<fieldset class="escolhas mensagem-assuntos"><legend class="so-leitor">Sobre o que é a dúvida</legend>
 {% for valor, nome in [('nota','Minha nota'),('curso','Meu curso'),('questao','Uma questão'),('datas','Datas e matrícula'),('familia','Sou pai ou mãe')] %}
-<label class="escolha"><input type="radio" name="assunto-{{ id }}" value="{{ valor }}"{% if loop.first %} checked{% endif %}><span>{{ nome }}</span></label>{% endfor %}</fieldset>
-<label class="mensagem-balao"><span class="so-leitor">Sua mensagem</span><textarea rows="5" maxlength="700" data-mensagem-texto>Oi! Quero entender minha nota do Provão. Podem me ajudar com a conta?</textarea></label>
+<label class="escolha"><input type="radio" name="assunto-{{ id }}" value="{{ valor }}"{% if loop.first %} checked{% endif %}><span>{{ nome }}</span></label>{% endfor %}</fieldset>{% endif %}
+<label class="mensagem-balao"><span class="so-leitor">Sua mensagem</span><textarea rows="3" maxlength="700" data-mensagem-texto>Oi! Quero entender minha nota do Provão. Podem me ajudar com a conta?</textarea></label>
 <div class="acoes">{% if ativo %}<a class="bt bt-g" href="{{ grupo.url }}" data-mensagem-ir data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer">{{ icone('copy', 22) }}{{ 'Copiar e abrir o WhatsApp' if grupo.id == 'whatsapp' else 'Copiar e abrir o Discord' }}</a>
 {% else %}<a class="bt bt-g" href="/estudar/apoio">Ver como falar com a equipe</a>{% endif %}</div>
 <p class="miudo apagado" role="status" data-mensagem-aviso>A mensagem fica no seu aparelho até você colar no grupo. Não mande RG, CPF, boletim ou senha.</p>

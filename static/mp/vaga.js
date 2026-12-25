@@ -25,7 +25,7 @@ for (const palco of $$('[data-vaga-palco]')) {
     const minha = ++vez;
     if ($('[data-vaga]', palco)?.dataset.vaga === id) return;
     let html;
-    try { html = await busca(id); } catch { return location.assign('/ofertas/2026/' + id); }
+    try { html = await busca(id); } catch { return palco.hasAttribute('data-fica') || location.assign('/ofertas/2026/' + id); }
     if (minha !== vez) return;
     const altura = palco.offsetHeight, antes = $('.vaga-numero b', palco)?.dataset.valorFinal;
     palco.innerHTML = html;

@@ -135,6 +135,10 @@ def frase_da_vaga(taxa):
             "querendo a mesma cadeira.")
 
 
+# Os nomes que todo mundo reconhece, para quem ainda não sabe o que buscar.
+CONHECIDOS = ("Psicologia", "Medicina", "Enfermagem", "Direito", "Administração", "Pedagogia")
+
+
 def em_outros_lugares(oferta, limite=3):
     """O mesmo curso em outras cidades ou horários, do menos ao mais disputado, sem repetir a mesma procura."""
     outros = [o for o in mesmo_curso(oferta) if o["id"] != oferta["id"]]

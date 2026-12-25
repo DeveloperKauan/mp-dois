@@ -69,18 +69,6 @@
 .mensagem .chegou{animation:chip .6s var(--mola)}
 @media (max-width:860px){.pergunta-grade{grid-template-columns:minmax(0,1fr)}.pergunta-celular{margin:84px -6px 0}.pergunta-certezas{font-size:1rem}}
 
-/* Agora */
-.agora-grade{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px clamp(32px,6vw,88px);align-items:start}
-.agora-grade h2{margin-bottom:18px}
-.agora-grade>div>.elo{margin-top:12px}
-.agora-data{position:relative;display:grid;gap:10px;align-content:end;min-height:330px;padding:172px 26px 22px;border-radius:26px;background:var(--raio);color:var(--tinta);text-decoration:none;overflow:hidden;transition:transform .3s var(--mola)}
-.agora-data:hover{color:var(--tinta);transform:translateY(-4px)}
-.agora-data:active{transform:scale(.985)}
-.agora-data b{font:italic 900 clamp(1.9rem,1.4rem + 1.6vw,2.6rem)/1 var(--titulo);letter-spacing:-.04em;text-wrap:balance}
-.agora-data>span:not(.agora-arquivo){font-weight:650}
-.agora-data i{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-style:normal;font-weight:750;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em}
-.agora-arquivo{position:absolute;top:18px;left:18px;width:186px}
-@media (max-width:820px){.agora-grade{grid-template-columns:minmax(0,1fr)}.agora-data{min-height:0;padding-top:132px}.agora-arquivo{width:150px;top:16px}}
 
 /* A chegada: um só momento, menos de um segundo e meio. */
 @media (prefers-reduced-motion:no-preference){
