@@ -73,3 +73,4 @@ html:not(.js) .comparadas .pistinha b{display:none}
 .cem-alunos.chegou .pelotao i{animation:gente-chega .42s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--i,0)*8ms)}
 }
 @keyframes morro-nasce{from{transform:scaleY(.04)}}
+.capa-texto+.morro{margin-top:38px}

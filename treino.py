@@ -1,4 +1,4 @@
-"""Prática autoral. A correção vive só na resposta do POST."""
+"""Treino rápido: 16 questões da equipe em quatro rodadas. O gabarito só sai na resposta de um POST."""
 from dataclasses import dataclass
 
 
@@ -13,6 +13,8 @@ class Questao:
     tarefa: str
 
 
+# Os quatro temas voltam a cada rodada com outra pergunta, e o nível sobe.
+NOMES = ("Aquecimento", "Ritmo", "Subida", "Reta final")
 RODADAS = (
     (
         Questao("Porcentagem", "matematica",
@@ -58,28 +60,6 @@ RODADAS = (
                 "Cada centímetro representa 200.000 cm, equivalentes a 2 km reais. Divida 12 por 2 para obter 6 cm.",
                 "Encontre a escala que faria a mesma distância ocupar 12 cm no mapa."),
     ),
-)
-
-
-def corrigir(form, rodada):
-    return corrigir_itens(form, RODADAS[rodada - 1])
-
-
-def corrigir_itens(form, questoes):
-    marcadas = []
-    for i, questao in enumerate(questoes):
-        valores = form.getlist(f"item{i}")
-        opcoes = tuple(map(str, range(len(questao.alternativas))))
-        if len(valores) != 1 or valores[0] not in opcoes:
-            return None
-        marcadas.append(int(valores[0]))
-    revisar = [q for q, escolha in zip(questoes, marcadas) if escolha != q.gabarito]
-    return {"acertos": len(questoes) - len(revisar), "marcadas": marcadas, "revisar": revisar}
-
-
-# O mesmo tema volta com outra pergunta. O primeiro bloco é de aplicação,
-# o segundo muda a incógnita ou a interpretação pedida.
-REVISAO = (
     (
         Questao("Porcentagem", "matematica",
                 "Das 250 vagas de um cursinho, 16% foram reservadas para a noite. Quantas ficaram para os outros turnos?",
@@ -125,26 +105,22 @@ REVISAO = (
                 "Converta a distância real para a unidade usada no mapa."),
     ),
 )
+ITENS = sum(RODADAS, ())
 
 
-def montar_revisao(form):
-    blocos = form.getlist('revisao')
-    temas = form.getlist('tema')
-    if blocos not in (['1'], ['2']) or not 1 <= len(temas) <= 4 or len(temas) != len(set(temas)):
-        return None
-    bloco = int(blocos[0])
-    questoes = [q for q in REVISAO[bloco-1] if q.disciplina in temas]
-    if len(questoes) != len(temas):
-        return None
-    campos = {'revisao', 'tema'}
-    avaliando = 'corrigir' in form
-    if avaliando:
-        if form.getlist('corrigir') != ['1']:
+def corrigir(form, rodada):
+    """Corrige a rodada inteira. Falta resposta ou veio valor estranho: None."""
+    questoes = RODADAS[rodada - 1]
+    marcadas = []
+    for i, questao in enumerate(questoes):
+        valores = form.getlist(f"item{i}")
+        opcoes = tuple(map(str, range(len(questao.alternativas))))
+        if len(valores) != 1 or valores[0] not in opcoes:
             return None
-        campos.update(['corrigir', *(f'item{i}' for i in range(len(questoes)))])
-    if set(form) - campos:
-        return None
-    resultado = corrigir_itens(form, questoes) if avaliando else None
-    return dict(bloco=bloco, questoes=questoes, correcao=resultado,
-                incompleto=avaliando and resultado is None,
-                roteiro=f"reforco-{bloco}-" + "-".join(q.disciplina for q in questoes))
+        marcadas.append(int(valores[0]))
+    return {"acertos": sum(q.gabarito == m for q, m in zip(questoes, marcadas)), "marcadas": marcadas}
+
+
+def modo_da_rodada(rodada):
+    """Só para as contagens: as duas primeiras rodadas medem, as outras revisam."""
+    return "diagnostico" if rodada <= 2 else "revisao"
