@@ -250,7 +250,7 @@ td{font-variant-numeric:tabular-nums}
 .rolagem{overflow-x:auto;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado)}
 
 /* Folha: painel que sobe no celular e centraliza no computador */
-.folha{width:min(560px,100%);max-height:min(86dvh,760px);margin:auto;padding:28px 30px 30px;border:0;border-radius:22px;background:var(--papel);color:var(--tinta);box-shadow:0 30px 80px rgb(60 14 6/.34);overflow:auto;overscroll-behavior:contain}
+.folha{position:fixed;inset:0;z-index:70;width:min(560px,100%);max-height:min(86dvh,760px);margin:auto;padding:28px 30px 30px;border:0;border-radius:22px;background:var(--papel);color:var(--tinta);box-shadow:0 30px 80px rgb(60 14 6/.34);overflow:auto;overscroll-behavior:contain}
 .folha::backdrop{background:rgb(40 12 8/.56)}
 .folha h2{font-size:1.7rem;padding-right:52px}
 .folha>*+*{margin-top:16px}
