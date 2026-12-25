@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone, escola %}
-{% from 'partes/nuno.html' import personagem %}
 {% from 'partes/curso.html' import raia_curso, por_vaga, lugar, escada %}
 {% from 'partes/vaga.html' import cena, legenda, quero, perguntar %}
 {% from 'partes/cartaz.html' import cartaz %}
@@ -37,8 +36,27 @@
 <ul class="ficha-fatos">
 <li>{{ icone('users-round', 22) }}<span><b>{{ o.primeira|br }}</b> {{ 'pessoa marcou' if o.primeira == 1 else 'pessoas marcaram' }} como 1ª opção, para <b>{{ o.vagas|br }}</b> {{ 'vaga' if o.vagas == 1 else 'vagas' }}</span></li>
 {% if o.escolhas > o.primeira %}<li>{{ icone('list-checks', 22) }}<span>Outras <b>{{ (o.escolhas - o.primeira)|br }}</b> marcaram como 2ª, 3ª ou 4ª e também concorrem</span></li>{% endif %}
+<li>{{ icone('school', 22) }}<span><a href="#meu-grupo">Ver as vagas para a sua escola</a></span></li>
 {% if minimo %}<li>{{ icone('circle-alert', 22) }}<span>A {{ o.universidade }} pede no mínimo <b>{{ minimo }} acertos</b> na prova da 3ª série</span></li>{% endif %}
 </ul></div>
+</div></section>
+
+{% set r = o.grupo.por_reserva %}{% set com_ppi = o.escola != 'FATEC' %}
+<section class="miolo ficha-grupos" id="meu-grupo" aria-labelledby="titulo-grupos">
+<h2 id="titulo-grupos">Vagas por escola</h2>
+<ul class="grupos">{% for g, nome in [('A','Escola estadual'),('C','Etec'),('B','Outra pública ou EJA')] %}
+{% set cota = (r.PPI[g] or 0) if com_ppi else 0 %}{% set vagas = (r.EP[g] or 0) + cota %}
+<li><h3>{{ nome }} <small>grupo {{ g }}</small></h3><p class="grupo-vagas"><b>{{ vagas }}</b> {{ 'vaga' if vagas == 1 else 'vagas' }}</p>
+{% if cota or por_grupo %}<p class="grupo-mais">{% if cota %}<span>{{ cota }} de cota PPI</span>{% endif %}{% if por_grupo %}<span>{{ por_grupo.total[g] }} {{ 'chamada' if por_grupo.total[g] == 1 else 'chamadas' }} em 2026</span>{% endif %}</p>{% endif %}</li>{% endfor %}</ul>
+<p class="miudo apagado">{% if com_ppi %}PPI: pretos, pardos e indígenas. {% endif %}{% if por_grupo and por_grupo.parcial %}Chamadas só das listas 1 a 3. {% endif %}<a href="/estudar/edital#grupos">Qual é o meu grupo?</a></p>
+</section>
+
+<section class="ficha-notas" id="notas" aria-labelledby="titulo-notas"><div class="miolo">
+<h2 id="titulo-notas">Com que nota dá para passar?</h2>
+<p>Não há nota de corte oficial.{% if relatos %} Estas são as notas de {{ relatos.n }} aprovados em 2026, de todos os cursos juntos:{% endif %}</p>
+{% if referencias %}<table><caption>Notas contadas por aprovados neste curso</caption><thead><tr><th scope="col">Ingresso</th><th scope="col">Grupo</th><th scope="col">Menor nota</th></tr></thead><tbody>{% for x in referencias if x.menor_nota is not none %}<tr><td>{{ x.semestre }}º semestre de {{ x.ingresso }}</td><td>{{ x.grupo }}, {{ x.modalidade_rotulo }}</td><td>{{ x.menor_nota|replace('.', ',') }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if relatos %}<ul class="notas-faixas">{% for f in relatos.faixas %}<li{% if f.n == relatos.pico %} class="mais-comum"{% endif %}><b>{{ '<' ~ f.ate if loop.first else (f.de ~ '+') if loop.last else f.de ~ '–' ~ f.ate }}</b><span>{{ f.n }} {{ 'pessoa' if f.n == 1 else 'pessoas' }}</span></li>{% endfor %}</ul>{% endif %}
+<a class="elo" href="/analises#boletim">Comparar o meu boletim{{ icone('arrow-right', 18) }}</a>
 </div></section>
 
 <section class="secao fundo-areia ficha-mais"><div class="miolo ficha-duas">
@@ -53,9 +71,8 @@
 <div id="historico" aria-labelledby="titulo-chamados" role="region" tabindex="-1">
 {% if o.chamados %}{% set c = o.chamados %}
 <h2 id="titulo-chamados">{% if c.alem %}Em 2026, a lista andou {{ c.alem }} {{ 'lugar' if c.alem == 1 else 'lugares' }}{% else %}Em 2026, a lista parou nas vagas{% endif %}</h2>
-<p>{% if c.alem %}{{ c.total }} pessoas foram chamadas para {{ c.vagas }} {{ 'vaga' if c.vagas == 1 else 'vagas' }}. Quem não faz a matrícula abre lugar para o próximo.{% else %}{{ c.total }} {{ 'pessoa foi chamada' if c.total == 1 else 'pessoas foram chamadas' }} para {{ c.vagas }} {{ 'vaga' if c.vagas == 1 else 'vagas' }}. Não encontramos novos nomes nas listas seguintes.{% endif %}</p>
+<p>{{ c.total }} {{ 'pessoa foi chamada' if c.total == 1 else 'pessoas foram chamadas' }} para {{ c.vagas }} {{ 'vaga' if c.vagas == 1 else 'vagas' }}.{% if c.alem %} Isso muda todo ano.{% endif %}</p>
 {{ escada(c.listas, c.vagas) }}
-<p class="miudo apagado">{% if c.alem %}Isso muda todo ano. Serve para ver que a 1ª lista raramente é a última, não para prever a deste ano.{% else %}Isso muda todo ano. Na maioria dos cursos, a lista passou do número de vagas.{% endif %}</p>
 {% else %}
 <h2 id="titulo-chamados">Quantos foram chamados em 2026?</h2>
 <p>Ainda não conseguimos ligar com segurança este curso às listas do ingresso de 2026. Isso não quer dizer que ele não chamou ninguém.</p>
@@ -73,21 +90,10 @@
 {% if area_inferida %}<p class="miudo apagado">O edital não escreve a área ao lado deste curso no quadro de vagas. Usamos a área dos cursos iguais.</p>{% endif %}
 {% else %}<p>Não encontramos a área deste curso no edital, então a calculadora usa o mesmo valor para todas as matérias da 3ª série.</p>{% endif %}
 <p><a href="/calculadora?curso={{ o.id }}">Calcular minha nota para este curso</a></p></div></details>
-{% set r = o.grupo.por_reserva %}{% set com_ppi = o.escola != 'FATEC' %}
-<details class="dobra" id="meu-grupo"><summary><span>Quantas vagas são para a minha escola? <small>{% for g, nome in [('A','estadual'),('C','Etec'),('B','outras')] %}{{ (r.EP[g] or 0) + ((r.PPI[g] or 0) if com_ppi else 0) }} {{ nome }}{{ ', ' if not loop.last }}{% endfor %}</small></span></summary><div class="dobra-corpo">
-<p>O edital divide as {{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} assim. Se sobra lugar em um grupo, ele passa para outro.</p>
-<div class="rolagem"><table class="vagas-grupo"><caption class="so-leitor">Vagas iniciais por tipo de escola</caption>
-<thead><tr><th scope="col">Onde você estuda</th><th scope="col">{{ 'Ampla' if com_ppi else 'Vagas' }}</th>{% if com_ppi %}<th scope="col">Reserva para pretos, pardos e indígenas</th>{% endif %}</tr></thead>
-<tbody>{% for g, nome in [('A','Escola estadual'),('C','Etec'),('B','Outra escola pública ou EJA')] %}
-<tr><th scope="row">{{ nome }} <small>grupo {{ g }}</small></th><td>{{ r.EP[g] }}</td>{% if com_ppi %}<td>{{ r.PPI[g] }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
-<p class="miudo apagado">Fonte: <a href="{{ retificacao_provao }}">edital retificado</a>, {{ o.grupo.referencia_documental }}. <a href="/estudar/edital#grupos">Como saber o meu grupo</a></p></div></details>
-<details class="dobra" id="notas"><summary>Com que nota dá para passar?</summary><div class="dobra-corpo">
-<p>Não encontramos nota de corte oficial publicada para este curso, então ninguém pode garantir um número.</p>
-{% if referencias %}<table><caption>Notas contadas por aprovados neste curso</caption><thead><tr><th scope="col">Ingresso</th><th scope="col">Grupo</th><th scope="col">Menor nota</th></tr></thead><tbody>{% for x in referencias if x.menor_nota is not none %}<tr><td>{{ x.semestre }}º semestre de {{ x.ingresso }}</td><td>{{ x.grupo }}, {{ x.modalidade_rotulo }}</td><td>{{ x.menor_nota|replace('.', ',') }}</td></tr>{% endfor %}</tbody></table>{% endif %}
-{% if relatos %}<p>O que temos é geral: {{ relatos.n }} aprovados no ingresso de 2026, em vários cursos, contaram a nota do boletim para a gente. {% for f in relatos.faixas %}{{ f.n }} tiraram {{ 'menos de ' ~ f.ate if loop.first else (f.de ~ ' ou mais') if loop.last else 'de ' ~ f.de ~ ' a ' ~ f.ate }}{{ '.' if loop.last else ' e ' if loop.revindex == 2 else ', ' }}{% endfor %} Os pesos da prova mudaram em 2026, então use só como referência.</p>{% endif %}</div></details>
 <details class="dobra" id="fontes"><summary>De onde vêm os números?</summary><div class="dobra-corpo">
-<p>Inscrições: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui os dados à Vunesp, atualizados em {{ data }}. Vagas: <a href="{{ retificacao_provao }}">edital retificado</a>, código {{ o.grupo.codigo_oficial }}, {{ o.campus }}, {{ o.turno }}.</p>
-<p>Chamados: listas da Vunesp e da Fuvest do ingresso de 2026. Uma pessoa que aparece em duas listas conta duas vezes.</p>
+<p>Inscrições: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui os dados à Vunesp, atualizados em {{ data }}. Vagas: <a href="{{ retificacao_provao }}">edital retificado</a>, código {{ o.grupo.codigo_oficial }}, {{ o.grupo.referencia_documental }}, {{ o.campus }}, {{ o.turno }}.</p>
+<p>Chamados: listas da Vunesp e da Fuvest do ingresso de 2026. Uma pessoa que aparece em duas listas conta duas vezes.{% if por_grupo and por_grupo.parcial %} As listas da Fuvest não informam o grupo.{% endif %}</p>
+<p>Quantas pessoas disputam cada grupo não é divulgado: o número por vaga é do curso inteiro. As notas são do boletim, contadas por aprovados{% if relatos %} e conferidas em {{ relatos.data }}{% endif %}, e os pesos da prova mudaram em 2026.</p>
 <p>Encontrou um número errado? <a href="{{ url_for('monitoria', correcao=o.id, _anchor='or-corrigir') }}">Pedir uma correção</a>.</p></div></details>
 </section>
 
