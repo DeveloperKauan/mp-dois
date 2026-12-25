@@ -35,8 +35,7 @@
 <div class="acoes"><a class="bt bt-g" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="estudar" data-fim-levar{% if not erradas %} hidden{% endif %}>{{ icone('message-circle') }}Perguntar na monitoria</a>
 <a class="bt bt-2 bt-g" href="/estudar?treino={{ 1 + rodada % rodadas|length }}">Próxima rodada: {{ rodadas[rodada % rodadas|length] }}</a></div>
 <div class="fim-elos"><a class="fim-elo" href="/estudar?treino={{ rodada }}">{{ icone('rotate-ccw') }}Refazer esta</a>
-<button type="button" class="fim-elo" data-abre="cartaz-treino" hidden>{{ icone('share-2') }}Mostrar para alguém</button>{% if canais_projeto.prepara %}
-<a class="fim-elo" href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">{{ icone('arrow-up-right') }}Mais questões no Prepara</a>{% endif %}</div>
+<button type="button" class="fim-elo" data-abre="cartaz-treino" hidden>{{ icone('share-2') }}Mostrar para alguém</button></div>
 </div>
 <ol class="fim-lista" data-fim-lista>{% for q in questoes %}{% set certa = correcao and correcao.marcadas[loop.index0] == q.gabarito %}
 <li{% if correcao and not certa %} class="errada"{% endif %}><span class="fim-marca" aria-hidden="true">{{ icone('check', 20) }}{{ icone('x', 20) }}</span><div><b>{{ disciplinas[q.disciplina].nome }}</b><span>{{ q.tema }}</span><p{% if not correcao or certa %} hidden{% endif %}>{{ q.tarefa if correcao and not certa }}</p></div></li>{% endfor %}
@@ -113,7 +112,7 @@
 <span class="elo">Montar meu plano{{ icone('arrow-right') }}</span>
 </a>
 </div>
-{% if canais_projeto.prepara %}<div class="miolo oficinas-irmao">{{ prepara(canais_projeto, 'Sem aula hoje? Estude sozinho com aulas curtas, questões comentadas e provas do Enem e do Provão por assunto.') }}</div>
+{% if canais_projeto.prepara %}<div class="miolo oficinas-irmao">{{ prepara(canais_projeto, 'Sem aula hoje? Tem aula curta, questão comentada e prova do Enem e do Provão por assunto.') }}</div>
 {% endif %}<div class="miolo"><details class="dobra roteiros" id="checklists"><summary>Checklists de estudo de março a outubro</summary><div class="dobra-corpo">
 <p>A equipe fez um por mês para a edição de 2026. Eles continuam bons como modelo: abra, faça uma cópia e troque as datas.</p>
 <ul class="roteiros-lista">{% for r in roteiros %}<li><a href="{{ r.destino_publico }}" target="_blank" rel="noopener noreferrer">{{ icone('list-checks') }}{{ r.titulo.removeprefix('Checklist de ')|capitalize }}</a></li>{% endfor %}</ul>
