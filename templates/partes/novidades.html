@@ -1,6 +1,11 @@
 {# Peças das notícias usadas em mais de uma tela. O texto vem de conteudo/novidades.json. #}
 {% from 'partes/ui.html' import icone %}
 
+{# As duas partes da aba Novidades. #}
+{% macro abas(atual) -%}
+<nav class="trilho abas" aria-label="Novidades e datas"><a href="/novidades"{% if atual == 'noticias' %} aria-current="page"{% endif %}>Notícias</a><a href="/agenda"{% if atual == 'datas' %} aria-current="page"{% endif %}>Datas do Provão</a></nav>
+{%- endmacro %}
+
 {% macro etiqueta(sobre, nome) -%}
 <span class="escola escola-{{ sobre }}">{{ nome }}</span>
 {%- endmacro %}

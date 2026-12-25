@@ -80,7 +80,7 @@ def configurar(app):
         eventos = [e for mes in calendario for e in mes["eventos"]]
         ultimo = f"mes-{hoje:%Y-%m}"
         return render_template("agenda.html", meses_sem_dia=sem_dia, proximo=proximo, hoje=hoje,
-                               dias=max(0, (proximo.inicio - hoje).days) if proximo else None, avisos=avisos_ativos(),
+                               dias=max(0, (proximo.inicio - hoje).days) if proximo else None,
                                passadas=[e for e in eventos if e.ultimo_dia_na_grade < hoje],
                                proximas=[e for e in eventos if e.ultimo_dia_na_grade >= hoje],
                                meses=[m for m in calendario if m["id"] >= ultimo] or calendario[-1:],

@@ -199,6 +199,11 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .trilho [aria-current],.trilho [aria-selected=true]{background:#fff;box-shadow:0 2px 0 var(--linha-forte)}
 .trilho [aria-current]:hover,.trilho [aria-selected=true]:hover{background:#fff}
 
+/* As duas partes de Novidades: a aba branca desliza de uma para a outra, e o cartão amarelo cresce até virar a capa das datas */
+.abas{width:max-content;margin-bottom:clamp(20px,3vw,38px)}
+.abas [aria-current]{view-transition-name:aba}
+@media (max-width:520px){.abas{width:100%;margin-bottom:22px}}
+
 /* Raias: listas sem caixinhas */
 .raias>li,.raias>.raia{border-top:2px solid var(--linha)}
 .raias>li:last-child,.raias>.raia:last-child{border-bottom:2px solid var(--linha)}
@@ -302,13 +307,13 @@ td{font-variant-numeric:tabular-nums}
 .agora-grade{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px clamp(32px,6vw,88px);align-items:start}
 .agora-grade h2{margin-bottom:18px}
 .agora-grade>div>.elo{margin-top:12px}
-.agora-data{position:relative;display:grid;gap:10px;align-content:end;min-height:330px;padding:172px 26px 22px;border-radius:26px;background:var(--raio);color:var(--tinta);text-decoration:none;overflow:hidden;transition:transform .3s var(--mola)}
+.agora-data{view-transition-name:agora;position:relative;display:grid;gap:10px;align-content:end;min-height:330px;padding:172px 26px 22px;border-radius:26px;background:var(--raio);color:var(--tinta);text-decoration:none;overflow:hidden;transition:transform .3s var(--mola)}
 .agora-data:hover{color:var(--tinta);transform:translateY(-4px)}
 .agora-data:active{transform:scale(.985)}
-.agora-data b{font:italic 900 clamp(1.9rem,1.4rem + 1.6vw,2.6rem)/1 var(--titulo);letter-spacing:-.04em;text-wrap:balance}
+.agora-data b{view-transition-name:faltam;font:italic 900 clamp(1.9rem,1.4rem + 1.6vw,2.6rem)/1 var(--titulo);letter-spacing:-.04em;text-wrap:balance}
 .agora-data>span:not(.agora-arquivo){font-weight:650}
 .agora-data i{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-style:normal;font-weight:750;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em}
-.agora-arquivo{position:absolute;top:18px;left:18px;width:186px}
+.agora-arquivo{view-transition-name:arquivo;position:absolute;top:18px;left:18px;width:186px}
 @media (max-width:820px){.agora-grade{grid-template-columns:minmax(0,1fr)}.agora-data{min-height:0;padding-top:132px}.agora-arquivo{width:150px;top:16px}}
 
 /* Notícias em uma linha: o número é o que falta de prazo ou o dia em que saiu */
@@ -387,8 +392,13 @@ html{scroll-behavior:smooth}
 ::view-transition-new(root){animation:chega .3s var(--sai) both}
 ::view-transition-group(faixa){animation-duration:.42s;animation-timing-function:var(--mola)}
 ::view-transition-group(nuno){animation-duration:.72s;animation-timing-function:cubic-bezier(.5,.02,.2,1)}
-::view-transition-old(nuno){display:none}
+::view-transition-old(nuno),::view-transition-old(arquivo),::view-transition-old(faltam){display:none}
 ::view-transition-new(nuno){animation:none;height:100%}
+::view-transition-new(arquivo),::view-transition-new(faltam){animation:none}
+::view-transition-group(agora),::view-transition-group(arquivo),::view-transition-group(faltam){animation-duration:.55s;animation-timing-function:cubic-bezier(.5,.02,.2,1)}
+::view-transition-image-pair(agora){border-radius:28px;background:var(--raio);overflow:clip}
+::view-transition-old(agora){animation:some .1s ease-out both}
+::view-transition-new(agora){animation:chega .3s ease-out .2s both}
 }
 @keyframes some{to{opacity:0}}
 @keyframes chega{from{opacity:0;transform:translateY(10px)}}

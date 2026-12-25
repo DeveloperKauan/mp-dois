@@ -24,7 +24,7 @@
 
 {# A próxima data, com o Arquivo tomando conta dela. #}
 {% macro proxima(evento, dias, hoje) -%}
-<a class="agora-data" href="/agenda#{{ evento.ancora }}">
+<a class="agora-data" href="/agenda">
 <span class="agora-arquivo" aria-hidden="true">{{ personagem('arquivo', 'aberto', sombra=false) }}</span>
 <b>{{ contagem(evento, dias, hoje) }}</b><span>{{ evento.semana|capitalize }}, {{ evento.inicio.day }} de {{ evento.mes }}</span><i>Ver todas as datas{{ icone('arrow-right', 18) }}</i></a>
 {%- endmacro %}

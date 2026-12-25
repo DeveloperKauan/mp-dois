@@ -114,11 +114,6 @@ class Novidade:
     def faltam(self, agora):
         return (self.prazo_dia - agora.date()).days
 
-    def percurso(self, agora):
-        """Quanto do prazo já passou, de 0 a 1: é onde o Nuno está na raia."""
-        inicio = datetime.combine(self.data, time(), BRASILIA)
-        return min(1.0, max(0.0, (agora - inicio) / (self.vence - inicio)))
-
 
 def _oficial(link):
     u = urlsplit(link)
@@ -235,6 +230,13 @@ def principais(agora=None, limite=4):
     return list(dict.fromkeys([*provao, *prazos, *lista]))[:limite]
 
 
+def manchete(agora=None):
+    """A notícia do jornal: a mais nova do Provão nas últimas duas semanas ou, sem ela, a mais nova de todas."""
+    agora = agora or _agora()
+    lista = [n for n in visiveis(agora) if n.vence is None or n.aberta(agora)]
+    return next((n for n in lista if n.sobre == "provao" and (agora.date() - n.data).days < 15), None) or next(iter(lista), None)
+
+
 def pela_frente(agora=None):
     """Os próximos dias que importam, juntando o calendário do Provão com o das outras seleções."""
     import edicao
@@ -273,9 +275,10 @@ def configurar(app):
         lista = visiveis(agora)
         filtro = request.args.get("vestibular", "")
         filtro = filtro if filtro in VESTIBULARES else ""
-        capa = next((n for n in lista if n.vence is None or n.aberta(agora)), None)
-        return render_template("novidades.html", agora=agora, hoje=agora.date(), capa=capa, lista=lista,
-                               filtro=filtro, abertas=abertas(agora), dias=pela_frente(agora),
+        capa, evento, hoje = manchete(agora), edicao.proxima_data(), agora.date()
+        return render_template("novidades.html", agora=agora, hoje=hoje, capa=capa, lista=lista, filtro=filtro,
+                               abertas=abertas(agora), dias=pela_frente(agora), evento=evento,
+                               dias_para=max(0, (evento.inicio - hoje).days) if evento else None,
                                vestibulares=[(v, nome) for v, nome in VESTIBULARES.items() if any(n.sobre == v for n in lista)],
                                dia_falado=dia_falado)
 
