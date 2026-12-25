@@ -511,6 +511,15 @@ abre();
 /* ── Filtros que recarregam a página assim que mudam ── */
 document.addEventListener('change', e => { if (e.target.matches('[data-envia]')) e.target.form.requestSubmit(); });
 
+/* ── O mapa do rodapé e o calendário: abertos no computador, dobrados no celular ── */
+const dobraveis = $$('[data-dobra-celular]'), largo = matchMedia('(min-width:761px)');
+const dobraNoCelular = () => {
+  for (const d of dobraveis) { d.classList.add('sem-altura'); d.open = largo.matches || Boolean(d.querySelector(':target')); }
+  setTimeout(() => dobraveis.forEach(d => d.classList.remove('sem-altura')), 100);  // fecha de uma vez; o movimento fica para o toque
+};
+largo.addEventListener?.('change', dobraNoCelular);
+dobraNoCelular();
+
 /* ── Copiar e compartilhar ── */
 /* Dentro de outra página (o navegador de um aplicativo, uma prévia) a cópia moderna é negada. A antiga ainda funciona lá. */
 const copiaAntiga = texto => {
