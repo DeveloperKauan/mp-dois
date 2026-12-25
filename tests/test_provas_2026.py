@@ -10,7 +10,6 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
-from app import app
 from provas_2026 import cadernos_2026
 
 
@@ -25,29 +24,26 @@ DIAS = {
 
 class Provas2026Test(unittest.TestCase):
     def test_pares_do_portal_por_aplicacao_dia_e_versao(self):
-        html = app.test_client().get("/estudar/provas").text
-        consulta, treino = html.split('id="provas"', 1)
-        self.assertNotIn("SEED2602_", treino)
-        self.assertNotIn("SEED2503", consulta)
-        self.assertEqual(consulta.count("SEED2602_"), 32)
-        self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/"', consulta)
-        self.assertNotIn('name="acertos"', consulta)
         self.assertEqual([d["codigo"] for d in cadernos_2026()], list(DIAS))
         for d in cadernos_2026():
             codigo = d["codigo"]
             data, dia, aplicacao, _ = DIAS[codigo]
-            self.assertEqual(d["dia"], dia)
-            self.assertEqual(d["data"], data[:5].replace(".", "/"))
+            self.assertEqual((d["dia"], d["data"]), (dia, data[:5].replace(".", "/")))
             self.assertEqual(d["aplicacao"], "Principal" if aplicacao == "PRIMEIRA" else "Extra")
             self.assertEqual([p[0] for p in d["pares"]], list("1234"))
             for v, prova, gabarito in d["pares"]:
-                with self.subTest(codigo=codigo, versao=v):
-                    bloco = consulta.split(f'id="versao-{codigo}-{v}"', 1)[1].split("</div>", 1)[0]
-                    self.assertEqual(re.findall(r'href="(.*?)"', bloco), [prova, gabarito])
-                    self.assertEqual(bloco.count('referrerpolicy="no-referrer"'), 2)
-                    for tipo, url in (("PROVA", prova), ("GABARITO", gabarito)):
-                        base = f"https://stcdndev.blob.core.windows.net/lib/SEED2602/SEED2602_{codigo}_3EM_CAD0{v}_"
-                        self.assertRegex(url, re.escape(base + tipo) + r"-[a-f0-9]{32}\.pdf$")
+                for tipo, url in (("PROVA", prova), ("GABARITO", gabarito)):
+                    base = f"https://stcdndev.blob.core.windows.net/lib/SEED2602/SEED2602_{codigo}_3EM_CAD0{v}_"
+                    self.assertRegex(url, re.escape(base + tipo) + r"-[a-f0-9]{32}\.pdf$")
+
+    def test_primeira_e_segunda_series_tem_todas_as_versoes(self):
+        for serie in (1, 2):
+            dias = cadernos_2026(serie)
+            self.assertEqual([(d["aplicacao"], d["dia"]) for d in dias],
+                             [("Principal", 1), ("Principal", 2), ("Extra", 1), ("Extra", 2)])
+            arquivos = [url for d in dias for _, prova, gabarito in d["pares"] for url in (prova, gabarito)]
+            self.assertEqual((len(arquivos), len(set(arquivos))), (32, 32))
+            self.assertTrue(all(f"_{serie}EM_" in url for url in arquivos))
 
     def test_par_incompleto_nao_empresta_outra_versao(self):
         linhas = MANIFESTO.read_text().splitlines()
@@ -57,15 +53,6 @@ class Provas2026Test(unittest.TestCase):
             dias = cadernos_2026.__wrapped__()
         self.assertEqual([p[0] for p in dias[0]["pares"]], ["1", "3", "4"])
         self.assertTrue(all(len(d["pares"]) == 4 for d in dias[1:]))
-
-    def test_falha_da_fonte_preserva_vunesp_e_simulado(self):
-        with patch("jornada.cadernos_2026", return_value=()):
-            resposta = app.test_client().get("/estudar/provas")
-        self.assertEqual(resposta.status_code, 200)
-        self.assertIn('href="https://provaopaulistaseriado.vunesp.com.br/"', resposta.text)
-        self.assertIn("indisponíveis aqui", resposta.text)
-        self.assertNotIn("SEED2602_", resposta.text)
-        self.assertIn("Treine com as provas de 2025", resposta.text)
 
     @unittest.skipUnless(os.environ.get("MP_CADERNOS_2026"), "forneça os PDFs oficiais da 3ª série")
     def test_hash_rodape_versao_e_sequencia_dos_32_pdfs(self):

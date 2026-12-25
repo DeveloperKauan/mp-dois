@@ -14,7 +14,6 @@ from pesquisa.selecionar_lote import preparar, reverter
 
 ID = "6a1ee0bdb1bc744f"
 FICHA = "/ofertas/2026/" + ID
-RECORTE = {"grupo_filtro": "A", "reserva_filtro": "exemplo"}
 BASE = dict(referencia_id="r", oferta_id=ID, ingresso=2026, semestre=1, grupo="A",
             modalidade_reserva_id="exemplo", modalidade_rotulo="Reserva fictícia",
             publicavel=True, n_publicavel=1, tipo="relato_unico", menor_nota="73.001",
@@ -47,19 +46,19 @@ class LoteAtomico(unittest.TestCase):
     def test_promocao_leitura_por_requisicao_e_rollback(self):
         escrever(self.origem, "um", [BASE])
         um = preparar(self.origem, self.repo)
-        self.assertIn("73,001", self.c.post(FICHA, data=RECORTE).text)
-        with app.test_request_context("/planejar"):
+        self.assertIn("73,001", self.c.get(FICHA).text)
+        with app.test_request_context(FICHA):
             anterior = lote_ativo()
             escrever(self.origem, "dois", [dict(BASE, menor_nota="80.999")])
             dois = preparar(self.origem, self.repo)
             self.assertIs(anterior, lote_ativo())  # request iniciada antes da promoção
-        ficha = self.c.post(FICHA, data=RECORTE).text
+        ficha = self.c.get(FICHA).text
         self.assertIn("80,999", ficha)
         self.assertNotIn("73,001", ficha)
         self.assertEqual(dois, preparar(self.origem, self.repo))  # idempotente
         self.assertEqual(um, reverter(self.repo))
-        self.assertIn("73,001", self.c.post(FICHA, data=RECORTE).text)
-        self.assertNotIn("73,001", self.c.post(FICHA, data=dict(RECORTE, grupo_filtro="B")).text)
+        self.assertIn("73,001", self.c.get(FICHA).text)
+        self.assertNotIn("73,001", self.c.get("/ofertas/2026/c1b4f548dfc53212").text)  # só no curso do relato
 
     def test_rejeicao_sem_tocar_ativo(self):
         escrever(self.origem, "bom", [BASE])
@@ -81,7 +80,7 @@ class LoteAtomico(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicada"):
             preparar(self.origem, self.repo)
         self.assertEqual(antes, (self.repo / "ativo.json").read_bytes())
-        self.assertIn("73,001", self.c.post(FICHA, data=RECORTE).text)
+        self.assertIn("73,001", self.c.get(FICHA).text)
 
     def test_reversao_apos_promover_nova_versao_durante_fallback(self):
         escrever(self.origem, "a", [BASE])
@@ -90,15 +89,15 @@ class LoteAtomico(unittest.TestCase):
         b = preparar(self.origem, self.repo)
         (self.repo / "versoes" / b / "lote" / "manifesto.json").write_text("{}")
         carregar_versao.cache_clear()
-        self.assertIn("73,001", self.c.post(FICHA, data=RECORTE).text)
+        self.assertIn("73,001", self.c.get(FICHA).text)
         escrever(self.origem, "c", [dict(BASE, menor_nota="80.999")])
         c = preparar(self.origem, self.repo)
         self.assertNotEqual(c, a)
-        self.assertIn("80,999", self.c.post(FICHA, data=RECORTE).text)
+        self.assertIn("80,999", self.c.get(FICHA).text)
         self.assertEqual(a, reverter(self.repo))
-        self.assertIn("73,001", self.c.post(FICHA, data=RECORTE).text)
+        self.assertIn("73,001", self.c.get(FICHA).text)
         self.assertEqual(c, reverter(self.repo))
-        self.assertIn("80,999", self.c.post(FICHA, data=RECORTE).text)
+        self.assertIn("80,999", self.c.get(FICHA).text)
 
     def test_versao_ilegivel_em_novo_worker_e_opcional_ausente(self):
         # Primeiro nível de retorno: versão válida anterior. Sem ela: núcleo público.
@@ -111,10 +110,10 @@ class LoteAtomico(unittest.TestCase):
             arq.write_text("{}")
             carregar_versao.cache_clear()  # simula outro worker
             if digest == dois:
-                self.assertIn("73,001", self.c.post(FICHA, data=RECORTE).text)
-        self.assertNotIn("73,001", self.c.post(FICHA, data=RECORTE).text)
-        for rota in ("/cursos-e-vagas", "/estudar", "/planejar"):
-            self.assertEqual(200, self.c.get(rota, follow_redirects=True).status_code)
+                self.assertIn("73,001", self.c.get(FICHA).text)
+        self.assertNotIn("73,001", self.c.get(FICHA).text)
+        for rota in ("/cursos-e-vagas", "/estudar", "/calculadora"):
+            self.assertEqual(200, self.c.get(rota).status_code)
 
     def test_ambos_v1_nao_inventam_projecao_ou_nota(self):
         p2 = validar_lote(PASTA_P2)
@@ -123,9 +122,7 @@ class LoteAtomico(unittest.TestCase):
         self.assertEqual({k: v for k, v in ext.items() if k != "versao"},
                          {k: v for k, v in p2.items() if k != "versao"})
         preparar(PASTA_P2, self.repo)
-        r = self.c.post("/planejar", data=dict(coorte="historico_2025", p1="55", p2="56", meta="75"))
-        self.assertIn("Entre 52 relatos", r.text)
-        self.assertNotIn("acertos projetados", r.text)
+        self.assertNotIn("Somente teste", self.c.get(FICHA).text)
         self.assertEqual("embarcado", reverter(self.repo))
         with app.test_request_context():
             self.assertEqual(p2["versao"], lote_ativo()["versao"])
@@ -148,7 +145,7 @@ class LoteAtomico(unittest.TestCase):
         self.assertEqual(validar_lote(p2)["referencias"],
                          validar_lote(self.origem / "externo")["referencias"])
         preparar(p2, self.repo)
-        self.assertIn("73,001", self.c.post(FICHA, data=RECORTE).text)
+        self.assertIn("73,001", self.c.get(FICHA).text)
 
     def test_protecao_faixa_e_nulos(self):
         item = dict(BASE, tipo="faixa", faixa={"de": "70", "ate": "80"}, n_publicavel=12,

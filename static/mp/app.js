@@ -311,7 +311,9 @@ MP.sugere = (campo, lista, escolhe) => {
       onde.textContent = o.lugar;
       taxa.textContent = MP.taxa(o.taxa) + ' por vaga';
       li.append(nome, onde, taxa);
-      li.onpointerdown = e => { e.preventDefault(); fecha(); escolhe(o); };
+      /* escolher só no toque completo: quem rola a lista com o dedo não escolhe sem querer */
+      li.onmousedown = e => e.preventDefault();
+      li.onclick = () => { fecha(); escolhe(o); };
       return li;
     }));
     lista.hidden = !itens.length;

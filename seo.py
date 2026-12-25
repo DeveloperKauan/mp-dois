@@ -40,8 +40,7 @@ def configurar_seo(app, dominio, indexavel=True):
         return (not indexavel or
                 bool(PARAMETROS_DE_USO.intersection(request.args)) or
                 (ep in ("analises.jornada", "analises.estudar_material") and
-                 (request.method == "POST" or bool(FILTROS_DE_ESTUDO.intersection(request.args)))) or
-                (ep == "analises.cursos" and request.args.get("aba") == "chamadas"))
+                 (request.method == "POST" or bool(FILTROS_DE_ESTUDO.intersection(request.args)))))
 
     app.add_template_global(url_publica)
     app.add_template_global(noindex)
@@ -70,7 +69,7 @@ def configurar_seo(app, dominio, indexavel=True):
         if indexavel:
             from jornada import MATERIAIS_ESTUDO
 
-            urls = [url_publica(ep) for ep in PUBLICAS]
+            urls = [url_publica(ep) for ep in PUBLICAS] + [url_publica("analises.cursos", aba="chamadas")]
             urls.extend(url_publica("analises.estudar_material", material=m) for m in MATERIAIS_ESTUDO)
             urls.extend(url_publica("analises.ficha", codigo=codigo) for codigo in sorted(catalogo()))
             for url in urls:

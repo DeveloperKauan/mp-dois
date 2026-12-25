@@ -28,6 +28,6 @@ class PreparaTest(unittest.TestCase):
         for url, endereco in (('https://prepara.example/', 'https://prepara.example/'),
                               ('javascript:void(0)', '/prepara')):
             with patch.dict(app.config, PREPARA_URL=url):
-                html = app.test_client().get('/?q=Bauru').text
+                html = app.test_client().get('/cursos-e-vagas?q=Bauru').text
                 self.assertIn(f'href="{endereco}" target="_blank" rel="noopener noreferrer"', html)
-                self.assertNotIn(endereco + '?q=', html)
+                self.assertNotIn(endereco + '?', html)

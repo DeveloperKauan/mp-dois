@@ -7,6 +7,7 @@ from app import app
 from analises import chamadas, ler
 from chamadas import panorama as panorama_das_listas
 from cursos_pagina import PARADAS, POR_PAGINA, SEM_FILTROS, barras, procurar, quis_dizer, vagas_do_grupo
+from dados_planejamento import pacote_p2
 import disputa
 from guia import base
 from ofertas import buscar_ofertas, catalogo, identificador
@@ -73,6 +74,9 @@ class ProcuraTest(unittest.TestCase):
         self.assertIn("q=psicologia", r.text)
 
     def test_vagas_por_grupo_somam_o_curso_e_nao_viram_concorrencia_do_grupo(self):
+        registros = pacote_p2()["catalogo.json"]["vagas_por_grupo_verificadas"]
+        self.assertEqual(sorted(r["oferta_id"] for r in registros), sorted(catalogo()))
+        self.assertEqual({(r["edicao_prova"], r["ano_ingresso"], r["semestre"]) for r in registros}, {(2026, 2027, 1)})
         for curso in disputa.cursos().values():
             self.assertEqual(sum(vagas_do_grupo(curso, g)["total"] for g in "ABC"), curso["vagas"], curso["id"])
         self.assertEqual([vagas_do_grupo(disputa.cursos()[MEDICINA_BAURU], g) for g in "ABC"],

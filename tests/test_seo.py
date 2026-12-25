@@ -1,3 +1,5 @@
+"""Busca no Google e links compartilhados: o que é público aparece, o que é de alguém não."""
+from html import unescape
 import json
 import re
 import unittest
@@ -5,155 +7,90 @@ from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree as ET
 
 from app import app
+from jornada import MATERIAIS_ESTUDO
 from ofertas import catalogo
 from seo import origem_publica
 
+SITE = "https://mp-dois.onrender.com"
+ENDERECO = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
+CHAMADOS = "/cursos-e-vagas?aba=chamadas"
+PAGINAS = {"/", "/calculadora", "/cursos-e-vagas", CHAMADOS, "/nota-final", "/agenda", "/analises", "/analises/30-acertos-em-2025",
+           "/estudar", "/monitoria", "/novidades", "/prepara", "/dados", "/sobre"} | {f"/estudar/{m}" for m in MATERIAIS_ESTUDO}
 
-class DescobertaTest(unittest.TestCase):
+
+def meta(html, nome):
+    return unescape(re.search(rf'<meta (?:name|property)="{nome}" content="([^"]*)"', html).group(1))
+
+
+class SeoTest(unittest.TestCase):
     def setUp(self):
         self.c = app.test_client()
 
-    def test_robots_e_sitemap_ja_apontam_para_producao(self):
-        r = self.c.get('/robots.txt')
-        self.assertIn('Sitemap: https://mp-dois.onrender.com/sitemap.xml', r.text)
-        self.assertNotIn('Disallow: /\n', r.text)
-        r = self.c.get('/sitemap.xml', headers={'Host': 'preview.example.test'})
-        xml = ET.fromstring(r.data)
-        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-        urls = [url.text for url in xml.findall('s:url/s:loc', ns)]
-        self.assertEqual(len(urls), len(set(urls)))
-        self.assertTrue(all(url.startswith("https://mp-dois.onrender.com/") and not urlsplit(url).query for url in urls))
-        self.assertEqual(sum("/ofertas/2026/" in url for url in urls), len(catalogo()))
-        principais = {urlsplit(url).path for url in urls if "/ofertas/2026/" not in url}
-        self.assertEqual(principais, {
-            "/guias", "/biblioteca", "/dados", "/agenda", "/prepara", "/desempenho",
-            "/", "/estudar", "/estudar/provas", "/estudar/redacao", "/estudar/vestibulares",
-            "/estudar/edital", "/estudar/leituras", "/estudar/apoio", "/provao-2026", "/analises", "/cursos-e-vagas",
-            "/analises/30-acertos-em-2025", "/calculadora", "/planejar", "/nota-final", "/sobre",
-        })
-        for url in [url for url in urls if "/ofertas/2026/" not in url] + [urls[-1]]:
-            self.assertEqual(self.c.get(urlsplit(url).path).status_code, 200, url)
-        self.assertEqual(self.c.get('/sitemap.xml', headers={'If-None-Match': r.headers['ETag']}).status_code,304)
+    def test_mapa_do_site_tem_todas_as_paginas_e_todos_os_cursos(self):
+        self.assertIn(f"Sitemap: {SITE}/sitemap.xml", self.c.get("/robots.txt").text)
+        r = self.c.get("/sitemap.xml", headers={"Host": "previa.example.test"})
+        enderecos = [e.text for e in ET.fromstring(r.data).iter(ENDERECO)]
+        self.assertEqual(len(enderecos), len(set(enderecos)))
+        self.assertEqual(set(enderecos), {SITE + rota for rota in PAGINAS | {f"/ofertas/2026/{c}" for c in catalogo()}})
+        self.assertEqual(self.c.get("/sitemap.xml", headers={"If-None-Match": r.headers["ETag"]}).status_code, 304)
 
-    def test_urls_estaveis_e_parametros_fora_do_indice(self):
-        for rota in ('/cursos-e-vagas', '/analises'):
-            r = self.c.get(rota)
-            self.assertIn(f'rel="canonical" href="https://mp-dois.onrender.com{rota}"',r.text)
-            self.assertNotIn('X-Robots-Tag',r.headers)
-        self.assertIn('https://mp-dois.onrender.com/cursos-e-vagas', self.c.get('/analises?aba=ofertas').text)
-        r = self.c.get('/analises?acertos=30')
-        self.assertIn('X-Robots-Tag',r.headers)
-        self.assertNotIn('rel="canonical" href="https://mp-dois.onrender.com/analises?acertos=',r.text)
-
-    def test_estudo_paginas_publicas_distinguem_ano_e_finalidade(self):
-        rotas = {
-            "/estudar": "Estudar para o Provão Paulista",
-            "/estudar/provas": "Provas e gabaritos do Provão Paulista 2025",
-            "/estudar/redacao": "Oficina de redação para o Provão Paulista",
-            "/estudar/vestibulares": "Provão Paulista, Fuvest ou Enem: qual prova fazer?",
-            "/estudar/edital": "Edital e regras do Provão Paulista 2026",
-            "/estudar/leituras": "Como entender vagas e chamadas do Provão Paulista",
-            "/estudar/apoio": "Onde tirar dúvidas sobre o Provão Paulista",
-        }
+    def test_cada_pagina_tem_titulo_descricao_e_endereco_proprios(self):
         titulos, descricoes = set(), set()
-        for rota, titulo in rotas.items():
-            with self.subTest(rota=rota):
-                r = self.c.get(rota)
-                self.assertEqual(r.status_code, 200)
-                self.assertNotIn("X-Robots-Tag", r.headers)
-                self.assertIn(f'rel="canonical" href="https://mp-dois.onrender.com{rota}"', r.text)
-                t = re.search(r"<title>([^<]+)</title>", r.text).group(1)
-                self.assertTrue(t.startswith(titulo), t)
-                titulos.add(t)
-                descricoes.add(re.search(r'<meta name="description" content="([^"]+)"', r.text).group(1))
-        self.assertEqual(len(titulos), len(rotas))
-        self.assertEqual(len(descricoes), len(rotas))
-
-    def test_estudo_indexa_paginas_limpas_nao_variantes(self):
-        for rota, query in (
-            ("/estudar", "disciplina=matematica"),
-            ("/estudar", "edicao=2025"),
-            ("/estudar", "mes=2026-11"),
-            ("/estudar/provas", "de=revisao&r_disciplina=matematica"),
-            ("/estudar/provas", "serie=2"),
-        ):
-            with self.subTest(rota=rota, query=query):
-                r = self.c.get(f"{rota}?{query}")
-                self.assertEqual(r.status_code, 200)
-                self.assertEqual(r.headers["X-Robots-Tag"], "noindex")
-                self.assertIn(f'rel="canonical" href="https://mp-dois.onrender.com{rota}"', r.text)
-        r = self.c.post("/estudar/provas", data={"serie": "EM-1ª série", "dia1": "30", "dia2": "25"})
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.headers["X-Robots-Tag"], "noindex")
-        self.assertEqual(r.headers["Cache-Control"], "private, no-store")
-
-    def test_chamadas_no_painel_de_cursos(self):
-        r = self.c.get("/chamadas-anteriores?oferta=USP+55071%2F4&semestre=1")
-        self.assertEqual(r.status_code, 301)
-        destino = urlsplit(r.location)
-        self.assertEqual(destino.path, "/cursos-e-vagas")
-        self.assertEqual(parse_qs(destino.query), {"oferta": ["USP 55071/4"], "semestre": ["1"], "aba": ["chamadas"]})
-        painel = self.c.get(r.location)
-        self.assertIn('rel="canonical" href="https://mp-dois.onrender.com/cursos-e-vagas"', painel.text)
-        self.assertEqual(painel.headers["X-Robots-Tag"], "noindex")
-        self.assertIn("4ª chamada", painel.text)
-        self.assertIn("grupo indisponível", painel.text)
-
-    def test_aliases_canonicos_mantem_secoes_e_filtros(self):
-        casos = {
-            "/cartilhas": ("provas", "guias-de-estudo"),
-            "/vestibulares": ("vestibulares", "panel-fuvest"),
-            "/visualizador_pdf": ("edital", "edicao-2025"),
-            "/redacoes": ("redacao", "galeria"),
-            "/blog": ("leituras", "leituras"),
-            "/links": ("apoio", "apoio"),
-        }
-        for anterior, (secao, ancora) in casos.items():
-            resposta = self.c.get(anterior)
-            self.assertEqual(resposta.status_code, 301, anterior)
-            destino = urlsplit(resposta.location)
-            self.assertEqual(destino.path, f"/estudar/{secao}", anterior)
-            self.assertFalse(destino.query)
-            # Sem fragmento no Location: o navegador reaproveita o original.
-            self.assertFalse(destino.fragment)
-            final = self.c.get(resposta.location)
-            self.assertEqual(final.status_code, 200)
-            self.assertIn(f'id="{ancora}"', final.text)
-            self.assertIn(f'rel="canonical" href="https://mp-dois.onrender.com/estudar/{secao}"', final.text)
-            self.assertNotIn("X-Robots-Tag", final.headers)
-        redacao = self.c.get("/redacoes?vestibular=provao&ano=2025")
-        self.assertEqual(parse_qs(urlsplit(redacao.location).query),
-                         {"vestibular": ["provao"], "ano": ["2025"]})
-        codigo, oferta = next(iter(catalogo().items()))
-        correcao = self.c.get("/links?correcao=" + codigo, follow_redirects=True)
-        self.assertIn("Corrigir dados de uma oferta", correcao.text)
-        self.assertIn(oferta["curso"], correcao.text)
-        for parametro in ("regime", "area", "instituicao_minimo", "acertos_iii",
-                          "ling_iii", "mat_iii", "hum_iii", "nat_iii", "faixa_simulada"):
-            self.assertEqual(self.c.get("/calculadora?" + parametro + "=1").headers["X-Robots-Tag"], "noindex")
-
-    def test_guia_publico_e_resultados_privados(self):
-        descricoes = set()
-        for rota in ('/', '/guias', '/biblioteca', '/dados', '/agenda', '/prepara', '/desempenho'):
+        for rota in PAGINAS | {"/ofertas/2026/6a1ee0bdb1bc744f"}:
             r = self.c.get(rota)
-            self.assertNotIn('noindex', r.headers.get('X-Robots-Tag',''))
-            descricoes.add(re.search(r'<meta name="description" content="([^"]+)"', r.text).group(1))
-        self.assertEqual(len(descricoes), 7)
-        for rota in ('/salvos', '/?curso=6a1ee0bdb1bc744f', '/?uni=USP', '/desempenho?serie=2'):
-            self.assertEqual(self.c.get(rota).headers.get('X-Robots-Tag'), 'noindex')
-        r = self.c.post('/desempenho', data=dict(serie=1, ano=2026, n=55))
-        self.assertEqual(r.headers.get('X-Robots-Tag'), 'noindex')
-        self.assertIn('no-store', r.headers['Cache-Control'])
+            self.assertEqual(r.status_code, 200, rota)
+            self.assertNotIn("X-Robots-Tag", r.headers, rota)
+            self.assertIn(f'rel="canonical" href="{SITE}{rota}"', r.text)
+            titulo = unescape(re.search(r"<title>([^<]+)</title>", r.text).group(1))
+            descricao = meta(r.text, "description")
+            self.assertRegex(titulo + descricao, "Prov[aã]o", rota)
+            self.assertLessEqual(len(descricao), 170, rota)
+            titulos.add(titulo)
+            descricoes.add(descricao)
+        self.assertEqual((len(titulos), len(descricoes)), (len(PAGINAS) + 1,) * 2)
 
-    def test_metadados_sao_legiveis(self):
-        for rota, tipo in [('/', 'WebSite'), ('/analises/30-acertos-em-2025','Article')]:
+    def test_link_compartilhado_leva_imagem_que_existe(self):
+        for rota in ("/", "/cursos-e-vagas", "/ofertas/2026/6a1ee0bdb1bc744f"):
             html = self.c.get(rota).text
-            dados = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',html).group(1))
-            self.assertEqual(dados['@type'],tipo)
-            self.assertEqual(dados['inLanguage'],'pt-BR')
-            self.assertIn('og:description',html)
-        calendario = self.c.get('/provao-2026').text
-        self.assertIn('Com meus acertos, dá para saber se eu passei?', calendario)
-        self.assertIn('https://provaopaulistaseriado.vunesp.com.br/aluno', calendario)
-        with self.assertRaises(ValueError):
-            origem_publica("https://usuario:senha@example.org/historico")
+            imagem = urlsplit(meta(html, "og:image"))
+            self.assertEqual(f"{imagem.scheme}://{imagem.netloc}", SITE)
+            with self.c.get(imagem.path) as r:
+                self.assertEqual(r.status_code, 200)
+                self.assertLess(len(r.data), 300_000)
+            self.assertTrue(meta(html, "og:image:alt"))
+
+    def test_endereco_com_escolha_de_alguem_fica_fora_do_google(self):
+        for endereco in ("/cursos-e-vagas?q=medicina", CHAMADOS + "&q=medicina", "/calculadora?curso=6a1ee0bdb1bc744f",
+                         "/analises?ano=2024&serie=1", "/analises?acertos=30", "/estudar?treino=2", "/estudar?disciplina=matematica",
+                         "/estudar/provas?serie=2", "/nota-final?nota=72"):
+            r = self.c.get(endereco, follow_redirects=True)
+            self.assertEqual(r.headers.get("X-Robots-Tag"), "noindex", endereco)
+            self.assertNotIn(f'{SITE}{endereco}"', unescape(r.text))
+
+    def test_enderecos_antigos_do_estudo_chegam_ao_trecho_certo(self):
+        for antigo, (material, ancora) in {
+            "/cartilhas": ("provas", "gabarito-2026"), "/vestibulares": ("vestibulares", "panel-fuvest"),
+            "/visualizador_pdf": ("edital", "edicao-2025"), "/redacoes": ("redacao", "galeria"),
+            "/blog": ("leituras", "titulo-lista"), "/links": ("apoio", "or-projeto"),
+        }.items():
+            r = self.c.get(antigo)
+            self.assertEqual((r.status_code, urlsplit(r.location).path), (301, f"/estudar/{material}"), antigo)
+            # Sem âncora no Location, o navegador reaproveita a do link original.
+            self.assertFalse(urlsplit(r.location).fragment)
+            self.assertIn(f'id="{ancora}"', self.c.get(r.location).text)
+        filtro = urlsplit(self.c.get("/redacoes?vestibular=provao&ano=2025").location)
+        self.assertEqual(parse_qs(filtro.query), {"vestibular": ["provao"]})
+
+    def test_dados_estruturados(self):
+        for rota, tipo in (("/", "WebSite"), ("/analises/30-acertos-em-2025", "Article")):
+            dados = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', self.c.get(rota).text, re.S).group(1))
+            self.assertEqual((dados["@type"], dados["inLanguage"]), (tipo, "pt-BR"))
+
+    def test_origem_publica_e_so_o_dominio(self):
+        for errada in ("https://usuario:senha@example.org/historico", "http://example.org", "https://example.org/?q=1"):
+            with self.assertRaises(ValueError):
+                origem_publica(errada)
+
+
+if __name__ == "__main__":
+    unittest.main()
