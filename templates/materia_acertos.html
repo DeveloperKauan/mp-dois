@@ -10,7 +10,7 @@
 {% block conteudo %}
 <article>
 <section class="capa"><div class="miolo">
-{{ abas('nota') }}
+{{ abas('nota', 'analises', dentro=true) }}
 <h1>Fiz 30 acertos. Isso é bom?</h1>
 <p class="capa-texto">Na 3ª série de 2025, você ficaria bem no meio da turma: metade dos {{ r.total|br }} alunos acertou até {{ r.quartis[1] }} questões.</p>
 <figure class="morro-cena">{{ morro(r, 30, true) }}

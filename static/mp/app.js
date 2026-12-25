@@ -208,7 +208,7 @@ MP.surgir = raiz => {
     if (el.matches('.nivel')) el.classList.add('recolhida');
     if (el.matches('[data-conta]')) {
       /* quem usa leitor de tela ouve o número pronto; só a cópia desenhada conta */
-      const [, antes, n] = el.textContent.match(/^(\D*)(\d+)$/), lido = document.createElement('span'), visto = document.createElement('span'), corre = document.createElement('span');
+      const [, antes, n] = el.textContent.match(/^(\D*)(\d+)$/), [lido, visto, corre] = ['data', 'data', 'data'].map(e => document.createElement(e));
       lido.className = 'so-leitor';
       lido.textContent = el.textContent;
       visto.setAttribute('aria-hidden', 'true');

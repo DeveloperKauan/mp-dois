@@ -131,6 +131,28 @@ async function comAnel(ctx, d, y) {
   escreve(ctx, texto(36, 750), C.tinta, -.4);
   ctx.fillText(d.rodape, M, A - PE - 44);
 }
+/* O treino: uma linha por matéria, com o certo ou o errado de cada uma, e o Nuno ao lado. */
+async function comRodada(ctx, d, y) {
+  const topo = destaque(ctx, d, y, 400) + 78, largura = 440;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  d.rodada.forEach((r, i) => {
+    const ly = topo + i * 104;
+    ctx.fillStyle = r.certa ? '#1e7b4f' : '#fde9e3';
+    ctx.beginPath(); ctx.roundRect(M, ly, 70, 70, 20); ctx.fill();
+    ctx.strokeStyle = r.certa ? '#fff' : C.pista;
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    if (r.certa) { ctx.moveTo(M + 19, ly + 37); ctx.lineTo(M + 31, ly + 49); ctx.lineTo(M + 52, ly + 24); }
+    else { ctx.moveTo(M + 23, ly + 23); ctx.lineTo(M + 47, ly + 47); ctx.moveTo(M + 47, ly + 23); ctx.lineTo(M + 23, ly + 47); }
+    ctx.stroke();
+    escreve(ctx, texto(42, 750), C.tinta, -.5);
+    ctx.fillText(r.nome, M + 94, ly + 50);
+  });
+  const nuno = await figura($('[data-cartaz-nuno]').content.firstElementChild, largura);
+  nuno.desenha(ctx, L - largura - 44, A - PE - largura * .86);
+  escreve(ctx, texto(36, 750), C.tinta, -.4);
+  ctx.fillText(d.rodape, M, A - PE - 44);
+}
 /* A comparação com a turma: o número, a barra de 100 alunos e o Nuno embaixo dela. */
 async function comTurma(ctx, d, y) {
   const topo = destaque(ctx, d, y, 400) + 74, vao = 10, util = L - M * 2 - vao * 2, cores = [C.pista, '#f7b500', '#e2cfbd'];
@@ -164,7 +186,7 @@ async function desenha() {
   ctx.fillRect(0, 0, L, A);
   const y = cabeca(ctx, d);
   if (d.cena) { destaque(ctx, d, y, 330); await comCena(ctx, d); }
-  else await (d.anel ? comAnel : comTurma)(ctx, d, y);
+  else await (d.anel ? comAnel : d.rodada ? comRodada : comTurma)(ctx, d, y);
   ctx.fillStyle = C.pista;
   ctx.fillRect(0, A - PE, L, PE);
   escreve(ctx, titulo(50), '#fff', -2);

@@ -127,7 +127,8 @@ function termina() {
   leva.dataset.texto = `Oi! Treinei no Meu Provão, acertei ${acertos} de ${TOTAL} e errei em ${erradas.map(([i]) => `${questoes[i].dataset.tema.toLowerCase()} (${questoes[i].dataset.materia})`).join(', ').replace(/, ([^,]*)$/, ' e $1')}. Alguém me ajuda a entender?`;
   const nome = $(`[data-rodada="${rodada}"] b`).textContent;
   MP.cartaz?.({titulo: `Acertei ${acertos} de ${TOTAL} questões`, linha: 'Matemática, português, física e geografia', numero: `${acertos}/${TOTAL}`,
-    legenda: `acertos na rodada ${nome}`, rodape: 'E você, acerta quantas?'});
+    legenda: `acertos na rodada ${nome}`, rodape: 'E você, acerta quantas?',
+    rodada: questoes.map((q, i) => ({nome: q.dataset.materia, certa: !erradas.some(([k]) => k === i)}))});
   $('[data-abre=cartaz-treino]', fim).hidden = !MP.cartaz;
   fim.hidden = false;
   fim.focus({preventScroll: true});

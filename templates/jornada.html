@@ -29,7 +29,7 @@
 <div class="miolo fim" data-fim tabindex="-1"{% if not correcao %} hidden{% endif %}>
 <div><h2 data-fim-titulo>{{ fins[correcao.acertos][0] if correcao }}</h2>
 <p data-fim-texto>{{ fins[correcao.acertos][1] if correcao }}</p>
-<div class="acoes"><a class="bt bt-g" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="estudar" data-fim-levar{% if not erradas %} hidden{% endif %}>{{ icone('message-circle') }}Levar minhas dúvidas para a turma</a>
+<div class="acoes"><a class="bt bt-g" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="estudar" data-fim-levar{% if not erradas %} hidden{% endif %}>{{ icone('message-circle') }}Perguntar na monitoria</a>
 <a class="bt bt-2 bt-g" href="/estudar?treino={{ 1 + rodada % rodadas|length }}">Próxima rodada: {{ rodadas[rodada % rodadas|length] }}</a></div>
 <div class="fim-elos"><a class="fim-elo" href="/estudar?treino={{ rodada }}">{{ icone('rotate-ccw') }}Refazer esta</a>
 <button type="button" class="fim-elo" data-abre="cartaz-treino" hidden>{{ icone('share-2') }}Mostrar para alguém</button></div>

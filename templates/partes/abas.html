@@ -5,6 +5,7 @@
  'estudar': ('Estudar', [('treino', 'Treino', '/estudar'), ('provas', 'Provas', '/estudar/provas'), ('redacao', 'Redação', '/estudar/redacao'), ('edital', 'Regras', '/estudar/edital')]),
  'novidades': ('Novidades', [('noticias', 'Notícias', '/novidades'), ('datas', 'Datas do Provão', '/agenda')]),
 } %}
-{% macro abas(parte, atual='') -%}
-<nav class="trilho abas" aria-label="{{ _partes[parte][0] }}">{% for chave, nome, link in _partes[parte][1] %}<a href="{{ link }}"{% if chave == atual %} aria-current="page"{% endif %}>{% set n = nome.split('|') %}{{ n[0] }}{% if n[1] %}<span class="aba-ano"> {{ n[1] }}</span>{% endif %}</a>{% endfor %}</nav>
+{# dentro=true quando a página é um detalhe daquela aba, e não a própria. #}
+{% macro abas(parte, atual='', dentro=false) -%}
+<nav class="trilho abas" aria-label="{{ _partes[parte][0] }}">{% for chave, nome, link in _partes[parte][1] %}<a href="{{ link }}"{% if chave == atual %} aria-current="{{ 'true' if dentro else 'page' }}"{% endif %}>{% set n = nome.split('|') %}{{ n[0] }}{% if n[1] %}<span class="aba-ano"> {{ n[1] }}</span>{% endif %}</a>{% endfor %}</nav>
 {%- endmacro %}
