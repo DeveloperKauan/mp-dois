@@ -1,0 +1,13 @@
+<div class="recado" role="status" data-recado hidden></div>
+<dialog class="folha" data-dados aria-labelledby="dados-titulo">
+<form method="dialog"><button class="folha-fechar" aria-label="Fechar">{{ icone('x', 22) }}</button></form>
+<h2 id="dados-titulo">Dados neste aparelho</h2>
+<p>Cursos salvos, etapas marcadas na agenda, roteiros de estudo e a nota que você escolheu lembrar ficam só neste navegador. Nada disso é enviado para a gente.</p>
+<ul class="dados-lista" data-dados-lista></ul>
+<p role="status" data-dados-aviso></p>
+<div class="acoes"><button type="button" class="bt bt-2" data-dados-baixar>{{ icone('download') }}Baixar uma cópia</button>
+<button type="button" class="bt bt-perigo" data-dados-apagar>{{ icone('trash-2') }}Apagar tudo</button></div>
+<div class="dados-confirma" data-dados-confirma hidden><p><strong>Apagar os dados deste navegador?</strong> Não dá para desfazer.</p>
+<div class="acoes"><button type="button" class="bt bt-perigo" data-dados-sim>Apagar meus dados</button><button type="button" class="bt bt-2" data-dados-nao>Manter</button></div></div>
+</dialog>
+{% if config.PROVAO_CONTAGENS_ATIVAS %}<script src="{{ estatico('monitoria.js') }}" defer></script>{% endif %}

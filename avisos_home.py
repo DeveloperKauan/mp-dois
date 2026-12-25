@@ -40,18 +40,18 @@ _RECURSO_UNESP = replace(
 # Use fontes oficiais e retire a chamada no encerramento das inscrições.
 # Para gabaritos, o fim é editorial, não um prazo de recurso.
 AVISOS = (
-    Aviso("provao", "Aplicação extra · 1ª e 2ª séries",
+    Aviso("provao", "Aplicação extra da 1ª e da 2ª séries",
           f"Só para convocados, em 9 e 10 de dezembro. Os portões fecham às {EXTRA_PORTOES} (Brasília).",
           "Conferir aplicação extra", f"/provao-2026#{APLICACAO_EXTRA.ancora}",
           datetime(2026, 12, 8, tzinfo=BRASILIA),
           datetime(2026, 12, 10, 7, 45, tzinfo=BRASILIA)),
-    Aviso("provao", "Provas e gabaritos da 1ª e 2ª séries · 2026",
+    Aviso("provao", "Provas e gabaritos de 2026, 1ª e 2ª séries",
           "A Vunesp publicou os cadernos e gabaritos das provas principal e extra. "
           "Confira o código e a versão impressos no seu caderno.",
           "Ver provas e gabaritos na Vunesp", PORTAL,
           datetime(2026, 12, 14, 16, 30, tzinfo=BRASILIA),
           datetime(2027, 1, 7, tzinfo=BRASILIA)),
-    Aviso("provao", "Gabaritos da 3ª série · 2026",
+    Aviso("provao", "Provas e gabaritos de 2026, 3ª série",
           "Prova principal e extra de novembro. Confira o código e a versão do seu caderno.",
           "Ver gabaritos na Vunesp", PORTAL,
           datetime(2026, 12, 7, 20, 15, tzinfo=BRASILIA),
@@ -66,7 +66,7 @@ AVISOS = (
           datetime(2027, 1, 8, 12, tzinfo=BRASILIA)),
     _UNESP_ENEM,
     # Prazo do Apolo para a edição 26001, turma 1 (a nota do ICMC diverge).
-    Aviso("estudo", "Curso gratuito de programação · USP",
+    Aviso("estudo", "Curso gratuito de programação na USP",
           "120 vagas online. Para meninas, mulheres e pessoas não binárias que cursam ou já concluíram "
           "o ensino médio ou a EJA, com prioridade para a 3ª série. É preciso ter computador e celular com "
           "internet. Inscrições até 18 de dezembro, às 23h59 (Brasília).",

@@ -1,0 +1,23 @@
+{% set aqui = request.path %}
+{% set rotas = [
+ ('Início', '/inicio', 'house', aqui in ('/inicio', '/salvos', '/nota-final')),
+ ('Calculadora', '/calculadora', 'calculator', aqui.startswith(('/calculadora', '/simular', '/planejar'))),
+ ('Cursos', '/cursos-e-vagas', 'graduation-cap', aqui.startswith(('/cursos-e-vagas', '/ofertas/'))),
+ ('Estudar', '/estudar', 'book-open', aqui.startswith(('/estudar', '/prepara', '/analises'))),
+ ('Agenda', '/agenda', 'calendar-days', aqui in ('/agenda', '/provao-2026')),
+] %}
+<header class="topo">
+<div class="topo-miolo">
+<a class="marca" href="/" aria-label="Meu Provão, página inicial"><span class="marca-selo">{{ rosto() }}</span><span class="marca-nome">Meu Provão</span></a>
+<nav class="rotas" aria-label="Navegação principal">
+{% for nome, alvo, simbolo, ativa in rotas %}<a href="{{ alvo }}"{% if ativa %} aria-current="{{ 'page' if aqui == alvo else 'true' }}"{% endif %}>{{ nome }}</a>
+{% endfor %}</nav>
+<div class="topo-acoes">
+<a class="topo-salvos" href="/salvos" data-link-salvos aria-label="Cursos salvos">{{ icone('bookmark', 22) }}<b data-salvos-total hidden></b></a>
+{% if not aqui.startswith('/calculadora') %}<a class="bt bt-p topo-calcular" href="/calculadora">Calcular nota</a>{% endif %}
+</div>
+</div>
+</header>
+<nav class="barra" aria-label="Atalhos no celular">
+{% for nome, alvo, simbolo, ativa in rotas %}<a href="{{ alvo }}"{% if ativa %} aria-current="{{ 'page' if aqui == alvo else 'true' }}"{% endif %}>{{ icone(simbolo, 23) }}<span>{{ 'Nota' if nome == 'Calculadora' else nome }}</span></a>
+{% endfor %}</nav>

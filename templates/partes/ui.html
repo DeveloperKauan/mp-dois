@@ -1,0 +1,25 @@
+{% macro icone(nome, tamanho=20, classe='') -%}
+<svg class="ic{{ ' ' ~ classe if classe }}" width="{{ tamanho }}" height="{{ tamanho }}" aria-hidden="true" focusable="false"><use href="{{ estatico('icones.svg') }}#{{ nome }}"/></svg>
+{%- endmacro %}
+
+{# Marcador da universidade. A cor vem da classe; o nome continua legível sem ela. #}
+{% macro escola(sigla) -%}
+<span class="escola escola-{{ sigla|lower }}">{{ {'USP':'USP','UNICAMP':'Unicamp','UNESP':'Unesp','FATEC':'Fatec'}.get(sigla, sigla) }}</span>
+{%- endmacro %}
+
+{% macro salvar(id, nome, classe='') -%}
+<button type="button" class="salvar{{ ' ' ~ classe if classe }}" data-salvar="{{ id }}" data-nome="{{ nome }}" aria-pressed="false" aria-label="Salvar {{ nome }}" hidden>{{ icone('bookmark') }}<span class="salvar-texto">Salvar</span></button>
+{%- endmacro %}
+
+{# A nota final em 100 metros. partes: [(rótulo, pontos)], na ordem das provas. #}
+{% macro pista(partes=(), meta=none, corredor=none, classe='', rotulo=none) -%}
+{% set total = partes|sum(attribute=1) %}
+<div class="pista{{ ' ' ~ classe if classe }}" style="--nota:{{ '%.2f'|format(total|float) }}{% if meta is not none %};--meta:{{ meta }}{% endif %}" {% if rotulo %}role="img" aria-label="{{ rotulo }}"{% endif %}>
+<div class="pista-ceu" aria-hidden="true">
+<div class="pista-meta"{% if meta is none %} hidden{% endif %}><i></i></div>
+<div class="pista-corredor">{{ corredor if corredor }}</div>
+</div>
+<div class="pista-chao" aria-hidden="true">{% for nome, pontos in partes %}<span class="pista-parte" style="--p:{{ '%.2f'|format(pontos|float) }}" title="{{ nome }}"></span>{% endfor %}</div>
+<div class="pista-regua" aria-hidden="true">{% for marca in (0, 25, 50, 75, 100) %}<span style="--x:{{ marca }}">{{ marca }}</span>{% endfor %}</div>
+</div>
+{%- endmacro %}

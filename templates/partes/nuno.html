@@ -1,0 +1,75 @@
+{# Nuno articulado. As poses e os ciclos ficam em static/mp/nuno.css.
+   Cada articulação é um grupo com origem na própria junta: gire o grupo, não o desenho. #}
+
+{% macro _tenis() -%}
+<g transform="translate(-4 6) rotate(17.5) translate(-380 -338)">
+<path d="m362 333 43-17 37-9q22-4 32 19l8 26-108 35z" fill="#d90a0a"/>
+<path d="m370 365 108-34 7 22-110 34z" stroke-width="10"/>
+<path d="m419 343 46-14q-8-23-29-17l-26 8z" stroke="none"/>
+</g>
+{%- endmacro %}
+
+{% macro _perna(lado) -%}
+<g transform="translate({{ '250 336' if lado=='a' else '276 334' }})"><g class="n-coxa n-{{ lado }}">
+<path d="M0 0V62" stroke-width="50"/>
+<g transform="translate(0 62)"><g class="n-canela n-{{ lado }}">
+<path d="M0 0V54" stroke-width="42"/>
+<g transform="translate(0 60)"><g class="n-pe n-{{ lado }}">{{ _tenis() }}</g></g>
+</g></g>
+</g></g>
+{%- endmacro %}
+
+{% macro _braco(lado) -%}
+<g transform="translate({{ '262 276' if lado=='a' else '304 274' }})"><g class="n-braco n-{{ lado }}">
+<path d="M0 0V40" stroke-width="38"/>
+<g transform="translate(0 40)"><g class="n-ante n-{{ lado }}">
+<path d="M0 0V34" stroke-width="34"/>
+<path d="m-6 26-22 7-14 18 3 16 15 13 25 3 18-12 5-24-12-17z" stroke-width="10" fill="#fffaf4"/>
+</g></g>
+</g></g>
+{%- endmacro %}
+
+{% macro _rosto(tag='g') -%}
+<g class="n-cabeca">
+<g class="n-ponta n-ponta-2"><path d="m145 192-51 79 98-34z" fill="#491b16" stroke-linejoin="miter" stroke-width="9"/></g>
+<path d="m130 161 45-76 35-14 43 8 31-29 37-9 40 11 33 34 43 27 18 58-37 62-40 10-47 28-33-13-59 7-44-35-44-13z" fill="#1a1210" transform="translate(-5 7)"/>
+<path d="m130 161 45-76 35-14 43 8 31-29 37-9 40 11 33 34 43 27 18 58-37 62-40 10-47 28-33-13-59 7-44-35-44-13z"/>
+<path d="M170 178 220 121h54l47-45h59l59 38-43-12-54 1-45 45h-53l-52 40z" fill="#ee080b" stroke="none"/>
+<g class="n-ponta n-ponta-1">
+<path d="m44 228 33-41 143-66-30 66-36 26z" fill="#ee080b" stroke="none"/>
+<path d="m44 228 34-41-22 33 122-22z" fill="#970912" stroke="none"/>
+<path d="m44 228 35-41-23 34 72-12z" fill="#1a1210" stroke="none"/>
+</g>
+<g class="n-olhos" fill="none">
+<g class="n-olhar">
+<path class="n-aberto" d="M362 157v31m42-34v31" stroke-width="19"/>
+<path class="n-feliz" d="M349 183q12-22 25-2m17-1q12-22 25-2" stroke-width="13"/>
+<path class="n-fechado" d="M349 176q13 11 26 0m16-2q13 11 26 0" stroke-width="12"/>
+</g></g>
+</g>
+{%- endmacro %}
+
+{% macro _raios() -%}
+<g class="n-raios" fill="#f7b500" stroke="none"><path d="m417 74 11-67 35 11-33 60z"/><path d="m443 84 58-55 21 30-71 36z"/><path d="m461 103 68-14 3 30-71-5z"/></g>
+{%- endmacro %}
+
+{# Corpo inteiro. pose: corre, parado, acena, pula, festa, pensa.
+   Nas poses de mão levantada o braço é desenhado por cima da cabeça, senão ele some atrás dela. #}
+{% macro nuno(pose='corre', classe='', rotulo=none, raios=true) -%}
+{% set a_frente = pose in ('festa', 'pula', 'pensa') %}{% set b_frente = pose in ('festa', 'pula', 'acena') %}
+<svg class="nuno nuno-{{ pose }}{{ ' ' ~ classe if classe }}" viewBox="20 0 520 520" {% if rotulo %}role="img" aria-label="{{ rotulo }}"{% else %}aria-hidden="true" focusable="false"{% endif %}>
+<ellipse class="n-sombra" cx="268" cy="500" rx="118" ry="11" fill="#1a1210"/>
+<g class="n-corpo" stroke="#1a1210" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" fill="#fffaf4">
+{{ _braco('b') if not b_frente }}{{ _perna('b') }}{{ _perna('a') }}
+<g class="n-mochila"><path d="m264 242-14-13-45-3-46 16q-18 6-23 24l-26 68q-5 15 9 20l73 12 60-16 34-50z" fill="#da070d"/><path d="M225 231q-26 7-36 31l-26 96m-35-63 48 6m-31-28-6 15" fill="none" stroke-width="8"/></g>
+<path d="M214 253q-31 45-14 106l43 5 57-14 44-72-62-52Z" fill="#1a1210"/>
+{{ _braco('a') if not a_frente }}
+{% if raios %}{{ _raios() }}{% endif %}{{ _rosto() }}
+{{ _braco('a') if a_frente }}{{ _braco('b') if b_frente }}
+</g></svg>
+{%- endmacro %}
+
+{# Só o rosto: marcadores, estados vazios e marca. humor: aberto, feliz, fechado #}
+{% macro rosto(humor='aberto', classe='', raios=false) -%}
+<svg class="nuno nuno-rosto nuno-{{ humor }}{{ ' ' ~ classe if classe }}" viewBox="{{ '34 0 504 288' if raios else '34 26 460 250' }}" aria-hidden="true" focusable="false"><g class="n-corpo" stroke="#1a1210" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" fill="#fffaf4">{% if raios %}{{ _raios() }}{% endif %}{{ _rosto() }}</g></svg>
+{%- endmacro %}

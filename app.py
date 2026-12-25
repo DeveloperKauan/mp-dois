@@ -1,6 +1,6 @@
 # filepath: app.py
 from datetime import date
-from flask import Flask, jsonify, make_response, request, render_template, url_for
+from flask import Flask, jsonify, make_response, redirect, request, render_template, url_for
 from flask_cors import CORS
 import json
 import os
@@ -69,9 +69,11 @@ from ofertas import catalogo, curso_completo
 import calculadora
 import jornada
 import planejamento
-from edicao import AREA_ESTUDANTE, proxima_data
+from edicao import AREA_ESTUDANTE, proxima_data, relogio_brasilia
 from relatos import configurar, CHAMADAS, coleta_disponivel
 configurar(app)
+import estaticos
+estaticos.configurar(app)
 app.register_blueprint(analises)
 app.add_template_global(planejamento.CAMPOS_CENARIO, 'campos_cenario')
 
@@ -120,22 +122,31 @@ import guia
 guia.configurar(app, faixas_inicio)
 import simulacao
 simulacao.configurar(app)
+import cursos_pagina
+import disputa
+import nota
+from treino import RODADAS
+
+
+CURSOS_DA_CAPA = ("Psicologia", "Medicina", "Enfermagem", "Direito", "Engenharia Civil", "Ciências Econômicas", "Pedagogia")
 
 
 @app.route('/')
 def index_page():
-    # Os links anteriores de busca, paginação e fichas continuam válidos.
+    # Links antigos de busca, filtro e ficha, inclusive os que circulam nas redes.
     if request.args.keys() & {'explorar', 'q', 'curso', 'turno', 'uni', 'ordem', 'p'}:
-        return inicio_page()
-    catalogo = guia.base()
-    medicina_usp = ('6a1ee0bdb1bc744f', 'b5f089b5f840a5e8')
-    exemplos = [catalogo[c] for c in medicina_usp if c in catalogo and catalogo[c]['taxa']]
-    valores = dict(p1='55', p2='62', p3='69', red='16')
-    exemplo = simulacao.calcular('regular', valores)
-    return render_template('landing.html', evento=proxima_data(), area_estudante=AREA_ESTUDANTE,
-                           avisos=avisos_ativos(),
-                           coleta_aberta=coleta_disponivel(app), total=len(catalogo),
-                           cursos=exemplos, valores=valores, exemplo=exemplo)
+        return redirect(cursos_pagina.endereco_antigo(request.args), 302)
+    evento, panorama = proxima_data(), disputa.panorama()
+    valores = {area: {prova: round(float(v), 4) for prova, v in nota.valor_do_acerto(area).items()}
+               for area in nota.areas_curso()}
+    return render_template('landing.html', evento=evento, area_estudante=AREA_ESTUDANTE,
+                           dias=max(0, (evento.inicio - relogio_brasilia().date()).days) if evento else None,
+                           avisos=avisos_ativos(), coleta_aberta=coleta_disponivel(app),
+                           total=panorama["total"], unesp=panorama["escolas"]["UNESP"],
+                           valores=valores, maior=max(max(v.values()) for v in valores.values()),
+                           comparacoes=disputa.comparacoes(CURSOS_DA_CAPA),
+                           data=date.fromisoformat(disputa.fonte()).strftime("%d/%m/%Y"),
+                           questao=RODADAS[0][0])
 
 
 @app.get('/inicio')

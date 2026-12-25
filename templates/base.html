@@ -1,0 +1,52 @@
+{% from 'partes/ui.html' import icone, escola, salvar, pista %}
+{% from 'partes/nuno.html' import nuno, rosto %}
+{% from 'seo_macros.html' import metadados %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{%- set titulo %}{% block titulo %}Meu Provão{% endblock %}{% endset %}
+{%- set descricao %}{% block descricao %}Calcule sua nota do Provão Paulista matéria por matéria e compare cursos nas universidades públicas de São Paulo.{% endblock %}{% endset %}
+{%- set canonica %}{% block canonica %}{{ url_publica(request.endpoint) if request.endpoint else '' }}{% endblock %}{% endset %}
+<title>{{ titulo|trim }}{% block sufixo %} | Meu Provão{% endblock %}</title>
+<meta name="description" content="{{ descricao|trim }}">
+{% block seo %}{{ metadados(titulo|trim, descricao|trim, canonica|trim, 'article' if request.endpoint == 'analises.materia_30' else 'website') }}{% endblock %}
+{% block dados_estruturados %}{% endblock %}
+<meta name="theme-color" content="#fffaf4">
+<link rel="icon" href="{{ estatico('icone-nuno.png') }}">
+<link rel="apple-touch-icon" href="{{ estatico('icone-nuno.png') }}">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fontes/montserrat-900i.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fontes/plus-jakarta-sans.woff2">
+<link rel="expect" href="#conteudo" blocking="render">
+<script>
+document.documentElement.classList.add('js');
+/* Entre duas páginas, o Nuno corre da posição antiga para a nova. */
+addEventListener('pagehide',()=>{try{const n=document.querySelector('.capa-nuno');if(n)sessionStorage['mp.nuno.x']=n.getBoundingClientRect().left}catch{}});
+addEventListener('pagereveal',e=>{
+  const n=document.querySelector('.capa-nuno'),s=n&&n.querySelector('svg');
+  if(!e.viewTransition||!s||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  let antes=NaN;try{antes=+sessionStorage['mp.nuno.x']}catch{}
+  const andou=n.getBoundingClientRect().left-antes;
+  if(!(Math.abs(andou)>24))return;
+  const classe=s.getAttribute('class');
+  s.setAttribute('class','nuno nuno-corre');
+  if(andou<0)n.classList.add('vira');
+  e.viewTransition.finished.finally(()=>{s.setAttribute('class',classe);n.classList.remove('vira')});
+});
+</script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*\\?*"}},{"not":{"href_matches":"/static/*"}},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
+<link rel="stylesheet" href="{{ estatico('mp/base.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/nuno.css') }}">
+{% block estilos %}{% endblock %}
+<script defer src="{{ estatico('mp/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</head>
+<body class="{% block classe %}{% endblock %}">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+{% include 'partes/topo.html' %}
+<main id="conteudo" tabindex="-1">{% block conteudo %}{% endblock %}</main>
+{% include 'partes/rodape.html' %}
+{% include 'partes/globais.html' %}
+</body>
+</html>
