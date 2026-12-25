@@ -29,7 +29,7 @@
 {% if grupo_ativo %}<p>Sem cadastro. Dá para entrar só para ler.</p>{% endif %}</div>
 <p class="heroi-prova"><b data-conta>+200</b><span>alunos que passaram pela nossa monitoria foram aprovados em 2026.<small>Segundo o balanço informado pelo Meu Provão.</small></span></p>
 </div>
-{{ papo(enfermagem, cem, caminho) }}
+{{ papo(enfermagem, cem, caminho, grupo_ativo) }}
 </div></section>
 
 <section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas" tabindex="-1"><div class="miolo">
@@ -49,8 +49,8 @@
 
 <section class="secao prazos" id="prazos" aria-labelledby="titulo-prazos" tabindex="-1"><div class="miolo prazos-grade">
 <div class="prazos-texto">
-<h2 id="titulo-prazos">O mais difícil você já fez. Agora é não perder {{ 'o prazo' if caminho else 'a vaga' }}</h2>
-<p>{% if caminho %}Depois da prova, tudo acontece em poucos dias. No grupo, dá para tirar a dúvida antes de o prazo acabar.{% else %}Da nota até a matrícula, cada passo tem uma regra. No grupo, dá para tirar a dúvida antes de decidir.{% endif %}</p>
+<h2 id="titulo-prazos">{{ 'O mais difícil você já fez. Agora é não perder o prazo' if caminho else 'Depois da prova, ainda são três passos até a vaga' }}</h2>
+<p>{% if caminho %}Depois da prova, tudo acontece em poucos dias.{% else %}Da nota até a matrícula, cada passo tem uma regra.{% endif %}{% if grupo_ativo %} No grupo, dá para tirar a dúvida antes de {{ 'o prazo acabar' if caminho else 'decidir' }}.{% endif %}</p>
 <div class="acoes">{{ entrar(canais_projeto, 'home', 'Entrar no grupo grátis', 'bt bt-g') }}<a class="elo" href="/agenda">Ver todas as datas{{ icone('arrow-right', 18) }}</a></div>
 </div>
 <ol class="prazos-lista">
@@ -63,13 +63,13 @@
 <div>{% if loop.first and p.falta %}<p class="prazo-falta">{{ p.falta }}</p>{% endif %}
 {% if p.numero %}<h3><b>{{ p.numero }}</b> {{ p.titulo }}</h3>{% else %}<h3>{{ p.titulo }}</h3>{% endif %}
 <p>{{ p.texto }}</p>
-<p class="prazo-grupo">{{ icone('whatsapp' if grupo.id == 'whatsapp' else 'message-circle', 20) }}<span>No grupo: {{ p.ajuda }}.</span></p></div></li>
+{% if grupo_ativo %}<p class="prazo-grupo">{{ icone('whatsapp' if grupo.id == 'whatsapp' else 'message-circle', 20) }}<span>No grupo: {{ p.ajuda }}.</span></p>{% endif %}</div></li>
 {% endfor %}
 {% if caminho|length > 3 %}<li class="prazo-depois surge"><p>E, se não for de primeira, ainda tem</p>
 <ul>{% for p in caminho[3:6] %}<li><b>{{ p.inicio.day }}/{{ p.inicio.month }}</b><span>{{ p.curto }}</span></li>{% endfor %}</ul></li>{% endif %}</ol>
 </div></section>
 
-<section class="secao fundo-tinta passos" id="monitoria" aria-labelledby="titulo-passos" tabindex="-1"><div class="miolo">
+{% if grupo_ativo %}<section class="secao fundo-tinta passos" id="monitoria" aria-labelledby="titulo-passos" tabindex="-1"><div class="miolo">
 <h2 id="titulo-passos">Como funciona o grupo</h2>
 <ol class="passos-lista">
 <li class="surge"><b aria-hidden="true">1</b><div><h3>Toque em entrar</h3><p>{% if grupo.id == 'whatsapp' %}O WhatsApp abre com o convite{% else %}O convite abre na hora{% endif %}, sem cadastro e sem formulário.</p></div></li>
@@ -78,7 +78,7 @@
 </ol>
 <div class="passos-fim"><p>O Meu Provão nasceu com estudantes da USP para ajudar quem vem da escola pública. <a href="/sobre">Quem somos</a></p>
 <p class="passos-seguro">{{ icone('lock', 22) }}<span>Ninguém pede RG, CPF, senha ou dinheiro.</span></p></div>
-</div></section>
+</div></section>{% endif %}
 
 <section class="secao" id="simulador" aria-labelledby="titulo-site" tabindex="-1"><div class="miolo">
 <div class="secao-topo"><h2 id="titulo-site">Neste site, também de graça</h2></div>
@@ -98,18 +98,18 @@
 <section class="secao fundo-areia" id="familia" aria-labelledby="titulo-familia" tabindex="-1"><div class="miolo familia-grade">
 <h2 id="titulo-familia">Para mães e pais</h2>
 <div class="familia-nuno nuno-toque" aria-hidden="true">{{ personagem('arquivo', 'oculos', sombra=false) }}</div>
-<div class="familia-texto"><p>O Provão Paulista dá vaga na USP, Unesp, Unicamp, Fatec e Univesp para quem estuda em escola pública de São Paulo. Ele vale desde a 1ª série, e você também pode perguntar no grupo.</p>
+<div class="familia-texto"><p>O Provão Paulista dá vaga na USP, Unesp, Unicamp, Fatec e Univesp para quem estuda em escola pública de São Paulo. Ele vale desde a 1ª série{% if grupo_ativo %}, e você também pode perguntar no grupo{% endif %}.</p>
 <div class="acoes"><a class="bt bt-2" href="/monitoria" data-abre="levar" data-assunto="familia" data-origem="home">{{ icone('message-circle', 21) }}Escrever minha pergunta</a><a class="elo" href="/estudar/edital">Entender as regras{{ icone('arrow-right', 18) }}</a></div></div>
 </div></section>
 
 <section class="secao antes" aria-labelledby="titulo-antes"><div class="miolo antes-grade">
-<h2 id="titulo-antes">Antes de entrar no grupo</h2>
+<h2 id="titulo-antes">{{ 'Antes de entrar no grupo' if grupo_ativo else 'Perguntas comuns' }}</h2>
 <div>
 <details class="dobra"><summary>É de graça mesmo?</summary><div class="dobra-corpo"><p>Sim. Ninguém paga para entrar, perguntar ou usar o site. Se alguém cobrar em nome da monitoria, não pague.</p></div></details>
-<details class="dobra"><summary>Vocês garantem a minha vaga?</summary><div class="dobra-corpo"><p>Não, e desconfie de quem promete. A lista depende da nota de todo mundo que quer o mesmo curso. O que o grupo faz é ajudar você a entender a sua nota, escolher melhor e não perder prazo.</p></div></details>
-<details class="dobra"><summary>Minha nota foi baixa. Vale a pena entrar?</summary><div class="dobra-corpo"><p>Vale. São três chamadas e depois uma lista de espera. Em 2026, {{ cem }} de cada 100 cursos chamaram mais gente do que tinham de vagas. <a href="/cursos-e-vagas?aba=chamadas">Ver quantos foram chamados</a></p></div></details>
-<details class="dobra"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros.{% if discord %} Se preferir não mostrar o seu, <a href="{{ discord.url }}" data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">use o Discord</a>, onde aparece só o nome que você escolher.{% endif %}</p></div></details>
-<details class="dobra"><summary>Ainda estou na 1ª ou na 2ª série. Posso entrar?</summary><div class="dobra-corpo"><p>Pode. Essas duas provas já valem metade da nota final, então ajuda começar cedo.</p></div></details>
+<details class="dobra"><summary>Vocês garantem a minha vaga?</summary><div class="dobra-corpo"><p>Não, e desconfie de quem promete. A lista depende da nota de todo mundo que quer o mesmo curso. O que a monitoria faz é ajudar você a entender a sua nota, escolher melhor e não perder prazo.</p></div></details>
+<details class="dobra"><summary>Minha nota foi baixa. {{ 'Vale a pena entrar?' if grupo_ativo else 'Ainda dá?' }}</summary><div class="dobra-corpo"><p>{{ 'Vale' if grupo_ativo else 'Dá' }}. São três chamadas e depois uma lista de espera. Em 2026, {{ cem }} de cada 100 cursos chamaram mais gente do que tinham de vagas. <a href="/cursos-e-vagas?aba=chamadas">Ver quantos foram chamados</a></p></div></details>
+{% if grupo.id == 'whatsapp' %}<details class="dobra"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros.{% if discord %} Se preferir não mostrar o seu, <a href="{{ discord.url }}" data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">use o Discord</a>, onde aparece só o nome que você escolher.{% endif %}</p></div></details>{% endif %}
+{% if grupo_ativo %}<details class="dobra"><summary>Ainda estou na 1ª ou na 2ª série. Posso entrar?</summary><div class="dobra-corpo"><p>Pode. Essas duas provas já valem metade da nota final, então ajuda começar cedo.</p></div></details>{% endif %}
 </div></div></section>
 
 <section class="convite capa-fim" id="comunidade" aria-labelledby="titulo-fim" tabindex="-1"><div class="miolo convite-grade">

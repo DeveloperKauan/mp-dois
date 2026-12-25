@@ -43,7 +43,7 @@
 <div><h2 id="titulo-prazos">Ainda dá tempo</h2>
 {{ linhas(abertas, agora) }}
 <p class="nov-outras"><a class="elo" href="/agenda#outros-vestibulares">{{ icone('calendar-days', 20) }}Datas dos outros vestibulares</a></p></div>
-{% if evento %}{{ proxima(evento, dias_para, hoje) }}{% endif %}
+{% if evento %}{{ proxima(evento, dias_para, hoje, aberta) }}{% endif %}
 </section>{% endif %}
 
 <section class="secao miolo" id="noticias" aria-labelledby="titulo-noticias" tabindex="-1">

@@ -60,7 +60,7 @@ Link da fonte oficial:</textarea></label>
 
 <section class="miolo secao" id="contatos" aria-labelledby="titulo-contatos" tabindex="-1">
 <div class="secao-topo"><h2 id="titulo-contatos">Com quem eu falo?</h2>
-<p>Dúvida de estudo é no grupo. Nota, chamada e matrícula, só quem resolve é a Vunesp e a universidade.</p></div>
+<p>{% if grupo_ativo %}Dúvida de estudo é no grupo. {% endif %}Nota, chamada e matrícula, só quem resolve é a Vunesp e a universidade.</p></div>
 <div class="portas">
 <article class="porta" id="or-oficial" aria-labelledby="titulo-oficial" tabindex="-1">
 <div class="porta-topo">{{ personagem('arquivo', 'aberto', 'nuno-toque', sombra=false) }}<h3 id="titulo-oficial">Minha nota, chamada ou matrícula</h3></div>
@@ -79,7 +79,7 @@ Link da fonte oficial:</textarea></label>
 
 <section class="secao fundo-areia" aria-labelledby="titulo-antes"><div class="miolo"><div class="secao-topo"><h2 id="titulo-antes">Antes de entrar</h2></div>
 <details class="dobra"><summary>Quem responde?</summary><div class="dobra-corpo"><p>Universitários voluntários do Meu Provão e outros estudantes do grupo. Eles respondem quando podem, então não há hora marcada.</p></div></details>
-<details class="dobra"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros. {% if canais_projeto.discord %}Se preferir não mostrar o seu, {{ no_discord('use o Discord', 'estudar') }}, onde aparece só o nome que você escolher.{% endif %}</p></div></details>
+{% if grupo.id == 'whatsapp' %}<details class="dobra"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros. {% if canais_projeto.discord %}Se preferir não mostrar o seu, {{ no_discord('use o Discord', 'estudar') }}, onde aparece só o nome que você escolher.{% endif %}</p></div></details>{% endif %}
 <details class="dobra"><summary>Dá para perguntar sem entrar no grupo?</summary><div class="dobra-corpo"><p>O formulário de dúvidas não está disponível sem login.{% if canais_projeto.instagram %} Se não quiser entrar no grupo, <a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">mande uma mensagem no Instagram</a> do projeto.{% endif %}</p></div></details>
 <details class="dobra"><summary>O que eu não devo mandar no grupo?</summary><div class="dobra-corpo"><p>RG, CPF, foto do boletim, senha da Área do Estudante e endereço. Ninguém da monitoria pede esses dados nem cobra pela ajuda.</p></div></details>
 <details class="dobra"><summary>A monitoria resolve problema com a Vunesp?</summary><div class="dobra-corpo"><p>Ela ajuda a entender o caminho. Resultado, recurso e lista ficam na <a href="{{ canais_projeto.area_estudante }}">Área do Estudante da Vunesp</a>, e a matrícula é com a universidade que chamou.</p></div></details>

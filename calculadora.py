@@ -94,5 +94,5 @@ def planejar():
 @analises.route("/simular", methods=("GET", "POST"), endpoint="simular")
 def simular():
     if request.values.get("modo") == "boletim":
-        return redirect(url_for("analises.nota_final"), 303 if request.method == "POST" else 302)
+        return redirect(url_for("analises.painel", _anchor="boletim"), 303 if request.method == "POST" else 302)
     return _para_calculadora()

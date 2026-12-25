@@ -18,7 +18,7 @@
 <label class="mensagem-balao"><span class="so-leitor">Sua mensagem</span><textarea rows="3" maxlength="700" data-mensagem-texto>Oi! Quero entender minha nota do Provão. Podem me ajudar com a conta?</textarea></label>
 <div class="acoes">{% if ativo %}<a class="bt bt-g{{ ' bt-zap' if grupo.id == 'whatsapp' }}" href="{{ grupo.url }}" data-mensagem-ir data-grupo-monitoria data-origem-monitoria="{{ origem }}" target="_blank" rel="noopener noreferrer">{{ icone('whatsapp' if grupo.id == 'whatsapp' else 'copy', 24) }}{{ 'Copiar e abrir o WhatsApp' if grupo.id == 'whatsapp' else 'Copiar e abrir o Discord' }}</a>
 {% else %}<a class="bt bt-g" href="/monitoria#contatos">Ver como falar com a equipe</a>{% endif %}</div>
-<p class="miudo apagado" role="status" data-mensagem-aviso>A mensagem fica no seu aparelho até você colar no grupo. Não mande RG, CPF, boletim ou senha.</p>
+<p class="miudo apagado" role="status" data-mensagem-aviso>A mensagem fica no seu aparelho{% if ativo %} até você colar no grupo{% endif %}. Não mande RG, CPF, boletim ou senha.</p>
 </div>
 {%- endmacro %}
 

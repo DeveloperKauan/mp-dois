@@ -23,8 +23,8 @@
 {%- endmacro %}
 
 {# A próxima data, com o Arquivo tomando conta dela. #}
-{% macro proxima(evento, dias, hoje) -%}
+{% macro proxima(evento, dias, hoje, aberta=none) -%}
 <a class="agora-data" href="/agenda">
 <span class="agora-arquivo" aria-hidden="true">{{ personagem('arquivo', 'aberto', sombra=false) }}</span>
-<b>{{ contagem(evento, dias, hoje) }}</b><span>{{ evento.semana|capitalize }}, {{ evento.inicio.day }} de {{ evento.mes }}</span><i>Ver todas as datas{{ icone('arrow-right', 18) }}</i></a>
+<b>{{ contagem(evento, dias, hoje) }}</b><span>{{ evento.semana|capitalize }}, {{ evento.inicio.day }} de {{ evento.mes }}</span>{% if aberta %}<span class="agora-prazo">{{ icone('circle-alert', 20) }}<span>Foi chamado na {{ aberta.nome }} lista? Na USP, confirme a vaga de {{ aberta.usp_texto }}.</span></span>{% endif %}<i>Ver todas as datas{{ icone('arrow-right', 18) }}</i></a>
 {%- endmacro %}

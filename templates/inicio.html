@@ -83,7 +83,7 @@ document.querySelectorAll('[data-trilha] a').forEach(a => a.toggleAttribute('ari
 </section>
 
 <section class="secao agora" id="avisos" aria-labelledby="titulo-agora"><div class="miolo agora-grade">
-{% if evento %}{{ proxima(evento, dias, hoje) }}{% endif %}
+{% if evento %}{{ proxima(evento, dias, hoje, aberta) }}{% endif %}
 <div><h2 id="titulo-agora">O que abriu e o que mudou</h2>
 {{ linhas(novidades, agora) }}
 <a class="elo" href="/novidades">Todas as novidades{{ icone('arrow-right', 18) }}</a></div>

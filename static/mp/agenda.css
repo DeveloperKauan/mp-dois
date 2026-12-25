@@ -5,6 +5,12 @@
 .ag-texto h1{view-transition-name:faltam;font-size:clamp(2.3rem,1.3rem + 3.7vw,4.5rem);max-width:13ch}
 .ag-texto p{max-width:46ch;font-size:1.1rem;font-weight:550}
 .ag-texto .acoes{gap:10px 24px;margin-top:6px}
+.ag-prazo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;max-width:46ch;padding:15px 18px 15px 15px;border-radius:16px;background:var(--papel)}
+.ag-prazo .ic{color:var(--pista)}
+.ag-prazo>div{display:grid;gap:8px;justify-items:start}
+.ag-prazo p{font-size:1rem;line-height:1.45}
+.ag-prazo li{display:grid;grid-template-columns:3.5em minmax(0,1fr);line-height:1.6}
+.ag-prazo a{padding-block:4px;font-weight:800;text-decoration-color:var(--pista);text-decoration-thickness:2px}
 .ag-bt{--fundo:var(--tinta);--sola:#000;--cor:#fff}
 .ag-texto .elo{text-decoration-color:currentColor}
 

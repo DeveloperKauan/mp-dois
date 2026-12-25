@@ -1,5 +1,6 @@
 """Nota do boletim e comparação de acertos: contas certas, faixas certas e nada de nota guardada ou no endereço."""
 import csv
+from datetime import datetime
 import io
 import json
 import re
@@ -9,6 +10,7 @@ from unittest.mock import patch
 
 from analises import ANOS, SERIES, a_cada_cem, comparacao, distribuicao, itens_comparaveis, recorte
 from app import app
+from edicao import BRASILIA
 from relatos_de_nota import faixa_da_nota, faixas_de_relatos
 
 PRIVADA = (("Cache-Control", "private, no-store"), ("X-Robots-Tag", "noindex"), ("Referrer-Policy", "no-referrer"))
@@ -43,7 +45,7 @@ class BoletimTest(unittest.TestCase):
             self.assertEqual(r.status_code, 400, nota)
             self.assertRegex(r.text, r'id="erro-nota" role="alert" data-erro>Use a nota final do boletim, de 0 a 100')
             self.assertIn('aria-describedby="erro-nota"', r.text)
-        self.assertRegex(self.c.get("/nota-final").text, r'id="erro-nota" role="alert" data-erro hidden>')
+        self.assertRegex(self.c.get("/analises").text, r'id="erro-nota" role="alert" data-erro hidden>')
 
     def test_a_nota_nao_e_guardada_nem_vai_para_o_endereco(self):
         r = self.c.post("/nota-final", data={"nota": "72,4"})
@@ -51,21 +53,32 @@ class BoletimTest(unittest.TestCase):
             self.assertEqual(r.headers[cabecalho], valor)
         self.assertNotRegex(r.text, r'(?:href|action)="[^"]*72[.,]4')
         self.assertNotIn("Set-Cookie", r.headers)
+        # Um link antigo com a nota no endereço perde a nota no caminho.
+        self.assertEqual(self.c.get("/nota-final?nota=72").location, "/analises#boletim")
 
     def test_sem_os_relatos_a_pagina_ainda_diz_o_que_fazer(self):
         with patch("boletim.faixas_de_relatos", return_value=None):
-            r = self.c.get("/nota-final")
+            r = self.c.get("/analises")
+            self.assertEqual(self.c.post("/nota-final", data={"nota": "70"}).status_code, 200)
         self.assertEqual(r.status_code, 200)
         self.assertNotIn('name="nota"', r.text)
+        datas = self.c.get("/agenda").text
         for texto in ("Minha nota parece errada", "Fui chamado e quero a vaga", "Ainda não fui chamado"):
-            self.assertIn(texto, r.text)
+            self.assertIn(texto, datas)
 
     def test_situacao_do_dia_ja_vem_aberta(self):
-        from datetime import datetime
-        for dia, situacao in ((datetime(2027, 1, 7), "errada"), (datetime(2027, 1, 18), "chamado"), (datetime(2027, 1, 26), "espera")):
-            with patch("boletim.relogio_brasilia", return_value=dia):
-                html = self.c.get("/nota-final").text
-            self.assertEqual(re.findall(r'name="sorte" value="(\w+)" checked', html), [situacao])
+        for dia, situacao in ((7, "errada"), (17, "errada"), (18, "chamado"), (25, "chamado"), (26, "espera")):
+            with patch("edicao.relogio_brasilia", return_value=datetime(2027, 1, dia, 12, tzinfo=BRASILIA)):
+                html = self.c.get("/agenda").text
+            self.assertEqual(re.findall(r'name="sorte" value="(\w+)" checked', html), [situacao], dia)
+
+    def test_no_dia_do_boletim_a_comparacao_ja_abre_na_nota(self):
+        for dia, modo in ((datetime(2027, 1, 6, 12), "acertos"), (datetime(2027, 1, 7, 0), "nota")):
+            with patch("boletim.relogio_brasilia", return_value=dia.replace(tzinfo=BRASILIA)):
+                html = self.c.get("/analises").text
+                escolhida = self.c.get("/analises?serie=2").text
+            self.assertEqual(re.findall(r'name="comparar" id="modo-\w+" value="(\w+)" checked', html), [modo])
+            self.assertIn('value="acertos" checked', escolhida)  # quem veio por uma série quer comparar acertos
 
 
 class CompararTest(unittest.TestCase):

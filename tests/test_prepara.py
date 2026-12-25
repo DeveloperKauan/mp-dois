@@ -24,10 +24,13 @@ class PreparaTest(unittest.TestCase):
                 self.assertEqual(result.json['correta'], 1)
                 self.assertIn('no-store', result.headers['Cache-Control'])
 
-    def test_portal_nao_transfere_busca_nem_notas(self):
-        for url, endereco in (('https://prepara.example/', 'https://prepara.example/'),
-                              ('javascript:void(0)', '/prepara')):
-            with patch.dict(app.config, PREPARA_URL=url):
-                html = app.test_client().get('/cursos-e-vagas?q=Bauru').text
-                self.assertIn(f'href="{endereco}" target="_blank" rel="noopener noreferrer"', html)
-                self.assertNotIn(endereco + '?', html)
+    def test_projeto_irmao_so_aparece_com_endereco_seguro_e_nao_recebe_a_busca(self):
+        cliente = app.test_client()
+        for url, aparece in (('https://prepara.example/', True), ('http://prepara.example/', False),
+                             ('javascript:void(0)', False), ('', False)):
+            for rota in ('/', '/cursos-e-vagas?q=Bauru'):
+                with self.subTest(url=url, rota=rota), patch.dict(app.config, PREPARA_URL=url):
+                    html = cliente.get(rota).text
+                    self.assertEqual('href="https://prepara.example/" target="_blank" rel="noopener noreferrer"' in html, aparece)
+                    self.assertNotRegex(html, r'javascript:void|prepara\.example/\?|http://prepara')
+                    self.assertIn('href="/prepara"', html)  # o plano da semana é deste site e continua

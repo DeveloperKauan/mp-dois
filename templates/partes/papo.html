@@ -9,7 +9,7 @@
 <li class="msg de-{{ quem }}" data-de="{{ quem }}" data-humor="{{ humor }}"><span class="msg-foto" aria-hidden="true">{{ rosto('oculos' if quem == 'cerebro' else 'feliz', quem=quem) }}</span><div><b>{{ {'cerebro':'Cérebro','arquivo':'Arquivo','nuvem':'Nuno'}[quem] }}</b><p>{{ caller() }}</p></div></li>
 {%- endmacro %}
 
-{% macro papo(curso, cem, com_datas) -%}
+{% macro papo(curso, cem, com_datas, com_grupo=true) -%}
 <div class="papo-lugar" data-papo>
 <div class="papo-turma" aria-hidden="true">
 {% for quem, humor in (('cerebro','oculos'), ('nuvem','feliz'), ('arquivo','aberto')) %}<span class="nuno-toque" data-quem="{{ quem }}" data-calmo="{{ humor }}" style="--i:{{ loop.index0 }}">{{ personagem(quem, humor, sombra=false) }}</span>
@@ -28,7 +28,7 @@
 </ol></div>
 <a class="papo-campo" href="/monitoria" data-abre="levar" data-origem="capa" data-papo-campo><span>Qual é a sua dúvida?</span><i>{{ icone('send', 20) }}</i></a>
 </div>
-<p class="papo-aviso">No grupo de verdade, quem responde é gente.</p>
+{% if com_grupo %}<p class="papo-aviso">No grupo de verdade, quem responde é gente.</p>{% endif %}
 <template data-cena>
 {% call minha() %}Minha nota foi baixa. Já era?{% endcall %}
 {% call de('arquivo', 'feliz') %}Calma! São três chamadas e ainda tem a lista de espera.{% endcall %}
@@ -42,7 +42,7 @@
 <template data-cena>
 {% call minha() %}Sou mãe de uma aluna da 1ª série. Já vale alguma coisa?{% endcall %}
 {% call de('cerebro', 'riso') %}Já vale! A prova da 1ª série soma até <b>25</b> dos 100 pontos.{% endcall %}
-{% call de('nuvem', 'feliz') %}E mãe também pode perguntar no grupo, viu?{% endcall %}
+{% call de('nuvem', 'feliz') %}E mãe também pode perguntar, viu?{% endcall %}
 </template>
 <template data-cena data-fim>
 {% call de('nuvem', 'riso') %}E você, qual é a sua dúvida?{% endcall %}

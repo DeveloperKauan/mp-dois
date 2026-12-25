@@ -32,7 +32,7 @@ class PrivacidadeTest(unittest.TestCase):
             self.assertTrue(all(set(linha) == {"Instituição", "Curso"} for linha in entradas))
 
     def test_paginas_nao_chamam_o_que_foi_aposentado(self):
-        for rota in ("/", "/estudar/apoio", "/nota-final", "/ofertas/2026/" + CURSO):
+        for rota in ("/", "/monitoria", "/analises", "/ofertas/2026/" + CURSO):
             for antigo in ("/search_supabase", "/api/ofertas/", "forms.gle", "wa.me/"):
                 self.assertNotIn(antigo, self.c.get(rota).text, rota)
 
@@ -79,7 +79,8 @@ class PrivacidadeTest(unittest.TestCase):
             estragar(copia)
             with patch.object(relatos_de_nota, "ler", return_value=copia):
                 self.assertIsNone(relatos_de_nota.faixas_de_relatos(), estragar.__name__)
-                self.assertEqual(self.c.get("/nota-final").status_code, 200)
+                for rota in ("/analises", "/agenda", "/sobre"):
+                    self.assertEqual(self.c.get(rota).status_code, 200, rota)
 
     def test_versao_no_cabecalho_so_quando_e_um_commit(self):
         for valor, esperado in (("b" * 40, "b" * 12), ("invalida", None)):

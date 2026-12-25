@@ -79,6 +79,9 @@
 {% if proximo %}<h1>{{ contagem(proximo, dias, hoje) }}</h1>
 <p>{{ proximo.semana|capitalize }}, {{ proximo.inicio.day }} de {{ proximo.mes }}. Veja o que fazer nesse dia e em todos os outros, até a matrícula.</p>
 {% else %}<h1>As datas de 2026 já passaram</h1><p>Veja abaixo o que aconteceu em cada uma e o que ainda vem em 2027.</p>{% endif %}
+{% if aberta %}<div class="ag-prazo">{{ icone('circle-alert', 24) }}<div><p><b>Foi chamado na {{ aberta.nome }} lista?</b> Confirme a vaga no prazo:</p>
+<ul><li><b>USP</b> de {{ aberta.usp_texto }}</li><li><b>Fatec</b> de {{ aberta.fatec_texto }}</li></ul>
+<a href="#matricula-2027">Ver o que fazer</a></div></div>{% endif %}
 <div class="acoes"><a class="bt ag-bt" href="{{ url_for('analises.edicao_atual', baixar='ingresso.ics') }}" download>{{ icone('calendar-days') }}Salvar no calendário</a>
 <a class="elo" href="/monitoria" data-abre="levar" data-assunto="datas" data-origem="capa">Tirar dúvida na monitoria</a></div></div>
 <div class="pasta ag-pasta" aria-hidden="true">{% if proximo %}{% call folha('ag-folha') %}<b>{{ proximo.inicio.day }}</b><small>{{ proximo.mes[:3] }}</small>{% endcall %}{% endif %}{{ personagem('arquivo', 'feliz', sombra=false) }}</div>
@@ -117,7 +120,7 @@
 <div class="acoes"><a class="bt" href="{{ area }}">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="{{ edital_provao }}#page=24">Regra no edital, item 15</a></div>
 {% endcall %}
 {% call sorte('chamado', 'Fui chamado e quero a vaga', 'nuvem', 'riso', 'Oi! Fui chamado pelo Provão! Quem já fez a matrícula me ajuda a conferir os papéis e o prazo?') %}
-<ol class="sorte-passos"><li><b>Veja o prazo da sua universidade.</b> Ele é curto. Na 1ª chamada, a USP dá de 20/1 às 8h até 21/1 às 12h. A Fatec, de 19 a 21/1.</li>
+<ol class="sorte-passos"><li><b>Veja o prazo da sua universidade.</b> Ele é curto. {% if vez %}Na {{ vez.nome }} chamada, a USP dá de {{ vez.usp_texto }}. A Fatec, de {{ vez.fatec_texto }}.{% else %}Na USP, são só 28 horas.{% endif %}</li>
 <li><b>Peça os papéis na secretaria da escola.</b> São dois: histórico escolar e certificado de conclusão.</li>
 <li><b>Faça a matrícula no site da universidade.</b> Quando você confirma, seu nome sai das próximas listas do Provão.</li></ol>
 <div class="acoes"><a class="bt" href="#matricula-2027">Ver prazos e papéis</a></div>
@@ -150,7 +153,8 @@
 <div class="trilho" role="tablist" aria-label="Universidade" data-so-js hidden><button type="button" role="tab" id="aba-usp" aria-controls="matricula-usp-2027">USP</button><button type="button" role="tab" id="aba-fatec" aria-controls="matricula-fatec-2027">Fatec</button><button type="button" role="tab" id="aba-outras" aria-controls="matricula-outras-2027">Unesp e Unicamp</button></div>
 <div id="matricula-usp-2027" tabindex="-1" class="matricula" data-escolas="USP">
 <h3>{{ escola('USP') }}</h3>
-<div class="pilha">{{ janelas([('1ª', '2027-01-18', '18/1', '20/1 às 8h até 21/1 às 12h'), ('2ª', '2027-01-26', '26/1', '28/1 às 8h até 29/1 às 12h'), ('3ª', '2027-02-02', '2/2', '4/2 às 8h até 5/2 às 12h')], 'Faça a pré-matrícula') }}
+<div class="pilha">{% set da_usp, da_fatec = [], [] %}{% for m in matriculas %}{% set _ = da_usp.append((m.nome, m.sai, m.sai_texto, m.usp_texto)), da_fatec.append((m.nome, m.sai, m.sai_texto, m.fatec_texto)) %}{% endfor %}
+{{ janelas(da_usp, 'Faça a pré-matrícula') }}
 <p>Depois, volte para <strong>efetivar a matrícula de 26/2 às 8h até 3/3 às 12h</strong>. Quem esquece essa segunda parte perde a vaga.</p>
 <div class="acoes"><a class="bt bt-p" href="https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressante">Fazer a pré-matrícula{{ icone('arrow-up-right', 18) }}</a>
 <a class="elo" href="https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressanteConfirm">Efetivar a matrícula</a></div></div>
@@ -166,7 +170,7 @@
 </div>
 <div id="matricula-fatec-2027" tabindex="-1" class="matricula" data-escolas="FATEC">
 <h3>{{ escola('FATEC') }}</h3>
-<div class="pilha">{{ janelas([('1ª', '2027-01-18', '18/1', '19/1 até 21/1'), ('2ª', '2027-01-26', '26/1', '27/1 até 29/1'), ('3ª', '2027-02-02', '2/2', '3/2 até 5/2')], 'Faça a matrícula') }}
+<div class="pilha">{{ janelas(da_fatec, 'Faça a matrícula') }}
 <p>As listas saem a partir das 14h. A matrícula é pela internet, no SIGA: mande os documentos e confirme o envio.</p>
 <div class="acoes"><a class="bt bt-p" href="https://siga.cps.sp.gov.br/matricula/matricularemota.aspx">Abrir a matrícula no SIGA{{ icone('arrow-up-right', 18) }}</a></div></div>
 <div class="pilha"><div><details class="dobra"><summary>Não tenho computador ou internet</summary><div class="dobra-corpo"><p>Quem foi chamado pode usar o computador e a internet da Fatec para fazer a matrícula. Se o SIGA não abrir, procure a secretaria da unidade.</p></div></details>

@@ -40,26 +40,26 @@ class MonitoriaTest(unittest.TestCase):
     def test_o_numero_de_aprovados_vem_com_a_fonte(self):
         for rota in ("/", "/monitoria"):
             html = self.c.get(rota).text
-            self.assertEqual(html.count("mais de 200 alunos que passaram pela nossa monitoria foram aprovados"), 1, rota)
-            self.assertIn("Segundo o balanço informado pelo Meu Provão.", html)
+            texto = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+            self.assertEqual(texto.count("passaram pela nossa monitoria"), 1, rota)
+            self.assertRegex(texto, r"200 alunos que passaram pela nossa monitoria foram aprovados(?: em 2026)?\. "
+                                    r"Segundo o balanço informado pelo Meu Provão\.")
             self.assertNotRegex(html.casefold(), r"garantimos|aprovação garantida|vagas limitadas|última chance")
 
     def test_a_mensagem_pronta_pede_para_nao_mandar_documentos(self):
         for rota in ("/", "/monitoria", "/calculadora"):
             self.assertIn("Não mande RG, CPF, boletim ou senha", self.c.get(rota).text, rota)
-        self.assertIn("O formulário de dúvidas não está disponível sem login", self.c.get("/estudar/apoio").text)
-        self.assertNotIn("forms.gle", self.c.get("/estudar/apoio").text)
+        self.assertIn("O formulário de dúvidas não está disponível sem login", self.c.get("/monitoria").text)
+        self.assertNotIn("forms.gle", self.c.get("/monitoria").text)
 
     def test_sem_whatsapp_o_discord_assume(self):
         for valor in ("", "http://chat.whatsapp.com/convite", "https://exemplo.test/grupo", "https://a:b@chat.whatsapp.com/x"):
             with self.subTest(valor=valor), patch.dict(app.config, MONITORIA_WHATSAPP_URL=valor):
-                for rota in ("/", "/monitoria", "/estudar/apoio", "/calculadora"):
+                for rota in ("/", "/monitoria", "/calculadora"):
                     html = self.c.get(rota).text
-                    self.assertNotIn("chat.whatsapp.com", html)
-                    self.assertNotIn("Entrar no grupo do WhatsApp", html)
+                    self.assertNotRegex(html, r"chat\.whatsapp\.com|grupos? do WhatsApp|abrir o WhatsApp", rota)
+                    self.assertNotIn("Prefiro o Discord", html)  # ele já é o botão principal
                     self.assertIn(DISCORD, html)
-                ajuda = self.c.get("/estudar/apoio").text.split('id="or-humano"', 1)[1].split("</section>", 1)[0]
-                self.assertEqual(ajuda.count(DISCORD), 1)
 
     def test_sem_nenhum_grupo_o_site_nao_finge_um_convite(self):
         with patch.dict(app.config, SEM_GRUPO):
@@ -68,9 +68,11 @@ class MonitoriaTest(unittest.TestCase):
                 self.assertEqual(r.status_code, 200, rota)
                 self.assertFalse(self.grupos(r.text), rota)
                 self.assertNotRegex(r.text, r"chat\.whatsapp\.com|discord\.gg", rota)
-                self.assertIn('href="/estudar/apoio"', r.text.split("<footer", 1)[1], rota)
-            self.assertIn("/sobre#colaborar", self.c.get("/estudar/apoio").text)
-            self.assertIn('id="colaborar"', self.c.get("/sobre").text)
+                self.assertIn('href="/monitoria#contatos"', r.text, rota)
+            self.assertIn('id="contatos"', self.c.get("/monitoria").text)
+            self.assertIn("O grupo está indisponível agora", self.c.get("/monitoria").text)
+            capa = self.c.get("/").text.split("<main", 1)[1].split("</main>", 1)[0]
+            self.assertNotRegex(re.sub(r"<[^>]+>", " ", capa), r"(?i)\bgrupos?\b(?! [ABC])")
 
     def test_canais_que_sairam_do_ar_somem(self):
         with patch.dict(app.config, MONITORIA_WHATSAPP_URL="", MONITORIA_CONTATO_URL="",

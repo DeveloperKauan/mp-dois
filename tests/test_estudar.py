@@ -41,14 +41,14 @@ class TreinoTest(unittest.TestCase):
             respostas = {f"item{i}": str(q.gabarito) for i, q in enumerate(rodada)}
             r = self.c.post("/estudar", data={"treino": str(n), **respostas})
             self.assertEqual(r.status_code, 200)
-            self.assertIn("Faixa lisa!", r.text)
+            self.assertIn("data-fim-titulo>Gabaritou!</h2>", r.text)
             for q in rodada:
                 self.assertIn(q.explicacao, unescape(r.text))
             for cabecalho, valor in (("Cache-Control", "private, no-store"), ("X-Robots-Tag", "noindex"), ("Referrer-Policy", "no-referrer")):
                 self.assertEqual(r.headers[cabecalho], valor)
         errada = {**{f"item{i}": str(q.gabarito) for i, q in enumerate(RODADAS[0])}, "item1": "3"}
         r = self.c.post("/estudar", data={"treino": "1", **errada})
-        self.assertIn("Só um nó", r.text)
+        self.assertIn("data-fim-titulo>Três de quatro</h2>", r.text)
         self.assertEqual(alternativas_da_questao(r.text, 1), ["", "", " certa", " errada"])
         self.assertIn('data-abre="levar"', r.text)
 

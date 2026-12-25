@@ -101,10 +101,14 @@ class NoAr(unittest.TestCase):
 
     def test_capa_mostra_as_principais_e_some_sem_noticia(self):
         with no_ar(em(2026, 12, 21), {}, {"id": "do-provao", "sobre": "provao", "titulo": "Notícia do Provão", "data": "2026-12-15"}):
-            html = self.c.get("/").text
-            trecho = html.split('id="avisos"', 1)[1].split("</section>", 1)[0]
-            self.assertLess(trecho.index("Notícia do Provão"), trecho.index("Notícia de teste"))
-            self.assertIn('href="/novidades', trecho)
+            capa, inicio = self.c.get("/").text, self.c.get("/inicio").text
+        # A capa dá só a principal, que é a do Provão. "Meu curso" mostra as próximas também.
+        cartao = re.search(r'<a [^>]*href="/novidades" id="avisos">.*?</a>', capa, re.S).group(0)
+        self.assertIn("Notícia do Provão", cartao)
+        self.assertNotIn("Notícia de teste", capa)
+        self.assertLess(inicio.index("Notícia do Provão"), inicio.index("Notícia de teste"))
+        with patch("novidades.todas", return_value=()):
+            self.assertNotIn('id="avisos"', self.c.get("/").text)
 
     def test_filtro_por_vestibular(self):
         with no_ar(em(2026, 12, 21), {}, {"id": "da-unesp", "sobre": "unesp", "titulo": "Notícia da Unesp"}):

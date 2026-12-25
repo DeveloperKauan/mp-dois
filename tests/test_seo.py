@@ -14,8 +14,8 @@ from seo import origem_publica
 SITE = "https://mp-dois.onrender.com"
 ENDERECO = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
 CHAMADOS = "/cursos-e-vagas?aba=chamadas"
-PAGINAS = {"/", "/calculadora", "/cursos-e-vagas", CHAMADOS, "/nota-final", "/agenda", "/analises", "/analises/30-acertos-em-2025",
-           "/estudar", "/monitoria", "/novidades", "/prepara", "/dados", "/sobre"} | {f"/estudar/{m}" for m in MATERIAIS_ESTUDO}
+PAGINAS = {"/", "/calculadora", "/cursos-e-vagas", CHAMADOS, "/agenda", "/analises", "/analises/30-acertos-em-2025",
+           "/estudar", "/monitoria", "/novidades", "/prepara", "/sobre"} | {f"/estudar/{m}" for m in MATERIAIS_ESTUDO}
 
 
 def meta(html, nome):
@@ -62,19 +62,18 @@ class SeoTest(unittest.TestCase):
     def test_endereco_com_escolha_de_alguem_fica_fora_do_google(self):
         for endereco in ("/cursos-e-vagas?q=medicina", CHAMADOS + "&q=medicina", "/calculadora?curso=6a1ee0bdb1bc744f",
                          "/analises?ano=2024&serie=1", "/analises?acertos=30", "/estudar?treino=2", "/estudar?disciplina=matematica",
-                         "/estudar/provas?serie=2", "/nota-final?nota=72"):
+                         "/estudar/provas?serie=2"):
             r = self.c.get(endereco, follow_redirects=True)
             self.assertEqual(r.headers.get("X-Robots-Tag"), "noindex", endereco)
             self.assertNotIn(f'{SITE}{endereco}"', unescape(r.text))
 
     def test_enderecos_antigos_do_estudo_chegam_ao_trecho_certo(self):
-        for antigo, (material, ancora) in {
-            "/cartilhas": ("provas", "gabarito-2026"), "/vestibulares": ("vestibulares", "panel-fuvest"),
-            "/visualizador_pdf": ("edital", "edicao-2025"), "/redacoes": ("redacao", "galeria"),
-            "/blog": ("leituras", "titulo-lista"), "/links": ("apoio", "or-projeto"),
+        for antigo, (pagina, ancora) in {
+            "/cartilhas": ("/estudar/provas", "gabarito-2026"), "/visualizador_pdf": ("/estudar/edital", "edicao-2025"),
+            "/redacoes": ("/estudar/redacao", "galeria"), "/links": ("/monitoria", "or-projeto"),
         }.items():
             r = self.c.get(antigo)
-            self.assertEqual((r.status_code, urlsplit(r.location).path), (301, f"/estudar/{material}"), antigo)
+            self.assertEqual((r.status_code, urlsplit(r.location).path), (301, pagina), antigo)
             # Sem âncora no Location, o navegador reaproveita a do link original.
             self.assertFalse(urlsplit(r.location).fragment)
             self.assertIn(f'id="{ancora}"', self.c.get(r.location).text)

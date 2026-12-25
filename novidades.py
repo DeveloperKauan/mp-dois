@@ -262,6 +262,7 @@ def configurar(app):
     from flask import render_template, request
 
     import edicao
+    from guia import matricula_aberta
 
     @app.context_processor
     def ultima_novidade():
@@ -277,7 +278,7 @@ def configurar(app):
         filtro = filtro if filtro in VESTIBULARES else ""
         capa, evento, hoje = manchete(agora), edicao.proxima_data(), agora.date()
         return render_template("novidades.html", agora=agora, hoje=hoje, capa=capa, lista=lista, filtro=filtro,
-                               abertas=abertas(agora), evento=evento,
+                               abertas=abertas(agora), evento=evento, aberta=matricula_aberta(hoje),
                                dias_para=max(0, (evento.inicio - hoje).days) if evento else None,
                                vestibulares=[(v, nome) for v, nome in VESTIBULARES.items() if any(n.sobre == v for n in lista)],
                                dia_falado=dia_falado)

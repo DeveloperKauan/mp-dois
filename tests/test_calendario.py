@@ -9,6 +9,7 @@ from unittest.mock import patch
 from app import app
 from dados_planejamento import pacote_p2
 from edicao import BRASILIA, agenda_edicao, calendario_mensal, eventos_ingresso, proxima_data
+from guia import caminho_ate_a_vaga
 
 
 @contextmanager
@@ -73,6 +74,51 @@ class DatasTest(unittest.TestCase):
         datas, _ = eventos_ingresso(2027, 1, date(2026, 12, 25))
         self.assertEqual([e.ancora for e in datas], ["resultado-vunesp", "recurso-desempenho", "listas-vunesp",
                                                      "segunda-chamada", "terceira-chamada", "lista-de-chamada"])
+
+
+class CaminhoDaCapaTest(unittest.TestCase):
+    def test_o_que_ja_passou_sai_e_o_primeiro_diz_quanto_falta(self):
+        for dia, quantos, primeiro, falta in (
+            (date(2026, 12, 25), 6, "Seu boletim sai", "Faltam 13 dias"), (date(2027, 1, 6), 6, "Seu boletim sai", "É amanhã"),
+            (date(2027, 1, 7), 6, "Seu boletim sai", "É hoje"), (date(2027, 1, 8), 6, "Último dia para contestar a nota", "É hoje"),
+            (date(2027, 1, 9), 5, "Sai a 1ª chamada", "Faltam 9 dias"),
+            (date(2027, 1, 20), 4, "de pré-matrícula na USP", "Vai até 21 de janeiro"),
+            (date(2027, 1, 22), 4, "Sai a 2ª chamada", "Faltam 4 dias"),
+            (date(2027, 2, 4), 2, "de pré-matrícula na USP", "Vai até 5 de fevereiro"),
+            (date(2027, 2, 12), 1, "Abre a lista de espera", "Vai até 14 de fevereiro"),
+        ):
+            with self.subTest(dia=dia):
+                passos = caminho_ate_a_vaga(dia)
+                self.assertEqual((len(passos), passos[0]["titulo"], passos[0]["falta"]), (quantos, primeiro, falta))
+                self.assertEqual(passos, sorted(passos, key=lambda p: p["inicio"]))
+        self.assertEqual(caminho_ate_a_vaga(date(2027, 2, 15)), [])
+
+    def test_prazo_de_matricula_acompanha_cada_lista(self):
+        c = app.test_client()
+        for dia, lista, prazo, na_capa in (
+            ((2027, 1, 18), "1ª", "20/1 às 8h até 21/1 às 12h", "20 de janeiro, às 8h, até o dia 21, ao meio-dia"),
+            ((2027, 1, 21), "1ª", "20/1 às 8h até 21/1 às 12h", "20 de janeiro, às 8h, até o dia 21, ao meio-dia"),
+            ((2027, 1, 26), "2ª", "28/1 às 8h até 29/1 às 12h", "28 de janeiro, às 8h, até o dia 29, ao meio-dia"),
+            ((2027, 2, 5), "3ª", "4/2 às 8h até 5/2 às 12h", "4 de fevereiro, às 8h, até o dia 5, ao meio-dia"),
+        ):
+            with self.subTest(dia=dia), no_dia(*dia):
+                for rota in ("/agenda", "/inicio"):
+                    aviso = re.sub(r"<[^>]+>", " ", c.get(rota).text.split(f"Foi chamado na {lista} lista?", 1)[1][:220])
+                    self.assertRegex(aviso, rf"USP\W.*de {prazo}", rota)
+                self.assertIn(na_capa, c.get("/").text)
+        # Antes da lista e depois do prazo não existe matrícula aberta para avisar.
+        for dia in ((2027, 1, 17), (2027, 1, 22), (2027, 2, 6)):
+            with no_dia(*dia):
+                self.assertNotIn("Foi chamado na", c.get("/agenda").text, dia)
+
+    def test_capa_nao_mostra_data_depois_do_periodo(self):
+        c = app.test_client()
+        for dia, tem_data in (((2026, 12, 25), True), ((2027, 2, 15), False)):
+            with self.subTest(dia=dia), no_dia(*dia):
+                trecho = c.get("/").text.split('id="prazos"', 1)[1].split("</section>", 1)[0]
+                self.assertEqual('class="prazo-falta"' in trecho, tem_data)
+                self.assertEqual("Saiu a sua nota" in trecho, not tem_data)
+                self.assertEqual(len(re.findall(r'<li class="prazo[ "]', trecho)), 3)
 
 
 class AgendaTest(unittest.TestCase):

@@ -13,17 +13,22 @@ MEDICINA_BAURU = "6a1ee0bdb1bc744f"
 PSICOLOGIA_USP = "c1b4f548dfc53212"
 PAGINAS = (
     "/", "/inicio", "/cursos-e-vagas", f"/ofertas/2026/{PSICOLOGIA_USP}", "/cursos-e-vagas?aba=chamadas",
-    "/calculadora", "/nota-final", "/analises", "/analises/30-acertos-em-2025", "/monitoria", "/novidades", "/agenda",
-    "/estudar", "/estudar/provas", "/estudar/redacao", "/estudar/edital", "/estudar/leituras", "/estudar/vestibulares",
-    "/estudar/apoio", "/salvos", "/dados", "/sobre", "/formulario",
+    "/calculadora", "/analises", "/analises/30-acertos-em-2025", "/monitoria", "/novidades", "/agenda", "/sobre",
+    "/estudar", "/estudar/provas", "/estudar/redacao", "/estudar/edital", "/formulario",
+    f"/salvos?ids={PSICOLOGIA_USP},{MEDICINA_BAURU}",
 )
 # Endereços do site anterior: cada um precisa cair na página que assumiu o assunto.
 ANTIGOS = {
-    "/simular": "/calculadora", "/planejar": "/calculadora", "/simular?modo=boletim": "/nota-final",
-    "/meu-resultado": "/analises", "/desempenho": "/analises", "/guias": "/estudar", "/biblioteca": "/estudar/provas",
-    "/provao-2026": "/agenda", "/cartilhas": "/estudar/provas", "/redacoes": "/estudar/redacao",
-    "/visualizador_pdf": "/estudar/edital", "/vestibulares": "/estudar/vestibulares", "/blog": "/estudar/leituras",
-    "/links": "/estudar/apoio", "/guia-do-provao": "/estudar", "/chamadas-anteriores": "/cursos-e-vagas",
+    "/simular": "/calculadora", "/planejar": "/calculadora", "/meu-resultado": "/analises", "/desempenho": "/analises",
+    "/guias": "/estudar", "/guia-do-provao": "/estudar", "/biblioteca": "/estudar/provas", "/cartilhas": "/estudar/provas",
+    "/redacoes": "/estudar/redacao", "/visualizador_pdf": "/estudar/edital", "/provao-2026": "/agenda",
+    "/chamadas-anteriores": "/cursos-e-vagas", "/links": "/monitoria", "/estudar/apoio": "/monitoria",
+}
+# Páginas que hoje são um trecho de outra: o endereço antigo abre a página nova já no trecho.
+JUNTAS = {
+    "/nota-final": "/analises#boletim", "/simular?modo=boletim": "/analises#boletim", "/salvos": "/inicio#salvos",
+    "/dados": "/sobre#fontes", "/estudar/leituras": "/cursos-e-vagas#como-ler", "/blog": "/cursos-e-vagas#como-ler",
+    "/estudar/vestibulares": "/estudar/edital#vestibulares", "/vestibulares": "/estudar/edital#vestibulares",
 }
 
 
@@ -86,7 +91,7 @@ class PaginasTest(unittest.TestCase):
         falhas = []
         for rota in (*PAGINAS, "/prepara", f"/ofertas/2026/{MEDICINA_BAURU}", "/cursos-e-vagas?q=SEMRESULTADO",
                      "/cursos-e-vagas?aba=chamadas&oferta=USP+55071%2F4", "/novidades?vestibular=unesp",
-                     f"/salvos?ids={PSICOLOGIA_USP},{MEDICINA_BAURU}", "/rota-inexistente"):
+                     "/rota-inexistente"):
             for href in sorted(carregar(rota)[1].links):
                 destino = urlsplit(urljoin(ORIGEM + rota, href))
                 if destino.scheme != "https" or destino.netloc != urlsplit(ORIGEM).netloc:
@@ -107,6 +112,15 @@ class PaginasTest(unittest.TestCase):
                 self.assertEqual(urlsplit(r.location).path, novo)
                 self.assertFalse(urlsplit(r.location).fragment)  # o navegador reaproveita a âncora original
                 self.assertEqual(self.c.get(r.location).status_code, 200)
+
+    def test_pagina_juntada_abre_no_trecho_certo(self):
+        for antigo, novo in JUNTAS.items():
+            with self.subTest(antigo=antigo):
+                r = self.c.get(antigo)
+                self.assertIn(r.status_code, (301, 302))
+                self.assertEqual(r.location, novo)
+                pagina, ancora = novo.split("#")
+                self.assertEqual(Leitor(self.c.get(pagina).text).ids[ancora], 1)
 
     def test_links_que_circulam_nas_redes_abrem_os_cursos(self):
         for antigo, esperado in (
