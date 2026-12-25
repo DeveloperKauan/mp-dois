@@ -1,5 +1,5 @@
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/nuno.html' import personagem, rosto %}
+{% from 'partes/nuno.html' import personagem %}
 {% from 'partes/figuras.html' import figura %}
 {# A carteirinha do cursinho. Dois toques, nenhum obrigatório, e no fim o único botão que abre o grupo.
    As escolhas ficam só neste aparelho e viram a apresentação que a pessoa cola no grupo. Quem anima é static/mp/turma.js. #}
@@ -10,7 +10,7 @@
 <form method="dialog"><button class="folha-fechar" aria-label="Fechar">{{ icone('x', 22) }}</button></form>
 <h2 id="turma-titulo">Faça sua carteirinha</h2>
 <div class="carteira-palco"><div class="carteira" data-carteira>
-<p class="carteira-topo">{{ rosto('feliz') }}<b>Cursinho Meu Provão</b></p>
+<p class="carteira-topo"><b>Cursinho Meu Provão</b>{{ figura('matricula') }}</p>
 <div class="carteira-foto" aria-hidden="true">{{ personagem('nuvem', 'aberto', sombra=false, capelo=true) }}<b class="carteira-selo">É da turma</b></div>
 <dl class="carteira-campos"><div><dt>Turma</dt><dd data-campo="serie"><i></i><span class="so-leitor">Ainda não escolhida</span></dd></div>
 <div><dt>Começo por</dt><dd data-campo="foco"><i></i><span class="so-leitor">Ainda não escolhido</span></dd></div>

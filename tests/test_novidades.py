@@ -103,7 +103,7 @@ class NoAr(unittest.TestCase):
         with no_ar(em(2026, 12, 21), {}, {"id": "do-provao", "sobre": "provao", "titulo": "Notícia do Provão", "data": "2026-12-15"}):
             capa, inicio = self.c.get("/").text, self.c.get("/inicio").text
         # A capa dá só a principal, que é a do Provão. "Meu curso" mostra as próximas também.
-        cartao = re.search(r'<a [^>]*href="/novidades" id="avisos">.*?</a>', capa, re.S).group(0)
+        cartao = re.search(r'<a [^>]*id="avisos" href="/novidades">.*?</a>', capa, re.S).group(0)
         self.assertIn("Notícia do Provão", cartao)
         self.assertNotIn("Notícia de teste", capa)
         self.assertLess(inicio.index("Notícia do Provão"), inicio.index("Notícia de teste"))
