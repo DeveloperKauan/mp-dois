@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from statistics import median
 
-from analises import chave, ler
+from analises import chamadas, chave, ler
 from dados_planejamento import pacote_p2
 from guia import base
 from ofertas import area_da_oferta
@@ -35,6 +35,25 @@ def chamados(codigo):
     return dict(codigo=linha["codigo"], vagas=vagas, total=acumulado, alem=max(0, acumulado - vagas), listas=passos,
                 ultima=max((p["lista"] for p in passos if p["novos"]), default=1),
                 por_vaga=acumulado / vagas)
+
+
+@lru_cache(maxsize=1)
+def _chamados_por_grupo():
+    """Convocações da Vunesp no 1º semestre de 2026, por instituição e código, separadas por grupo."""
+    contagem = defaultdict(Counter)
+    for r in chamadas():
+        if r["semestre"] == "1":
+            contagem[r["instituicao"], r["codigo"]][r["grupo"]] += int(r["convocacoes"])
+    return contagem
+
+
+def chamados_por_grupo(oferta):
+    """Chamados de 2026 em cada grupo. `parcial` avisa que há listas que não informam o grupo (Fuvest, na USP)."""
+    historico = oferta["chamados"]
+    grupos = historico and _chamados_por_grupo().get((oferta["escola"], historico["codigo"]))
+    if not grupos:
+        return None
+    return dict(total={g: grupos[g] for g in "ABC"}, parcial=sum(grupos.values()) < historico["total"])
 
 
 def _onde(o):

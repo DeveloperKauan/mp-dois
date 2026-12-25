@@ -145,6 +145,23 @@ class PaginaDoCursoTest(unittest.TestCase):
         # O dado de um ano não vira promessa para o outro.
         self.assertNotRegex(html.casefold(), r"nota de corte é|você passa|chance de \d")
 
+    def test_vagas_e_chamados_por_grupo_fecham_com_o_total(self):
+        for o in disputa.cursos().values():
+            grupos = disputa.chamados_por_grupo(o)
+            if not grupos:
+                continue
+            soma = sum(grupos["total"].values())
+            if grupos["parcial"]:
+                # Só a USP tem listas sem grupo, publicadas pela Fuvest.
+                self.assertEqual(o["escola"], "USP")
+                self.assertLess(soma, o["chamados"]["total"])
+            else:
+                self.assertEqual(soma, o["chamados"]["total"], o["id"])
+        html = self.c.get(f"/ofertas/2026/{PSICOLOGIA_USP}").text
+        self.assertIn('id="meu-grupo"', html)
+        self.assertIn("Vagas para cada escola", html)
+        self.assertIn("de todos os cursos juntos", html)
+
     def test_todas_as_paginas_abrem_inclusive_as_de_nome_longo_e_sem_fila(self):
         for codigo in (SEM_FILA, "5879ad5258ee95cf", *list(disputa.cursos())[::25]):
             with self.subTest(codigo=codigo):

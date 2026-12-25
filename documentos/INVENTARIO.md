@@ -10,7 +10,7 @@ Atualizado em 25/12/2026, com o redesenho. O visual está em [SISTEMA-VISUAL.md]
 | `/inicio` | Em que pé eu estou? Curso escolhido, nota, próxima data e cursos salvos (`#salvos`). | Calculadora, página do curso, monitoria |
 | `/cursos-e-vagas` | Quanta gente quer cada vaga? Busca, régua da disputa e como ler o número (`#como-ler`). | Página do curso |
 | `/cursos-e-vagas?aba=chamadas` | Quantos foram chamados em 2026? | Página do curso |
-| `/ofertas/2026/<código>` | Como é a disputa deste curso, neste campus e turno? Pessoas por vaga, vagas por grupo, chamados em 2026 e o mesmo curso em outros lugares. | Mensagem pronta para a monitoria |
+| `/ofertas/2026/<código>` | Como é a disputa deste curso, neste campus e turno? Pessoas por vaga, vagas e chamados por grupo (`#meu-grupo`), notas relatadas (`#notas`), chamados em 2026 e o mesmo curso em outros lugares. | Mensagem pronta para a monitoria |
 | `/calculadora` | Qual é a minha nota, matéria por matéria? | Página do curso, comparação, monitoria |
 | `/analises` | Fui bem? Acertos com a turma toda ou nota do boletim com quem passou (`#boletim`). | Datas, treino, monitoria |
 | `/analises/30-acertos-em-2025` | O que significam 30 acertos na 3ª série de 2025? | Comparação e planilha com as contagens |

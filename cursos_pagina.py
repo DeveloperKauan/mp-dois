@@ -284,7 +284,7 @@ def ficha(codigo):
         area=areas_curso().get(area), area_inferida=area_inferida(codigo),
         valores=sorted(((a, float(v)) for a, v in valores.items()), key=lambda x: -x[1]),
         minimo=regra["minimo"] if o["escola"] in regra["instituicoes"] else None,
-        parecidos=parecidos(o), relatos=faixas_de_relatos(), referencias=referencias_relatadas(codigo))
+        parecidos=parecidos(o), relatos=faixas_de_relatos(), referencias=referencias_relatadas(codigo), por_grupo=disputa.chamados_por_grupo(o))
 
 
 @analises.get("/ofertas/2026/<codigo>/vaga", endpoint="vaga")
