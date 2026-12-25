@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone, escola, salvar %}
 {% from 'partes/nuno.html' import nuno, rosto %}
-{% from 'partes/curso.html' import raia_curso, por_vaga, lugar %}
+{% from 'partes/curso.html' import raia_curso, por_vaga, lugar, turma, listas %}
 {% set frase_lugar = o.universidade ~ ' ' ~ o.onde %}
 {% set n = o.taxa|round|int %}
 {% set posto = 'O mais disputado' if o.posicao == 1 else 'O menos disputado' if o.posicao == panorama.total else o.posicao ~ 'º mais disputado' %}
@@ -15,8 +15,6 @@
 {"@type":"ListItem","position":3,"name":o.rotulo,"item":url_publica('analises.ficha', codigo=o.id)}]}|tojson }}</script>{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}"><link rel="stylesheet" href="{{ estatico('mp/curso.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/cartaz.js') }}"></script><script defer src="{{ estatico('mp/curso.js') }}"></script>{% endblock %}
-
-{% macro turma(quantos, classe='') %}<span class="turma{{ ' ' ~ classe if classe }}" aria-hidden="true">{{ ('<i></i>'*quantos)|safe }}</span>{% endmacro %}
 
 {% block conteudo %}
 <section class="capa capa-curso" id="vagas"><div class="miolo">
@@ -62,9 +60,7 @@
 {% if o.chamados %}{% set c = o.chamados %}
 <div class="secao-topo"><h2 id="titulo-chamados">{% if c.alem %}Em 2026, a lista andou {{ c.alem }} {{ 'lugar' if c.alem == 1 else 'lugares' }}{% else %}Em 2026, a lista parou nas vagas{% endif %}</h2>
 <p>{% if c.alem %}Eram {{ c.vagas }} {{ 'vaga' if c.vagas == 1 else 'vagas' }} e {{ c.total }} pessoas foram chamadas, até a {{ c.ultima }}ª lista. Quem é chamado e não faz a matrícula abre lugar para o próximo.{% else %}Eram {{ c.vagas }} {{ 'vaga' if c.vagas == 1 else 'vagas' }} e {{ c.total }} {{ 'pessoa foi chamada' if c.total == 1 else 'pessoas foram chamadas' }}. Não encontramos novos nomes nas listas seguintes.{% endif %}</p></div>
-<ol class="listas">{% for passo in c.listas if passo.novos %}
-<li><h3>{{ passo.lista }}ª lista</h3>{{ turma(passo.novos, 'turma-listas') }}<p>{% if loop.first %}{{ passo.novos }} {{ 'chamado' if passo.novos == 1 else 'chamados' }}{% else %}+{{ passo.novos }}, total de {{ passo.total }}{% endif %}</p></li>
-{% endfor %}</ol>
+{{ listas(c.listas) }}
 <p>Isso muda todo ano. Serve para ver que a 1ª lista raramente é a última, não para prever a deste ano.</p>
 {% else %}
 <div class="secao-topo"><h2 id="titulo-chamados">Quantos foram chamados em 2026?</h2>

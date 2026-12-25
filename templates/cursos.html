@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone, escola %}
 {% from 'partes/nuno.html' import nuno, rosto %}
-{% from 'partes/curso.html' import raia_curso, por_vaga %}
+{% from 'partes/curso.html' import raia_curso, por_vaga, abas_da_disputa %}
 {% block titulo %}Candidatos por vaga no Provão Paulista 2026{% endblock %}
 {% block descricao %}Veja quantas pessoas disputam cada vaga em {{ panorama.total }} cursos da USP, Unesp, Unicamp e Fatec, quantas foram chamadas em 2026 e onde a disputa é menor.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}">{% endblock %}
@@ -18,6 +18,7 @@
 {% block conteudo %}
 {% set primeiro = lista[0] if c.q and lista else none %}
 <section class="capa capa-cursos"><div class="miolo">
+{{ abas_da_disputa('procura') }}
 <h1>Quantos candidatos por vaga?</h1>
 <p class="capa-texto">Se o número é 40, são 40 pessoas que marcaram o curso como 1ª opção para cada lugar. Procure o seu entre {{ panorama.total }} opções na USP, Unesp, Unicamp e Fatec.</p>
 <form id="procura" class="procura" action="/cursos-e-vagas" role="search" data-busca>

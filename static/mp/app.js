@@ -332,6 +332,9 @@ if (dados?.showModal) {
   };
 }
 
+/* ── Filtros que recarregam a página assim que mudam ── */
+document.addEventListener('change', e => { if (e.target.matches('[data-envia]')) e.target.form.requestSubmit(); });
+
 /* ── Copiar e compartilhar ── */
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-compartilha]');

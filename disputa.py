@@ -34,7 +34,7 @@ def chamados(codigo):
     for numero, quantidade in enumerate(linha["listas"], 1):
         acumulado += quantidade
         passos.append(dict(lista=numero, novos=quantidade, total=acumulado))
-    return dict(vagas=vagas, total=acumulado, alem=max(0, acumulado - vagas), listas=passos,
+    return dict(codigo=linha["codigo"], vagas=vagas, total=acumulado, alem=max(0, acumulado - vagas), listas=passos,
                 ultima=max((p["lista"] for p in passos if p["novos"]), default=1),
                 por_vaga=acumulado / vagas)
 

@@ -23,3 +23,30 @@
 {% if botao %}{{ salvar(o.id, o.rotulo ~ ', ' ~ o.universidade ~ ' ' ~ o.onde, 'salvar-so') }}{% endif %}
 </li>
 {%- endmacro %}
+
+{# Uma carinha por pessoa. #}
+{% macro turma(quantos, classe='') -%}
+<span class="turma{{ ' ' ~ classe if classe }}" aria-hidden="true">{{ ('<i></i>'*quantos)|safe }}</span>
+{%- endmacro %}
+
+{# As listas de chamada, uma depois da outra. passos: [{lista, novos, total}] #}
+{% macro listas(passos) -%}
+<ol class="listas">{% for passo in passos if passo.novos %}
+<li><h3>{{ passo.lista }}ª lista</h3>{{ turma(passo.novos) }}<p>{% if loop.first %}{{ passo.novos }} {{ 'chamado' if passo.novos == 1 else 'chamados' }}{% else %}+{{ passo.novos }}, total de {{ passo.total }}{% endif %}</p></li>
+{% endfor %}</ol>
+{%- endmacro %}
+
+{# Cada ponto é um nome chamado: os escuros na 1ª lista, os verdes nas seguintes. #}
+{% macro gente_em_listas(passos, por=5) -%}
+{% set primeira = passos[0].novos %}{% set depois = passos[-1].total - primeira %}
+<span class="gente gente-listas" aria-hidden="true">
+<span style="--de:0;--cheias:{{ primeira // por }};--resto:{{ primeira % por }}"><i></i><i></i></span>
+<span style="--de:{{ (primeira + por - 1) // por }};--cheias:{{ depois // por }};--resto:{{ depois % por }}"><i></i><i></i></span></span>
+{%- endmacro %}
+
+{# As duas páginas sobre a disputa: procura para 2027 e chamadas do ingresso passado. #}
+{% macro abas_da_disputa(atual) -%}
+<nav class="trilho capa-abas" aria-label="Sobre a disputa">
+<a href="/cursos-e-vagas"{% if atual == 'procura' %} aria-current="page"{% endif %}>Candidatos por vaga</a>
+<a href="/cursos-e-vagas?aba=chamadas"{% if atual == 'chamadas' %} aria-current="page"{% endif %}>Chamados em 2026</a></nav>
+{%- endmacro %}

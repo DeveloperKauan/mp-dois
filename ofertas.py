@@ -2,7 +2,7 @@
 from functools import lru_cache
 from hashlib import sha256
 
-from analises import analises, chave, indice_chamadas, indice_ofertas, ler
+from analises import analises, chave, indice_ofertas, ler
 
 def identidade(o):
     return tuple(o[k] for k in ("local", "campus", "curso", "turno"))
@@ -45,33 +45,7 @@ def area_inferida(codigo):
     return codigo in _areas()[1]
 
 
-@lru_cache(maxsize=1)
-def historicos():
-    from dados_planejamento import pacote_p2
-
-    suplemento = pacote_p2()["../chamadas_fuvest.json"]
-    vinculos = {identidade(v): v for v in ler("vinculos.json")}
-    for v in suplemento["vinculos_verificados"]:
-        vinculos.setdefault(identidade(v), dict(
-            v, instituicao=suplemento["instituicao"], codigo=v["codigo_historico"],
-            semestre=str(suplemento["semestre"]), ingresso=suplemento["ingresso"],
-        ))
-    return vinculos
-
 analises.add_app_template_filter(identificador, "id_oferta")
-
-@lru_cache(maxsize=1)
-def codigo_do_relato():
-    return {(o["local"],curso_completo(o)):codigo for codigo,o in catalogo().items()}
-
-def historico_da_oferta(oferta):
-    vinculo = historicos().get(identidade(oferta))
-    if not vinculo:
-        return None, []
-    k = (vinculo["semestre"], vinculo["instituicao"], vinculo["codigo"])
-    item = indice_chamadas().get(k)
-    return vinculo, sorted(item[2].items()) if item else []
-
 
 def relevancia_curso(nome, termos):
     """Prioriza o curso exato, inclusive quando a busca inclui campus ou cidade."""

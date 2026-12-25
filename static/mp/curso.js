@@ -19,7 +19,7 @@ else {
 
 /* Volta para a busca de onde a pessoa veio, com os filtros dela. */
 const volta = $('[data-volta]');
-try {
+if (volta) try {
   const de = new URL(document.referrer);
   if (de.origin === location.origin && de.pathname === '/cursos-e-vagas' && de.search) {
     volta.href = de.pathname + de.search;

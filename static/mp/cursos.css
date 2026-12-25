@@ -2,8 +2,35 @@
 
 /* Gente: um ponto por pessoa. --por é quantas em cada coluna; --maior, quantas colunas cabem na largura. */
 .gente{--passo-ponto:calc(100cqw/var(--maior,60));position:relative;display:block;width:100%;max-width:calc(var(--maior,60)*70px/var(--por,10));aspect-ratio:var(--maior,60)/var(--por,10);container-type:inline-size}
-.gente i{position:absolute;top:0;left:0;height:100%;width:calc(var(--passo-ponto)*var(--cheias));background:radial-gradient(circle,var(--pista) 0 36%,transparent 41%) 0 0/var(--passo-ponto) calc(100%/var(--por,10))}
+.gente i{position:absolute;top:0;left:0;height:100%;width:calc(var(--passo-ponto)*var(--cheias));background:radial-gradient(circle,var(--cor-ponto,var(--pista)) 0 36%,transparent 41%) 0 0/var(--passo-ponto) calc(100%/var(--por,10))}
 .gente i:last-child{left:calc(var(--passo-ponto)*var(--cheias));width:var(--passo-ponto);height:calc(var(--resto)*100%/var(--por,10));background-size:100% calc(100%/max(var(--resto),1))}
+
+/* Duas turmas na mesma raia: a 1ª lista e as seguintes */
+.gente-listas>span{position:absolute;inset:0 auto 0 calc(var(--passo-ponto)*var(--de));--cor-ponto:var(--tinta)}
+.gente-listas>span:last-child{--cor-ponto:var(--gramado)}
+
+/* Gente com carinha: cada uma é uma pessoa */
+.turma{display:flex;flex-wrap:wrap;gap:var(--vao,3px)}
+.turma i{width:var(--t);aspect-ratio:1;border-radius:47% 53% 45% 55%/55% 46% 54% 45%;background:radial-gradient(ellipse 9% 15% at 40% 42%,#fff 97%,transparent),radial-gradient(ellipse 9% 15% at 66% 42%,#fff 97%,transparent),var(--cor-gente,var(--pista))}
+.turma i:nth-child(3n+2){border-radius:53% 47% 56% 44%/46% 55% 45% 54%}
+.turma i:nth-child(4n+3){border-radius:44% 56% 50% 50%/52% 44% 56% 48%}
+.turma-gg{--t:clamp(34px,4.4vw,52px);--vao:8px}
+.turma-g{--t:clamp(24px,2.9vw,34px);--vao:6px}
+.turma-m{--t:clamp(15px,1.75vw,21px);--vao:4px}
+.turma-p{--t:clamp(10.5px,1.12vw,13.5px);--vao:3px}
+/* As listas de chamada, uma depois da outra */
+.listas{display:flex;flex-wrap:wrap;gap:26px clamp(24px,3.4vw,46px);margin-bottom:22px}
+.listas li{min-width:104px;max-width:100%}
+.listas h3{font-size:1.02rem}
+.listas .turma{--t:21px;--vao:4px;max-width:calc(25px*10);margin:9px 0 8px;--cor-gente:var(--gramado)}
+.listas li:first-child .turma{--cor-gente:var(--tinta)}
+.listas p{font-weight:750}
+
+@media (prefers-reduced-motion:no-preference){
+.js .fila:not(.chegou) i,.js .listas:not(.chegou) i{opacity:0}
+.fila.chegou i,.listas.chegou i{animation:gente-chega .5s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:var(--a,0ms)}
+.fila-folgada .turma i:not(.livre,.sobra),.fila .turma i:first-child:not(.livre){animation:gente-chega .5s backwards,gente-pula .7s ease-in-out 1.6s 3 alternate}
+}
 
 /* Uma raia por curso */
 .curso{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;border-top:2px solid var(--linha);transition:background .15s}
@@ -80,8 +107,23 @@
 }
 @media (max-width:560px){.procura{grid-template-columns:1fr}}
 
+/* Chamadas do ingresso passado */
+.capa-abas{width:fit-content;margin-bottom:clamp(20px,2.6vw,32px)}
+.chamada-lugar{font-size:1.12rem}
+.chamada-resumo{margin:6px 0 24px;max-width:none;font-size:1.12rem;font-weight:700}
+.chamada-nota{margin-top:22px;max-width:760px}
+.andou{margin-bottom:28px}
+.andou-listas{display:grid;gap:7px;margin-top:16px}
+.andou-listas li{display:grid;grid-template-columns:62px minmax(0,1fr) 78px;gap:12px;align-items:center;font-weight:650}
+.andou-listas i{height:26px;width:max(4px,calc(var(--p)/var(--maior)*100%));background:var(--gramado);border-radius:0 5px 5px 0}
+.andou-listas li:first-child i{background:var(--tinta)}
+.andou-listas b{font:italic 900 1.3rem/1 var(--titulo);letter-spacing:-.035em}
+@media (max-width:480px){.capa-abas{width:100%}.capa-abas a{padding-inline:10px;font-size:.92rem}}
+
 /* Resultado e filtros */
-.resultado{padding-top:clamp(38px,5vw,62px)}
+.resultado{padding-block:clamp(34px,4.6vw,56px) clamp(52px,7.4vw,100px)}
+.resultado>.procura{margin:0}.filtros-busca{margin:14px 0 clamp(30px,4vw,46px)}
+.filtros-busca~.resultado-topo{margin-bottom:18px}
 .resultado:focus{outline:0}
 .resultado-topo{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 28px}
 .resultado-topo h2{font-size:clamp(1.65rem,1.3rem + 1.4vw,2.3rem);max-width:21ch}

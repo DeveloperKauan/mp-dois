@@ -3,6 +3,7 @@
 O código de opção do edital de 2025 (ingresso 2026) continua em 2026 (ingresso 2027).
 Um curso só é ligado quando código, nome e turno batem nos dois editais e o nome também
 bate na lista de chamadas. Vínculos já conferidos em vinculos.json têm prioridade.
+As listas 4 a 6 da USP saíram pela Fuvest e estão em chamadas_fuvest.json.
 
 Uso: python pesquisa/historico_vagas.py [edital.pdf] > static/pesquisa/historico_ofertas.json
 """
@@ -77,7 +78,8 @@ def mesmo_nome(outro, nome):
 
 
 def convocacoes():
-    listas, nomes = defaultdict(Counter), {}
+    """Convocados por lista, nome e código publicado de cada curso do 1º semestre."""
+    listas, nomes, codigos = defaultdict(Counter), {}, {}
     with open(DADOS / "chamadas.csv", encoding="utf-8") as arquivo:
         for linha in csv.DictReader(arquivo):
             if linha["semestre"] != "1":
@@ -85,7 +87,12 @@ def convocacoes():
             chave = linha["instituicao"], linha["codigo"].lstrip("0")
             listas[chave][int(linha["chamada"])] += int(linha["convocacoes"])
             nomes[chave] = linha["curso_primeira_linha"]
-    return listas, nomes
+            codigos[chave] = linha["codigo"]
+    for lista in json.loads((DADOS / "chamadas_fuvest.json").read_bytes())["chamadas"]:
+        for codigo, quantidade in lista["por_codigo"].items():
+            if ("USP", codigo.lstrip("0")) in nomes:
+                listas["USP", codigo.lstrip("0")][lista["chamada"]] += quantidade
+    return listas, nomes, codigos
 
 
 def gerar(caminho=EDITAL):
@@ -96,7 +103,7 @@ def gerar(caminho=EDITAL):
     conferidos = {(v["local"], v["campus"], v["curso"], v["turno"]): v
                   for v in json.loads((DADOS / "vinculos.json").read_bytes()) if v["semestre"] == "1"}
     edital = {(inst, cod): (curso, turno, vagas) for inst, cod, curso, turno, vagas in linhas_2025(caminho)}
-    listas, nomes = convocacoes()
+    listas, nomes, publicados = convocacoes()
     saida, motivos = {}, Counter()
     for linha in sorted(codigos, key=lambda v: v["oferta_id"]):
         oferta = ofertas[linha["oferta_id"]]
@@ -125,7 +132,8 @@ def gerar(caminho=EDITAL):
                       file=sys.stderr)
                 continue
         por_lista = listas[chave]
-        saida[linha["oferta_id"]] = dict(vagas=vagas, listas=[por_lista.get(i, 0) for i in range(1, max(por_lista) + 1)])
+        saida[linha["oferta_id"]] = dict(codigo=publicados[chave], vagas=vagas,
+                                       listas=[por_lista.get(i, 0) for i in range(1, max(por_lista) + 1)])
         motivos["conferido antes" if vinculo else "ligado por código, nome e turno"] += 1
     return dict(ingresso=2026, fonte="Listas de convocação do ingresso de 2026 e edital do Provão Paulista 2025",
                 ofertas=saida), motivos

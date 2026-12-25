@@ -7,15 +7,15 @@ from statistics import median
 
 from flask import abort, jsonify, redirect, render_template, request, url_for
 
-from analises import analises, chave, dados_chamadas
+from analises import analises, chave
+from chamadas import pagina_de_chamadas
 from dados_planejamento import lote_ativo
 import disputa
 from guia import ESCOLAS, base
 from metricas_produto import registrar
 import nota
 from nota import areas_curso
-from ofertas import (area_inferida, buscar_ofertas, catalogo, historico_da_oferta, identificador, relevancia_curso,
-                     termos_de_busca)
+from ofertas import (area_inferida, buscar_ofertas, catalogo, identificador, relevancia_curso, termos_de_busca)
 from regras_provao import regra_informativa_2026
 from relatos_de_nota import faixas_de_relatos
 
@@ -203,7 +203,7 @@ def cursos():
     if request.args.get("aba") == "chamadas":
         if request.method != "HEAD":
             registrar("chamadas_consultadas", "geral")
-        return render_template("chamadas.html", **dados_chamadas())
+        return render_template("chamadas.html", **pagina_de_chamadas())
     antigo = endereco_do_catalogo(request.args)
     return redirect(antigo, 302) if antigo else pagina_de_cursos()
 
@@ -247,9 +247,9 @@ def ficha(codigo):
     if o is None:
         abort(404)
     registrar("ficha_aberta", "geral")
-    vinculo, _ = historico_da_oferta(o)
-    listas = (dict(instituicao=vinculo["instituicao"], codigo=vinculo["codigo"], semestre=vinculo["semestre"])
-              if vinculo else dict(oferta=f"{o['escola']} {o['nome']}"))
+    listas = dict(oferta=f"{o['escola']} {o['nome']}")
+    if o["chamados"]:
+        listas = dict(instituicao=o["escola"], codigo=o["chamados"]["codigo"], semestre="1")
     area, regra = o["area"], regra_informativa_2026()[2]
     valores = nota.valor_do_acerto(area) if area else {}
     semelhantes = parecidos(o)

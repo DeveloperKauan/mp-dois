@@ -162,32 +162,6 @@ def itens_comparaveis(ano, serie):
     return itens
 
 
-def dados_chamadas():
-    consulta = texto("oferta")
-    grupo = op("grupo", ("A","B","C"))
-    semestre = op("semestre", ("1","2"))
-    ies = texto("instituicao", 15).upper()
-    codigo = texto("codigo", 24)
-    filtros = chave(consulta).split()
-    contagens = Counter()
-    identificadas = []
-    for (sem, instituicao, id_), (desc, nome, linhas) in indice_chamadas().items():
-        if ((semestre and sem != semestre) or (ies and instituicao != ies) or
-                (codigo and id_ != codigo) or not all(t in nome for t in filtros)):
-            continue
-        filtradas = [(ch, n) for (ch, g), n in linhas.items() if not grupo or g == grupo]
-        if not filtradas:
-            continue
-        identificadas.append((sem, instituicao, id_, desc))
-        for ch, n in filtradas:
-            contagens[sem, ch] += n
-    primeira = sum(n for (_, ch), n in contagens.items() if ch == "1")
-    n = sum(contagens.values())
-    return dict(contagens=sorted(contagens.items()), convocacoes=n, posteriores=n-primeira, consulta=consulta,
-                grupo_chamada=grupo, semestre=semestre, ies=ies, codigo=codigo,
-                n_ofertas=len(identificadas), identificadas=sorted(identificadas)[:15])
-
-
 def numero_da_serie(valor):
     """Aceita 1, 2, 3 ou o nome usado nos microdados."""
     if valor in ("1", "2", "3"):

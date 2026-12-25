@@ -273,6 +273,7 @@ body:has(.sem-rodape-folga) .rodape{margin-top:0}
 
 /* Seções */
 .secao{padding-block:clamp(52px,7.4vw,100px)}
+.miolo>p+.acoes{margin-top:22px}
 .secao-topo{display:grid;gap:14px;margin-bottom:clamp(26px,3.4vw,44px)}
 .secao:not([class*=fundo])+.secao:not([class*=fundo]){padding-top:0}
 .fundo-areia{background:var(--areia)}
