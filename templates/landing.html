@@ -14,7 +14,7 @@
 {% set sem_ajuda = true %}
 {% block titulo %}Cursinho gratuito para o Provão Paulista{% endblock %}
 {% block descricao %}Aulas, questões resolvidas e apoio até a matrícula, com universitários voluntários. Veja também quantas pessoas disputam cada vaga na USP, Unicamp, Unesp e Fatec.{% endblock %}
-{% block classe %}pagina-capa{% endblock %}
+{% block classe %}pagina-capa no-comeco{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/lousa.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/quadrinhos.css') }}">
@@ -30,7 +30,7 @@
 <section class="heroi" aria-labelledby="chamada"><div class="miolo heroi-grade">
 <div class="heroi-texto">
 <h1 id="chamada"><span class="heroi-grande"><span>Cursinho</span> <span>de graça</span></span> <span class="heroi-fim">para o Provão Paulista</span></h1>
-<p class="heroi-sub">No Meu Provão, universitários voluntários dão aula, resolvem questões e ajudam você até a matrícula.</p>
+<p class="heroi-sub">Universitários dão aula, resolvem questões e ajudam você até a matrícula.</p>
 <div class="heroi-acao">{{ estudar('capa') }}</div>
 <p class="heroi-prova">{{ figura('matricula') }}<span><b>+200 alunos</b> aprovados em 2026</span></p>
 </div>

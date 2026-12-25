@@ -7,7 +7,9 @@ const MP = window.MP, {$, $$, alvo} = MP;
 const corDoNavegador = $('meta[name=theme-color]');
 const sobreACapa = sim => { document.body.classList.toggle('na-capa', sim); corDoNavegador.content = sim ? '#d90a0a' : '#fffaf4'; };
 sobreACapa(true);
-if ('IntersectionObserver' in window) new IntersectionObserver(es => sobreACapa(es.at(-1).isIntersecting), {rootMargin: '-60px 0px 0px'}).observe($('.heroi'));
+const quandoCruza = (peca, faz) => 'IntersectionObserver' in window ? new IntersectionObserver(es => faz(es.at(-1).isIntersecting), {rootMargin: '-60px 0px 0px'}).observe(peca) : faz(false);
+quandoCruza($('.heroi'), sobreACapa);
+quandoCruza($('.heroi-acao'), sim => document.body.classList.toggle('no-comeco', sim));
 
 /* ── Vagas: a busca e os atalhos trocam a cena sem sair da página ── */
 const secao = $('#cursos'), palco = $('[data-vaga-palco]', secao), busca = $('[data-vaga-busca]', secao), texto = $('input', busca), atalhos = $$('.vagas-atalhos a', secao);

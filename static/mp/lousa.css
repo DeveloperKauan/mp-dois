@@ -3,6 +3,7 @@
 .lousa-abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-inline:9px}
 .lousa-abas label{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;margin-bottom:-14px;padding:9px 4px 24px;border-radius:15px 15px 0 0;background:#a80707;color:#fff;font-size:min(.95rem,3.8vw);font-weight:750;line-height:1.15;letter-spacing:-.01em;cursor:pointer;overflow:hidden;overflow:clip;transition:background .2s,transform .25s var(--mola)}
 .lousa-abas .figura{width:clamp(30px,2.6vw + 20px,46px)}
+@media (max-width:620px){.lousa-abas label{gap:3px;padding:7px 4px 21px}}
 @media (hover:hover){.lousa-abas label:hover{background:#8d0606}}
 .lousa-abas label:active{transform:translateY(3px)}
 /* O tempo que falta para a próxima cena corre em cima da aba. */

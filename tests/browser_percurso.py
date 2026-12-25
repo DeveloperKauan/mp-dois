@@ -109,6 +109,8 @@ def aluno(navegador, base, largura, altura):
     p.keyboard.press("Escape")
     expect(p.locator("#turma")).to_be_hidden()
 
+    # No celular, a barra de baixo entra depois que o primeiro botão sai da tela.
+    p.locator("#titulo-boleto").scroll_into_view_if_needed()
     p.locator(f"{menu} a[href='/cursos-e-vagas']").click()
     procura = p.locator("#procura [name=q]")
     procura.fill("medicina bauru")
