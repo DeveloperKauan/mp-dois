@@ -4,13 +4,15 @@ from functools import lru_cache
 from flask import make_response, redirect, render_template, request, url_for
 
 import edicao
+from analises import SED, provas_comparadas
 from avisos_home import avisos_ativos
 from dados_planejamento import pacote_p2
 from metricas_produto import registrar
 from nota import areas_curso
 from ofertas import catalogo, texto_busca_oferta
 from prepara_site import configurar as configurar_prepara
-from relatos_de_nota import faixas_de_relatos, texto_faixa
+from provas_anteriores import FONTE_TEMAS_ANTIGOS
+from relatos_de_nota import faixas_de_relatos
 
 ESCOLAS = ("USP", "UNICAMP", "UNESP", "FATEC")
 _PERIODOS = {"matutino": "Manhã", "vespertino": "Tarde", "noturno": "Noite", "noite": "Noite", "integral": "Integral",
@@ -85,7 +87,8 @@ def configurar(app):
     @app.get("/dados")
     def dados_publicos():
         import disputa
-        return render_template("dados.html", relatos=faixas_de_relatos(), texto_faixa=texto_faixa, panorama=disputa.panorama())
+        return render_template("dados.html", relatos=faixas_de_relatos(), panorama=disputa.panorama(), alunos=provas_comparadas(),
+                               cobertura=edicao.cobertura_vagas_por_grupo(), sed=SED, fonte_temas=FONTE_TEMAS_ANTIGOS)
 
     # Páginas que viraram parte de outras.
     for antigo, destino in (("/guias", "analises.jornada"), ("/desempenho", "analises.painel")):

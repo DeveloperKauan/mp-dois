@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno %}
+{% block titulo %}Fontes dos dados: de onde vem cada número{% endblock %}
+{% block descricao %}Veja de onde vêm os cursos, o candidato por vaga, as chamadas, os acertos e as notas do Meu Provão, e o que cada número não consegue dizer.{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/projeto.css') }}">{% endblock %}
+{% macro fonte(id, numero, legenda, titulo, nao) -%}
+<li class="fonte" id="{{ id }}" tabindex="-1">
+<div class="peito fonte-peito"><b class="peito-numero">{{ numero }}</b><span class="peito-legenda">{{ legenda }}</span></div>
+<div class="fonte-texto"><h2>{{ titulo }}</h2>{{ caller() }}
+<p class="fonte-nao">{{ icone('circle-alert') }}<span>{{ nao }}</span></p></div>
+</li>
+{%- endmacro %}
+
+{% block conteudo %}
+<section class="capa"><div class="miolo">
+<h1>De onde vem cada número</h1>
+<p class="capa-texto">Todo número do site tem uma origem e um limite. Confira os dois antes de decidir com ele.</p>
+</div><div class="capa-pista"><div class="miolo"><div class="capa-nuno">{{ nuno('pensa', raios=false) }}</div></div></div></section>
+
+<section class="miolo"><ol class="fontes">
+{% call fonte('vagas-por-grupo', panorama.total, 'cursos', 'Cursos, vagas e datas', 'Data prevista pode mudar. A que vale é a da Área do Estudante.') %}
+<p>Vêm do edital de 2026 da Secretaria da Educação e da correção das vagas publicada depois. São {{ panorama.vagas|br }} vagas para entrar no 1º semestre de 2027.{% if cobertura %} {% if cobertura.ofertas_sem_vinculo %}Em {{ cobertura.ofertas_com_vinculo }} cursos, conseguimos ligar as vagas a cada grupo. Nos outros, a página do curso avisa que falta essa parte.{% else %}Todas estão divididas pelos grupos A, B e C na página de cada curso.{% endif %}{% endif %}</p>
+<p class="fonte-elos"><a href="{{ edital_provao }}">Edital (PDF)</a><a href="{{ retificacao_provao }}">Correção das vagas (PDF)</a><a href="{{ estatico('pesquisa/p2/catalogo.json') }}" download>Baixar a lista (JSON)</a></p>
+{% endcall %}
+{% call fonte('procura', '28/11', 'dia da contagem', 'Candidato por vaga', 'Não é a sua chance de passar nem a nota de corte.') %}
+<p>As inscrições vêm da tabela do Aluno ON, que diz ter recebido os dados da Vunesp. É o retrato de 28 de novembro de 2026, às 14h40. Contamos só quem marcou o curso como 1ª opção e dividimos pelas vagas do edital.</p>
+<p class="fonte-elos"><a href="https://alunoon.com.br/provao/">Tabela do Aluno ON</a><a href="/estudar/leituras">Entenda o candidato por vaga</a></p>
+{% endcall %}
+{% call fonte('chamadas', '9', 'listas de chamada', 'Chamados em 2026', 'A lista não mostra quem fez a matrícula nem a nota de cada pessoa.') %}
+<p>São as listas da Vunesp para quem entrou na faculdade em 2026: seis do 1º semestre e três do 2º. Na USP, a 4ª, a 5ª e a 6ª listas vêm do acervo da Fuvest. Quem apareceu em mais de uma lista do mesmo curso conta mais de uma vez.</p>
+<p class="fonte-elos"><a href="https://www.vunesp.com.br/SEED2503">Vunesp</a><a href="https://www.fuvest.br/acervo-provao-paulista/">Acervo da Fuvest</a><a href="{{ estatico('pesquisa/chamadas.csv') }}" download>Baixar as listas (CSV)</a></p>
+{% endcall %}
+{% call fonte('acertos', '3', 'anos de provas', 'Acertos da turma', 'Acerto não é nota. A Vunesp ainda ajusta a nota de cada prova antes de somar.') %}
+<p>São os dados que a Secretaria da Educação publica sem o nome dos alunos, com as provas de 2023, 2024 e 2025. Entra na conta quem fez os dois dias: {{ alunos|br }} provas ao todo. A redação fica de fora do total de acertos.</p>
+<p class="fonte-elos"><a href="{{ sed }}">Dados da Secretaria</a><a href="/analises">Comparar meus acertos</a></p>
+{% endcall %}
+{% if relatos %}{% call fonte('boletins', relatos.n, 'boletins', 'Notas de aprovados', 'Ninguém conferiu esses boletins com a Vunesp, e eles não são nota de corte.') %}
+<p>São notas que aprovados de 2026 contaram para a gente por vontade própria. Uma pessoa pode ter contado mais de uma vez. Mostramos só faixas com pelo menos dez relatos, para ninguém ser reconhecido.</p>
+<p class="fonte-elos"><a href="/nota-final">Ver as faixas</a><a href="{{ estatico('pesquisa/notas_relatadas_faixas.json') }}" download>Baixar as faixas (JSON)</a></p>
+{% endcall %}{% endif %}
+{% call fonte('estimativa', '100', 'pontos', 'A nota da calculadora', 'É uma estimativa. A nota do boletim pode vir diferente.') %}
+<p>Usamos os pesos do edital: 25 da 1ª série, 25 da 2ª, 30 da 3ª e 20 da redação, com o peso de cada matéria conforme o curso. A Vunesp não publica a fórmula que ajusta as notas, então usamos a proporção de acertos.</p>
+<p class="fonte-elos"><a href="/calculadora#regras">Ver a conta inteira</a></p>
+{% endcall %}
+</ol></section>
+
+<section class="secao" id="privacidade" tabindex="-1"><div class="miolo grade-2 privacidade">
+<div><h2>E os seus números?</h2>
+<p>Os acertos e as notas que você digita servem só para montar a resposta na tela. A gente não grava.</p>
+<p>Cursos salvos, etapas marcadas e a nota que você pede para lembrar ficam no seu aparelho. Você pode ver e apagar tudo quando quiser.</p>
+<div class="acoes"><button type="button" class="bt bt-2" data-abrir-dados hidden>{{ icone('lock') }}Ver o que está guardado aqui</button></div></div>
+<div><details class="dobra"><summary>De onde vêm as provas e os temas de redação?</summary><div class="dobra-corpo"><p>As provas, os gabaritos e os temas de 2025 e 2026 são dos cadernos publicados pela Vunesp. Os temas de 2023 e 2024 vêm de uma <a href="{{ fonte_temas }}">reportagem do Quero Bolsa</a>.</p></div></details>
+<details class="dobra"><summary>Quero refazer as contas</summary><div class="dobra-corpo"><p>O preparo de cada base está explicado <a href="https://github.com/DeveloperKauan/mp-dois/blob/main/pesquisa/README.md">no repositório do projeto</a>.</p></div></details>
+<details class="dobra"><summary>Achei um número errado</summary><div class="dobra-corpo"><p>Mande a página, o número e o link da fonte oficial. <a href="/estudar/apoio#or-projeto">Falar com a equipe</a></p></div></details></div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,59 @@
+/* O projeto: fontes dos dados, quem somos, página de erro e relato de nota. */
+.fonte{display:grid;grid-template-columns:clamp(190px,24vw,280px) minmax(0,1fr);gap:20px clamp(28px,5vw,72px);align-items:start;padding-block:clamp(36px,4.6vw,60px);border-top:2px solid var(--linha);scroll-margin-top:calc(var(--topo) - 10px)}
+.fonte:first-child{border-top:0}
+.fonte-peito{justify-self:start;padding:20px 26px 16px;transform:rotate(var(--vira,-2deg));transition:transform .5s var(--mola)}
+.fonte:nth-child(even) .fonte-peito{--vira:1.6deg}
+.fonte:hover .fonte-peito{transform:rotate(0) translateY(-4px)}
+.fonte-peito .peito-numero{font-size:clamp(3rem,2rem + 3.4vw,4.9rem)}
+.fonte-texto{display:grid;gap:14px}
+.fonte-texto h2{font-size:clamp(1.55rem,1.2rem + 1.3vw,2.2rem)}
+.fonte-nao{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:13px 16px;border-radius:12px;background:#ffeec2;font-weight:650}
+.fonte-nao .ic{margin-top:2px;color:var(--vinho)}
+.fonte-elos{display:flex;flex-wrap:wrap;gap:4px 26px;max-width:none}
+.fonte-elos a{padding:9px 0;font-weight:700}
+.privacidade p{margin-top:14px}.privacidade .acoes{margin-top:22px}.privacidade .dobra-corpo p{margin-top:0}
+@media (max-width:760px){.fonte{grid-template-columns:minmax(0,1fr)}.fonte-peito{display:flex;align-items:baseline;gap:12px;padding:12px 24px 10px}}
+
+/* Quem somos: um Nuno passa o bastão para o outro. */
+.capa-sobre .capa-pista{margin-top:0}
+.revezamento{position:relative;height:clamp(150px,17vw,216px);margin-top:18px;overflow-x:clip}
+.corredor-vez{position:absolute;bottom:-10px;left:calc(16% + var(--n)*33%);width:clamp(104px,14.5vw,190px);translate:-50% 0}
+.corredor-vez svg{width:100%}
+.bastao{position:absolute;z-index:1;left:59%;bottom:35%;width:34%;height:7.5%;border-radius:3px;background:var(--raio);box-shadow:0 0 0 2.5px var(--tinta);transform:rotate(-24deg);opacity:0}
+.leva .bastao{opacity:1}
+.equipe{align-items:center}
+.equipe p{margin-top:14px}
+.equipe-numero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;font-weight:650}
+.equipe-numero b{font:italic 900 clamp(3.4rem,2.4rem + 4vw,5.6rem)/.9 var(--titulo);letter-spacing:-.055em;color:var(--pista)}
+.combinado{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px clamp(22px,3vw,44px)}
+.combinado .ic{margin-bottom:14px;color:var(--pista)}
+.combinado p{margin-top:7px}
+@media (max-width:940px){.combinado{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.combinado{grid-template-columns:minmax(0,1fr);gap:24px}.combinado li{display:grid;grid-template-columns:auto 1fr;gap:0 16px}.combinado .ic{grid-row:1/3}.equipe-numero{grid-template-columns:minmax(0,1fr);gap:8px}}
+
+/* Página de erro: a pista acaba antes da hora. */
+.capa-erro{overflow-x:clip}
+.capa-erro h1{max-width:none}
+.capa-erro .capa-pista{width:72%;margin-top:clamp(120px,14vw,170px);clip-path:polygon(0 -400px,calc(100% + 200px) -400px,calc(100% + 200px) -2px,100% -2px,calc(100% - 9px) 34%,calc(100% - 2px) 52%,calc(100% - 13px) 100%,0 100%)}
+.capa-erro .capa-pista .miolo{max-width:none}
+.capa-erro .capa-nuno{left:auto;right:-14px;translate:none}
+.fim-da-pista{position:relative;width:72%;height:0}
+.fim-da-pista i{position:absolute;left:calc(100% + 16px);bottom:-22px;width:26px;height:9px;background:var(--pista);transform:rotate(38deg)}
+.fim-da-pista i:nth-child(2){left:calc(100% + 54px);bottom:-46px;width:15px;transform:rotate(-18deg)}
+.fim-da-pista i:nth-child(3){left:calc(100% + 34px);bottom:-74px;width:10px;height:7px;transform:rotate(64deg)}
+@media (prefers-reduced-motion:no-preference){.fim-da-pista i{animation:cai-pedaco 2.6s cubic-bezier(.5,0,.9,.5) infinite}.fim-da-pista i:nth-child(2){animation-delay:.5s}.fim-da-pista i:nth-child(3){animation-delay:.9s}}
+@keyframes cai-pedaco{0%{opacity:0;translate:-14px -22px}12%{opacity:1}70%,100%{opacity:0;translate:10px 70px}}
+
+/* Relato de nota */
+.relato{display:grid;gap:18px;max-width:calc(760px + var(--lado)*2);margin-inline:auto}
+.relato code{display:inline-block;padding:12px 18px;border-radius:10px;background:var(--areia);font:700 1.1rem/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.rel-oferta{padding:20px 22px;border-radius:14px;background:var(--areia)}.rel-oferta p{margin:6px 0 10px}.rel-oferta h2{font-size:1.6rem}
+.rel-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px}
+.rel-erro{display:flex;gap:8px;align-items:center;margin-top:7px;color:var(--vinho);font-weight:700;font-size:.95rem}
+.rel-consente{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:8px 0;cursor:pointer}
+.rel-consente input{width:24px;height:24px;margin:1px 0 0}
+.procura-relato{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.rel-opcoes li{border-top:2px solid var(--linha)}.rel-opcoes li:last-child{border-bottom:2px solid var(--linha);margin-bottom:16px}
+.rel-opcoes a{display:grid;gap:2px;padding:14px 4px;text-decoration:none}
+.rel-opcoes a:hover b{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.2em}
+@media (max-width:520px){.procura-relato{grid-template-columns:minmax(0,1fr)}}

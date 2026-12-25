@@ -180,6 +180,12 @@ def recorte(ano, numero):
                       for d, n in itens_disciplina(ano, serie).items() if n > itens[d]])
 
 
+@lru_cache(maxsize=1)
+def provas_comparadas():
+    """Quantas provas entram nas comparações, somando os três anos e as três séries."""
+    return sum(recorte(ano, serie)["total"] for ano in EDITAIS for serie in (1, 2, 3))
+
+
 def contorno(hist, largura=1000, altura=200):
     """O morro da turma em SVG: quanto mais gente fez aquele total de acertos, mais alto ele fica."""
     passo, pico = largura / (len(hist) - 1), max(hist)

@@ -1,25 +1,16 @@
-{% extends "base_pesquisa.html" %}
-{% from "arte.html" import nuno, objeto %}
-{% from "ui.html" import icone %}
-{% from "caderno_macros.html" import colagem_tema %}
-{% set pagina_de_erro = true %}
-{% block titulo %}{{ 'Página não encontrada' if codigo == 404 else 'Página indisponível' }}{% endblock %}
-{% block descricao %}Encontre novamente seu caminho no Meu Provão.{% endblock %}
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import nuno %}
+{% set perdido = codigo == 404 %}
+{% block titulo %}{{ 'Página não encontrada' if perdido else 'Página indisponível' }}{% endblock %}
+{% block descricao %}Encontre de novo o seu caminho no Meu Provão.{% endblock %}
 {% block canonica %}{% endblock %}
 {% block seo %}<meta name="robots" content="noindex">{% endblock %}
-{% block painel %}
-<main class="research-main mp-erro" tabindex="-1" id="conteudo">
-    <section class="mp-cartaz" aria-labelledby="titulo-erro">
-        <div>
-            <span class="mp-codigo">{{ codigo }}</span>
-            <h1 id="titulo-erro">{{ 'Não encontramos essa página' if codigo == 404 else 'Esta página saiu do ar' }}</h1>
-            <p>{{ 'O endereço pode ter mudado. Volte ao início ou procure seu curso.' if codigo == 404 else 'Tente novamente em instantes. Você também pode voltar ao início.' }}</p>
-        </div>
-        {{ nuno("duvida") }}
-    </section>
-    <div class="mp-erro-acoes">
-        <a class="botao" href="{{ url_for('index_page') }}">Voltar ao início</a>
-        {% if codigo == 404 %}<a class="mp-link-acao" href="{{ url_for('analises.cursos') }}">Encontrar meu curso</a>{% endif %}
-    </div>
-</main>
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/projeto.css') }}">{% endblock %}
+{% block conteudo %}
+<section class="capa capa-erro"><div class="miolo">
+<h1>{{ 'Você saiu da pista' if perdido else 'A pista está fechada' }}</h1>
+<p class="capa-texto">{{ 'Não encontramos essa página. O endereço pode ter mudado, mas o caminho de volta é curto.' if perdido else 'Esta página saiu do ar. Tente de novo daqui a pouco.' }}</p>
+<div class="acoes">{% if perdido %}<a class="bt bt-g" href="/cursos-e-vagas">{{ icone('search', 22) }}Encontrar meu curso</a><a class="bt bt-2 bt-g" href="/">Voltar ao início</a>{% else %}<a class="bt bt-g" href="/">Voltar ao início</a>{% endif %}</div>
+</div><div class="capa-pista"><div class="miolo"><div class="capa-nuno">{{ nuno('pensa', raios=false) }}</div></div></div><div class="fim-da-pista" aria-hidden="true"><i></i><i></i><i></i></div></section>
 {% endblock %}

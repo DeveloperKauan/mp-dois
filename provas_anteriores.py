@@ -65,8 +65,8 @@ COMENTADAS = (
               "Uma motivação do Queremismo era preservar direitos ligados à legislação trabalhista. O enunciado pede o que os trabalhadores temiam perder, não uma explicação de todo o movimento."),
 )
 
-# Propostas de redação da 3ª série. As de 2025 e 2026 estão nos cadernos oficiais; as de 2023 e 2024 foram noticiadas
-# por https://querobolsa.com.br/revista/temas-de-redacao-do-provao-paulista (consulta em 25/12/2026).
+# Propostas de redação da 3ª série. As de 2025 e 2026 estão nos cadernos oficiais; as de 2023 e 2024 vêm desta reportagem.
+FONTE_TEMAS_ANTIGOS = "https://querobolsa.com.br/revista/temas-de-redacao-do-provao-paulista"
 TEMAS_DE_REDACAO = (
     ("2026", "Como evitar que eventos esportivos incentivem o vício em apostas?"),
     ("2026, prova extra", "Como evitar o isolamento dos jovens na era da hiperconectividade?"),
