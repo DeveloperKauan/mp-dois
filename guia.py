@@ -7,6 +7,7 @@ import edicao
 from avisos_home import avisos_ativos
 from dados_planejamento import pacote_p2
 from metricas_produto import registrar
+from nota import areas_curso
 from ofertas import catalogo, texto_busca_oferta
 from prepara_site import configurar as configurar_prepara
 from relatos_de_nota import faixas_de_relatos, texto_faixa
@@ -53,14 +54,16 @@ def configurar(app):
         evento = edicao.proxima_data()
         hoje = edicao.relogio_brasilia().date()
         return render_template("inicio.html", evento=evento, avisos=avisos_ativos(), panorama=disputa.panorama(),
-                               dias=max(0, (evento.inicio - hoje).days) if evento else None)
+                               hoje=hoje, dias=max(0, (evento.inicio - hoje).days) if evento else None)
 
     @app.get("/salvos")
     def salvos():
         cursos = _escolhidos()
         if len(cursos) == 2:
             registrar("comparacao_exibida", "duas_ofertas")
-        pagina = render_template("salvos.html", cursos=sorted(cursos, key=lambda o: o["posicao"]), limite=LIMITE_SALVOS)
+        pagina = render_template("salvos.html", cursos=sorted(cursos, key=lambda o: o["posicao"]), limite=LIMITE_SALVOS,
+                                 lista="ids" in request.args, areas=areas_curso(),
+                                 maior=max([o["taxa"] for o in cursos] or [0]))
         return sem_guardar(pagina) if "ids" in request.args else pagina
 
     @app.get("/agenda")

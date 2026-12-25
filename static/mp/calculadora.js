@@ -340,7 +340,14 @@ function agenda() { cancelAnimationFrame(quadro); quadro = requestAnimationFrame
 /* ── Guardar: na aba, por padrão; no aparelho, só se a pessoa marcar ── */
 const lembrar = $('[data-lembrar]');
 let tempo;
-const estado = () => ({v: 2, conclusao: marcado('conclusao'), area: marcado('area'), curso, modos: [1, 2, 3].map(s => marcado(`s${s}_modo`)),
+/* O resumo serve ao início e aos salvos: a nota agora e como ela ficaria com os pesos de cada área. */
+const resumo = () => {
+  const l = leitura();
+  if (!l.etapas.some(e => e.pontos !== null)) return null;
+  return {nota: l.garantidos, maximo: l.maximo, completa: l.completa, meta: l.meta,
+    areas: Object.fromEntries(['', ...Object.keys(c.areas)].map(a => [a, Nota.calcular(c, l.series, l.red, l.regime, a || null).garantidos]))};
+};
+const estado = () => ({v: 2, resumo: resumo(), conclusao: marcado('conclusao'), area: marcado('area'), curso, modos: [1, 2, 3].map(s => marcado(`s${s}_modo`)),
   campos: Object.fromEntries(Object.entries(campos).map(([k, el]) => [k, lido(el)]).filter(([, v]) => v !== null))});
 function guarda() {
   clearTimeout(tempo);

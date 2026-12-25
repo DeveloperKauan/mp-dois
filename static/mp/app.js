@@ -38,6 +38,12 @@ MP.grava = (chave, valor, onde = 'localStorage') => {
   } catch { return false; }
 };
 
+/* A última conta da calculadora: a desta aba ou a que a pessoa pediu para lembrar. */
+MP.nota = () => {
+  const e = MP.le('mp.nota.v2', null, 'sessionStorage') || MP.le('mp.nota.v2'), r = e?.v === 2 && e.resumo;
+  return r && [r.nota, r.maximo].every(Number.isFinite) && typeof r.areas === 'object' ? r : null;
+};
+
 /* ── Cursos salvos ── */
 const FAVORITOS = 'mp.favoritos.2026.v1', LIMITE = 24;
 const salvos = MP.salvos = {

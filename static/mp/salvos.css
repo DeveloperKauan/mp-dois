@@ -1,0 +1,15 @@
+/* Cursos salvos: a mesma raia da lista, com o que muda de um para o outro logo embaixo. */
+.salvos-topo{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.salvos-topo h2{font-size:clamp(1.65rem,1.3rem + 1.4vw,2.3rem)}
+.salvos .curso{transition:opacity .25s,transform .35s var(--sai)}
+.salvos .curso.saindo{opacity:0;transform:translateX(-40px)}
+.curso-extra{grid-column:1/-1;display:grid;grid-template-columns:minmax(210px,31%) repeat(2,minmax(0,1fr));gap:10px 24px;padding:0 0 18px 4px}
+.curso-extra dt{font-size:.875rem;color:var(--apagado);font-weight:600}
+.curso-extra dd{font-weight:750}
+.curso-minha dd{font:italic 900 1.5rem/1.15 var(--titulo);letter-spacing:-.035em;color:var(--gramado)}
+.curso-minha dd:has(a){font:750 1rem/1.55 var(--texto);letter-spacing:0;color:inherit}
+.salvos-fim{margin-top:22px}
+.salvos .vazio h2{font-size:clamp(1.6rem,1.3rem + 1.2vw,2.2rem)}
+.na-linha{display:inline-block;vertical-align:-3px;color:var(--pista)}
+.salvos-carrega{font-weight:700;color:var(--apagado)}
+@media (max-width:760px){.curso-extra{grid-template-columns:1fr 1fr;padding-bottom:22px;padding-right:58px}}

@@ -21,6 +21,7 @@
 <span class="curso-taxa"><b>{{ por_vaga(o.taxa) }}</b> por vaga</span>
 </{{ 'div' if atual else 'a' }}>
 {% if botao %}{{ salvar(o.id, o.rotulo ~ ', ' ~ o.universidade ~ ' ' ~ o.onde, 'salvar-so') }}{% endif %}
+{% if caller %}{{ caller() }}{% endif %}
 </li>
 {%- endmacro %}
 
