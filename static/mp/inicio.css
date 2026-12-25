@@ -14,19 +14,9 @@
 /* O curso: a escola fica escura até você escolher um */
 .pn-curso{position:relative}
 .pn-curso:focus{outline:0}
-.pn-curso .v-cena{--alto:.92}
-.pn-curso .v-noite{--alto:.88}
-.pn-curso .v-nuno,.pn-curso .v-legenda,.pn-curso .vaga-outras,.pn-curso .acoes>:not([href^="/ofertas"]){display:none}
+.pn-escura{--alto:.62}
+.pn-curso :is(.vaga-outras,.acoes>:not([href^="/ofertas"])){display:none}
 .pn-legenda{margin-top:14px;font-weight:600;color:var(--apagado)}
-.pn-curso .vaga{grid-template-columns:minmax(0,1fr);gap:20px}
-.pn-curso .vaga-cena{max-width:none}
-.pn-curso .vaga-texto{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:start}
-.pn-curso .vaga-texto>*{grid-column:1;margin-top:0}
-.pn-curso .vaga h3{font-size:min(clamp(1.4rem,1.1rem + 1vw,1.85rem),9vw)}
-.pn-curso .vaga-numero{grid-column:2;grid-row:1/5;display:grid;justify-items:end;gap:8px;font-size:1rem;text-align:right}
-.pn-curso .vaga-numero b{font-size:min(clamp(4rem,3rem + 3vw,5.6rem),20.1vw);margin:0;padding-right:.1em}
-.pn-curso .vaga-numero>span{max-width:none}
-.pn-curso .vaga-frase{margin-top:6px;font-size:1.05rem;font-weight:600}
 .pn-curso .vaga .acoes{margin-top:6px}
 .pn-troca{position:absolute;z-index:2;right:0;bottom:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 13px;border:0;border-radius:22px;background:var(--areia);color:var(--tinta);font-weight:750;font-size:.95rem;transition:background .15s,transform .15s var(--sai)}
 @media (hover:hover){.pn-troca:hover{background:#ecdccb}}.pn-troca:active{transform:scale(.95)}
@@ -34,24 +24,37 @@
 /* A nota: o anel e, ao lado, o que veio de cada prova */
 .pn-rumo .trilha{--cor:var(--pista)}
 .pn-nota-grade{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px clamp(36px,6vw,88px);align-items:center}
-.pn-anel{width:clamp(220px,25vw,300px)}
-.pn-soma-topo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:20px}
-.pn-soma h2+p{margin-top:12px}
-.pn-cerebro{width:clamp(96px,11vw,150px)}
+.pn-anel{width:clamp(200px,21vw,260px)}
+.pn-soma-topo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:14px}
+.pn-soma h2+p{margin-top:10px}
+.pn-cerebro{width:clamp(80px,9vw,124px)}
 .pn-cerebro svg{display:block;width:100%;height:auto}
-.pn-soma .acoes{margin-top:20px}
+.pn-soma .acoes{margin-top:16px}
 .fundo-areia .somas li{border-color:#e2cfbd}
 
 @media (max-width:900px){
 .pn-grade{grid-template-columns:minmax(0,1fr);gap:34px}
-.pn-nota-grade{grid-template-columns:minmax(0,1fr);gap:26px}
-.pn-anel{width:min(236px,64vw);margin-inline:auto}
+}
+/* no celular, o anel fica pequeno, ao lado das quatro partes */
+@media (max-width:760px){
+.pn-nota-grade{display:flex;flex-wrap:wrap;gap:12px 14px}
+.pn-soma{display:contents}
+.pn-soma-topo{order:-1;flex:1 0 100%;margin:0}
+.pn-anel{flex:0 0 clamp(88px,30vw,124px)}
+.pn-anel .anel-numero b{font-size:min(1.9rem,8vw)}.pn-anel .anel-numero span{font-size:min(.8rem,4vw)}
+.pn-nota .somas-2{display:block;flex:1 1 9rem;width:auto}
+.pn-nota .parte{grid-template-columns:14px minmax(0,1fr) auto;gap:0 8px;min-height:43px;padding:5px 0}
+.pn-nota .parte::before{width:14px;height:14px}
+.pn-nota .parte>span{grid-area:1/3/3/auto}
+.pn-soma .acoes{flex:1 0 100%;margin-top:4px}
 }
 /* com a mensagem pronta na tela, o convite do fim da página seria o mesmo pedido duas vezes */
 body:has([data-momento=pronto],[data-momento=turma]) .convite{display:none}
 @media (max-width:860px){.noticias-curtas>:nth-child(n+3){display:none}.pn-capa{padding-top:22px}.pn-texto .capa-texto{margin-top:10px}.pn-passo{margin-top:16px}}
 @media (max-width:599px){.pn-passo>.acoes .bt{width:100%}}
-@media (min-width:600px) and (max-width:900px){.pn-curso .vaga{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.pn-curso>div:has(>.pn-escura){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;align-items:center}.pn-passo .mensagem .bt{width:auto}}
+/* no celular, a escola só aparece quando já tem curso escolhido */
+@media (max-width:900px){.pn-curso:has(.pn-escura){display:none}}
+@media (min-width:600px) and (max-width:900px){.pn-passo .mensagem .bt{width:auto}}
 
 /* de vez em quando alguém acende uma sala, até o curso ser escolhido */
 @media (prefers-reduced-motion:no-preference){
