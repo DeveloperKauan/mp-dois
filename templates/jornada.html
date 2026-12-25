@@ -27,7 +27,7 @@
 {% set erradas = [] %}{% if correcao %}{% for q in questoes %}{% if correcao.marcadas[loop.index0] != q.gabarito %}{% set _ = erradas.append(q) %}{% endif %}{% endfor %}{% endif %}
 <section class="treino" id="praticar" aria-labelledby="titulo-treino" data-treino="{{ rodada }}" data-fins='{{ fins|tojson }}'>
 <div class="miolo treino-topo">{{ abas('estudar', 'treino') }}
-<h1 id="titulo-treino">Desate quatro questões</h1>
+<h1 id="titulo-treino">Treine com quatro questões</h1>
 <div class="trilha treino-trilha" style="--n:5;--i:{{ 4 if correcao else 0 }}" aria-hidden="true" data-prova>
 <div class="trilha-linha"><div class="trilha-nuno" data-nuno-voa>{{ personagem('nuvem', 'aberto' if not correcao else 'riso' if correcao.acertos > 2 else 'pensa', fita=true, sombra=false) }}</div></div>
 <ol>{% for q in questoes %}{% set certa = correcao and correcao.marcadas[loop.index0] == q.gabarito %}<li><a data-passo="{{ loop.index0 }}"{% if loop.first and not correcao %} aria-current="step"{% endif %}{% if correcao %} class="{{ 'feito' if certa else 'deu-no' }}"{% endif %}><i>{{ icone('check', 15) }}</i>{{ no() }}</a></li>{% endfor %}

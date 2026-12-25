@@ -9,13 +9,13 @@
 .pn-passo .sugestoes-fixas{margin-top:14px}
 .pn-passo .sugestoes-fixas li{padding-block:12px}
 .pn-duvida{margin-top:16px;color:var(--apagado)}
-.pn-duvida a{display:inline-block;padding-block:6px;color:var(--tinta);font-weight:700}
+.pn-duvida a{display:inline-block;padding-block:9px;color:var(--tinta);font-weight:700}
 
 /* O curso: a escola fica escura até você escolher um */
 .pn-curso{position:relative}
 .pn-curso:focus{outline:0}
 .pn-curso .v-cena{--alto:.92}
-.pn-curso .v-noite{--alto:.7}
+.pn-curso .v-noite{--alto:.88}
 .pn-curso .v-nuno,.pn-curso .v-legenda,.pn-curso .vaga-outras,.pn-curso .acoes>:not([href^="/ofertas"]){display:none}
 .pn-legenda{margin-top:14px;font-weight:600;color:var(--apagado)}
 .pn-curso .vaga{grid-template-columns:minmax(0,1fr);gap:20px}
@@ -55,11 +55,10 @@
 .pn-salvos-topo{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
 .pn-salvos .curso-extra{display:block;padding:12px 58px 18px 0}
 .pn-salvos .curso-extra dl{display:none}
-.pn-salvos[hidden]+.agora{padding-top:clamp(52px,7.4vw,100px)}
+.pn-salvos[hidden]+.secao.agora{padding-top:clamp(52px,7.4vw,100px)}
 
 @media (max-width:900px){
 .pn-grade{grid-template-columns:minmax(0,1fr);gap:34px}
-.pn-curso .v-noite{--alto:.62}
 .pn-nota-grade{grid-template-columns:minmax(0,1fr);gap:22px}
 .pn-peito{display:flex;align-items:end;padding-top:0}
 .pn-peito .peito{min-width:0;padding:16px 24px 13px}

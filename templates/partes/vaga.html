@@ -59,7 +59,7 @@
 {% macro dados_do_curso(o) -%}{{ {'id': o.id, 'nome': o.rotulo, 'lugar': o.universidade ~ ' ' ~ o.onde ~ ', ' ~ o.quando, 'escola': o.escola, 'taxa': o.taxa, 'area': o.area}|tojson|forceescape }}{%- endmacro %}
 
 {% macro quero(o, classe='bt') -%}
-<button type="button" class="{{ classe }}" data-quero="{{ o.id }}" data-curso="{{ dados_do_curso(o) }}" aria-pressed="false" data-so-js hidden>{{ icone('bookmark', 20) }}<span>Quero este curso</span></button>
+<button type="button" class="{{ classe }}" data-quero="{{ o.id }}" data-curso="{{ dados_do_curso(o) }}" aria-pressed="false" data-so-js hidden>{{ icone('flag', 20) }}<span>Quero este curso</span></button>
 {%- endmacro %}
 
 {# Abre a mensagem para o grupo já com este curso escrito. #}

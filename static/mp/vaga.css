@@ -8,7 +8,7 @@
 
 .vaga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
 .vaga h3{font:italic 900 clamp(1.45rem,1.1rem + 1.4vw,2.1rem)/1.04 var(--titulo);letter-spacing:-.035em;text-wrap:balance}
-.vaga h3 a{text-decoration:none}
+.vaga h3 a{display:inline-block;padding-block:8px;margin-block:-8px;text-decoration:none}
 @media (hover:hover){.vaga h3 a:hover{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:4px}}
 .vaga-lugar{margin-top:8px}
 .vaga-lugar .escola{margin-right:4px}

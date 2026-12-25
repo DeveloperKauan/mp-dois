@@ -93,7 +93,7 @@
 .quantas-linha i{flex:0 1 12px;background:var(--pista);border-radius:2px;transform:skewX(-14deg);transform-origin:50% 100%}
 .quantas-total{font:italic 900 1.7rem/1 var(--titulo);letter-spacing:-.045em}
 .quantas-guia{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;line-height:1.35}
-.quantas-guia a{display:inline-flex;align-items:center;gap:5px;min-height:36px;font-weight:700}
+.quantas-guia a{display:inline-flex;align-items:center;gap:5px;min-height:42px;font-weight:700}
 .quantas-guia small{color:#5d473d}
 .quantas-frase{grid-column:2/4;font-weight:600}
 .materias-fim{margin-top:26px;font-size:1rem}

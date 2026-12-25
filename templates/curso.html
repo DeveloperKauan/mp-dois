@@ -56,7 +56,7 @@
 <h2 id="titulo-chamados">{% if c.alem %}Em 2026, a lista andou {{ c.alem }} {{ 'lugar' if c.alem == 1 else 'lugares' }}{% else %}Em 2026, a lista parou nas vagas{% endif %}</h2>
 <p>{% if c.alem %}{{ c.total }} pessoas foram chamadas para {{ c.vagas }} {{ 'vaga' if c.vagas == 1 else 'vagas' }}. Quem não faz a matrícula abre lugar para o próximo.{% else %}{{ c.total }} {{ 'pessoa foi chamada' if c.total == 1 else 'pessoas foram chamadas' }} para {{ c.vagas }} {{ 'vaga' if c.vagas == 1 else 'vagas' }}. Não encontramos novos nomes nas listas seguintes.{% endif %}</p>
 {{ escada(c.listas, c.vagas) }}
-<p class="miudo apagado">Isso muda todo ano. Serve para ver que a 1ª lista raramente é a última, não para prever a deste ano.</p>
+<p class="miudo apagado">{% if c.alem %}Isso muda todo ano. Serve para ver que a 1ª lista raramente é a última, não para prever a deste ano.{% else %}Isso muda todo ano. Na maioria dos cursos, a lista passou do número de vagas.{% endif %}</p>
 {% else %}
 <h2 id="titulo-chamados">Quantos foram chamados em 2026?</h2>
 <p>Ainda não conseguimos ligar com segurança este curso às listas do ingresso de 2026. Isso não quer dizer que ele não chamou ninguém.</p>

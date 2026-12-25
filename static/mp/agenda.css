@@ -78,9 +78,10 @@
 .ag-texto{gap:10px}
 .ag-texto .acoes{gap:4px 20px}
 .rota-antes>summary{margin-left:calc(var(--eixo)*2 + 26px)}
-.meses-grade{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(272px,78vw);gap:32px;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--lado);scrollbar-width:none}
+.meses-grade{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(296px,84vw);gap:28px;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--lado);scrollbar-width:none}
 .meses-grade::-webkit-scrollbar{display:none}
 .mes{scroll-snap-align:start}
+.mes th,.mes td{height:42px}.mes td>*{width:min(40px,100%);height:40px}
 .papeis{grid-template-columns:minmax(0,1fr);gap:18px}
 .papeis .pasta{width:196px;padding-top:36px}
 .papel{flex:1 0 100%}.papel>span{width:100%}
