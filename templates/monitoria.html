@@ -14,12 +14,12 @@
 <section class="capa mon-capa"><div class="miolo mon-grade">
 <div class="mon-texto">
 <h1>O cursinho gratuito do Provão</h1>
-<p class="capa-texto">{% if grupo_ativo %}Na monitoria do Meu Provão, universitários voluntários dão aula, resolvem questões e tiram dúvidas. A turma se encontra {{ 'no WhatsApp' if grupo.id == 'whatsapp' else 'no Discord' }}.{% else %}O grupo está indisponível agora. Veja como falar com a equipe do projeto.{% endif %}</p>
+<p class="capa-texto">{% if grupo_ativo %}Universitários voluntários dão aula, resolvem questões e tiram dúvidas. A turma se encontra {{ 'no WhatsApp' if grupo.id == 'whatsapp' else 'no Discord' }}.{% else %}O grupo está indisponível agora. Veja como falar com a equipe do projeto.{% endif %}</p>
 <div class="acoes">{{ estudar('capa') }}{% if grupo_ativo %}<noscript><a class="elo" href="{{ grupo.url }}" data-grupo-monitoria data-origem-monitoria="capa" target="_blank" rel="noopener noreferrer">Abrir o grupo da turma</a></noscript>{% endif %}</div>
 <ul class="mon-certezas">
-<li>{{ icone('check', 20) }}De graça, sem cadastro e sem mensalidade</li>
+<li>{{ icone('check', 20) }}De graça e sem cadastro</li>
 <li>{{ icone('check', 20) }}Dá para entrar só para ler</li>
-<li>{{ icone('check', 20) }}Mães, pais e responsáveis também podem perguntar</li></ul>
+<li>{{ icone('check', 20) }}Mães e pais também podem perguntar</li></ul>
 </div>
 <div class="turma mon-turma capa-pula" aria-hidden="true">{{ personagem('cerebro', 'oculos') }}{{ personagem('nuvem', 'feliz') }}{{ personagem('arquivo', 'feliz') }}</div>
 </div></section>
@@ -28,13 +28,13 @@
 <div class="secao-topo"><h2 id="titulo-cursinho">O que tem no cursinho</h2></div>
 <ul class="mon-tem">
 {% for id, fig, nome, texto, para, acao in [
- ('aulas', 'aulas', 'Aulas', 'Universitários explicam o que cai na prova. Os próximos dias e matérias, você pergunta no grupo.' if grupo_ativo else 'Universitários explicam o que cai na prova.', '/estudar', 'Revisar uma matéria agora'),
- ('questoes', 'questoes', 'Questões resolvidas', 'Mande a questão que travou e diga até onde você foi. A conta sai passo a passo.', '/estudar', 'Treinar agora'),
- ('redacao', 'redacao', 'Redação', 'Escreva aqui no site com um tema que já caiu e peça uma opinião para a turma.', '/estudar/redacao', 'Escrever uma redação'),
- ('duvidas', 'duvidas', 'Tira-dúvidas da nota', 'Como a conta funciona, quanto cada matéria vale no seu curso e se a nota faz sentido.', '/calculadora', 'Calcular a minha nota'),
- ('curso', 'matricula', 'Curso e faculdade', 'Como é o curso, o campus e a vida na USP, na Unesp, na Unicamp ou na Fatec.', '/cursos-e-vagas', 'Ver candidatos por vaga'),
- ('matricula', 'plano', 'Chamada e matrícula', 'Onde sai a lista, o que separar de documento e o que muda se você recusar.', '/agenda', 'Ver as datas')] %}
-<li class="surge" id="{{ id }}" tabindex="-1" style="--espera:{{ loop.index0 % 3 * 80 }}ms">{{ figura(fig) }}<div><h3>{{ nome }}</h3><p>{{ texto }}</p><a class="elo" href="{{ para }}">{{ acao }}{{ icone('arrow-right', 18) }}</a></div></li>
+ ('aulas', 'aulas', 'Aulas', 'Universitários explicam o que cai na prova. Dias e matérias, você pergunta no grupo.' if grupo_ativo else 'Universitários explicam o que cai na prova.', '/estudar', 'Revisar uma matéria agora'),
+ ('questoes', 'questoes', 'Questões resolvidas', 'Mande a que travou e diga até onde você foi. A conta sai passo a passo.', '/estudar', 'Treinar agora'),
+ ('redacao', 'redacao', 'Redação', 'Escreva aqui com um tema que já caiu e peça a opinião da turma.', '/estudar/redacao', 'Escrever uma redação'),
+ ('duvidas', 'duvidas', 'Tira-dúvidas da nota', 'Como a conta funciona e quanto cada matéria vale no seu curso.', '/calculadora', 'Calcular a minha nota'),
+ ('curso', 'matricula', 'Curso e faculdade', 'Como é o curso, o campus e a vida na USP, Unesp, Unicamp ou Fatec.', '/cursos-e-vagas', 'Ver candidatos por vaga'),
+ ('matricula', 'plano', 'Chamada e matrícula', 'Onde sai a lista, quais documentos separar e o que muda se você recusar.', '/agenda', 'Ver as datas')] %}
+<li class="surge" id="{{ id }}" tabindex="-1" style="--espera:{{ loop.index0 % 3 * 80 }}ms">{{ figura(fig) }}<div><h3>{{ nome }}</h3><p>{{ texto }} <a href="{{ para }}">{{ acao }}</a></p></div></li>
 {% endfor %}</ul></div></section>
 
 <section class="mon-prova" aria-label="Resultado da monitoria"><div class="miolo">
@@ -44,8 +44,7 @@
 
 <section class="miolo secao mon-pronta" id="mensagem" aria-labelledby="titulo-mensagem">
 <div class="mon-pronta-texto"><h2 id="titulo-mensagem">Não sabe como começar? A&nbsp;gente escreve</h2>
-<p>Escolha o assunto e ajuste o que quiser. Se você já escolheu um curso ou calculou a nota aqui, isso entra na mensagem.</p>
-<p>Travou numa questão? Conte a sua série, qual é a questão e onde você parou.</p>
+<p>Escolha o assunto e ajuste o que quiser. O curso e a nota que você já colocou no site entram sozinhos.</p>
 <div class="mon-dica" aria-hidden="true">{{ personagem('arquivo', 'pisca', 'nuno-toque') }}</div></div>
 <div class="mon-celular">{{ mensagem(canais_projeto, 'estudar', 'pagina') }}</div>
 </section>
@@ -69,11 +68,11 @@ Link da fonte oficial:</textarea></label>
 <div class="portas">
 <article class="porta" id="or-oficial" aria-labelledby="titulo-oficial" tabindex="-1">
 <div class="porta-topo">{{ personagem('arquivo', 'aberto', 'nuno-toque', sombra=false) }}<h3 id="titulo-oficial">Minha nota, chamada ou matrícula</h3></div>
-<p>O boletim e o pedido de revisão ficam na Área do Estudante. Depois da chamada, quem recebe os documentos é a universidade.</p>
+<p>Boletim e revisão ficam na Área do Estudante. Depois da chamada, os documentos vão para a universidade.</p>
 <div class="acoes"><a class="bt bt-p" href="{{ canais_projeto.area_estudante }}" rel="noreferrer">Abrir a Área do Estudante{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="/agenda#o-que-fazer">A minha nota parece errada</a></div></article>
 <article class="porta" id="or-projeto" aria-labelledby="titulo-projeto" tabindex="-1">
 <div class="porta-topo">{{ personagem('nuvem', 'feliz', 'nuno-toque', sombra=false) }}<h3 id="titulo-projeto">Falar com o projeto</h3></div>
-<p>Quem responde é a equipe do Meu Provão, formada por universitários voluntários.</p>
+<p>Quem responde é a equipe de voluntários.</p>
 {% if canais_projeto.instagram %}<div class="acoes"><a class="bt bt-p bt-2" href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Falar no Instagram{{ icone('arrow-up-right', 18) }}</a></div>{% endif %}
 <div>
 <details class="dobra"><summary>Vi um erro no site</summary><div class="dobra-corpo"><p>Mande a página, o que você encontrou e o link da fonte oficial. Se for em um curso, abra a página dele e toque em <b>Pedir uma correção</b>: a mensagem já sai com o curso certo.</p></div></details>

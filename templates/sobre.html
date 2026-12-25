@@ -19,23 +19,22 @@
 {% block conteudo %}
 <section class="capa sobre-capa"><div class="miolo">
 <h1>De estudante para estudante</h1>
-<p class="capa-texto">O Meu Provão é um cursinho gratuito. Nasceu com estudantes da USP para ajudar quem vem da escola pública a estudar para a prova e entender a entrada na faculdade.</p>
+<p class="capa-texto">O Meu Provão é um cursinho gratuito. Nasceu com estudantes da USP para ajudar quem vem da escola pública a estudar e a entrar na faculdade.</p>
 <div class="acoes">{{ estudar('estudar') }}<a class="elo" href="#combinado">O que a família precisa saber{{ icone('chevron-down', 20) }}</a></div>
 <ol class="corrente">
 {% for quem, humor, titulo, texto in [
-  ('nuvem', 'pensa', 'Hoje você aprende', 'Tem aula, questão resolvida e gente para explicar a nota, o curso e a matrícula. Mães e pais também podem perguntar.'),
-  ('cerebro', 'oculos', 'Quem já entrou ensina', 'Na monitoria, universitários dão aula, resolvem questões e tiram dúvidas, de graça.'),
+  ('nuvem', 'pensa', 'Hoje você aprende', 'Tem aula, questão resolvida e gente para explicar nota, curso e matrícula. Mães e pais também podem perguntar.'),
+  ('cerebro', 'oculos', 'Quem já entrou ensina', 'Na monitoria, quem ensina é universitário e voluntário.'),
   ('nuvem', 'feliz', 'Depois, a vez é sua', 'Entrou na faculdade? Volte para ajudar quem vem atrás de você.')] %}
 <li><div class="corrente-quem nuno-toque" aria-hidden="true">{{ personagem(quem, humor, sombra=false) }}</div>
-<div><h2>{{ titulo }}</h2><p>{{ texto }}</p>{% if loop.last and tem_equipe %}<a class="elo" href="{{ colaboracao.url }}" rel="noreferrer">Quero ser monitor{{ icone('arrow-up-right', 18) }}</a>{% endif %}</div></li>
+<div><h2>{{ titulo }}</h2><p>{{ texto }}</p></div></li>
 {% endfor %}</ol>
 </div></section>
 
 <section class="fundo-pista" aria-labelledby="titulo-equipe"><div class="miolo equipe">
-<p class="equipe-numero"><b data-conta>+200</b><span>aprovados em 2026</span></p>
+<p class="equipe-numero"><b data-conta>+200</b><span>alunos da nossa monitoria aprovados em 2026, no balanço do próprio projeto</span></p>
 <div><h2 id="titulo-equipe">Quem cuida do projeto</h2>
-<p>Kauan Yuri e a equipe de voluntários do Meu Provão cuidam dos materiais e das ferramentas deste site.</p>
-<p class="miudo">O número é o balanço do próprio projeto: alunos que passaram pela nossa monitoria e foram aprovados em 2026.</p></div>
+<p>Kauan Yuri e a equipe de voluntários do Meu Provão cuidam dos materiais e das ferramentas deste site.</p></div>
 </div></section>
 
 <section class="secao" id="combinado" tabindex="-1" aria-labelledby="titulo-combinado"><div class="miolo trato">
@@ -45,7 +44,7 @@
 <a class="elo" href="/monitoria">Ver como funciona o cursinho{{ icone('arrow-right', 18) }}</a></div>
 <div class="trato-papel surge"><ul>
 <li style="--n:0">{{ icone('check', 28) }}<h3>É de graça</h3><p>O site não pede cadastro e a monitoria não cobra nada.</p></li>
-<li style="--n:1" id="privacidade" tabindex="-1">{{ icone('check', 28) }}<h3>A nota é sua</h3><p>Os acertos e as notas que você digita servem só para montar a resposta na tela. A gente não grava. Cursos salvos, etapas marcadas e a nota que você pede para lembrar ficam no seu aparelho, e você apaga tudo quando quiser.</p>
+<li style="--n:1" id="privacidade" tabindex="-1">{{ icone('check', 28) }}<h3>A nota é sua</h3><p>A gente não grava os acertos nem as notas que você digita. O que você salva fica só no seu aparelho, e você apaga quando quiser.</p>
 <button type="button" class="trato-dados" data-abrir-dados hidden>{{ icone('lock', 18) }}Ver o que está guardado aqui</button></li>
 <li style="--n:2">{{ icone('check', 28) }}<h3>Estimativa tem nome de estimativa</h3><p>Nota oficial, classificação e chamada só saem na Vunesp e na universidade.</p></li>
 <li style="--n:3">{{ icone('check', 28) }}<h3>Somos independentes</h3><p>O projeto não tem ligação oficial com a Vunesp nem com a Secretaria da Educação.</p></li></ul>
@@ -55,7 +54,7 @@
 
 <section class="secao fundo-areia" id="fontes" aria-labelledby="titulo-fontes" tabindex="-1"><div class="miolo fontes-grade">
 <div class="fontes-topo"><h2 id="titulo-fontes">De onde vem cada número</h2>
-<p>Todo número do site tem uma origem e um limite. Confira os dois antes de decidir com ele.</p></div>
+<p>Todo número tem uma origem e um limite. Toque para ver os dois.</p></div>
 <div><ol class="fontes">
 {% call fonte('vagas-por-grupo', panorama.total, 'cursos', 'Cursos, vagas e datas', 'Data prevista pode mudar. A que vale é a da Área do Estudante.') %}
 <p>Vêm do edital de 2026 da Secretaria da Educação e da correção das vagas publicada depois. São {{ panorama.vagas|br }} vagas para entrar no 1º semestre de 2027.{% if cobertura %} {% if cobertura.ofertas_sem_vinculo %}Em {{ cobertura.ofertas_com_vinculo }} cursos, conseguimos ligar as vagas a cada grupo. Nos outros, a página do curso avisa que falta essa parte.{% else %}Todas estão divididas pelos grupos A, B e C na página de cada curso.{% endif %}{% endif %}</p>
@@ -85,15 +84,15 @@
 <p>As provas, os gabaritos e os temas de 2025 e 2026 são dos cadernos publicados pela Vunesp. Os temas de 2023 e 2024 vêm de uma <a href="{{ fonte_temas }}">reportagem do Quero Bolsa</a>.</p>
 {% endcall %}
 </ol>
-<p class="fontes-fim">Achou um número errado? Mande a página, o número e o link da fonte oficial. <a href="/monitoria#or-projeto">Falar com a equipe</a>. Quer refazer as contas? O preparo de cada base está <a href="https://github.com/DeveloperKauan/mp-dois/blob/main/pesquisa/README.md">no repositório do projeto</a>.</p></div>
+<p class="fontes-fim">Quer refazer as contas? O preparo de cada base está <a href="https://github.com/DeveloperKauan/mp-dois/blob/main/pesquisa/README.md">no repositório do projeto</a>.</p></div>
 </div></section>
 
 <section class="secao" id="colaborar" aria-labelledby="titulo-colaborar" tabindex="-1"><div class="miolo falar">
 <h2 id="titulo-colaborar">Fale com quem faz o projeto</h2>
 <ul class="raias">
-<li><a class="raia-elo" href="/monitoria" data-abre="levar" data-origem="estudar"><span class="raia-icone">{{ icone('message-circle', 24) }}</span><span><b>Tenho uma dúvida de estudo</b><small>Escrever a pergunta e mandar para a turma</small></span>{{ icone('chevron-right', 22) }}</a></li>
+<li><a class="raia-elo" href="/monitoria" data-abre="levar" data-origem="estudar"><span class="raia-icone">{{ icone('message-circle', 24) }}</span><span><b>Tenho uma dúvida de estudo</b><small>Escrever e mandar para a turma</small></span>{{ icone('chevron-right', 22) }}</a></li>
 {% if tem_equipe %}
-<li><a class="raia-elo" href="{{ colaboracao.url }}" rel="noreferrer"><span class="raia-icone">{{ icone('hand-heart', 24) }}</span><span><b>Quero ser monitor ou colaborar</b><small>{{ 'Conversar com a equipe no Instagram' if colaboracao.id == 'instagram' else colaboracao.rotulo }}</small></span>{{ icone('arrow-up-right', 22) }}</a></li>{% endif %}
-<li><a class="raia-elo" href="/monitoria#or-projeto"><span class="raia-icone">{{ icone('circle-help', 24) }}</span><span><b>Encontrei um erro no site</b><small>Ver o que mandar para a gente corrigir</small></span>{{ icone('chevron-right', 22) }}</a></li>
+<li><a class="raia-elo" href="{{ colaboracao.url }}" rel="noreferrer"><span class="raia-icone">{{ icone('hand-heart', 24) }}</span><span><b>Quero ser monitor ou colaborar</b><small>{{ 'Falar com a equipe no Instagram' if colaboracao.id == 'instagram' else colaboracao.rotulo }}</small></span>{{ icone('arrow-up-right', 22) }}</a></li>{% endif %}
+<li><a class="raia-elo" href="/monitoria#or-projeto"><span class="raia-icone">{{ icone('circle-help', 24) }}</span><span><b>Encontrei um erro no site</b><small>Ver o que mandar para a gente</small></span>{{ icone('chevron-right', 22) }}</a></li>
 </ul></div></section>
 {% endblock %}
