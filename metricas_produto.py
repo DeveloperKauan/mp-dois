@@ -13,7 +13,6 @@ MODOS = {
     "chamadas_consultadas": {"geral"},
     "simulacao_resultado": {"geral"},
     "busca_curso": {"com_resultado", "vazia"},
-    "retorno_oferta": {"cenario"},
     "ficha_aberta": {"geral"},
     "comparacao_exibida": {"duas_ofertas"},
     "convite_visto": ORIGENS_MONITORIA,

@@ -9,7 +9,6 @@ from statistics import median
 from analises import chave, ler
 from dados_planejamento import pacote_p2
 from guia import base
-from nota import areas_curso
 from ofertas import area_da_oferta
 
 NOMES = {"USP": "USP", "UNESP": "Unesp", "UNICAMP": "Unicamp", "FATEC": "Fatec"}
@@ -168,7 +167,3 @@ def comparacoes(nomes, limite=4):
             campi = [campi[round(i * passo)] for i in range(limite)]
         saida.append(dict(nome=nome, campi=campi))
     return saida
-
-
-def areas_disponiveis():
-    return areas_curso()

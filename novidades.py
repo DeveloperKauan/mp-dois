@@ -27,9 +27,12 @@ OPCIONAIS = {"prazo", "datas", "no_site", "sai_em"}
 
 def ler_momento(texto):
     """'2027-01-08' vale o dia todo; '2027-01-08 12:00' tem hora marcada, no horário de Brasília."""
-    if not isinstance(texto, str) or len(texto) not in (10, 16):
+    if not isinstance(texto, str) or not re.fullmatch(r"\d{4}-\d\d-\d\d( \d\d:\d\d)?", texto):
         raise ValueError(f"data {texto!r} fora do formato AAAA-MM-DD ou AAAA-MM-DD HH:MM")
-    momento = datetime.fromisoformat(texto)
+    try:
+        momento = datetime.fromisoformat(texto)
+    except ValueError:
+        raise ValueError(f"data {texto!r} não existe no calendário") from None
     return momento.date(), (momento.time() if len(texto) == 16 else None)
 
 

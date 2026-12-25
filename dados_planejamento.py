@@ -10,8 +10,6 @@ from urllib.parse import urlsplit
 from flask import current_app, g, has_request_context
 
 
-LOTE_BASE = {"versao": "acervos-publicos-2026-11", "trajetorias": {}, "referencias": {},
-             "por_id": {}, "modalidades": {}}
 PASTA_P2 = Path(__file__).resolve().parent / "static" / "pesquisa" / "p2"
 EMBARCADO = "embarcado"
 EXTERNOS = {"trajetorias.json", "referencias_oferta.json"}
@@ -272,7 +270,3 @@ def lote_ativo():
     if has_request_context():
         g.lote_planejamento = lote
     return lote
-
-
-def referencia_oferta(lote, codigo, ingresso, semestre, grupo, reserva):
-    return lote["referencias"].get((codigo, ingresso, semestre, grupo, reserva))

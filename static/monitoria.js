@@ -13,7 +13,6 @@
         // O convite continua acessível quando o armazenamento está desabilitado.
     }
 
-    // O simulador substitui o resultado sem recarregar a página.
     document.addEventListener('click', event => {
         const link = event.target.closest('[data-grupo-monitoria], [data-origem-monitoria]');
         if (!link) return;
@@ -44,5 +43,4 @@
         });
     }
     observar();
-    window.addEventListener('mp-simulacao', observar);
 })();

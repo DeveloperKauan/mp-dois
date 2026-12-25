@@ -14,7 +14,7 @@
 {# base: o curso da página, quando a lista é dele em outros lugares. Aí o lugar vira o nome da raia. #}
 {% macro raia_curso(o, grupo=none, botao=true, atual=false, base=none) -%}
 <li class="curso{{ ' curso-atual' if atual }}{{ ' curso-so' if not botao }}" data-id="{{ o.id }}">
-<{{ 'div' if atual else 'a' }} class="curso-elo"{% if not atual %} href="/ofertas/2026/{{ o.id }}"{% endif %}>
+<{{ 'div' if atual else 'a' }} class="curso-elo"{% if not atual and o.id %} href="/ofertas/2026/{{ o.id }}"{% endif %}>
 <span class="curso-nome">{% if base %}<b>{{ escola(o.escola) }} {{ o.onde }}</b><span class="curso-lugar">{{ o.quando|capitalize }}{% if o.rotulo != base.rotulo %}, {{ o.rotulo.split(', ')[1:]|join(', ') or o.rotulo }}{% endif %}, {{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }}</span>{% else %}<b>{{ o.rotulo }}</b><span class="curso-lugar">{{ lugar(o) }}</span>{% endif %}</span>
 <span class="curso-taxa"><b>{{ por_vaga(o.taxa) }}</b> por vaga</span>
 {% if not base %}<small class="curso-vagas">{% if grupo %}{{ grupo[1].total }} de {{ o.vagas }} vagas para {{ grupo[0] }}{% else %}{{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }}{% if o.chamados %}, {{ o.chamados.total }} {{ 'chamado' if o.chamados.total == 1 else 'chamados' }} em 2026{% endif %}{% endif %}</small>{% endif %}

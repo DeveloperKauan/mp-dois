@@ -1,7 +1,7 @@
 """Calculadora por matéria. As notas chegam só no corpo do POST e nada é guardado no servidor."""
 from flask import make_response, redirect, render_template, request, url_for
 
-from analises import analises, ler
+from analises import analises
 import disputa
 from metricas_produto import registrar
 import nota
@@ -14,27 +14,6 @@ EXEMPLOS_AREA = {"exatas": ("cpu", "Engenharia, computação"), "biologicas": ("
 # Endereços e formulários antigos que chegam aqui.
 CONCLUSAO_ANTIGA = {"regular_2026": "2026", "regular_2027": "2027", "regular_2028": "2028", "eja_2026": "eja",
                     "eja": "eja", "meta": "2027"}
-
-
-def projecao_historica(serie, pontos):
-    """Acertos na prova seguinte de quem fez pontuação parecida em 2023 e 2024."""
-    modelo_serie = ler("previsao.json")[serie]
-    faixa = modelo_serie["pontos"].get(str(pontos))
-    if not faixa:
-        return None
-    treino, baixo, mediana, alto, testados, dentro = faixa
-    largura = modelo_serie["largura"]
-    if largura == "dezenas":
-        inicio = pontos // 10 * 10
-        fim = min(90, inicio + 9)
-    else:
-        inicio = max(0, pontos - largura)
-        fim = min(90, pontos + largura)
-    return dict(
-        faixa=dict(n_treino=treino, p10=baixo, mediana=mediana, p90=alto,
-                   n_teste=testados, dentro=dentro, cobertura=100 * dentro / testados),
-        inicio=inicio, fim=fim, acertos=pontos,
-    )
 
 
 def _curso_e_area(origem):
