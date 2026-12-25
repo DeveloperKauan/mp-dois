@@ -35,6 +35,7 @@
 .ficha-duas{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){.ficha-acao .bt{width:100%}.ficha-botoes .bt{padding-inline:12px;gap:7px}.ficha-topo{gap:4px}}
+@media (max-width:350px){.curso-volta{min-width:44px}.curso-volta span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 
 .pesos-curtos{display:grid;gap:16px;max-width:680px}
 .pesos-curtos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 14px;align-items:center;font-weight:700;line-height:1.25}

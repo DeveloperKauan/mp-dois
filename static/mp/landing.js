@@ -129,14 +129,4 @@ if (bento) aoVer(bento, (visivel, obs) => {
   numero.dataset.valor = 0;
   MP.numero(numero, +anel.closest('[data-anel-capa]').dataset.anelCapa, 1, 1250);
 }, .18);
-
-/* ── No fim, a turma comemora quem chegou até aqui ── */
-const turma = $('[data-turma-fim]');
-if (turma && !calmo()) aoVer(turma, (visivel, obs) => {
-  if (!visivel) return;
-  obs?.disconnect();
-  [...turma.children].forEach((n, i) => n.animate(
-    [{transform: 'none'}, {transform: 'translateY(-26px) scale(.96,1.06)', offset: .4}, {transform: 'translateY(4px) scale(1.05,.92)', offset: .74}, {transform: 'none'}],
-    {duration: 620, delay: 120 + i * 130, easing: 'ease-out'}));
-}, .8);
 })();

@@ -169,18 +169,65 @@ if (topo) {
   olhar();
 }
 
-/* ── Conteúdo que surge uma vez, quando chega à tela ── */
+/* ── O que chega à tela pela primeira vez: blocos assentam, barras enchem, números contam e a turma dá um pulinho.
+   Só entra na fila o que ainda está abaixo da tela: o que a pessoa já viu não se mexe, e nada começa invisível. ── */
+MP.pula = (n, alto = 14, espera = 0) => {
+  if (!n || calmo.matches) return;
+  n.animate([
+    {transform: 'none', easing: 'ease-out'},
+    {transform: 'scale(1.07,.91)', offset: .17, easing: 'cubic-bezier(.2,.7,.4,1)'},
+    {transform: `translateY(${-alto}px) scale(.96,1.05)`, offset: .47, easing: 'cubic-bezier(.5,0,.9,.5)'},
+    {transform: 'scale(1.07,.91)', offset: .74, easing: 'ease-out'},
+    {transform: `translateY(${-alto * .12}px) scale(.99,1.02)`, offset: .87, easing: 'ease-in'},
+    {transform: 'none'}], {duration: 760, delay: espera});
+};
+function conta(el) {
+  const n = $('[data-conta-ate]', el);
+  MP.numero(n, +n.dataset.contaAte, 0, 1000);
+}
+const fila = !calmo.matches && 'IntersectionObserver' in window && new IntersectionObserver(es => {
+  let barra = 0, rosto = 0;
+  for (const e of es) {
+    const el = e.target;
+    /* uma barra ou um número entram assim que aparecem inteiros; um bloco grande, com um pedaço à vista */
+    if (!e.isIntersecting || e.intersectionRatio < (el.matches('.surge') ? .06 : .55)) continue;
+    fila.unobserve(el);
+    if (el.matches('.nivel')) { el.style.setProperty('--atraso', barra++ * 60 + 'ms'); el.classList.remove('recolhida'); }
+    else if (el.matches('.nuno')) MP.pula(el, Math.min(16, e.boundingClientRect.width * .12), rosto++ * 110);
+    else if (el.matches('[data-conta]')) conta(el);
+    else el.classList.add('visto');
+  }
+}, {rootMargin: '0px 0px -4% 0px', threshold: [.06, .55, 1]});
 MP.surgir = raiz => {
-  const itens = $$('.surge:not(.visto)', raiz);
-  if (!itens.length) return;
-  if (calmo.matches || !('IntersectionObserver' in window)) return itens.forEach(i => i.classList.add('visto'));
-  const obs = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); }
-  }), {rootMargin: '0px 0px -8% 0px', threshold: .08});
-  itens.forEach(i => obs.observe(i));
+  const blocos = $$('.surge:not(.visto)', raiz);
+  if (!fila) return blocos.forEach(i => i.classList.add('visto'));
+  const abaixo = el => el.getBoundingClientRect().top > innerHeight;
+  const resto = $$('.nivel,[data-conta],.nuno-toque>.nuno,.nuno-toque.nuno,.turma>.nuno', raiz).filter(abaixo);
+  blocos.forEach(i => fila.observe(i));
+  for (const el of resto) {
+    if (el.matches('.nivel')) el.classList.add('recolhida');
+    if (el.matches('[data-conta]')) {
+      /* quem usa leitor de tela ouve o número pronto; só a cópia desenhada conta */
+      const [, antes, n] = el.textContent.match(/^(\D*)(\d+)$/), lido = document.createElement('span'), visto = document.createElement('span'), corre = document.createElement('span');
+      lido.className = 'so-leitor';
+      lido.textContent = el.textContent;
+      visto.setAttribute('aria-hidden', 'true');
+      visto.className = 'num';
+      Object.assign(corre.dataset, {contaAte: n, valor: 0});
+      corre.textContent = 0;
+      el.style.minWidth = el.offsetWidth + 'px';
+      visto.append(antes, corre);
+      el.replaceChildren(lido, visto);
+    }
+    fila.observe(el);
+  }
 };
 MP.surgir(document);
-addEventListener('beforeprint', () => $$('.surge').forEach(i => i.classList.add('visto')));
+addEventListener('beforeprint', () => {
+  $$('.surge').forEach(i => i.classList.add('visto'));
+  $$('.recolhida').forEach(i => i.classList.remove('recolhida'));
+  $$('[data-conta-ate]').forEach(n => { n.textContent = n.dataset.contaAte; });
+});
 
 /* ── Janelas ── */
 MP.abre = (id, origem) => {
@@ -230,11 +277,10 @@ if (!calmo.matches) {
 }
 let saltos = 0;
 document.addEventListener('click', e => {
-  const n = e.target.closest('.capa-nuno, .nuno-toque, .turma .nuno');
-  if (!n || calmo.matches || e.target.closest('a,button')) return;
-  const r = n.getBoundingClientRect();
-  n.animate([{transform: 'none'}, {transform: 'translateY(-44px)', easing: 'cubic-bezier(.4,0,.8,.4)'}, {transform: 'none'}],
-    {duration: 520, easing: 'cubic-bezier(.2,.7,.4,1)'});
+  const onde = e.target.closest('.capa-nuno, .nuno-toque, .turma .nuno');
+  if (!onde || calmo.matches || e.target.closest('a,button')) return;
+  const n = onde.matches('.nuno') ? onde : $('.nuno', onde), r = n.getBoundingClientRect();
+  MP.pula(n, Math.min(44, r.width * .26));
   if (++saltos % 5 === 0) MP.festeja(r.left + r.width / 2, r.top + r.height / 3);
 });
 
@@ -385,26 +431,6 @@ if (escolher) {
   escolher.addEventListener('mp-abriu', () => { campo.value = ''; campo.dispatchEvent(new Event('input')); if (matchMedia('(pointer:fine)').matches) campo.focus(); });
 }
 for (const f of $$('[data-busca]')) MP.sugere($('input[type=search]', f), $('[data-sugestoes]', f), o => location.assign(o.url));
-
-/* ── Uma fala curta do Nuno, na hora em que a ajuda faz sentido. Uma vez por visita e por assunto ── */
-MP.fala = (chave, texto, assunto = 'nota', origem = 'resultado') => {
-  const ditas = MP.le('mp.falas.v1', [], 'sessionStorage');
-  if (ditas.includes(chave) || $('.fala') || $('dialog[open]')) return;
-  MP.grava('mp.falas.v1', [...ditas, chave], 'sessionStorage');
-  const el = document.createElement('div'), b = document.createElement('a'), x = document.createElement('button');
-  el.className = 'fala';
-  el.setAttribute('role', 'status');
-  Object.assign(b, {textContent: texto, href: '/monitoria'});
-  Object.assign(b.dataset, {abre: 'levar', assunto, origem});
-  Object.assign(x, {type: 'button', innerHTML: '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>'});
-  x.setAttribute('aria-label', 'Dispensar');
-  el.append(b, x);
-  document.body.append(el);
-  const sai = () => { el.classList.add('saindo'); setTimeout(() => el.remove(), 260); };
-  x.onclick = sai;
-  b.addEventListener('click', () => setTimeout(sai, 60));
-  setTimeout(() => { if (!el.matches(':hover,:focus-within')) sai(); }, 11000);
-};
 
 /* ── Sem internet: segura o envio e explica ── */
 addEventListener('offline', () => MP.recado('Sem conexão. Deixe a página aberta e tente de novo quando a internet voltar.'));

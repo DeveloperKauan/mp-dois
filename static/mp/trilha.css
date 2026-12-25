@@ -13,4 +13,4 @@
 @media (hover:hover){.trilha a:hover b{color:var(--tinta)}}
 @media (max-width:860px){.trilha a{min-height:60px;font-size:.82rem}.trilha a b{letter-spacing:-.025em}.trilha a span{font-size:.82rem}}
 @media (max-width:480px){.trilha a{font-size:.78rem}.trilha a b{letter-spacing:-.035em}}
-@media (max-width:350px){.trilha ol{gap:4px}.trilha a{font-size:.74rem}}
+@media (max-width:350px){.trilha ol{grid-template-columns:repeat(var(--n),auto);gap:4px}.trilha a{font-size:.74rem}}

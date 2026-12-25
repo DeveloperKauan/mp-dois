@@ -14,7 +14,7 @@
 <section class="capa"><div class="miolo capa-grade"><div>
 <h1>{{ 'Notas de aprovados' if estado == 'desligado' else 'Conte sua nota de aprovado' }}</h1>
 <p class="capa-texto">Sua nota ajuda quem está escolhendo um curso. Não pedimos o seu nome nem mostramos a sua nota sozinha.</p>
-</div><div class="capa-nuno" aria-hidden="true">{{ personagem('nuvem', 'feliz') }}</div></div></section>
+</div><div class="capa-nuno capa-pula" aria-hidden="true">{{ personagem('nuvem', 'feliz') }}</div></div></section>
 <section class="secao"><div class="miolo relato">
 {% if estado == 'confirmado' %}
 <div class="pilha" role="status"><h2 id="titulo-confirmado">Relato enviado</h2>

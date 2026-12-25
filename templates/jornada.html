@@ -23,7 +23,7 @@
 <div class="treino-cabeca" data-prova>
 <div><h1 id="titulo-treino">Treine com quatro questões</h1>
 <ol class="quatro" aria-hidden="true">{% for q in questoes %}{% set certa = correcao and correcao.marcadas[loop.index0] == q.gabarito %}<li data-passo{% if loop.first and not correcao %} aria-current="step"{% endif %}{% if correcao %} class="{{ 'certa' if certa else 'errada' }}"{% endif %}><b>{{ loop.index }}</b>{{ icone('check', 22) }}{{ icone('x', 22) }}</li>{% endfor %}</ol></div>
-<div class="treino-nuno nuno-toque" aria-hidden="true">{{ personagem('nuvem', 'aberto' if not correcao else 'riso' if correcao.acertos > 2 else 'pensa') }}</div>
+<div class="treino-nuno nuno-toque capa-pula" aria-hidden="true">{{ personagem('nuvem', 'aberto' if not correcao else 'riso' if correcao.acertos > 2 else 'pensa') }}</div>
 </div></div>
 
 <div class="miolo fim" data-fim tabindex="-1"{% if not correcao %} hidden{% endif %}>

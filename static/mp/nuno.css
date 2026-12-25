@@ -1,5 +1,7 @@
 /* A turma do Nuno. O humor é uma classe (humor-feliz, humor-pensa…); a física da faixa fica em vivo.js. */
-.nuno{display:block;overflow:visible}
+.nuno{--ritmo:4.2s;--fase:0s;display:block;overflow:visible;transform-origin:50% 95%}
+.nuno-cerebro{--ritmo:3.7s;--fase:-1.3s}
+.nuno-arquivo{--ritmo:4.8s;--fase:-3s}
 .nuno .n-sombra{opacity:.16;transform-origin:282px 462px}
 .nuno .n-corpo{transform-origin:290px 300px}
 .nuno .n-ponta,.nuno .n-tras{transform-origin:190px 280px}
@@ -12,17 +14,23 @@
 .nuno .h-aberto,.nuno .h-pensa{transform-box:fill-box;transform-origin:center}
 
 @media (prefers-reduced-motion:no-preference){
-.nuno:not(.nuno-rosto) .n-corpo{animation:n-boia 4.2s ease-in-out infinite}
-.nuno .n-sombra{animation:n-sombra 4.2s ease-in-out infinite}
+.nuno:not(.nuno-rosto) .n-corpo{animation:n-boia var(--ritmo) ease-in-out var(--fase) infinite}
+.nuno .n-sombra{animation:n-sombra var(--ritmo) ease-in-out var(--fase) infinite}
+.nuno .n-olhos{animation:n-espia 10s ease-in-out var(--fase) infinite}
+.humor-dorme .n-olhos,.humor-forca .n-olhos{animation:none}
+.capa-pula>.nuno{animation:n-chega .95s ease-out both}
+.capa-pula>.nuno:nth-child(2){animation-delay:.11s}.capa-pula>.nuno:nth-child(3){animation-delay:.22s}
 .nuno:not(.vivo) .n-ponta,.nuno:not(.vivo) .n-tras{animation:n-fita 1.5s ease-in-out infinite alternate}
-.nuno .h-aberto{animation:n-pisca 5.4s infinite}
+.nuno .h-aberto{animation:n-pisca 5.4s var(--fase) infinite}
 .nuno .n-raios path{transform-box:fill-box;transform-origin:0 100%;animation:n-raio .5s cubic-bezier(.3,1.6,.5,1) both}
 .nuno .n-raios path:nth-child(2){animation-delay:.06s}.nuno .n-raios path:nth-child(3){animation-delay:.12s}
 .nuno .n-duvida{transform-box:fill-box;transform-origin:30% 100%;animation:n-duvida 2.4s ease-in-out infinite}
 .nuno .n-sono path{animation:n-sono 2.6s ease-in-out infinite}.nuno .n-sono path+path{animation-delay:.35s}
 .nuno.mudou .n-corpo{animation:n-troca .42s cubic-bezier(.3,1.4,.5,1)}
 }
-@keyframes n-boia{0%,100%{transform:translateY(5px) rotate(-.8deg)}50%{transform:translateY(-12px) rotate(1.1deg)}}
+@keyframes n-boia{0%,100%{transform:translateY(5px) rotate(-.8deg) scale(1.014,.986)}50%{transform:translateY(-12px) rotate(1.1deg) scale(.992,1.012)}}
+@keyframes n-espia{0%,36%,49%,70%,83%,100%{translate:0}39%,46%{translate:-19px 3px}73%,80%{translate:11px -4px}}
+@keyframes n-chega{0%{transform:translateY(-34%) scale(.92,1.1);animation-timing-function:cubic-bezier(.5,0,.9,.5)}34%{transform:scale(1.1,.88)}54%{transform:translateY(-7%) scale(.97,1.05);animation-timing-function:ease-in}72%{transform:scale(1.04,.95)}86%{transform:translateY(-1.5%)}100%{transform:none}}
 @keyframes n-sombra{0%,100%{transform:scaleX(1);opacity:.18}50%{transform:scaleX(.86);opacity:.11}}
 @keyframes n-fita{from{transform:rotate(-2.6deg) skewY(2deg)}to{transform:rotate(3.4deg) skewY(-2.4deg)}}
 @keyframes n-pisca{0%,46%,49.5%,72%,75%,100%{transform:scaleY(1)}47.6%,73.4%{transform:scaleY(.07)}}

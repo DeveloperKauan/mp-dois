@@ -27,7 +27,7 @@
 <p class="capa-texto">O Meu Provão é um projeto gratuito para quem faz o Provão Paulista. {% if grupo_ativo %}No grupo do {{ 'WhatsApp' if grupo.id == 'whatsapp' else 'Discord' }}, universitários{% else %}Universitários{% endif %} ajudam com a prova, a nota, o curso e a matrícula.</p>
 <div class="heroi-acao" data-chamada>{{ entrar(canais_projeto, 'capa', 'Entrar no grupo grátis', 'bt bt-g') }}
 {% if grupo_ativo %}<p>Sem cadastro. Dá para entrar só para ler.</p>{% endif %}</div>
-<p class="heroi-prova"><b>+200</b><span>alunos que passaram pela nossa monitoria foram aprovados em 2026.<small>Segundo o balanço informado pelo Meu Provão.</small></span></p>
+<p class="heroi-prova"><b data-conta>+200</b><span>alunos que passaram pela nossa monitoria foram aprovados em 2026.<small>Segundo o balanço informado pelo Meu Provão.</small></span></p>
 </div>
 {{ papo(enfermagem, cem, caminho) }}
 </div></section>
@@ -113,7 +113,7 @@
 </div></div></section>
 
 <section class="convite capa-fim" id="comunidade" aria-labelledby="titulo-fim" tabindex="-1"><div class="miolo convite-grade">
-<div class="turma convite-turma" aria-hidden="true" data-turma-fim>{{ personagem('cerebro', 'feliz', sombra=false) }}{{ personagem('nuvem', 'riso', sombra=false) }}{{ personagem('arquivo', 'feliz', sombra=false) }}</div>
+<div class="turma convite-turma" aria-hidden="true">{{ personagem('cerebro', 'feliz', sombra=false) }}{{ personagem('nuvem', 'riso', sombra=false) }}{{ personagem('arquivo', 'feliz', sombra=false) }}</div>
 <div class="convite-texto"><h2 id="titulo-fim">Ano que vem, quem responde pode ser você</h2>
 <p>Tire a sua dúvida hoje. Quando passar, volte para ajudar quem vem depois.</p></div>
 <div class="acoes">{{ entrar(canais_projeto, 'rodape', 'Entrar no grupo grátis', 'bt bt-papel bt-g') }}

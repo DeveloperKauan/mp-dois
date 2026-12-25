@@ -20,7 +20,7 @@
 <p class="capa-texto">O problema é aqui no site, não no seu aparelho. Espere um pouco e tente de novo.</p>
 <div class="acoes"><a class="bt bt-g" href="">{{ icone('rotate-ccw', 22) }}Tentar de novo</a><a class="bt bt-2 bt-g" href="/">Voltar ao início</a></div>{% endif %}
 </div>
-<div class="perdido-nuno nuno-toque" aria-hidden="true">{{ personagem('nuvem', 'pensa' if perdido else 'dorme') }}</div>
+<div class="perdido-nuno nuno-toque capa-pula" aria-hidden="true">{{ personagem('nuvem', 'pensa' if perdido else 'dorme') }}</div>
 <nav class="perdido-atalhos" aria-label="Para onde ir"><ul>
 {% for endereco, desenho, nome in [('/calculadora', 'calculator', 'Calcular minha nota'), ('/agenda', 'calendar-days', 'Ver as datas'), ('/estudar', 'book-open', 'Treinar com questões'), ('/monitoria', 'message-circle', 'Perguntar na monitoria')] %}
 <li><a href="{{ endereco }}"><span class="raia-icone">{{ icone(desenho, 24) }}</span><b>{{ nome }}</b></a></li>
