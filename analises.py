@@ -46,15 +46,6 @@ def chave(texto):
     return "".join(c for c in normal if not unicodedata.combining(c))
 
 
-def texto(campo, limite=160):
-    return request.values.get(campo, "").strip()[:limite]
-
-
-def op(campo, valores, padrao=""):
-    raw = texto(campo)
-    return raw if raw in valores else padrao
-
-
 @analises.after_request
 def proteger_resultado(resposta):
     # Nenhuma página do site gera endereço com nota. Se alguém montar um à mão, ele não é guardado nem indexado.
@@ -176,14 +167,24 @@ def recorte(ano, numero):
     grupo, hist, acumulada, total, quartis = distribuicao(ano, serie)
     itens = itens_comparaveis(ano, serie)
     limite = sum(itens.values())
-    medias = [dict(chave=d, nome=disciplinas[d], itens=itens[d], media=grupo["medias"].get(d), provas=grupo["contagens"].get(d, 0))
+    medias = [dict(chave=d, nome=disciplinas[d], itens=itens[d], media=grupo["medias"][d] * itens[d] / 100,
+                   hist=[grupo["por_disciplina"][d].get(str(k), 0) for k in range(itens[d] + 1)])
               for d in disciplinas if itens[d]]
     redacao = sorted((float(nota), n) for nota, n in grupo.get("redacao", {}).items())
     n_redacao = sum(n for _, n in redacao)
     meio = next((nota for (nota, _), c in zip(redacao, accumulate(n for _, n in redacao)) if c * 2 >= n_redacao), None)
     return dict(ano=ano, numero=numero, serie=serie, hist=hist[:limite + 1], acumulada=acumulada, total=total,
                 limite=limite, quartis=quartis, medias=medias, redacao=meio, n_redacao=n_redacao,
-                fora=[disciplinas[d] for d, n in itens_disciplina(ano, serie).items() if n > itens[d]])
+                registros=grupo["registros"], contorno=contorno(hist[:limite + 1]),
+                fora=[dict(nome=disciplinas[d], contam=itens[d], itens=n)
+                      for d, n in itens_disciplina(ano, serie).items() if n > itens[d]])
+
+
+def contorno(hist, largura=1000, altura=200):
+    """O morro da turma em SVG: quanto mais gente fez aquele total de acertos, mais alto ele fica."""
+    passo, pico = largura / (len(hist) - 1), max(hist)
+    linha = "".join(f"L{k * passo:.1f} {altura - n / pico * altura:.1f}" for k, n in enumerate(hist))
+    return f"M0 {altura}{linha}L{largura} {altura}Z"
 
 
 def a_cada_cem(posicao):
@@ -197,6 +198,8 @@ def a_cada_cem(posicao):
 
 @analises.route("/analises", methods=("GET", "POST"))
 def painel():
+    from nota import MATERIAS
+    from regras_provao import decimal_valido
     origem = request.form if request.method == "POST" else request.args
     if request.method == "GET":
         # Buscas de cursos e de chamadas já moraram nesta página.
@@ -209,17 +212,16 @@ def painel():
     r = recorte(ano, numero)
     erro = posicao = acertos = None
     if request.method == "POST":
-        from regras_provao import decimal_valido
         acertos = decimal_valido(request.form.get("acertos", ""), r["limite"], True)
         if acertos is None:
             erro = f"Use um número inteiro de 0 a {r['limite']}."
         else:
             posicao = comparacao(acertos, r["hist"], r["acumulada"], r["total"])
     pagina = render_template(
-        "analises.html", r=r, anos=ANOS, erro=erro, acertos=acertos, posicao=posicao,
-        cem=a_cada_cem(posicao) if posicao else None, digitado=request.form.get("acertos", "")[:4],
-        provas={a: {n: {k: recorte(a, n)[k] for k in ("hist", "limite", "total", "medias", "fora")} for n in (1, 2, 3)} for a in ANOS},
-        sed=SED, edital=EDITAIS[ano])
+        "analises.html", r=r, anos=ANOS, erro=erro, acertos=acertos, posicao=posicao, materias=MATERIAS,
+        cem=a_cada_cem(posicao) if posicao else None, digitado=request.form.get("acertos", "")[:4], sed=SED, edital=EDITAIS[ano],
+        provas={a: {n: {k: recorte(a, n)[k] for k in ("hist", "limite", "total", "quartis", "medias", "fora", "redacao", "registros", "contorno")}
+                    for n in (1, 2, 3)} for a in ANOS})
     return pagina, 400 if erro else 200
 
 

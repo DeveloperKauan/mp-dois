@@ -1,0 +1,24 @@
+{% from 'partes/nuno.html' import nuno %}
+{% from 'partes/curso.html' import turma %}
+{# O morro da turma: a altura é quanta gente fez aquele total. O Nuno fica em cima de `acertos`. #}
+{% macro morro(r, acertos=none, pose='parado') -%}
+{% set tem = acertos is not none %}
+<div class="morro" data-morro style="--p:{{ '%.2f'|format(100 * acertos / r.limite) if tem else 0 }};--y:{{ '%.3f'|format(r.hist[acertos] / r.hist|max) if tem else 0 }}">
+<svg class="morro-frente" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="{{ r.contorno }}"/></svg>
+<svg class="morro-atras" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="{{ r.contorno }}"/></svg>
+<div class="capa-nuno morro-nuno" data-nuno><b class="corredor-nota" data-nuno-nota{% if not tem %} hidden{% endif %}>{{ acertos if tem }}</b>{{ nuno(pose, raios=false) }}</div>
+</div>
+{%- endmacro %}
+
+{# O chão do morro: a pista, a régua de acertos e a marca do meio da turma. #}
+{% macro chao(r) -%}
+<div class="capa-pista"><i style="--x:{{ '%.2f'|format(100 * r.quartis[1] / r.limite) }}" data-meio></i></div>
+<div class="miolo"><div class="morro-regua" aria-hidden="true" data-regua>{% for k in range(0, r.limite + 1, 10) %}<span style="--x:{{ '%.2f'|format(100 * k / r.limite) }}">{{ k }}</span>{% endfor %}</div>
+<p class="morro-legenda">Quanto mais alto o morro, mais alunos fizeram aquele total. Metade da turma acertou até <b data-mediana>{{ r.quartis[1] }}</b>.</p></div>
+{%- endmacro %}
+
+{# 100 carinhas: quem ficou atrás, junto e na frente. cem: [abaixo, igual, acima], somando 100. #}
+{% macro cem_alunos(cem, quem='você') -%}
+<div class="pelotao" aria-hidden="true" data-pelotao>{% if cem %}{{ turma(cem[0], 'atras') }}{{ turma(cem[1], 'junto') }}{{ turma(cem[2], 'frente') }}{% endif %}</div>
+<ul class="cem-legenda"><li class="atras"><b data-parte="0">{{ cem[0] if cem }}</b><span>acertaram menos{{ ' que ' ~ quem if quem }}</span></li><li class="junto"><b data-parte="1">{{ cem[1] if cem }}</b><span>acertaram o mesmo tanto</span></li><li class="frente"><b data-parte="2">{{ cem[2] if cem }}</b><span>acertaram mais</span></li></ul>
+{%- endmacro %}

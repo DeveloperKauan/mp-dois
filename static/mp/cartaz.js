@@ -70,7 +70,7 @@ async function desenha() {
     for (let i = 0; i < d.pessoas; i++) {
       const px = m + passo / 2 + (i % cols) * passo, py = y + 60 + passo / 2 + Math.floor(i / cols) * passo;
       if (py + passo / 2 > chao - 14) break;
-      carinha(ctx, px, py, passo * .43, i ? C.pista : C.raio, i ? '#fff' : C.tinta);
+      carinha(ctx, px, py, passo * .43, i || d.turma ? C.pista : C.raio, i || d.turma ? '#fff' : C.tinta);
     }
   }
 

@@ -64,38 +64,6 @@
 .etapa>.escolhas{flex-wrap:nowrap;gap:6px}.etapa>.escolhas .escolha{flex:1 1 auto}.etapa>.escolhas .escolha>span{width:100%;justify-content:center;padding:9px 8px;font-size:.89rem;white-space:nowrap}
 }
 
-/* Uma raia: nome, pistinha e número */
-.materia{--v:0;--rosto:46px;display:grid;grid-template-columns:142px minmax(0,1fr);gap:0 18px;align-items:center;min-height:66px}
-.materia:has(.pistinha){grid-template-columns:142px minmax(0,1fr) auto}
-.materia label{display:grid;grid-template-columns:auto 1fr;gap:11px;align-items:center;cursor:pointer}
-.materia label .ic{color:var(--vinho)}
-.materia label b{display:block;line-height:1.2;letter-spacing:-.01em}
-.materia label small{display:block;line-height:1.3;font-variant-numeric:tabular-nums}
-.contador{display:flex;align-items:center;gap:6px;width:max-content}
-.contador input:not([type=hidden]){width:60px;min-height:46px;padding:4px 2px 5px;border-radius:9px;text-align:center;font:italic 900 1.42rem/1 var(--titulo);letter-spacing:-.04em}
-.contador input::placeholder{font:inherit;color:#b9a99d}
-.contador button{display:grid;place-items:center;width:44px;height:46px;padding:0;border:0;border-radius:11px;background:var(--areia);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .15s,transform .1s var(--sai)}
-.contador button:hover{background:#ecdccb}.contador button:active{transform:scale(.9);background:var(--linha-forte)}
-.pistinha{position:relative;height:52px;border-radius:6px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.pistinha::before,.pistinha i{content:"";position:absolute;bottom:9px;left:0;height:17px;border-radius:4px}
-.pistinha::before{right:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--itens) - 1.5px),#fff calc(100%/var(--itens) - 1.5px) calc(100%/var(--itens))) calc(var(--rosto)/2) 0/calc(100% - var(--rosto)) 100% no-repeat,#f3ddd2;box-shadow:inset 0 -4px 0 rgb(138 11 11/.13)}
-.pistinha i{width:calc(var(--rosto)/2 + var(--v)*(100% - var(--rosto)));background:repeating-linear-gradient(90deg,transparent 0 9px,rgb(255 255 255/.0) 9px),var(--pista);box-shadow:inset 0 -4px 0 var(--vinho);transition:width .16s var(--sai)}
-.pistinha b{position:absolute;z-index:1;bottom:10px;left:calc(var(--v)*(100% - var(--rosto)));width:var(--rosto);height:26px;background:url(rosto.svg) center/contain no-repeat;transition:left .16s var(--sai)}
-.materia.vazia .pistinha b{background-image:url(rosto-dorme.svg);opacity:.62}
-.materia.vazia .pistinha i{width:0}
-.materia.cheia .pistinha b{background-image:url(rosto-feliz.svg)}
-.pistinha:hover b{opacity:1}
-.puxando .pistinha i,.puxando .pistinha b{transition:none}
-.materia.passou label small{animation:passou .5s}
-@keyframes passou{0%,100%{color:inherit;transform:none}30%{color:var(--pista);transform:translateX(5px)}60%{color:var(--pista);transform:translateX(-4px)}}
-@media (max-width:1040px) and (min-width:861px){.materia:has(.pistinha){grid-template-columns:120px minmax(0,1fr) auto;gap:0 12px}.contador button{width:38px}.contador input:not([type=hidden]){width:52px}}
-@media (max-width:620px){
-.materia:has(.pistinha){grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:9px 0 5px}
-.materia .pistinha{grid-column:1/-1;grid-row:2}
-.contador button{width:48px;height:48px}.contador input:not([type=hidden]){width:62px;min-height:48px}
-.pistinha{height:44px}
-}
-
 .palpite{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;margin-top:20px;padding:18px 20px;border-radius:15px;background:var(--areia)}
 .palpite img{width:74px;grid-row:1/3}
 .palpite p{line-height:1.5}

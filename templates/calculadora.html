@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import nuno %}
+{% from 'partes/cartaz.html' import cartaz %}
 {% block titulo %}Calculadora de nota do Provão Paulista por matéria{% endblock %}
 {% block descricao %}Coloque os acertos de cada matéria nas três séries e a redação. A calculadora usa os pesos do edital de 2026 e muda a conta conforme o curso.{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/calculadora.css') }}">{% endblock %}
-{% block scripts %}<script defer src="{{ estatico('mp/nota.js') }}"></script><script defer src="{{ estatico('mp/cartaz.js') }}"></script><script defer src="{{ estatico('mp/calculadora.js') }}"></script>{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/raias.css') }}"><link rel="stylesheet" href="{{ estatico('mp/calculadora.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ estatico('mp/nota.js') }}"></script><script defer src="{{ estatico('mp/raias.js') }}"></script><script defer src="{{ estatico('mp/cartaz.js') }}"></script><script defer src="{{ estatico('mp/calculadora.js') }}"></script>{% endblock %}
 
 {% set nomes_area = {'linguagens':'Português e inglês','matematica':'Matemática','natureza':'Física, química e biologia','humanas':'História, geografia, filosofia e sociologia'} %}
 {% set icones_area = {'linguagens':'pen-line','matematica':'pi','natureza':'flask-conical','humanas':'landmark'} %}
@@ -167,12 +168,5 @@
 <p class="miudo apagado">Fontes: <a href="{{ edital_provao }}">edital de 2026</a>, Quadro V, e <a href="{{ retificacao_provao }}">retificação das vagas</a>.</p>
 </div></div></section>
 
-<dialog class="folha folha-cartaz" id="cartaz-nota" aria-labelledby="titulo-cartaz">
-<form method="dialog"><button class="folha-fechar" aria-label="Fechar">{{ icone('x', 22) }}</button></form>
-<h2 id="titulo-cartaz">Mostre para alguém</h2>
-<canvas width="1080" height="1350" data-cartaz="{}" role="img" aria-label="Cartaz com a sua nota estimada"></canvas>
-<div class="acoes"><button type="button" class="bt" data-cartaz-envia>{{ icone('share-2') }}Enviar imagem</button>
-<button type="button" class="bt bt-2" data-cartaz-baixa>{{ icone('download') }}Baixar</button></div>
-<p class="miudo apagado">A imagem é feita aqui no seu aparelho. Só vai para onde você mandar.</p>
-</dialog>
+{{ cartaz('cartaz-nota', 'Cartaz com a sua nota estimada') }}
 {% endblock %}

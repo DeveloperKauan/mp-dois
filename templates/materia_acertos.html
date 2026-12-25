@@ -1,41 +1,28 @@
-{% extends "base_pesquisa.html" %}
-{% from "arte.html" import nuno, objeto %}
-{% from "ui.html" import icone %}
-{% from "pesquisa_macros.html" import grafico, posicoes, explicar_mediana %}
-{% from "caderno_macros.html" import recorte_lapis %}
-{% block titulo %}Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?{% endblock %}
-{% block descricao %}Na 3ª série do Provão Paulista 2025, veja quantas provas ficaram acima de 30 acertos, abaixo ou empatadas. Baixe a distribuição agregada.{% endblock %}
-{% block dados_estruturados %}
-<script type="application/ld+json">{{ {"@context":"https://schema.org", "@type":"Article", "headline":titulo, "description":descricao, "inLanguage":"pt-BR", "mainEntityOfPage":canonica, "author":{"@type":"Organization","name":"Meu Provão","url":url_publica("sobre_page")}, "publisher":{"@type":"Organization","name":"Meu Provão"}, "citation":sed}|tojson }}</script>
-{% endblock %}
-{% block painel %}
-<main tabindex="-1" id="conteudo" class="research-main">
-    <article class="painel materia">
-        <header class="materia-abertura folha-caderno">
-            {{ objeto("procura") }}
-            <h1>Fiz 30 acertos na 3ª série de 2025. Onde esse resultado ficou?</h1>
-            {% if mediana == 30 %}
-            <p class="abertura"><strong>30 acertos foi a mediana de {{ total|br }} provas.</strong>{% if visual_distribuicao.limite < 90 %} O caderno tem 90 questões, mas os dados usam {{ visual_distribuicao.limite }} itens. Não compare com a soma bruta do simulado.{% endif %}</p>
-            {% elif mediana is not none %}
-            <p class="abertura">A pontuação mediana foi <strong>{{ mediana }} acertos</strong> entre as {{ total|br }} provas analisadas.</p>
-            {% else %}<p class="abertura">A distribuição dessa edição não está disponível agora.</p>{% endif %}
-        </header>
-        {% if posicao %}
-        {{ posicoes(posicao) }}
-        {{ explicar_mediana() }}
-        {% endif %}
-        <p class="materia-acao"><a class="botao" href="{{ url_for('analises.painel', ano=ano, serie=serie, _anchor='comparar') }}">Comparar meus acertos</a></p>
-        {% if posicao %}{{ grafico(visual_distribuicao, ano, serie, total) }}{% endif %}
-        {% if total %}
-        <p class="nota">{{ (g.registros-total)|br }} registros ficaram fora da comparação.</p>
-        <details><summary>De onde vieram os números?</summary>
-            <p>O arquivo da 3ª série tem {{ g.registros|br }} registros. Entraram os registros com participação nos dois dias, nota considerada para o cálculo das médias da Seduc e campos de acertos preenchidos para a comparação.</p>
-            <p>A base de {{ ano }} para a 3ª série conta até {{ visual_distribuicao.limite }} acertos na prova objetiva; o caderno tinha 90 questões. O cálculo não inclui a redação, os pesos de ingresso ou as provas de outras séries. A posição aqui não é sua posição na seleção nem indica sua chance de entrar em um curso.</p>
-            <p><a href="{{ sed }}">Microdados e dicionário da Seduc-SP</a></p>
-        </details>
-        <p class="fontes"><a href="{{ url_for('analises.csv_30') }}">Baixar distribuição de acertos (CSV)</a></p>
-        {% if visual_distribuicao.limite < 90 %}<p class="nota">O CSV mantém o formato até 90. As pontuações acima de {{ visual_distribuicao.limite }} aparecem com zero registros porque estão fora da escala usada.</p>{% endif %}
-        {% endif %}
-    </article>
-</main>
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/morro.html' import morro, chao, cem_alunos %}
+{% block titulo %}Fiz 30 acertos na 3ª série do Provão Paulista de 2025: isso é bom?{% endblock %}
+{% block descricao %}Na 3ª série do Provão Paulista 2025, 30 acertos ficaram bem no meio de {{ r.total|br }} alunos. Veja quantos acertaram menos, o mesmo tanto e mais.{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/analises.css') }}">{% endblock %}
+{% block dados_estruturados %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": titulo|trim, "description": descricao|trim, "inLanguage": "pt-BR", "mainEntityOfPage": canonica|trim, "author": {"@type": "Organization", "name": "Meu Provão", "url": url_publica("sobre_page")}, "publisher": {"@type": "Organization", "name": "Meu Provão"}, "citation": sed}|tojson }}</script>{% endblock %}
+{% block conteudo %}
+<article>
+<section class="capa capa-morro"><div class="miolo">
+<h1>Fiz 30 acertos. Isso é bom?</h1>
+<p class="capa-texto">Na 3ª série de 2025, você ficaria bem no meio da turma: metade dos {{ r.total|br }} alunos acertou até {{ r.quartis[1] }} questões.</p>
+{{ morro(r, 30, 'acena') }}</div>
+{{ chao(r) }}</section>
+<section class="miolo cem-alunos" aria-labelledby="titulo-cem"><h2 id="titulo-cem">De cada 100 alunos</h2>
+{{ cem_alunos(cem, '30') }}
+<div class="acoes"><a class="bt" href="/analises">{{ icone('chart-no-axes-column', 22) }}Comparar os meus acertos</a><a class="elo" href="/calculadora">Transformar acertos em nota</a></div></section>
+<section class="secao" aria-labelledby="titulo-leitura"><div class="miolo grade-2">
+<div class="pilha"><h2 id="titulo-leitura">Como ler esse número</h2>
+<p>Ficar no meio não quer dizer passar nem ficar de fora. Muita gente dessa turma não disputa a mesma vaga que você, e a nota final ainda soma a redação e as provas da 1ª e da 2ª séries.</p>
+<p>O que muda o jogo é onde você ganha pontos. Cada curso dá um peso diferente para as matérias: <a href="/calculadora">veja o do seu</a>.</p></div>
+<div class="pilha"><h3>De onde vêm os dados</h3>
+<p>São os <a href="{{ sed }}">microdados da Secretaria da Educação</a>. Dos {{ r.registros|br }} alunos da base, entraram os que fizeram os dois dias e têm todos os acertos publicados.</p>
+<p>{% for f in r.fora %}Nesses dados, {{ f.nome }} conta {{ f.contam }} das {{ f.itens }} questões.{% endfor %} Por isso o total vai até {{ r.limite }}, e não até 90.</p>
+<div class="acoes"><a class="elo" href="{{ url_for('analises.csv_30') }}">Baixar a tabela (CSV){{ icone('download', 18) }}</a></div></div>
+</div></section>
+</article>
 {% endblock %}

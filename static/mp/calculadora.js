@@ -23,98 +23,12 @@ const frase = (forte, resto = '') => {
 const campos = Object.fromEntries($$('[data-max]', form).map(el => [el.name, el]));
 const marcado = nome => $(`[name="${nome}"]:checked`, form)?.value ?? '';
 const marca = (nome, valor) => { const el = $$(`[name="${nome}"]`, form).find(x => x.value === String(valor)); if (el) el.checked = true; };
-const lido = el => {
-  const t = el.value.trim().replace(',', '.');
-  const v = t === '' ? NaN : Number(t);
-  return Number.isFinite(v) && v >= 0 ? Math.min(v, +el.dataset.max) : null;
-};
-const escreve = (el, v) => { el.value = v === null ? '' : String(v).replace('.', ','); };
-const arruma = el => {
-  const inteiro = el.dataset.passo === '1';
-  let t = el.value.replace(inteiro ? /\D/g : /[^\d.,]/g, '').replace('.', ',').replace(/(,.*),/g, '$1');
-  if (Number(t.replace(',', '.')) > +el.dataset.max) {
-    t = el.dataset.max;
-    const linha = el.closest('.materia');
-    linha.classList.remove('passou'); void linha.offsetWidth; linha.classList.add('passou');
-  }
-  if (t !== el.value) el.value = t;
-};
-
-/* ── A pistinha de cada matéria: arrasta de lado, toca para marcar, rola a página sem mexer no número ── */
-const pinta = el => {
-  const v = lido(el), linha = el.closest('.materia'), f = v === null ? 0 : v / el.dataset.max;
-  linha.style.setProperty('--v', f.toFixed(4));
-  linha.classList.toggle('vazia', v === null);
-  linha.classList.toggle('cheia', f === 1);
-  linha.classList.toggle('perto-do-fim', f > .8);
-};
-const muda = (el, v) => {
-  const max = +el.dataset.max, novo = Math.max(0, Math.min(max, Math.round(v * 2) / 2));
-  if (lido(el) === novo && el.value !== '') return;
-  escreve(el, novo);
-  pinta(el);
-  agenda();
-};
-for (const el of Object.values(campos)) {
-  const passo = +el.dataset.passo, max = +el.dataset.max, linha = el.closest('.materia'), caixa = el.parentElement;
-  const botao = (sinal, simbolo, fala) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.tabIndex = -1;
-    b.setAttribute('aria-label', `${fala}: ${el.dataset.nome}`);
-    b.innerHTML = `<svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="${simbolo}"/></svg>`;
-    const anda = () => muda(el, (lido(el) ?? 0) + sinal * passo);
-    let espera, repete, segurou;
-    const solta = () => { clearTimeout(espera); clearInterval(repete); };
-    b.onpointerdown = e => { if (e.button) return; segurou = false; solta(); espera = setTimeout(() => { segurou = true; repete = setInterval(anda, 70); }, 380); };
-    b.onpointerup = b.onpointerleave = b.onpointercancel = solta;
-    b.oncontextmenu = e => e.preventDefault();
-    b.onclick = () => { if (!segurou) anda(); segurou = false; };
-    return b;
-  };
-  el.before(botao(-1, 'M5 12h14', 'Tirar'));
-  el.after(botao(1, 'M12 5v14M5 12h14', 'Somar'));
-
-  const pista = document.createElement('div');
-  pista.className = 'pistinha';
-  pista.setAttribute('aria-hidden', 'true');
-  pista.innerHTML = '<i></i><b></b>';
-  caixa.before(pista);
-  let toque = null;
-  const vai = x => {
-    const r = pista.getBoundingClientRect(), folga = 23;
-    muda(el, Math.round(Math.max(0, Math.min(1, (x - r.left - folga) / (r.width - folga * 2))) * max / passo) * passo);
-  };
-  const agarra = e => { toque.puxa = true; pista.setPointerCapture(e.pointerId); linha.classList.add('puxando'); };
-  pista.onpointerdown = e => {
-    if (e.button) return;
-    toque = {x: e.clientX, y: e.clientY, puxa: false};
-    if (e.pointerType === 'mouse') { agarra(e); vai(e.clientX); }
-  };
-  pista.onpointermove = e => {
-    if (!toque) return;
-    if (!toque.puxa) {
-      const dx = Math.abs(e.clientX - toque.x);
-      if (dx < 6 || dx < Math.abs(e.clientY - toque.y)) return;
-      agarra(e);
-    }
-    vai(e.clientX);
-  };
-  pista.onpointerup = e => { if (toque && !toque.puxa) vai(e.clientX); toque = null; linha.classList.remove('puxando'); };
-  pista.onpointercancel = () => { toque = null; linha.classList.remove('puxando'); };
-
-  el.addEventListener('input', () => { arruma(el); pinta(el); agenda(); });
-  el.addEventListener('focus', () => el.select());
-  el.addEventListener('keydown', e => {
-    const quanto = {ArrowUp: passo, ArrowDown: -passo, PageUp: 5, PageDown: -5}[e.key];
-    if (quanto) { e.preventDefault(); muda(el, (lido(el) ?? 0) + quanto); }
-    else if (e.key === 'Enter') {
-      e.preventDefault();
-      const visiveis = Object.values(campos).filter(x => x.offsetParent);
-      const proximo = visiveis[visiveis.indexOf(el) + 1];
-      if (proximo && proximo.name !== 'meta') proximo.focus(); else if (el.name !== 'meta') $('[data-segue]').focus();
-    }
-  });
-}
+const {lido, escreve, pinta} = MP.raia;
+for (const el of Object.values(campos)) MP.raia(el, agenda, {segue: () => {
+  const visiveis = Object.values(campos).filter(x => x.offsetParent);
+  const proximo = visiveis[visiveis.indexOf(el) + 1];
+  if (proximo && proximo.name !== 'meta') proximo.focus(); else if (el.name !== 'meta') $('[data-segue]').focus();
+}});
 
 /* ── Leitura do formulário ── */
 const daSerie = s => {
