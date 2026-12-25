@@ -1,10 +1,10 @@
 {# As telas irmãs de cada parte do menu, sempre no topo. A aba branca desliza de uma para a outra. #}
 {% set _partes = {
- 'cursos': ('Cursos', [('cursos', 'Vagas de 2027', '/cursos-e-vagas'), ('chamadas', 'Chamados em 2026', '/cursos-e-vagas?aba=chamadas')]),
+ 'cursos': ('Cursos', [('cursos', 'Vagas|2027', '/cursos-e-vagas'), ('chamadas', 'Chamados|2026', '/cursos-e-vagas?aba=chamadas'), ('leituras', 'Como ler', '/estudar/leituras')]),
  'nota': ('Nota', [('calculadora', 'Calcular', '/calculadora'), ('boletim', 'Boletim', '/nota-final'), ('analises', 'Comparar', '/analises')]),
  'estudar': ('Estudar', [('treino', 'Treino', '/estudar'), ('provas', 'Provas', '/estudar/provas'), ('redacao', 'Redação', '/estudar/redacao'), ('edital', 'Regras', '/estudar/edital')]),
  'novidades': ('Novidades', [('noticias', 'Notícias', '/novidades'), ('datas', 'Datas do Provão', '/agenda')]),
 } %}
 {% macro abas(parte, atual='') -%}
-<nav class="trilho abas" aria-label="{{ _partes[parte][0] }}">{% for chave, nome, link in _partes[parte][1] %}<a href="{{ link }}"{% if chave == atual %} aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}</nav>
+<nav class="trilho abas" aria-label="{{ _partes[parte][0] }}">{% for chave, nome, link in _partes[parte][1] %}<a href="{{ link }}"{% if chave == atual %} aria-current="page"{% endif %}>{% set n = nome.split('|') %}{{ n[0] }}{% if n[1] %}<span class="aba-ano"> {{ n[1] }}</span>{% endif %}</a>{% endfor %}</nav>
 {%- endmacro %}

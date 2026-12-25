@@ -57,7 +57,7 @@
 .pergunta-certezas .ic{color:var(--raio);stroke-width:3.4}
 .pergunta-texto .pergunta-links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:20px;font-size:1rem;font-weight:700}
 .pergunta-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration-color:#fff}
-.pergunta-links a:hover{color:#fff;text-decoration-thickness:3px}
+@media (hover:hover){.pergunta-links a:hover{color:#fff;text-decoration-thickness:3px}}
 .pergunta-celular{position:relative}
 .pergunta-cartao{position:relative;padding:22px 20px 20px;border-radius:26px;background:#fff;color:var(--tinta);box-shadow:0 9px 0 var(--vinho)}
 .pergunta-cartao :focus-visible{outline-color:var(--tinta)}

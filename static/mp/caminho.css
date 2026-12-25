@@ -1,0 +1,55 @@
+/* Um caminho de passos: a faixa corre pela esquerda e o personagem para no passo aberto. Usado nas datas e nas regras. */
+.rota{--eixo:26px;--meio:46px;--rosto:74px;position:relative}
+.rota>h2{margin-bottom:14px}
+.passo{position:relative;padding-left:calc(var(--eixo)*2 + 16px)}
+.passo::before{content:"";position:absolute;left:calc(var(--eixo) - 4px);top:var(--meio);bottom:calc(var(--meio)*-1);width:9px;background:linear-gradient(var(--pista),var(--pista)) no-repeat 0 0/100% 0 #e6d5c6;transition:background-size .5s cubic-bezier(.5,.02,.2,1)}
+.rota>ol>.passo:last-child::before{display:none}
+.passo.andou::before{background-size:100% 100%}
+.passo>details{position:relative;border-radius:20px;transition:background .25s}
+.passo>details>summary{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;align-items:center;min-height:calc(var(--meio)*2);padding:12px 18px 12px 12px;cursor:pointer;list-style:none;border-radius:20px;transition:background .18s}
+.passo>details>summary::-webkit-details-marker{display:none}
+.passo>details[open]{background:#fff;box-shadow:0 0 0 2px var(--linha),0 5px 0 var(--linha)}
+.passo>details[open]::before{content:"";position:absolute;left:-10px;top:calc(var(--meio) - 11px);width:22px;height:22px;background:#fff;border:solid var(--linha);border-width:0 0 2px 2px;border-radius:0 0 0 5px;rotate:45deg}
+.passo-no{position:absolute;z-index:1;left:calc((var(--eixo) + 16px)*-1);top:var(--meio);display:grid;place-items:center;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px #cdb8a5;color:transparent;transition:background .3s,box-shadow .3s}
+.passo.andou .passo-no{background:var(--pista);box-shadow:inset 0 0 0 4px var(--pista)}
+.passo:has([data-evento]:checked) .passo-no{background:var(--gramado);box-shadow:none;color:#fff}
+.passo-no .ic{stroke-width:4}
+.rota-nuno{position:absolute;z-index:3;left:calc((var(--eixo) + 16px)*-1);top:var(--meio);width:var(--rosto);margin:calc(var(--rosto)*-.36) 0 0 calc(var(--rosto)*-.53);pointer-events:none}
+.rota-nuno svg{display:block;width:100%;height:auto}
+.passo-nome>b{display:block;font-size:1.2rem;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+.passo-nome>small{display:block;margin-top:1px;font-weight:600;color:var(--apagado);text-wrap:balance}
+details[open]>summary .passo-nome>b{font:italic 900 clamp(1.45rem,1.2rem + .8vw,1.8rem)/1.08 var(--titulo);letter-spacing:-.035em}
+details[open]>summary .noticia-selo b{color:var(--pista)}
+.passo-corpo{display:grid;gap:14px;justify-items:start;padding:2px 26px 24px 90px;max-width:66ch}
+.passo-corpo details{width:100%}
+.passo-corpo summary{width:fit-content;min-height:44px;padding:10px 0;font-weight:700;cursor:pointer;list-style:none;text-decoration:underline;text-decoration-color:var(--linha-forte);text-decoration-thickness:2px;text-underline-offset:.22em}
+.passo-corpo summary::-webkit-details-marker{display:none}
+.passo-corpo details p{margin-top:4px}
+.sem-altura .passo>details::details-content{transition:none}
+.passo-feito,.papel{position:relative;display:inline-flex;cursor:pointer}
+.passo-feito input,.papel input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.passo-feito>span,.papel>span{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700}
+.passo-feito>span{font-size:.95rem;color:var(--apagado)}
+.passo-feito .ic,.papel .ic{flex:none;width:27px;height:27px;padding:3px;border-radius:8px;border:2.5px solid var(--linha-forte);color:transparent;transition:background .15s,border-color .15s,transform .3s var(--mola)}
+:is(.passo-feito,.papel) input:checked+span .ic{background:var(--gramado);border-color:var(--gramado);color:#fff;transform:scale(1.12)}
+.passo-feito input:checked+span{color:var(--gramado)}
+:is(.passo-feito,.papel) input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px;border-radius:8px}
+@media (hover:hover){
+.passo>details:not([open])>summary:hover{background:var(--areia)}
+.passo-corpo summary:hover{color:var(--pista)}
+.papel:hover>span{background:var(--papel)}
+.papel:hover .ic,.passo-feito:hover .ic{border-color:#a98f7b}
+}
+@supports (interpolate-size:allow-keywords){
+.passo>details::details-content{height:0;overflow:clip;transition:height .34s var(--sai),content-visibility .34s allow-discrete}
+.passo>details[open]::details-content{height:auto}
+}
+@media (max-width:760px){
+.rota{--eixo:14px;--rosto:56px}
+.passo{padding-left:calc(var(--eixo)*2 + 14px)}
+.passo-no{left:calc((var(--eixo) + 14px)*-1);width:22px;height:22px;margin:-11px 0 0 -11px}
+.rota-nuno{left:calc((var(--eixo) + 14px)*-1)}
+.passo>details>summary{grid-template-columns:54px minmax(0,1fr);gap:12px;padding:12px 10px 12px 8px}
+.passo-nome>b{font-size:1.1rem}
+.passo-corpo{padding:2px 16px 18px}
+}

@@ -5,9 +5,9 @@
 .curso:first-child{border-top:2px solid var(--linha)}
 .curso-elo{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:3px 16px;align-items:start;padding:15px 58px 0 0;color:var(--tinta);text-decoration:none}
 .curso-so .curso-elo{padding-right:0}
-.curso-elo:hover{color:var(--tinta)}
+@media (hover:hover){.curso-elo:hover{color:var(--tinta)}}
 .curso-nome b{display:block;font-size:1.12rem;letter-spacing:-.012em;line-height:1.24}
-.curso-elo:hover .curso-nome b{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.2em}
+@media (hover:hover){.curso-elo:hover .curso-nome b{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.2em}}
 .curso-lugar{display:block;margin-top:3px;font-size:.95rem;line-height:1.4;color:var(--apagado)}
 .curso .escola{margin-right:3px;color:var(--tinta)}
 .curso b>.escola{font-size:inherit}
@@ -17,7 +17,7 @@
 .curso .medida{grid-column:1/-1;margin:9px 0 6px}
 .cursos:not(.em-pessoas) .medida{margin-bottom:0}
 .curso .salvar{position:absolute;right:0;top:12px;border-color:transparent;background:none}
-.curso .salvar:hover{background:var(--areia)}
+@media (hover:hover){.curso .salvar:hover{background:var(--areia)}}
 .curso .salvar[aria-pressed=true]{background:none;color:var(--pista)}
 .curso-atual{background:#fff;box-shadow:0 0 0 2px var(--tinta);border-radius:14px;border-color:transparent;margin-block:-2px;z-index:1}
 .curso-atual .curso-elo{padding-inline:14px;margin-inline:0}
@@ -114,7 +114,7 @@
 .antes h2{margin-bottom:22px}
 
 .curso-volta{color:var(--apagado);font-weight:650;text-decoration:none}
-.curso-volta:hover{color:var(--pista)}.curso-volta:hover .ic{transform:translateX(-3px)}
+@media (hover:hover){.curso-volta:hover{color:var(--pista)}.curso-volta:hover .ic{transform:translateX(-3px)}}
 
 /* ── Listas de chamada: cada uma começa onde a anterior parou ── */
 .escada{position:relative;--rotulo:62px;--valor:64px;max-width:720px}

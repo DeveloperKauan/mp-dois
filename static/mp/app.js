@@ -452,8 +452,10 @@ if (dados?.showModal) {
 /* ── Um endereço com # abre a dobra onde o assunto está ── */
 const abre = () => {
   const alvo = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  const dobra = alvo && alvo.closest('details:not([open])');
-  if (dobra) { dobra.open = true; alvo.scrollIntoView(); }
+  let dobra = alvo && alvo.closest('details:not([open])');
+  if (!dobra) return;
+  for (; dobra; dobra = alvo.closest('details:not([open])')) dobra.open = true;
+  alvo.scrollIntoView();
 };
 addEventListener('hashchange', abre);
 abre();

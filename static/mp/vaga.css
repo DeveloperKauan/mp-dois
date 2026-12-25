@@ -9,7 +9,7 @@
 .vaga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
 .vaga h3{font:italic 900 clamp(1.45rem,1.1rem + 1.4vw,2.1rem)/1.04 var(--titulo);letter-spacing:-.035em;text-wrap:balance}
 .vaga h3 a{text-decoration:none}
-.vaga h3 a:hover{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:4px}
+@media (hover:hover){.vaga h3 a:hover{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:4px}}
 .vaga-lugar{margin-top:8px}
 .vaga-lugar .escola{margin-right:4px}
 .vaga-numero{display:flex;align-items:flex-end;gap:12px;margin-top:16px;font-weight:750;font-size:1.15rem;line-height:1.15}
@@ -25,7 +25,7 @@
 .fundo-areia .vaga-outras{border-color:var(--linha-forte)}
 .vaga-outras h4{font-size:1rem;font-weight:750}
 .vaga-outras a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;align-items:baseline;padding:11px 10px;margin-inline:-10px;border-radius:12px;color:var(--tinta);text-decoration:none;transition:background .15s}
-.vaga-outras a:hover{background:rgb(255 255 255/.75);color:var(--tinta)}
+@media (hover:hover){.vaga-outras a:hover{background:rgb(255 255 255/.75);color:var(--tinta)}}
 .vaga-outras a:active{transform:scale(.985)}
 .vaga-outra-taxa{font:italic 900 1.4rem/1 var(--titulo);letter-spacing:-.04em}
 .vaga-outras .medida{grid-column:1/-1}

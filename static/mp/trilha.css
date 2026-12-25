@@ -2,7 +2,7 @@
 .trilha{--t:116px;--alto:calc(var(--t)*.8);--eixo:calc(var(--t)*.161);--bola:26px;position:relative}
 .trilha ol{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
 .trilha a{position:relative;display:grid;justify-items:center;align-content:start;min-height:calc(var(--alto) + 54px);padding-top:calc(var(--alto) + 6px);color:var(--apagado);font-weight:700;line-height:1.25;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.trilha a:hover b{color:var(--tinta)}
+@media (hover:hover){.trilha a:hover b{color:var(--tinta)}}
 .trilha a b{font-weight:750;transition:color .2s}
 .trilha a span{min-height:1.25em;font-size:.92rem;font-variant-numeric:tabular-nums}
 .trilha a i{position:absolute;top:calc(var(--alto) - var(--eixo) - var(--bola)/2);display:grid;place-items:center;width:var(--bola);height:var(--bola);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px var(--linha-forte);color:transparent;transition:background .25s,box-shadow .25s,color .25s,scale .35s var(--mola)}

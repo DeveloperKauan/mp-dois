@@ -1,17 +1,21 @@
 /* Comparar acertos: o morro da turma, com o Nuno em cima do seu total. */
 .capa-morro .miolo{position:relative}
-.capa-morro h1{max-width:19ch;min-height:1.96em}
-.capa-morro h1 b{color:var(--pista)}
-.frase-conta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:22px;font-size:clamp(1.1rem,1rem + .5vw,1.3rem);font-weight:650}
-.frase-conta select{width:auto;min-height:48px;padding:8px 40px 8px 14px;font-weight:800;font-size:inherit}
-.frase-conta .contador{margin-inline:2px}
-.frase-conta .contador input:not([type=hidden]){width:70px;min-height:52px;font-size:1.7rem}
+.morro-topo{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:20px clamp(32px,6vw,88px);align-items:end}
+.morro-topo h1{max-width:14ch;min-height:2.94em}
+.capa-morro h1 b{font:inherit;color:var(--pista)}
+.morro-conta legend{margin-bottom:9px;font-weight:750}
+.morro-campos{display:flex;flex-wrap:wrap;align-items:end;gap:16px 26px;margin-top:20px}
+.morro-campos label{display:block;margin-bottom:8px;font-weight:750}
+.morro-campos select{width:auto;min-height:52px;padding:8px 42px 8px 15px;font-weight:700}
+.morro-campos .contador input:not([type=hidden]){width:72px;min-height:52px;font-size:1.8rem}
+.morro-campos .contador button{height:52px}
 .js [data-sem-js]{display:none}
-.morro-linha{display:grid;align-items:center;min-height:44px;margin-top:8px;color:var(--apagado);font-size:.97rem}
-.morro-veio{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px}
-.morro-veio button,.morro-limpa{min-height:44px;padding:0;border:0;background:none;font-weight:700;text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.22em}
+.morro-veio{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;margin-top:10px;color:var(--apagado);font-size:.97rem}
+.morro-veio button{min-height:44px;padding:0;border:0;background:none;font-weight:700;text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.22em}
 .morro-erro{margin-top:12px;font-weight:700;color:var(--vinho)}
 
+.morro-cena{position:relative;margin-top:clamp(6px,1.4vw,18px)}
+.morro-dica{position:absolute;z-index:1;top:0;right:0;font-weight:650;color:var(--apagado)}
 .morro{--p:0;--y:0;--alto:clamp(150px,19vw,250px);--boneco:clamp(96px,10vw,132px);position:relative;height:calc(var(--alto) + var(--boneco)*.8);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .puxando .morro{cursor:grabbing}
 html:not(.js) .morro{cursor:auto}
@@ -20,57 +24,49 @@ html:not(.js) .morro{cursor:auto}
 .morro-atras{fill:var(--pista);clip-path:inset(-4px calc(100% - var(--p)*1%) 0 0)}
 .morro .morro-nuno{bottom:calc(var(--y)*var(--alto) - 9px);left:clamp(var(--boneco)*.36,var(--p)*1%,100% - var(--boneco)*.36);right:auto;width:var(--boneco);translate:-52% 0;pointer-events:none}
 .morro-nuno .corredor-nota{bottom:calc(100% - 8px);left:64%;font-size:1.3rem}
-.capa-morro .capa-pista{margin-top:0}
-.capa-morro .capa-pista i{position:absolute;z-index:1;inset:0 auto 0 calc(max(0px,(100vw - var(--largura) - var(--lado)*2)/2) + var(--lado) + (min(var(--largura),100vw - var(--lado)*2))*var(--x)/100);width:5px;margin-left:-2.5px;background:var(--raio);transition:left .5s var(--sai)}
+.capa-morro .capa-pista{height:3px;margin-top:0;background:var(--tinta)}
+.capa-morro .capa-pista i{position:absolute;z-index:1;inset:-9px auto -11px calc(max(0px,(100vw - var(--largura) - var(--lado)*2)/2) + var(--lado) + (min(var(--largura),100vw - var(--lado)*2))*var(--x)/100);width:5px;margin-left:-2.5px;background:var(--raio);transition:left .5s var(--sai)}
 .morro-regua{position:relative;height:30px;margin-top:7px;font-size:.84rem;font-weight:700;color:var(--apagado)}
 .morro-regua span{position:absolute;left:calc(var(--x)*1%);translate:-50% 0;font-variant-numeric:tabular-nums}
 .morro-regua span:first-child{translate:0 0}
 .morro-legenda{font-size:.95rem;color:var(--apagado)}
 .morro-legenda b{color:var(--tinta);background:linear-gradient(var(--raio) 0 0) 0 100%/100% 4px no-repeat;padding-bottom:3px}
+@media (max-width:860px){.morro-topo{grid-template-columns:minmax(0,1fr)}.morro-topo h1{max-width:none;min-height:0}}
 @media (max-width:620px){
-.capa-morro .capa-pista{height:14px}
-.frase-conta{gap:9px 8px;font-size:1.06rem}
-.frase-conta label{white-space:nowrap}
-.frase-conta .contador button{width:44px}
+.morro-topo h1{min-height:2em;font-size:clamp(1.9rem,.6rem + 6vw,2.5rem)}
+.morro-campos{gap:14px 16px;margin-top:16px}
+.morro-conta .escolha{flex:1}.morro-conta .escolha>span{width:100%;justify-content:center}
+.morro-campos p:last-of-type{flex:1}.morro-campos select{width:100%}
 .morro-regua span:nth-child(even){display:none}
 }
 
-.cem-alunos{padding-top:clamp(44px,6vw,76px)}
-.pelotao{--t:calc((100% - 24*6px)/25);--gente-atras:var(--pista);display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;max-width:920px}
-.pelotao .turma{display:contents}
-.pelotao .turma i,.pelotao>i{width:var(--t)}
-.pelotao .junto{--cor-gente:var(--tinta)}.pelotao .frente{--cor-gente:#dfbfaf}
-.cem-legenda{display:flex;flex-wrap:wrap;gap:14px 44px;margin-top:22px}
-.cem-legenda li{display:flex;align-items:center;gap:11px;font-weight:700}
-.cem-legenda b{font:italic 900 2.3rem/1 var(--titulo);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.cem-legenda span{max-width:13ch;line-height:1.25}
-.cem-legenda li::before{content:"";width:20px;aspect-ratio:1;border-radius:47% 53% 45% 55%/55% 46% 54% 45%;background:var(--pista)}
-.cem-legenda .junto::before{background:var(--tinta)}.cem-legenda .frente::before{background:#dfbfaf}
-.cem-legenda .atras b{color:var(--pista)}
-.cem-alunos .acoes{margin-top:28px}
-@media (max-width:620px){.pelotao{--t:calc((100% - 19*5px)/20);gap:5px}.cem-legenda{display:grid;gap:8px}.cem-legenda span{max-width:none}.cem-legenda b{min-width:1.5em;font-size:2rem}}
+.morro-saida{display:grid;grid-template-columns:minmax(0,1.12fr) auto;gap:24px clamp(32px,6vw,88px);align-items:end;padding-top:clamp(28px,3.4vw,46px)}
+.morro-saida .cem-legenda{max-width:640px}
+.morro-saida h2{font-size:clamp(1.4rem,1.2rem + .8vw,1.8rem)}
+.morro-saida .cem-legenda{margin-top:16px}
+.morro-saida .cem-legenda b{font-size:clamp(2.5rem,2rem + 1.8vw,3.6rem)}
+.morro-saida .acoes{margin:0}
+@media (max-width:980px){.morro-saida{grid-template-columns:minmax(0,1fr)}}
 
 .comparadas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px clamp(36px,6vw,84px)}
 .comparadas .materia{align-content:start}
 html:not(.js) .comparadas .contador{display:none}
 html:not(.js) .comparadas .pistinha b{display:none}
 .comparada .pistinha::after{content:"";position:absolute;z-index:2;inset-block:5px;left:calc(5px + var(--m)*(100% - 10px));width:4px;margin-left:-2px;background:var(--tinta);box-shadow:0 0 0 2px var(--papel);transform:skewX(-14deg);transition:left .4s var(--sai)}
-.comparada-lugar{grid-column:1/-1;min-height:1.6em;font-size:.97rem;font-weight:650;color:var(--apagado)}
-.comparada-lugar b{font:italic 900 1.2rem/1 var(--titulo);letter-spacing:-.03em;color:var(--pista)}
-.comparada-lugar.acima b{color:var(--gramado)}
+.comparada small b{font:italic 900 1.2em/1 var(--titulo);letter-spacing:-.03em;color:var(--pista)}
+.materia.comparada label small b{display:inline;font:italic 900 1.2em/1 var(--titulo);color:var(--pista)}
+.materia.comparada label small.dentro b{color:var(--gramado)}
 @media (max-width:860px){.comparadas{grid-template-columns:minmax(0,1fr);gap:8px}}
-@media (max-width:620px){.comparada-lugar{grid-row:3}}
-.materias-resumo{display:grid;grid-template-columns:auto 1fr;gap:10px 26px;align-items:end;margin-top:38px;border-bottom:16px solid var(--pista);box-shadow:0 5px 0 var(--vinho)}
-.materias-nuno{width:clamp(96px,11vw,136px);margin-bottom:-9px}
-.materias-resumo p{font-size:1.12rem;line-height:1.5}
-.materias-resumo>div:last-child{padding-bottom:26px}
-.materias-resumo .acoes{margin-top:16px}
+.materias-resumo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px clamp(20px,3vw,40px);align-items:end;margin-top:38px;border-bottom:16px solid var(--pista);box-shadow:0 5px 0 var(--vinho)}
+.materias-cerebro{width:clamp(104px,13vw,168px);margin-bottom:-12px}
+.materias-fala{max-width:44ch;font-size:clamp(1.15rem,1rem + .6vw,1.4rem);font-weight:700;line-height:1.36;letter-spacing:-.012em;text-wrap:balance}
+.materias-resumo>div:last-child{padding-bottom:28px}
+.materias-resumo .acoes{margin-top:18px}
+@media (max-width:620px){.materias-resumo{grid-template-columns:minmax(0,1fr)}.materias-cerebro{order:2;width:124px}.materias-resumo>div:last-child{padding-bottom:0}}
 
 @media (prefers-reduced-motion:no-preference){
 .morro svg:not(.nuno){transform-origin:50% 100%}
 .morro.nasce svg:not(.nuno){animation:morro-nasce .7s var(--sai) both}
-.pelotao i{transition:background-color .25s}
-.cem-alunos.chegou .pelotao i{animation:gente-chega .42s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--i,0)*8ms)}
 }
 @keyframes morro-nasce{from{transform:scaleY(.04)}}
 .capa-texto+.morro{margin-top:38px}

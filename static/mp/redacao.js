@@ -3,9 +3,9 @@
 'use strict';
 const {$, $$} = MP;
 const CHAVE = 'mp.redacao.v1', LETRAS = 62;
-const oficina = $('[data-oficina]'), texto = $('#rascunho-redacao'), tema = $('[data-tema]', oficina);
+const oficina = $('.capa-redacao'), texto = $('#rascunho-redacao'), tema = $('[data-tema]', oficina);
 const regua = $('[data-regua]', oficina), nuno = $('.nuno', regua);
-const baixar = $('[data-baixar]', oficina), copiar = $('[data-copiar]', oficina), limpar = $('[data-limpar]', oficina);
+const leva = $('[data-leva-redacao]', oficina), baixar = $('[data-baixar]', oficina), copiar = $('[data-copiar]', oficina), limpar = $('[data-limpar]', oficina);
 
 /* Linhas à mão: cada parágrafo ocupa pelo menos uma, com umas 60 letras em cada. */
 const linhas = t => t.split('\n').reduce((n, p) => n + Math.ceil(p.trim().length / LETRAS), 0);
@@ -15,11 +15,15 @@ const leitura = n =>
   n <= 20 ? 'Com mais de 20, dá para tirar a nota máxima em expressão.' :
   n <= 30 ? 'Tamanho de redação completa. Agora releia com calma.' :
   'Passou das 30 linhas da folha. Corte o que se repete.';
+/* No celular a folha começa curta e desce junto com o texto. */
+texto.rows = matchMedia('(max-width:760px)').matches ? 9 : 17;
+const cresce = () => { texto.style.height = 'auto'; texto.style.height = `${texto.scrollHeight}px`; };
 let antes = -1, parado;
 const conta = () => {
   const n = linhas(texto.value), vazio = !texto.value.trim();
-  baixar.disabled = copiar.disabled = vazio;
-  limpar.hidden = vazio;
+  baixar.hidden = copiar.hidden = limpar.hidden = leva.hidden = vazio;
+  cresce();
+  leva.dataset.texto = `Oi! Estou treinando redação para o Provão com o tema “${tema.textContent}”. Escrevi umas ${n} linhas. Alguém pode ler e me dizer o que melhorar?`;
   if (n === antes) return;
   regua.style.setProperty('--l', n);
   $('[data-linhas]', oficina).textContent = n === 1 ? '1 linha' : `${n} linhas`;
@@ -49,12 +53,14 @@ const troca = mexe => {
   tema.classList.remove('troca');
   void tema.offsetWidth;
   tema.classList.add('troca');
+  antes = -1;
+  conta();
   guarda();
 };
 troca(false);
 opcoes.forEach(o => o.addEventListener('change', () => troca(true)));
 texto.addEventListener('input', () => { conta(); guarda(); });
-baixar.hidden = copiar.hidden = false;
+addEventListener('resize', cresce);
 conta();
 
 const inteiro = () => `${tema.textContent}\n\n${texto.value.trim()}\n`;

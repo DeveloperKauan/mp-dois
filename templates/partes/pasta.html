@@ -1,0 +1,4 @@
+{# Uma folha que sai de trás do Arquivo. `linhas` é um caminho SVG desenhado no papel; quem chama pode escrever por cima. #}
+{% macro folha(classe='', linhas='', cor='#1a1210') -%}
+<span class="pasta-folha{{ ' ' ~ classe if classe }}"><svg viewBox="0 0 120 150" aria-hidden="true" focusable="false"><path d="M7 7h74l32 32v104H7z" fill="#fff" stroke="#1a1210" stroke-width="9" stroke-linejoin="round"/><path d="M81 7v32h32" fill="#f6ebdf" stroke="#1a1210" stroke-width="7" stroke-linejoin="round"/>{% if linhas %}<path d="{{ linhas }}" fill="none" stroke="{{ cor }}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>{% endif %}</svg>{{ caller() if caller }}</span>
+{%- endmacro %}

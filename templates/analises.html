@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/nuno.html' import nuno %}
-{% from 'partes/morro.html' import morro, chao, cem_alunos %}
+{% from 'partes/nuno.html' import personagem %}
+{% from 'partes/abas.html' import abas %}
+{% from 'partes/morro.html' import morro, chao, partes_cem %}
 {% from 'partes/cartaz.html' import cartaz %}
 {% block titulo %}Compare seus acertos no Provão Paulista com os de toda a turma{% endblock %}
 {% block descricao %}Veja quantos alunos acertaram menos que você no Provão Paulista de 2023, 2024 e 2025, na prova inteira e em cada matéria.{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/raias.css') }}"><link rel="stylesheet" href="{{ estatico('mp/analises.css') }}">{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/raias.css') }}"><link rel="stylesheet" href="{{ estatico('mp/cem.css') }}"><link rel="stylesheet" href="{{ estatico('mp/analises.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/raias.js') }}"></script><script defer src="{{ estatico('mp/cartaz.js') }}"></script><script defer src="{{ estatico('mp/analises.js') }}"></script>{% endblock %}
 
 {% block conteudo %}
@@ -14,41 +15,40 @@
 <script type="application/json" data-provas>{{ provas|tojson }}</script>
 
 <section class="capa capa-morro" id="comparar" tabindex="-1" data-raia><div class="miolo">
-<h1 data-titulo>{% if not tem %}Quantos alunos ficaram atrás de você?{% elif cem[0] < 10 %}Dá para subir esse morro{% else %}Você ficou na frente de {{ cem[0] }} de cada 100 alunos{% endif %}</h1>
-<div class="frase-conta">
-<label for="acertos">Acertei</label>
-<span class="contador"><input id="acertos" name="acertos" inputmode="numeric" maxlength="2" placeholder="?" value="{{ digitado }}" data-max="{{ r.limite }}" data-passo="1" data-nome="acertos na prova"{% if erro %} aria-invalid="true" aria-describedby="erro-acertos"{% endif %}></span>
-<label for="serie">questões na prova da</label>
-<select id="serie" name="serie">{% for n in (1, 2, 3) %}<option value="{{ n }}"{% if n == r.numero %} selected{% endif %}>{{ n }}ª série</option>{% endfor %}</select>
-<label for="ano">Comparar com a turma de</label>
-<select id="ano" name="ano">{% for a in anos|reverse %}<option{% if a == r.ano %} selected{% endif %}>{{ a }}</option>{% endfor %}</select>
-<button class="bt" data-sem-js>Comparar</button></div>
-<div class="morro-linha"><p data-dica><span class="so-toque">Arraste o Nuno morro acima</span><span class="so-mouse">Arraste o Nuno morro acima ou digite o número</span></p>
-<p class="morro-veio" data-veio hidden>{{ icone('calculator', 20) }}<span>Usei os acertos da sua calculadora.</span> <button type="button" data-limpa>Começar do zero</button></p></div>
+{{ abas('nota', 'analises') }}
+<div class="morro-topo">
+<h1 data-titulo>{% if not tem %}Quantos alunos ficaram atrás de você?{% elif cem[0] < 10 %}Dá para subir esse morro{% else %}Você ficou na frente de <b>{{ cem[0] }}</b> de cada 100 alunos{% endif %}</h1>
+<div class="morro-conta">
+<fieldset class="escolhas"><legend>Qual prova você fez?</legend>{% for n in (1, 2, 3) %}<label class="escolha"><input type="radio" name="serie" value="{{ n }}"{% if n == r.numero %} checked{% endif %}><span>{{ n }}ª série</span></label>{% endfor %}</fieldset>
+<div class="morro-campos">
+<p><label for="acertos">Quantas acertou?</label><span class="contador"><input id="acertos" name="acertos" inputmode="numeric" maxlength="2" placeholder="?" value="{{ digitado }}" data-max="{{ r.limite }}" data-passo="1" data-nome="acertos na prova"{% if erro %} aria-invalid="true" aria-describedby="erro-acertos"{% endif %}></span></p>
+<p><label for="ano">Turma de</label><select id="ano" name="ano">{% for a in anos|reverse %}<option value="{{ a }}"{% if a == r.ano %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></p>
+<button class="bt bt-p" data-sem-js>Comparar</button></div>
+<p class="morro-veio" data-veio hidden>{{ icone('calculator', 20) }}<span>São os acertos da sua calculadora.</span> <button type="button" data-limpa>Começar do zero</button></p>
 <p class="morro-erro" id="erro-acertos" role="alert" data-erro{% if not erro %} hidden{% endif %}>{{ erro }}</p>
+</div></div>
 <p class="so-leitor" role="status" data-fala></p>
-
-{{ morro(r, acertos) }}</div>
+<div class="morro-cena"><p class="morro-dica" data-so-js data-dica hidden>Arraste o Nuno morro acima</p>
+{{ morro(r, acertos) }}</div></div>
 {{ chao(r) }}
-</section>
-
-<section class="miolo cem-alunos" data-cem aria-labelledby="titulo-cem"{% if not tem %} hidden{% endif %}>
-<h2 id="titulo-cem">De cada 100 alunos</h2>
-{{ cem_alunos(cem) }}
-<div class="acoes" data-so-js hidden><button type="button" class="bt" data-abre="cartaz-acertos">{{ icone('share-2') }}Compartilhar</button><a class="elo" href="/calculadora">Transformar acertos em nota</a></div>
+<div class="miolo morro-saida" data-cem{% if not tem %} hidden{% endif %}><div><h2>De cada 100 alunos</h2>
+{{ partes_cem(cem) }}</div>
+<div class="acoes"><a class="bt" href="/monitoria" data-abre="levar" data-assunto="nota" data-origem="resultado" data-leva-morro>{{ icone('message-circle', 22) }}Perguntar na monitoria</a>
+<button type="button" class="bt bt-2" data-abre="cartaz-acertos" data-so-js hidden>{{ icone('share-2') }}Compartilhar</button><a class="elo" href="/calculadora">Transformar acertos em nota</a></div></div>
 </section>
 
 <section class="secao" id="materias" aria-labelledby="titulo-materias" tabindex="-1"><div class="miolo">
 <div class="secao-topo"><h2 id="titulo-materias">E em cada matéria?</h2>
-<p><span data-so-js hidden>Coloque quantas você acertou. </span>O risco preto é a média da turma.</p></div>
+<p><span data-so-js hidden>Toque na barra para marcar quantas você acertou. </span>O risco preto é a média da turma.</p></div>
 <div class="comparadas">{% set da_serie = dict() %}{% for m in r.medias %}{% set _ = da_serie.update({m.chave: m}) %}{% endfor %}
 {% for chave, x in materias.items() %}{% set m = da_serie.get(chave) %}
 <div class="materia comparada vazia" data-raia data-materia="{{ chave }}" style="--itens:{{ m.itens if m else 8 }};--m:{{ '%.3f'|format(m.media / m.itens) if m else 0 }}"{% if not m %} hidden{% endif %}>
-<label for="m-{{ chave }}">{{ icone(x.icone, 22) }}<span><b>{{ x.nome }}</b><small data-media>{% if m %}média {{ m.media|br(1) }} de {{ m.itens }}{% endif %}</small></span></label>
+<label for="m-{{ chave }}">{{ icone(x.icone, 22) }}<span><b>{{ x.nome }}</b><small data-lugar>{% if m %}média {{ m.media|br(1) }} de {{ m.itens }}{% endif %}</small></span></label>
 <div class="pistinha" aria-hidden="true"><i></i><b></b></div>
-<div class="contador"><input id="m-{{ chave }}" inputmode="numeric" maxlength="2" placeholder="0" data-max="{{ m.itens if m else 8 }}" data-passo="1" data-nome="{{ x.nome }}"></div>
-<p class="comparada-lugar" data-lugar></p></div>{% endfor %}</div>
-<div class="materias-resumo" data-resumo hidden><div class="materias-nuno nuno-toque" aria-hidden="true">{{ nuno('acena', raios=false) }}</div><div><p data-resumo-texto></p><div class="acoes"><a class="bt" href="/estudar" data-resumo-elo>Treinar agora</a></div></div></div>
+<div class="contador"><input id="m-{{ chave }}" inputmode="numeric" maxlength="2" placeholder="0" data-max="{{ m.itens if m else 8 }}" data-passo="1" data-nome="{{ x.nome }}"></div></div>{% endfor %}</div>
+<div class="materias-resumo" data-resumo hidden><div class="materias-cerebro" aria-hidden="true">{{ personagem('cerebro', 'feliz', 'nuno-toque', sombra=false) }}</div>
+<div><p class="materias-fala" data-resumo-texto role="status"></p>
+<div class="acoes"><a class="bt" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="resultado" data-leva-materia>{{ icone('message-circle', 22) }}<span></span></a><a class="elo" href="/estudar">Treinar questões</a></div></div></div>
 </div></section>
 </form>
 

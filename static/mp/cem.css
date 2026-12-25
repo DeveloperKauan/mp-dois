@@ -1,0 +1,13 @@
+/* De cada 100 alunos: a faixa cobre quem ficou para trás e o Nuno para onde a pessoa está. Usado em Provas e em Comparar. */
+.cem{--a:0;--w:88px;position:relative;height:calc(var(--w)*.7);width:100%}
+.cem::before,.cem i{content:"";position:absolute;bottom:calc(var(--w)*.12);left:0;height:calc(var(--w)*.17);border-radius:4px}
+.cem::before{right:0;background:#e8d3c4}
+.cem i{width:calc(var(--a)*1%);min-width:20px;background:#ee080b;transition:width .9s cubic-bezier(.5,.02,.2,1)}
+.cem>span{position:absolute;bottom:0;left:clamp(var(--w)*.42,var(--a)*1%,100% - var(--w)*.44);width:var(--w);translate:-52% 0;transition:left .9s cubic-bezier(.5,.02,.2,1)}
+.cem>span svg{width:100%}
+.cem-legenda{display:flex;justify-content:space-between;gap:6px 22px;margin-top:10px}
+.cem-legenda li{display:grid;line-height:1.25;font-weight:650;font-size:.95rem}
+.cem-legenda b{font:italic 900 2rem/1 var(--titulo);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.cem-legenda .atras b{color:var(--pista)}
+.cem-legenda .junto{text-align:center}.cem-legenda .frente{text-align:right}
+@media (max-width:620px){.cem{--w:76px}.cem-legenda b{font-size:1.75rem}.cem-legenda li{font-size:.9rem}}

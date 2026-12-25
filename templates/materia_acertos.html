@@ -1,20 +1,22 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/morro.html' import morro, chao, cem_alunos %}
+{% from 'partes/morro.html' import morro, chao, partes_cem %}
+{% from 'partes/abas.html' import abas %}
 {% block titulo %}Fiz 30 acertos na 3ª série do Provão Paulista de 2025: isso é bom?{% endblock %}
 {% block descricao %}Na 3ª série do Provão Paulista 2025, 30 acertos ficaram bem no meio de {{ r.total|br }} alunos. Veja quantos acertaram menos, o mesmo tanto e mais.{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/analises.css') }}">{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cem.css') }}"><link rel="stylesheet" href="{{ estatico('mp/analises.css') }}">{% endblock %}
 {% block dados_estruturados %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": titulo|trim, "description": descricao|trim, "inLanguage": "pt-BR", "mainEntityOfPage": canonica|trim, "author": {"@type": "Organization", "name": "Meu Provão", "url": url_publica("sobre_page")}, "publisher": {"@type": "Organization", "name": "Meu Provão"}, "citation": sed}|tojson }}</script>{% endblock %}
 {% block conteudo %}
 <article>
 <section class="capa capa-morro"><div class="miolo">
+{{ abas('nota') }}
 <h1>Fiz 30 acertos. Isso é bom?</h1>
 <p class="capa-texto">Na 3ª série de 2025, você ficaria bem no meio da turma: metade dos {{ r.total|br }} alunos acertou até {{ r.quartis[1] }} questões.</p>
-{{ morro(r, 30, 'acena') }}</div>
-{{ chao(r) }}</section>
-<section class="miolo cem-alunos" aria-labelledby="titulo-cem"><h2 id="titulo-cem">De cada 100 alunos</h2>
-{{ cem_alunos(cem, '30') }}
-<div class="acoes"><a class="bt" href="/analises">{{ icone('chart-no-axes-column', 22) }}Comparar os meus acertos</a><a class="elo" href="/calculadora">Transformar acertos em nota</a></div></section>
+{{ morro(r, 30) }}</div>
+{{ chao(r) }}
+<div class="miolo morro-saida"><div><h2>De cada 100 alunos</h2>
+{{ partes_cem(cem) }}</div>
+<div class="acoes"><a class="bt" href="/analises">{{ icone('chart-no-axes-column', 22) }}Comparar os meus acertos</a><a class="elo" href="/monitoria" data-abre="levar" data-assunto="nota" data-origem="resultado" data-texto="Oi! Fiz 30 acertos na 3ª série do Provão e vi que é o meio da turma de 2025. O que dá para esperar disso no meu curso?">{{ icone('message-circle') }}Perguntar na monitoria</a></div></div></section>
 <section class="secao" aria-labelledby="titulo-leitura"><div class="miolo grade-2">
 <div class="pilha"><h2 id="titulo-leitura">Como ler esse número</h2>
 <p>Ficar no meio não quer dizer passar nem ficar de fora. Muita gente dessa turma não disputa a mesma vaga que você, e a nota final ainda soma a redação e as provas da 1ª e da 2ª séries.</p>

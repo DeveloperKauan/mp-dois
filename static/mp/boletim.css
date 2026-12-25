@@ -7,7 +7,7 @@
 .boletim-campo input:not([type=radio]){min-height:62px;font:italic 900 1.9rem/1 var(--titulo);letter-spacing:-.04em;border-radius:15px}
 .boletim-campo input::placeholder{font:600 1.1rem/1 var(--texto);letter-spacing:0}
 .boletim-usa{display:inline-flex;align-items:center;gap:8px;justify-self:start;min-height:44px;padding:0;border:0;background:none;font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.22em}
-.boletim-usa:hover{color:var(--pista)}
+@media (hover:hover){.boletim-usa:hover{color:var(--pista)}}
 .boletim-erro{color:var(--vinho);font-weight:700}
 .boletim-leitura{min-height:3.3em;font-size:1.16rem;line-height:1.45}
 .boletim-leitura b{color:var(--pista)}
@@ -47,13 +47,13 @@
 .sorte+.sorte{border-top:3px solid #fff}
 .sorte>summary{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) 74px;align-items:center;min-height:84px;padding:12px 18px 12px 0;color:#fff;cursor:pointer;list-style:none;transition:background .2s}
 .sorte>summary::-webkit-details-marker{display:none}
-.sorte>summary:hover{background:#c40808}
+@media (hover:hover){.sorte>summary:hover{background:#c40808}}
 .sorte>summary:focus-visible{outline:4px solid var(--raio);outline-offset:-6px;border-radius:12px}
 .sorte-numero{align-self:stretch;display:grid;place-items:center;margin-block:-12px;border-right:5px solid #fff;font:italic 900 2.5rem/1 var(--titulo);letter-spacing:-.05em}
 .sorte>summary b{padding-inline:clamp(18px,3vw,34px);font:italic 900 clamp(1.18rem,1rem + 1.1vw,1.75rem)/1.12 var(--titulo);letter-spacing:-.03em}
 .sorte-nuno{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--papel);justify-self:end;transition:transform .3s var(--mola)}
 .sorte-nuno svg{width:50px}
-.sorte>summary:hover .sorte-nuno{transform:scale(1.07) rotate(-6deg)}
+@media (hover:hover){.sorte>summary:hover .sorte-nuno{transform:scale(1.07) rotate(-6deg)}}
 .sorte[open]>summary .sorte-nuno{animation:sorte-corre .72s cubic-bezier(.45,.05,.3,1)}
 .sorte[open]>summary .n-aberto{opacity:0}.sorte[open]>summary .n-feliz{opacity:1}
 .sorte-corpo{display:grid;gap:22px;padding:clamp(24px,3.4vw,40px) clamp(20px,4vw,52px) clamp(28px,3.6vw,44px);background:#fff}
@@ -83,7 +83,7 @@
 .peitos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(calc(50% - 8px),168px),1fr));gap:16px;margin-bottom:26px}
 .peitos li{display:grid}
 .peitos .peito{display:grid;align-content:start;width:100%;padding:20px 12px 18px;color:var(--tinta);text-align:center;text-decoration:none;transition:transform .2s var(--sai),box-shadow .2s var(--sai)}
-.peitos .peito:hover{transform:translateY(-4px) rotate(-1deg);box-shadow:inset 0 0 0 1.5px var(--linha),0 9px 0 var(--linha)}
+@media (hover:hover){.peitos .peito:hover{transform:rotate(-1deg);box-shadow:inset 0 0 0 1.5px var(--linha),0 9px 0 var(--linha)}}
 .peitos .peito-numero{font-size:clamp(2rem,2.7vw,2.6rem)}
 .peitos .peito-mes{font-weight:700;font-size:.93rem;color:var(--apagado)}
 .peitos .peito-nome{margin-top:10px;font-weight:750;line-height:1.3}

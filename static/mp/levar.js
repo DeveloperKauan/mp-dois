@@ -22,7 +22,7 @@ const MODELOS = {
 
 for (const caixa of $$('[data-mensagem]')) {
   const texto = $('[data-mensagem-texto]', caixa), aviso = $('[data-mensagem-aviso]', caixa), ir = $('[data-mensagem-ir]', caixa);
-  let mexeu = false, escolheu = false, deste = null, dito = '';
+  let mexeu = false, escolheu = false, deste = null, dito = '', ditoEm = '';
   /* o assunto começa pelo que a pessoa já fez no site */
   const sugere = () => {
     if (escolheu) return;
@@ -31,7 +31,7 @@ for (const caixa of $$('[data-mensagem]')) {
   };
   const escreve = () => {
     const assunto = $('input[type=radio]:checked', caixa)?.value || 'nota';
-    texto.value = assunto === 'questao' && dito || MODELOS[assunto](deste || alvo.le(), nota());
+    texto.value = assunto === ditoEm && dito || MODELOS[assunto](deste || alvo.le(), nota());
     mexeu = false;
     ajusta();
   };
@@ -50,6 +50,7 @@ for (const caixa of $$('[data-mensagem]')) {
     /* quem abriu de um curso pergunta sobre ele, mesmo que o seu curso seja outro */
     try { deste = JSON.parse(e.detail?.dataset?.curso || 'null'); } catch { deste = null; }
     dito = e.detail?.dataset?.texto || '';
+    ditoEm = assunto || '';
     if (e.detail?.dataset?.origem && ir) ir.dataset.origemMonitoria = e.detail.dataset.origem;
     if (!mexeu || campo) escreve(); else ajusta();
   });

@@ -3,16 +3,17 @@
 {% from 'partes/nuno.html' import personagem, rosto %}
 {% from 'partes/abas.html' import abas %}
 {% from 'partes/passos.html' import titulo_passo, contagem %}
+{% from 'partes/pasta.html' import folha %}
 {% block titulo %}Datas do Provão Paulista 2026: boletim, chamadas e matrícula{% endblock %}
 {% block descricao %}Quando sai o boletim, a 1ª, a 2ª e a 3ª chamada do Provão Paulista 2026 e o que fazer em cada data, até a matrícula na USP e na Fatec.{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/agenda.css') }}">{% endblock %}
-{% block scripts %}<script defer src="{{ estatico('mp/agenda.js') }}"></script>{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/caminho.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/pasta.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/agenda.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ estatico('mp/agenda.js') }}"></script>
+<script defer src="{{ estatico('mp/caminho.js') }}"></script>{% endblock %}
 {% set EDITAL = edital_provao %}
 
 {% macro data(dia, texto) %}<time datetime="{{ dia }}">{{ texto }}</time>{% endmacro %}
-
-{# A folha que sai de trás do Arquivo. #}
-{% macro folha(classe='', linhas='') %}<span class="pasta-folha{{ ' ' ~ classe if classe }}"><svg viewBox="0 0 120 150" aria-hidden="true" focusable="false"><path d="M7 7h74l32 32v104H7z" fill="#fff" stroke="#1a1210" stroke-width="9" stroke-linejoin="round"/><path d="M81 7v32h32" fill="#f6ebdf" stroke="#1a1210" stroke-width="7" stroke-linejoin="round"/>{% if linhas %}<path d="{{ linhas }}" fill="none" stroke="#1a1210" stroke-width="7" stroke-linecap="round"/>{% endif %}</svg>{{ caller() }}</span>{% endmacro %}
 
 {% macro corpo(e) %}
 {% if e.ancora == 'gabarito' %}
@@ -101,7 +102,7 @@
 
 <section class="secao fundo-areia" id="matricula-2027" aria-labelledby="titulo-matricula" tabindex="-1"><div class="miolo">
 <div class="papeis">
-<div class="pasta" aria-hidden="true">{% call folha('', 'M27 30h32M27 50h62M27 70h62M27 90h40') %}{% endcall %}{% call folha('', 'M27 64h62M27 84h62') %}<i></i>{% endcall %}{{ personagem('arquivo', 'aberto', sombra=false) }}</div>
+<div class="pasta" aria-hidden="true">{{ folha('', 'M27 30h32M27 50h62M27 70h62M27 90h40') }}{% call folha('', 'M27 64h62M27 84h62') %}<i></i>{% endcall %}{{ personagem('arquivo', 'aberto', sombra=false) }}</div>
 <div><h2 id="titulo-matricula">Fui chamado. E agora?</h2>
 <p>O prazo da matrícula é curto. Não espere a lista para separar os papéis: peça já na secretaria da escola. <a href="https://atendimento.educacao.sp.gov.br/knowledgebase/article/SED-13870/pt-br">Como pedir</a>.</p>
 <div class="papeis-lista"><label class="papel"><input type="checkbox" data-evento="papel-historico"><span>{{ icone('check', 20) }}Histórico escolar</span></label>

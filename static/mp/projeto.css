@@ -3,7 +3,7 @@
 .fonte:first-child{border-top:0}
 .fonte-peito{justify-self:start;padding:20px 26px 16px;transform:rotate(var(--vira,-2deg));transition:transform .5s var(--mola)}
 .fonte:nth-child(even) .fonte-peito{--vira:1.6deg}
-.fonte:hover .fonte-peito{transform:rotate(0) translateY(-4px)}
+@media (hover:hover){.fonte:hover .fonte-peito{transform:rotate(0) translateY(-4px)}}
 .fonte-peito .peito-numero{font-size:clamp(3rem,2rem + 3.4vw,4.9rem)}
 .fonte-texto{display:grid;gap:14px}
 .fonte-texto h2{font-size:clamp(1.55rem,1.2rem + 1.3vw,2.2rem)}
@@ -55,5 +55,5 @@
 .procura-relato{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
 .rel-opcoes li{border-top:2px solid var(--linha)}.rel-opcoes li:last-child{border-bottom:2px solid var(--linha);margin-bottom:16px}
 .rel-opcoes a{display:grid;gap:2px;padding:14px 4px;text-decoration:none}
-.rel-opcoes a:hover b{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.2em}
+@media (hover:hover){.rel-opcoes a:hover b{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.2em}}
 @media (max-width:520px){.procura-relato{grid-template-columns:minmax(0,1fr)}}

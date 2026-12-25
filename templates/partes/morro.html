@@ -1,5 +1,4 @@
-{% from 'partes/nuno.html' import nuno %}
-{% from 'partes/curso.html' import turma %}
+{% from 'partes/nuno.html' import nuno, rosto %}
 {# O morro da turma: a altura é quanta gente fez aquele total. O Nuno fica em cima de `acertos`. #}
 {% macro morro(r, acertos=none, pose='parado') -%}
 {% set tem = acertos is not none %}
@@ -17,8 +16,13 @@
 <p class="morro-legenda">Quanto mais alto o morro, mais alunos fizeram aquele total. Metade da turma acertou até <b data-mediana>{{ r.quartis[1] }}</b>.</p></div>
 {%- endmacro %}
 
-{# 100 carinhas: quem ficou atrás, junto e na frente. cem: [abaixo, igual, acima], somando 100. #}
-{% macro cem_alunos(cem, quem='você') -%}
-<div class="pelotao" aria-hidden="true" data-pelotao>{% if cem %}{{ turma(cem[0], 'atras') }}{{ turma(cem[1], 'junto') }}{{ turma(cem[2], 'frente') }}{% endif %}</div>
-<ul class="cem-legenda"><li class="atras"><b data-parte="0">{{ cem[0] if cem }}</b><span>com menos acertos{{ ' que ' ~ quem if quem }}</span></li><li class="junto"><b data-parte="1">{{ cem[1] if cem }}</b><span>com o mesmo total</span></li><li class="frente"><b data-parte="2">{{ cem[2] if cem }}</b><span>com mais acertos</span></li></ul>
+{# As três partes de 100. cem: [abaixo, igual, acima], somando 100. #}
+{% macro partes_cem(cem) -%}
+<ul class="cem-legenda"><li class="atras"><b data-parte="0">{{ cem[0] if cem }}</b><span>acertaram menos</span></li><li class="junto"><b data-parte="1">{{ cem[1] if cem }}</b><span>o mesmo tanto</span></li><li class="frente"><b data-parte="2">{{ cem[2] if cem }}</b><span>acertaram mais</span></li></ul>
+{%- endmacro %}
+
+{# De cada 100 alunos: a faixa cobre quem ficou para trás e o Nuno para onde a pessoa está. #}
+{% macro faixa_cem(cem) -%}
+<div class="cem" style="--a:{{ cem[0] if cem else 0 }}" aria-hidden="true"><i></i><span>{{ rosto('feliz') }}</span></div>
+{{ partes_cem(cem) }}
 {%- endmacro %}

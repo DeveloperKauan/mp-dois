@@ -2,7 +2,7 @@
 .salvos-capa{padding-top:clamp(14px,2vw,26px)}
 .salvos-capa .miolo{position:relative}
 .salvos-volta .ic{transition:transform .2s var(--sai)}
-.salvos-volta:hover .ic{transform:translateX(-3px)}
+@media (hover:hover){.salvos-volta:hover .ic{transform:translateX(-3px)}}
 .salvos-capa h1{margin-top:6px}
 .salvos-capa .capa-texto{max-width:44ch}
 .salvos-arquivo{left:auto;right:var(--lado);bottom:-26px;width:clamp(150px,19vw,250px);translate:none}

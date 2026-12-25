@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import nuno %}
-{# Moldura dos materiais de estudo. Cada página fica em templates/estudo e preenche chamada, abertura e corpo. #}
+{% from 'partes/abas.html' import abas %}
+{# Moldura dos materiais de estudo. Cada página fica em templates/estudo e preenche chamada, abertura e corpo.
+   As que têm o personagem no meio da tarefa esvaziam o bloco `faixa`. #}
 {% block titulo %}{{ titulo_estudo }}{% endblock %}
 {% block descricao %}{{ descricao_estudo }}{% endblock %}
 {% block canonica %}{{ url_publica('analises.estudar_material', material=material) }}{% endblock %}
@@ -9,24 +11,10 @@
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/estudo.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/estudo.js') }}"></script>{% endblock %}
 {% block conteudo %}
-<section class="capa capa-estudo capa-{{ material }}"><div class="miolo">
-<a class="elo capa-volta" href="/estudar">{{ icone('arrow-left', 18) }}Estudar</a>
+<section class="capa capa-estudo capa-{{ material }}"><div class="miolo">{% block abas %}{{ abas('estudar', material) }}{% endblock %}
 <h1>{% block chamada %}{% endblock %}</h1>
 <p class="capa-texto">{% block abertura %}{% endblock %}</p>
 {% block capa_fim %}{% endblock %}
-</div><div class="capa-pista"><div class="miolo"><div class="capa-nuno">{% block pose %}{{ nuno('parado', fita=true) }}{% endblock %}</div></div></div></section>
+</div>{% block faixa %}<div class="capa-pista"><div class="miolo"><div class="capa-nuno">{% block pose %}{{ nuno('aberto', fita=true) }}{% endblock %}</div></div></div>{% endblock %}</section>
 {% block corpo %}{% endblock %}
-<nav class="secao outros" aria-labelledby="titulo-outros"><div class="miolo">
-<h2 id="titulo-outros">Continue por aqui</h2>
-<ul class="raias">
-{% for chave, simbolo, texto in [
- ('provas', 'file-text', 'Abra o seu caderno e o gabarito certos.'),
- ('redacao', 'notebook-pen', 'Escreva com um tema que já caiu e veja se o texto tem o tamanho certo.'),
- ('edital', 'file-check', 'Grupos de vagas, pesos, mínimo de acertos e lista de espera.'),
- ('leituras', 'users-round', 'Por que esse número não é a sua chance de passar.'),
- ('vestibulares', 'route', 'Quem pode fazer cada um e o que a nota vale.'),
- ('apoio', 'circle-help', 'Com quem falar sobre nota, matrícula ou uma questão difícil.')] if chave != material %}
-<li><a class="raia-elo" href="/estudar/{{ chave }}"><span class="raia-icone">{{ icone(simbolo, 24) }}</span><span><b>{{ materiais[chave][0] }}</b><small>{{ texto }}</small></span>{{ icone('chevron-right', 22) }}</a></li>
-{% endfor %}</ul>
-</div></nav>
 {% endblock %}
