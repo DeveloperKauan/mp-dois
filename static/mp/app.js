@@ -228,12 +228,6 @@ if (!calmo.matches) {
     olha(r.left + r.width / 2, r.top + r.height / 2);
   });
 }
-const HUMOR_DA_POSE = {corre: 'aberto', parado: 'aberto', acena: 'feliz', pula: 'forca', festa: 'riso'};
-MP.pose = (svg, pose) => {
-  if (!svg) return;
-  svg.classList.toggle('voando', pose === 'corre');
-  MP.humor?.(svg, HUMOR_DA_POSE[pose] || pose);
-};
 let saltos = 0;
 document.addEventListener('click', e => {
   const n = e.target.closest('.capa-nuno, .nuno-toque, .turma .nuno');

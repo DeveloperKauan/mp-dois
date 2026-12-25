@@ -20,6 +20,45 @@ _PERIODOS = {"matutino": "Manhã", "vespertino": "Tarde", "noturno": "Noite", "n
 LIMITE_SALVOS = 24
 
 
+# A capa conta o caminho até a vaga nas palavras de quem vai viver cada data: o que acontece e no que o grupo ajuda.
+CAMINHO = {
+    "resultado-vunesp": ("Seu boletim sai", "Achou um erro na nota? São só 2 dias para contestar.",
+                         "entender a nota e ver se vale contestar", "boletim"),
+    "recurso-desempenho": ("Último dia para contestar a nota", "Depois de hoje, o pedido não é mais lido.",
+                           "conferir a folha de respostas antes de enviar", "contestar a nota"),
+    "listas-vunesp": ("Sai a 1ª chamada", "É a primeira lista de quem conseguiu a vaga.",
+                      "decidir se aceita ou espera a próxima lista", "1ª chamada"),
+    "segunda-chamada": ("Sai a 2ª chamada", "A lista anda. Quem ainda não foi chamado continua na disputa.",
+                        "acompanhar a lista e não desistir cedo", "2ª chamada"),
+    "terceira-chamada": ("Sai a 3ª chamada", "É a última lista antes da espera.", "entender o que muda depois dela",
+                         "3ª chamada"),
+    "lista-de-chamada": ("Abre a lista de espera", "Você escolhe um curso só, entre os que já tinha marcado.",
+                         "pensar em qual curso colocar", "lista de espera"),
+}
+# Início e fim da pré-matrícula da 1ª chamada, na resolução da USP para o Provão citada na agenda.
+PRE_MATRICULA_USP = (date(2027, 1, 20), date(2027, 1, 21))
+
+
+def caminho_ate_a_vaga(hoje):
+    """As datas que ainda vêm, com a contagem de cada uma. Fora do período de resultados, a lista fica vazia."""
+    passos = [dict(inicio=e.inicio, fim=e.ultimo_dia_na_grade, titulo=CAMINHO[e.ancora][0],
+                   texto=CAMINHO[e.ancora][1], ajuda=CAMINHO[e.ancora][2], curto=CAMINHO[e.ancora][3])
+              for e in edicao.agenda_edicao()[0] if e.ancora in CAMINHO and e.ultimo_dia_na_grade >= hoje
+              and not (e.ancora == "recurso-desempenho" and hoje <= e.inicio)]
+    if passos and PRE_MATRICULA_USP[1] >= hoje:
+        passos.append(dict(inicio=PRE_MATRICULA_USP[0], fim=PRE_MATRICULA_USP[1], numero="28 horas",
+                           titulo="de pré-matrícula na USP",
+                           texto="Começa em 20 de janeiro, às 8h, e acaba no dia 21, ao meio-dia. Quem perde o prazo fica sem a vaga.",
+                           ajuda="separar os papéis antes de a lista sair", curto="matrícula na USP"))
+    passos.sort(key=lambda p: p["inicio"])
+    for p in passos:
+        p.update(dia=p["inicio"].day, mes=edicao.MESES[p["inicio"].month - 1][:3])
+        faltam = (p["inicio"] - hoje).days
+        p["falta"] = (f"Faltam {faltam} dias" if faltam > 1 else "É amanhã" if faltam == 1 else
+                      "É hoje" if p["fim"] == hoje else f"Vai até {p['fim'].day} de {edicao.MESES[p['fim'].month - 1]}")
+    return passos
+
+
 def situacao_do_dia(hoje):
     """Depois do boletim, a situação que mais gente vive naquele dia já vem aberta."""
     return "errada" if hoje < date(2027, 1, 18) else "chamado" if hoje < date(2027, 1, 26) else "espera"

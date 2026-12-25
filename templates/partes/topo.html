@@ -1,3 +1,4 @@
+{% from 'partes/monitoria.html' import entrar %}
 {% set aqui = request.path %}
 {% set rotas = [
  ('Cursos', '/cursos-e-vagas', 'graduation-cap', aqui.startswith(('/cursos-e-vagas', '/ofertas/'))),
@@ -17,6 +18,7 @@
 <div class="topo-acoes">
 <a class="meu-curso" href="/inicio" data-meu-curso{{ atual('/inicio', aqui == '/inicio') }}>{{ icone('flag', 20) }}<span data-meu-curso-nome>Meu curso</span></a>
 <a class="bt bt-p topo-monitoria" href="/monitoria"{{ atual('/monitoria', na_monitoria) }}>{{ icone('message-circle', 19) }}Monitoria grátis</a>
+{% if aqui == '/' and canais_projeto.estudo.id in ('whatsapp', 'discord') %}{{ entrar(canais_projeto, 'capa', 'Entrar no grupo', 'bt bt-p topo-entrar') }}{% endif %}
 </div>
 </div>
 </header>

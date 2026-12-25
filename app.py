@@ -69,7 +69,7 @@ import calculadora
 import boletim
 import jornada
 import cursos_pagina
-from edicao import agenda_edicao, proxima_data, relogio_brasilia
+from edicao import relogio_brasilia
 from relatos import configurar, CHAMADAS, coleta_disponivel
 configurar(app)
 import estaticos
@@ -96,6 +96,7 @@ guia.configurar(app)
 import novidades
 novidades.configurar(app)
 import disputa
+from chamadas import panorama
 
 
 # O exemplo da conversa: o mesmo curso, no mesmo campus, de dia e à noite.
@@ -107,14 +108,13 @@ def index_page():
     # Links antigos de busca, filtro e ficha, inclusive os que circulam nas redes.
     if request.args.keys() & {'explorar', 'q', 'curso', 'turno', 'uni', 'ordem', 'p'}:
         return redirect(cursos_pagina.endereco_antigo(request.args), 302)
-    agora, evento, cursos = relogio_brasilia(), proxima_data(), disputa.cursos()
+    agora, cursos, listas = relogio_brasilia(), disputa.cursos(), panorama()
     destaque = min(cursos.values(), key=lambda o: o["posicao"])
     exemplo = [cursos[i] for i in ENFERMAGEM_RIBEIRAO if i in cursos]
     return render_template(
-        'landing.html', evento=evento, hoje=agora.date(), agora=agora, total=len(cursos),
-        dias=max(0, (evento.inicio - agora.date()).days) if evento else None,
-        depois=[e for e in agenda_edicao()[0] if evento and e.ingresso == evento.ingresso and e.inicio > evento.inicio][:2],
-        novidades=novidades.principais(agora, 4), enfermagem=exemplo if len(exemplo) == 2 else None,
+        'landing.html', agora=agora, total=len(cursos), caminho=guia.caminho_ate_a_vaga(agora.date()),
+        cem=round(100 * listas["andaram"] / listas["ligados"]),
+        novidades=novidades.principais(agora, 3), enfermagem=exemplo if len(exemplo) == 2 else None,
         destaque=destaque, outros=disputa.em_outros_lugares(destaque),
         atalhos=[(nome, max(itens, key=lambda o: o["primeira"])["id"]) for nome in disputa.CONHECIDOS
                  if (itens := [o for o in cursos.values() if o["rotulo"].split(",")[0] == nome])],
