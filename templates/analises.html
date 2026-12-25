@@ -89,12 +89,12 @@
 </div>
 
 <section class="secao fundo-areia" aria-labelledby="titulo-fonte"><div class="miolo grade-2">
-<div class="pilha"><h2 id="titulo-fonte">De onde vêm os números</h2>
-<p>A Secretaria da Educação publica quantas questões cada aluno acertou, sem o nome de ninguém. São escolas estaduais e municipais de São Paulo.</p>
-<p>Na prova da <span data-prova>{{ r.numero }}ª série de {{ r.ano }}</span>, entraram <strong data-total>{{ r.total|br }}</strong> alunos: quem fez os dois dias e tem o número de acertos publicado.</p>
-<p data-fora{% if not r.fora %} hidden{% endif %}>Nesses dados, <span data-fora-texto>{% for f in r.fora %}{{ f.nome }} conta {{ f.contam }} das {{ f.itens }} questões{{ ' e ' if not loop.last }}{% endfor %}</span>. Por isso o total vai até <span data-limite>{{ r.limite }}</span>, e não até 90.</p>
+<div class="fonte-topo"><h2 id="titulo-fonte">De onde vêm os números</h2>
+<p>A Secretaria da Educação publica quantas questões cada aluno acertou, sem o nome de ninguém.</p>
 <div class="acoes"><a class="elo" href="{{ sed }}">Ver os dados na Secretaria{{ icone('arrow-up-right', 18) }}</a></div></div>
 <div>
+<details class="dobra"><summary>Quem entra nessa conta?</summary><div class="dobra-corpo"><p>Alunos de escolas estaduais e municipais de São Paulo. Na prova da <span data-prova>{{ r.numero }}ª série de {{ r.ano }}</span>, entraram <strong data-total>{{ r.total|br }}</strong> alunos: quem fez os dois dias e tem o número de acertos publicado.</p>
+<p data-fora{% if not r.fora %} hidden{% endif %}>Nesses dados, <span data-fora-texto>{% for f in r.fora %}{{ f.nome }} conta {{ f.contam }} das {{ f.itens }} questões{{ ' e ' if not loop.last }}{% endfor %}</span>. Por isso o total vai até <span data-limite>{{ r.limite }}</span>, e não até 90.</p></div></details>
 <details class="dobra"><summary>Isso mostra se eu vou passar?</summary><div class="dobra-corpo"><p>Não dá para afirmar. Não achamos nota de corte oficial do Provão, e ela mudaria por curso, por grupo e por lista. O que dá para olhar é <a href="/cursos-e-vagas">quanta gente quer cada vaga</a> e <a href="/cursos-e-vagas?aba=chamadas">quantas pessoas foram chamadas em 2026</a>.</p></div></details>
 <details class="dobra"><summary>Por que meus acertos não viram nota aqui?</summary><div class="dobra-corpo"><p>Porque falta a redação e o peso de cada matéria no seu curso. A <a href="/calculadora">calculadora</a> junta tudo e faz uma estimativa. A nota que vale é a do boletim.</p></div></details>
 <details class="dobra"><summary>E os dados da prova de 2026?</summary><div class="dobra-corpo"><p>Ainda não foram publicados. Por enquanto, compare com as turmas de 2023, 2024 e 2025. Cada prova tem um nível de dificuldade, então use como referência.</p></div></details>

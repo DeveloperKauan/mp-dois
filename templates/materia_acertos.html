@@ -22,12 +22,10 @@
 <section class="secao" aria-labelledby="titulo-leitura"><div class="miolo grade-2">
 <div class="pilha"><h2 id="titulo-leitura">Como ler esse número</h2>
 <p>Ficar no meio não quer dizer passar nem ficar de fora. Muita gente dessa turma não disputa a mesma vaga que você, e a nota final ainda soma a redação e as provas da 1ª e da 2ª séries.</p>
-<p>O que muda o jogo é onde você ganha pontos. Cada curso dá um peso diferente para as matérias: <a href="/calculadora">veja o do seu</a>.</p>
-<div class="acoes"><a class="elo" href="/analises">{{ icone('chart-no-axes-column', 20) }}Comparar os meus acertos</a></div></div>
-<div class="pilha"><h3>De onde vêm os dados</h3>
-<p>São os <a href="{{ sed }}">microdados da Secretaria da Educação</a>. Dos {{ r.registros|br }} alunos da base, entraram os que fizeram os dois dias e têm todos os acertos publicados.</p>
+<p>O que muda o jogo é onde você ganha pontos. Cada curso dá um peso diferente para as matérias: <a href="/calculadora">veja o do seu</a>.</p></div>
+<div><details class="dobra"><summary>De onde vêm os dados?</summary><div class="dobra-corpo"><p>Dos <a href="{{ sed }}">microdados da Secretaria da Educação</a>. Dos {{ r.registros|br }} alunos da base, entraram os que fizeram os dois dias e têm todos os acertos publicados.</p>
 <p>{% for f in r.fora %}Nesses dados, {{ f.nome }} conta {{ f.contam }} das {{ f.itens }} questões.{% endfor %} Por isso o total vai até {{ r.limite }}, e não até 90.</p>
-<div class="acoes"><a class="elo" href="{{ url_for('analises.csv_30') }}">Baixar a tabela (CSV){{ icone('download', 18) }}</a></div></div>
+<div class="acoes"><a class="elo" href="{{ url_for('analises.csv_30') }}">Baixar a tabela (CSV){{ icone('download', 18) }}</a></div></div></details></div>
 </div></section>
 </article>
 {% endblock %}
