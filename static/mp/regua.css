@@ -1,0 +1,19 @@
+/* Régua: arrasta-se a cabeça do personagem, e a faixa dele fica para trás marcando o quanto. */
+.regua{--x:0;--t:84px}
+.regua-topo{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-weight:750;font-size:1.1rem}
+.regua-topo p{color:var(--apagado);font-weight:600;font-size:1rem}
+.regua-topo output{font:italic 900 2.3rem/1 var(--titulo);letter-spacing:-.05em;color:var(--tinta);font-variant-numeric:tabular-nums}
+.regua-pista{position:relative;height:88px}
+.regua-linha{position:absolute;inset:0;clip-path:inset(-90px -70px -50px 0)}
+.regua-linha::before{content:"";position:absolute;left:0;right:0;bottom:11px;height:12px;border-radius:6px;background:var(--linha)}
+.regua-linha::after{content:"";position:absolute;left:0;bottom:11px;width:6px;height:12px;background:#ee080b}
+.regua-nuno{position:absolute;bottom:0;left:calc(var(--t)/2 + var(--x)*(100% - var(--t)));width:112px;translate:-55% 0;transition:scale .35s var(--mola);transform-origin:50% 90%}
+.regua-nuno svg{width:100%}
+.regua input[type=range]{position:absolute;inset:0;z-index:1;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:grab;-webkit-appearance:none;appearance:none;background:none}
+.regua input[type=range]::-webkit-slider-runnable-track{height:88px}
+.regua input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:84px;height:88px}
+.regua input[type=range]::-moz-range-thumb{width:84px;height:88px;border:0}
+.regua input[type=range]:active{cursor:grabbing}
+.regua-pista:has(input:active) .regua-nuno{scale:1.1}
+.regua-pista:has(input:focus-visible) .regua-nuno{outline:3px solid var(--tinta);outline-offset:2px;border-radius:14px}
+.fundo-areia .regua-linha::before{background:#e2d1c0}

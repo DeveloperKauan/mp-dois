@@ -152,6 +152,9 @@ for (const a of $$('[data-novidade]')) {
   a.append(Object.assign(document.createElement('span'), {className: 'so-leitor', textContent: ', tem notícia nova'}));
 }
 
+/* ── O que só funciona com JavaScript aparece agora ── */
+for (const el of $$('[data-so-js]')) el.hidden = false;
+
 /* ── Topo ganha uma linha quando a página rola ── */
 const topo = $('.topo');
 if (topo) {

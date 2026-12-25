@@ -1,175 +1,97 @@
 {% extends "base.html" %}
-{% from 'partes/ui.html' import icone, escola %}
-{% from 'partes/nuno.html' import nuno, rosto %}
-{% from 'partes/cenario.html' import cenario %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
+{% from 'partes/vaga.html' import quadro %}
+{% from 'partes/regua.html' import regua %}
+{% from 'partes/monitoria.html' import entrar, mensagem %}
+{% from 'partes/conversa.html' import conversa %}
+{% from 'partes/novidades.html' import linhas %}
+{% from 'partes/passos.html' import contagem %}
 {% set grupo = canais_projeto.estudo %}
 {% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
 {% set sem_ajuda = true %}
-{% block titulo %}Nota e cursos do Provão Paulista{% endblock %}
-{% block descricao %}Calcule sua nota do Provão Paulista matéria por matéria, veja quantas pessoas disputam cada vaga e compare 925 opções na USP, Unicamp, Unesp e Fatec.{% endblock %}
+{% block titulo %}Monitoria gratuita, nota e cursos do Provão Paulista{% endblock %}
+{% block descricao %}Universitários ajudam de graça com prova, nota, curso e matrícula. Veja também quantas pessoas disputam cada vaga na USP, Unicamp, Unesp e Fatec.{% endblock %}
 {% block classe %}pagina-capa{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cenario.css') }}">
-<link rel="stylesheet" href="{{ estatico('mp/questao.css') }}">
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/conversa.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/regua.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/landing.css') }}">{% endblock %}
-{% block scripts %}<script defer src="{{ estatico('mp/corrida.js') }}"></script>
+{% block scripts %}<script defer src="{{ estatico('mp/conversa.js') }}"></script>
+<script defer src="{{ estatico('mp/vaga.js') }}"></script>
+<script defer src="{{ estatico('mp/regua.js') }}"></script>
 <script defer src="{{ estatico('mp/landing.js') }}"></script>{% endblock %}
-{% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"WebSite","name":"Meu Provão","url":url_publica('index_page'),"inLanguage":"pt-BR","description":"Calculadora de nota e guia de cursos do Provão Paulista."}|tojson }}</script>{% endblock %}
+{% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"WebSite","name":"Meu Provão","url":url_publica('index_page'),"inLanguage":"pt-BR","description":"Monitoria gratuita, calculadora de nota e guia de cursos do Provão Paulista."}|tojson }}</script>{% endblock %}
 
 {% block conteudo %}
-<section class="corrida" data-corrida aria-labelledby="chamada">
-<div class="corrida-palco">
-{{ cenario() }}
-<div class="corrida-chao" aria-hidden="true"><i class="raia-1"></i><i class="raia-2"></i><i class="raia-3"></i><div class="marcas"></div></div>
-<div class="placas" aria-hidden="true">
-<div class="placa placa-largada" style="--m:0"><b>Largada</b></div>
-<div class="placa" style="--m:25"><b>25</b><span>1ª série</span></div>
-<div class="placa" style="--m:50"><b>50</b><span>2ª série</span></div>
-<div class="placa" style="--m:80"><b>80</b><span>3ª série</span></div>
-<div class="placa placa-chegada" style="--m:100"><b>Chegada</b></div>
+<section class="heroi" aria-labelledby="chamada"><div class="miolo heroi-grade">
+<div class="heroi-texto">
+<h1 id="chamada">Quem já entrou ajuda você a entrar</h1>
+<p class="capa-texto">Monitoria gratuita do Provão Paulista{{ ' no WhatsApp' if grupo.id == 'whatsapp' }}. Universitários ajudam com prova, nota, curso e matrícula.</p>
+<div class="acoes">{{ entrar(canais_projeto, 'capa', 'Entrar na monitoria grátis' if grupo_ativo, 'bt bt-g') }}
+<a class="elo" href="#cursos">Ver candidatos por vaga{{ icone('chevron-down', 18) }}</a></div>
+<p class="heroi-prova"><b>+200</b><span>Em 2026, mais de 200 alunos que passaram pela nossa monitoria foram aprovados. <small>Segundo o balanço informado pelo Meu Provão.</small></span></p>
 </div>
-<div class="corrida-nuno nuno-toque">{{ nuno('corre') }}</div>
-<div class="miolo corrida-textos">
-<div class="passo ativo" data-passo="0">
-<h1 id="chamada">Corra atrás da sua vaga</h1>
-<p class="passo-texto">Calcule sua nota do Provão Paulista matéria por matéria. Veja quantas pessoas disputam cada vaga em {{ total }} opções na USP, Unicamp, Unesp e Fatec.</p>
-<div class="acoes"><a class="bt bt-g" href="/calculadora">{{ icone('calculator', 22) }}Calcular minha nota</a>
-<a class="bt bt-2 bt-g" href="/cursos-e-vagas">Procurar um curso</a></div>
-<p class="passo-nota">Grátis e sem cadastro.</p>
+<div class="heroi-conversa">
+<div class="heroi-turma" aria-hidden="true">
+<div class="heroi-cerebro nuno-toque">{{ personagem('cerebro', 'oculos', sombra=false) }}</div>
+<div class="heroi-arquivo nuno-toque">{{ personagem('arquivo', 'feliz', sombra=false) }}</div>
+<div class="heroi-nuno nuno-toque">{{ personagem('nuvem', 'feliz', sombra=false, fita=true) }}</div>
 </div>
-<div class="passo" data-passo="1"><h2>1ª série vale 25</h2><p class="passo-texto">São 90 questões. Cada acerto soma cerca de 0,28 ponto na nota final.</p></div>
-<div class="passo" data-passo="2"><h2>2ª série vale mais 25</h2><p class="passo-texto">A conta é a mesma. Metade da nota já está na pista antes do último ano da escola.</p></div>
-<div class="passo" data-passo="3"><h2>3ª série vale 30</h2><p class="passo-texto">Aqui o curso muda a conta. Em exatas, um acerto de matemática vale quatro vezes um de história.</p></div>
-<div class="passo" data-passo="4"><h2>Redação vale 20</h2><p class="passo-texto">Só quem está terminando a escola escreve. A nota vai de 0 a 20 e entra inteira na soma.</p></div>
-<div class="passo" data-passo="5"><h2>Em que ponto da pista você está?</h2><p class="passo-texto">Coloque seus acertos por matéria e veja quanto falta para o curso que você quer.</p>
-<div class="acoes"><a class="bt bt-g" href="/calculadora">{{ icone('calculator', 22) }}Calcular minha nota</a></div></div>
+{{ conversa(canais_projeto, evento, dias, depois, enfermagem, total) }}
 </div>
-<div class="corrida-placar peito" aria-hidden="true"><span class="peito-numero" data-placar>0</span><span class="peito-legenda">de 100 pontos</span></div>
-</div>
-</section>
+</div></section>
 
-<section class="secao corrida-estatica" aria-labelledby="titulo-soma"><div class="miolo">
-<div class="secao-topo"><h2 id="titulo-soma">São 100 pontos até a chegada</h2></div>
-<ol class="soma">
-<li style="--p:25"><b>25</b><h3>1ª série</h3><p>São 90 questões. Cada acerto soma cerca de 0,28 ponto na nota final.</p></li>
-<li style="--p:25"><b>25</b><h3>2ª série</h3><p>A conta é a mesma. Metade da nota já está na pista antes do último ano da escola.</p></li>
-<li style="--p:30"><b>30</b><h3>3ª série</h3><p>O curso muda a conta. Em exatas, um acerto de matemática vale quatro vezes um de história.</p></li>
-<li style="--p:20"><b>20</b><h3>Redação</h3><p>Só quem está terminando a escola escreve. A nota vai de 0 a 20 e entra inteira na soma.</p></li>
-</ol></div></section>
-
-<section class="secao pesos" id="simulador" aria-labelledby="titulo-pesos">
-<div class="miolo">
-<div class="secao-topo">
-<h2 id="titulo-pesos">O mesmo acerto vale mais em um curso do que em outro</h2>
-<p>Na prova da 3ª série, o edital dá um peso para cada matéria conforme a área do curso. Troque a área e veja quem dispara.</p>
-</div>
-<div class="pesos-palco" data-pesos='{{ valores|tojson }}'>
-<fieldset class="pesos-areas escolhas"><legend class="so-leitor">Área do curso</legend>
-{% for codigo, nome, exemplo, simbolo in [('exatas','Exatas','Engenharia, computação','cpu'),('biologicas','Biológicas e saúde','Medicina, enfermagem','heart-pulse'),('humanas','Humanas e artes','Direito, psicologia','landmark')] %}
-<label class="escolha escolha-area"><input type="radio" name="area-exemplo" value="{{ codigo }}"{% if loop.first %} checked{% endif %}><span>{{ icone(simbolo, 24) }}<span><b>{{ nome }}</b><small>{{ exemplo }}</small></span></span></label>
-{% endfor %}</fieldset>
-<ul class="pesos-raias" aria-live="polite">
-{% for area, nome, simbolo in [('matematica','Matemática','pi'),('linguagens','Português e inglês','pen-line'),('natureza','Física, química e biologia','flask-conical'),('humanas','História, geografia, filosofia e sociologia','landmark')] %}
-<li data-area="{{ area }}" style="--v:{{ valores.exatas[area] / maior }}"><span class="pesos-nome">{{ icone(simbolo) }}{{ nome }}</span><span class="pesos-barra"><i></i></span><span class="pesos-valor"><b>{{ valores.exatas[area]|br(2) }}</b> por acerto</span></li>
-{% endfor %}
-</ul>
-<div class="pesos-lider" aria-hidden="true">{{ rosto() }}</div>
-</div>
-<div class="pesos-fim"><p data-pesos-frase>Em exatas, 10 acertos a mais em matemática somam <strong>{{ (10*valores.exatas.matematica)|br(1) }} pontos</strong>. Em humanas, os mesmos 10 somam {{ (10*valores.humanas.matematica)|br(1) }}.</p>
-<a class="bt" href="/calculadora">Calcular com o meu curso</a></div>
-</div>
-</section>
-
-<section class="secao fundo-areia disputa" id="cursos" aria-labelledby="titulo-disputa">
-<div class="miolo">
-<div class="secao-topo">
-<h2 id="titulo-disputa">Quantas pessoas querem a mesma vaga?</h2>
-<p>Muda muito de uma cidade para outra. Escolha um curso: cada ponto é uma pessoa que marcou aquele campus como 1ª opção, para uma única vaga.</p>
-</div>
-<fieldset class="escolhas disputa-cursos"><legend class="so-leitor">Curso para comparar</legend>
-{% for c in comparacoes %}<label class="escolha"><input type="radio" name="curso-exemplo" value="{{ loop.index0 }}"{% if loop.first %} checked{% endif %}><span>{{ c.nome }}</span></label>
-{% endfor %}</fieldset>
-{% for c in comparacoes %}
-<div class="multidoes" data-comparacao="{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %} style="--maior:{{ (c.campi[-1].taxa/10)|round(0,'ceil')|int }}">
-{% for o in c.campi %}
-<a class="multidao" href="/ofertas/2026/{{ o.id }}">
-<span class="multidao-local"><b>{{ o.cidade }}</b><span>{{ escola(o.escola) }} {{ o.periodo|lower }}</span><small>{{ o.vagas }} vagas{% if o.chamados %}, {{ o.chamados.total }} chamados em 2026{% endif %}</small></span>
-<span class="multidao-gente" style="--colunas:{{ (o.taxa/10)|round(0,'floor')|int }};--resto:{{ (o.taxa|round|int) % 10 }}" aria-hidden="true"><i></i><i></i></span>
-<span class="multidao-total"><b>{{ o.taxa|round|int }}</b> por vaga</span>
-</a>
-{% endfor %}
-</div>
-{% endfor %}
-<p class="miudo apagado disputa-fonte">Inscrições até {{ data }}, segundo o <a href="https://alunoon.com.br/provao/">Aluno ON</a>, divididas pelas vagas do edital. Muita procura não define a nota de corte. <a href="/dados">Como contamos</a></p>
-<div class="disputa-busca">
-<h3 id="rotulo-busca">E o seu curso?</h3>
-<form action="/cursos-e-vagas" role="search" data-busca>
-<label class="busca">{{ icone('search', 24) }}<input type="search" name="q" aria-labelledby="rotulo-busca" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
-<button class="bt bt-g">Ver disputa</button>
+<section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas"><div class="miolo">
+<div class="vagas-topo">
+<h2 id="titulo-vagas">Quanta gente quer a mesma vaga que você?</h2>
+<div>
+<form action="/cursos-e-vagas" role="search" data-vaga-busca>
+<label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
 <ul class="sugestoes" data-sugestoes hidden></ul>
 </form>
-<div class="disputa-atalhos"><a href="/cursos-e-vagas?ordem=concorridos">Os mais disputados</a><a href="/cursos-e-vagas?ordem=tranquilos">Os menos disputados</a><a href="/cursos-e-vagas">Todos os {{ total }}</a></div>
+<p class="vagas-atalhos"><span class="so-leitor">Cursos muito procurados: </span>{% for nome, id in atalhos %}<a href="/ofertas/2026/{{ id }}" data-troca-vaga="{{ id }}">{{ nome }}</a>{% endfor %}</p></div>
 </div>
-</div>
-</section>
-
-<section class="secao treino" id="treino" aria-labelledby="titulo-treino">
-<div class="miolo treino-grade">
-<div><h2 id="titulo-treino">Aqueça com uma questão</h2>
-<p>A explicação aparece na hora e nada fica gravado.</p>
-<div class="treino-nuno" data-treino-nuno aria-hidden="true">{{ nuno('pensa', raios=false) }}</div></div>
-<form class="questao" data-questao="0">
-<p class="questao-tema">{{ icone('pi') }}{{ questao.tema }}</p>
-<fieldset><legend>{{ questao.enunciado }}</legend>
-<div class="alternativas">{% for opcao in questao.alternativas %}<button type="button" class="alternativa" value="{{ loop.index0 }}"><b aria-hidden="true">{{ 'ABCD'[loop.index0] }}</b><span>{{ opcao }}</span></button>
-{% endfor %}</div></fieldset>
-<noscript><a class="elo" href="/estudar#praticar">Responder no treino</a></noscript>
-<div class="questao-resposta" role="status" data-resposta></div>
-</form>
-</div>
-</section>
-
-{% if evento %}
-<section class="proxima" aria-label="Próxima data"><div class="miolo">
-<div class="proxima-conta"><b>{{ dias }}</b><span>{{ 'é hoje' if dias == 0 else 'dia' if dias == 1 else 'dias' }}</span></div>
-<div><h2>{{ evento.titulo }}</h2><p>{{ evento.data_inicial }}. {{ evento.texto }}</p>
-{% if evento.horas_recurso and evento.ancora in ('gabarito','recurso-gabarito') %}{% include 'orientacao_recurso.html' %}{% endif %}</div>
-<a class="bt bt-raio" href="/agenda#{{ evento.ancora }}">Ver todas as datas</a>
+<div data-vaga-palco aria-live="polite">{{ quadro(destaque, outros, 'o curso mais disputado') }}</div>
+<p class="miudo apagado vagas-fonte">Quem marcou o curso como 1ª opção até {{ data }}, segundo o <a href="https://alunoon.com.br/provao/">Aluno ON</a>, dividido pelas vagas do edital. Muita procura não define a nota de corte. <a href="/cursos-e-vagas">Ver os {{ total }} cursos</a></p>
 </div></section>
-{% endif %}
 
-{% if avisos %}<section class="secao avisos-capa" id="avisos" aria-labelledby="titulo-avisos" tabindex="-1"><div class="miolo">
-<div class="secao-topo"><h2 id="titulo-avisos">Avisos e inscrições</h2></div>
-{% include 'partes/avisos.html' %}
-</div></section>{% endif %}
+<section class="secao pontos" id="simulador" aria-labelledby="titulo-pontos"><div class="miolo pontos-grade" data-pontos>
+<div class="pontos-reguas">
+<h2 id="titulo-pontos">Quantos pontos você já fez?</h2>
+<p>A 1ª e a 2ª séries valem metade da nota final. Arraste até o seu número de acertos.</p>
+{{ regua('pontos-1', '1ª série', 90, 52, 'nuvem', 'aberto', extra='data-serie="1"') }}
+{{ regua('pontos-2', '2ª série', 90, 58, 'cerebro', 'aberto', extra='data-serie="2"') }}
+</div>
+<div class="pontos-placar">
+<p class="peito"><span class="peito-numero" data-pontos-total>30,6</span><span class="peito-legenda">de 50 pontos</span></p>
+<p data-pontos-frase>Cada acerto soma 0,28 ponto. Ainda faltam a 3ª série, que vale 30, e a redação, que vale 20.</p>
+<a class="bt bt-g" href="/calculadora">{{ icone('calculator', 22) }}Somar o resto da nota</a>
+</div>
+</div></section>
 
-<section class="monitoria fundo-pista" id="monitoria" aria-labelledby="titulo-monitoria" tabindex="-1">
-<div class="miolo monitoria-grade">
-<div><h2 id="titulo-monitoria">Ninguém corre sozinho</h2>
-<p>{% if grupo_ativo %}Na monitoria gratuita, universitários ajudam você a entender a nota, escolher o curso e acompanhar as chamadas.{% else %}O grupo está indisponível agora. Veja como falar com a equipe do projeto.{% endif %}</p>
-<div class="acoes"><a class="bt bt-papel bt-g" href="{{ grupo.url }}"{% if grupo_ativo %} data-grupo-monitoria data-origem-monitoria="capa" target="_blank" rel="noopener noreferrer"{% endif %}>{{ icone('message-circle', 22) }}{{ grupo.rotulo }}</a></div>
-<details id="comunidade" class="monitoria-mais" tabindex="-1"><summary>Outros canais</summary>
-{% if canais_projeto.discord and grupo.id != 'discord' %}<a href="{{ canais_projeto.discord.url }}" data-grupo-monitoria rel="noreferrer">Entrar pelo Discord</a>{% endif %}
-<p>O formulário de dúvidas não está disponível sem login.</p>
-<a href="/estudar/apoio">Ver opções de atendimento</a>
-</details></div>
-<div class="monitoria-prova"><div class="monitoria-turma" aria-hidden="true">{{ nuno('festa') }}</div>
-<p><strong>+200</strong> <span>Em 2026, mais de 200 alunos que passaram pela nossa monitoria foram aprovados.</span></p>
-<small>Segundo o balanço informado pelo Meu Provão.</small></div>
+<section class="pergunta-final fundo-pista" id="monitoria" aria-labelledby="titulo-monitoria" tabindex="-1"><div class="miolo pergunta-grade">
+<div class="pergunta-texto">
+<h2 id="titulo-monitoria">Agora pergunta para quem já entrou</h2>
+<p>{% if grupo_ativo %}A mensagem se escreve sozinha com o curso e os pontos que você colocou aqui. Ajuste, copie e cole no grupo.{% else %}O grupo está indisponível agora. Veja como falar com a equipe do projeto.{% endif %}</p>
+<ul class="pergunta-certezas">
+<li>{{ icone('check', 20) }}De graça e sem cadastro</li>
+<li>{{ icone('check', 20) }}Dá para entrar só para ler</li>
+<li>{{ icone('check', 20) }}Mães e pais também podem perguntar</li>
+<li>{{ icone('check', 20) }}Ninguém pede documento, senha ou dinheiro</li></ul>
+<p class="pergunta-links" id="comunidade"><a href="/monitoria">Como funciona</a>{% if canais_projeto.discord and grupo.id != 'discord' %} <a href="{{ canais_projeto.discord.url }}" data-grupo-monitoria data-origem-monitoria="home" target="_blank" rel="noopener noreferrer">Prefiro o Discord</a>{% endif %}</p>
 </div>
-</section>
+<div class="pergunta-celular">
+<div class="pergunta-turma" aria-hidden="true">{{ personagem('arquivo', 'aberto', 'nuno-toque', sombra=false) }}{{ personagem('nuvem', 'riso', 'nuno-toque', sombra=false) }}{{ personagem('cerebro', 'feliz', 'nuno-toque', sombra=false) }}</div>
+<div class="pergunta-cartao">{{ mensagem(canais_projeto, 'home', 'capa') }}</div></div>
+</div></section>
 
-<section class="secao duvidas" id="duvidas" aria-labelledby="titulo-duvidas">
-<div class="miolo duvidas-grade">
-<div><h2 id="titulo-duvidas">Perguntas de quem está na corrida</h2>
-<p>E de quem está torcendo na arquibancada.</p></div>
-<div>
-<details class="dobra"><summary>Como a nota é calculada?</summary><div class="dobra-corpo"><p>A 1ª e a 2ª séries valem 25 pontos cada. A 3ª série vale 30 e a redação, 20. Na 3ª série, cada matéria tem um peso, que depende da área do curso. A <a href="/calculadora">calculadora</a> faz essa conta por matéria. Quem faz <a href="/calculadora?conclusao=eja">EJA</a> usa só a prova final, que vale 80, e a redação.</p></div></details>
-<details class="dobra"><summary>Com a minha nota, eu passo?</summary><div class="dobra-corpo"><p>Ninguém sabe antes da lista. A nota de corte muda por curso, grupo de vagas e chamada, e a Vunesp não publica essa nota. Aqui você compara a disputa de cada curso e vê quantas pessoas foram chamadas em 2026. Só a lista oficial confirma a vaga.</p></div></details>
-<details class="dobra"><summary>O que quer dizer “candidatos por vaga”?</summary><div class="dobra-corpo"><p>É o número de pessoas que marcaram o curso como 1ª opção dividido pelas vagas. Com 100 por vaga, há 100 pessoas para cada lugar. Mas nem todo mundo que é chamado faz a matrícula, então a lista anda: no ingresso de 2026, metade dos cursos da Unesp chamou pelo menos {{ unesp.chamados_por_vaga|br(0) }} pessoas para cada vaga.</p></div></details>
-<details class="dobra"><summary>Meu filho está na 1ª ou na 2ª série. Isso já importa?</summary><div class="dobra-corpo"><p>Importa. Metade da nota final vem dessas duas provas, e quem falta a uma delas fica com zero naquela etapa. Na calculadora, escolha o ano em que a pessoa termina a escola para ver o que ainda dá para conquistar.</p></div></details>
-<details class="dobra"><summary>Onde sai o boletim?</summary><div class="dobra-corpo"><p>Na <a href="{{ area_estudante }}">Área do Estudante da Vunesp</a>. As datas do boletim e de cada chamada estão na <a href="/agenda">agenda</a>.</p></div></details>
-<details class="dobra"><summary>Posso enviar minha nota para o site?</summary><div class="dobra-corpo"><p>{% if coleta_aberta %}Você pode compartilhar um relato voluntário.{% else %}A coleta de notas está pausada.{% endif %} <a href="/formulario">Confira as condições</a>.</p></div></details>
-</div>
-</div>
-</section>
+<section class="secao agora" id="avisos" aria-labelledby="titulo-agora" tabindex="-1"><div class="miolo agora-grade">
+{% if evento %}<a class="agora-data" href="/agenda#{{ evento.ancora }}">
+<span class="agora-arquivo" aria-hidden="true">{{ personagem('arquivo', 'aberto', sombra=false) }}</span>
+<b>{{ contagem(evento, dias, hoje) }}</b><span>{{ evento.semana|capitalize }}, {{ evento.inicio.day }} de {{ evento.mes }}</span><i>Ver todas as datas{{ icone('arrow-right', 18) }}</i></a>{% endif %}
+<div><h2 id="titulo-agora">O que abriu e o que mudou</h2>
+{{ linhas(novidades, agora) }}
+<a class="elo" href="/novidades">Todas as novidades{{ icone('arrow-right', 18) }}</a></div>
+</div></section>
 {% endblock %}

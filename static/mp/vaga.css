@@ -1,0 +1,51 @@
+/* A disputa por uma vaga: a sala de aula ou a escola acesa, o número e o próximo passo. */
+.v-cena{position:relative;overflow:hidden;border-radius:26px;background:#ffc21a;aspect-ratio:1}
+.v-noite{background:#2a1512}
+.v-cena>svg{display:block;width:100%;height:100%}
+.v-nuno{position:absolute;width:27%;right:5%;top:31%}
+.v-noite .v-nuno{right:auto;left:58%;top:-.5%;width:29%}
+
+.vaga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.vaga h3{font:italic 900 clamp(1.45rem,1.1rem + 1.4vw,2.1rem)/1.04 var(--titulo);letter-spacing:-.035em;text-wrap:balance}
+.vaga h3 a{text-decoration:none}
+.vaga h3 a:hover{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:4px}
+.vaga-lugar{margin-top:8px}
+.vaga-lugar .escola{margin-right:4px}
+.vaga-numero{display:flex;align-items:flex-end;gap:12px;margin-top:16px;font-weight:750;font-size:1.15rem;line-height:1.15}
+.vaga-numero b{font:italic 900 clamp(5rem,3rem + 7.4vw,8.6rem)/.78 var(--titulo);letter-spacing:-.065em;color:var(--pista);margin-left:-.04em}
+.vaga-numero b i{display:inline-block;min-width:.62em;text-align:center;font-style:inherit}
+.vaga-numero>span{max-width:6em;padding-bottom:.1em}
+.vaga-numero small{display:block;margin-top:3px;font-weight:600}
+.v-legenda{margin-top:10px;font-size:.9rem;color:var(--apagado)}
+.vaga-frase{margin-top:16px;font-size:1.15rem;font-weight:650}
+.vaga .acoes{margin-top:20px;gap:12px 22px}
+[data-quero][aria-pressed=true]{--fundo:var(--gramado);--sola:#125437}
+[data-quero][aria-pressed=true] .ic{fill:currentColor}
+.vaga-outras{margin-top:26px;padding-top:18px;border-top:2px solid var(--linha)}
+.fundo-areia .vaga-outras{border-color:var(--linha-forte)}
+.vaga-outras h4{font-size:1rem;font-weight:750}
+.vaga-outras a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;align-items:baseline;padding:11px 10px;margin-inline:-10px;border-radius:12px;color:var(--tinta);text-decoration:none;transition:background .15s}
+.vaga-outras a:hover{background:rgb(255 255 255/.75);color:var(--tinta)}
+.vaga-outras a:active{transform:scale(.985)}
+.vaga-outra-taxa{font:italic 900 1.4rem/1 var(--titulo);letter-spacing:-.04em}
+.vaga-outras .salas{grid-column:1/-1;--lado-sala:11px;--vao-sala:3px}
+@media (max-width:820px){.vaga{grid-template-columns:minmax(0,1fr);gap:22px}.vaga-cena{max-width:460px;width:100%;justify-self:center}.vaga .bt{flex:1 1 auto}}
+
+/* Movimento: as janelas acendem de baixo para cima, a sala enche do meio para as pontas. */
+@keyframes v-acende{0%{opacity:0}22%{opacity:.95}40%{opacity:.25}58%,100%{opacity:1}}
+@keyframes v-senta{from{transform:translateY(46px) scale(.5,.3);opacity:0}}
+@keyframes v-cadeira{0%{transform:translateY(-190px) rotate(-14deg);opacity:0}30%{opacity:1}}
+@keyframes v-faixa{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+@keyframes v-texto{from{opacity:0;transform:translateX(26px)}}
+@media (prefers-reduced-motion:no-preference){
+.js [data-cena]:not(.visto) .v-luz,.js [data-cena]:not(.visto) .v-gente,.js [data-cena]:not(.visto) .v-cadeira>*{opacity:0}
+.visto .v-luz{animation:v-acende .55s linear calc(.12s + var(--i)*62ms) both}
+.visto .v-gente{transform-box:fill-box;transform-origin:50% 100%;animation:v-senta .62s var(--mola) calc(.1s + var(--i)*24ms) both}
+.visto .v-cadeira>*{transform-box:fill-box;transform-origin:50% 100%;animation:v-cadeira .8s var(--pulo) both}
+.v-faixa{transform-box:fill-box;transform-origin:100% 20%;animation:v-faixa .7s ease-in-out infinite alternate}
+.vaga.entra .vaga-texto>*{animation:v-texto .42s var(--sai) both}
+.vaga.entra .vaga-texto>:nth-child(2){animation-delay:.04s}
+.vaga.entra .vaga-texto>:nth-child(3){animation-delay:.08s}
+.vaga.entra .vaga-texto>:nth-child(4){animation-delay:.12s}
+.vaga.entra .vaga-texto>:nth-child(n+5){animation-delay:.16s}
+}

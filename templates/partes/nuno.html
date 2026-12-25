@@ -40,7 +40,7 @@
 {%- else %}<path class="n-ponta" data-ponta="f" d="M15 360 34 326 60 270 180 234 216 261 171 309 126 324z" fill="{{ _faixa }}"/>{% endif %}
 {%- endmacro %}
 
-{% macro _arquivo() -%}
+{% macro _arquivo(fita=false) -%}
 <path d="M106 262 118 231 148 217 176 212 210 402 200 416 166 414 146 396z" transform="translate(-3 8)" fill="{{ _tinta }}" stroke="{{ _tinta }}" stroke-width="24"/>
 <path d="M106 262 118 231 148 217 176 212 210 402 200 416 166 414 146 396z" fill="#b80a10" stroke="{{ _tinta }}" stroke-width="18"/>
 <path d="M196 404 160 206 168 174 192 157 372 117 399 125 411 147 418 182 420 300z" fill="#fff" stroke="{{ _tinta }}" stroke-width="18"/>
@@ -50,10 +50,10 @@
 <path d="M190 388 230 222 256 201 418 171 446 181 456 208 420 372 396 392 212 416z" fill="none" stroke="{{ _tinta }}" stroke-width="18"/>
 <g class="n-tras"><path data-ponta="b" d="M24 346 140 312 212 300 202 336 152 352 116 372 98 350z" fill="{{ _tinta }}"/></g>
 <path d="m217 262 63-24 40-8 42-40 54-13 40 2-10 42-34 2-38 10-42 40-58 8-70 24z" fill="{{ _faixa }}"/><path d="m280 238 40-8 42-40 12 43-42 40-58 8z" fill="{{ _dobra }}"/>
-<path class="n-ponta" data-ponta="f" d="M24 346 42 312 70 262 217 256 280 238 274 281 204 306 136 316z" fill="{{ _faixa }}"/>
+{% if fita %}<path data-fita="f" d="M280 238 217 256 84 262 30 300 -20 334 -60 340 -210 340 -262 366 -420 366 -9000 366 -9000 420 -420 420 -238 420 -186 394 -60 394 40 384 136 316 204 306 274 281z" fill="{{ _faixa }}"/><path data-fita="d" d="M-210 340 -262 366 -238 420 -186 394z" fill="{{ _dobra }}"/>{% else %}<path class="n-ponta" data-ponta="f" d="M24 346 42 312 70 262 217 256 280 238 274 281 204 306 136 316z" fill="{{ _faixa }}"/>{% endif %}
 {%- endmacro %}
 
-{% macro _cerebro() -%}
+{% macro _cerebro(fita=false) -%}
 <g class="n-tras"><path data-ponta="b" d="M18 372 126 336 150 384 130 392 106 386 84 374z" fill="{{ _tinta }}"/></g>
 <path d="M118 312 97 277 104 230 136 200 172 193 183 156 220 134 254 141 281 117 331 119 375 145 400 183 440 200 463 240 455 285 431 305 435 340 403 373 361 377 336 363 311 391 262 401 221 388 202 366 168 381 136 364 120 332z" transform="translate(-3 8)" fill="{{ _tinta }}" stroke="{{ _tinta }}" stroke-width="24"/>
 <path d="M118 312 97 277 104 230 136 200 172 193 183 156 220 134 254 141 281 117 331 119 375 145 400 183 440 200 463 240 455 285 431 305 435 340 403 373 361 377 336 363 311 391 262 401 221 388 202 366 168 381 136 364 120 332z" fill="{{ _papel }}"/>
@@ -61,7 +61,7 @@
 <path d="M118 312 97 277 104 230 136 200 172 193 183 156 220 134 254 141 281 117 331 119 375 145 400 183 440 200 463 240 455 285 431 305 435 340 403 373 361 377 336 363 311 391 262 401 221 388 202 366 168 381 136 364 120 332z" fill="none" stroke="{{ _tinta }}" stroke-width="18"/>
 <path d="m172 193 23 6m59-58 16 19m-68 206-10-27 14-24" fill="none" stroke="{{ _tinta }}" stroke-width="13"/>
 <path d="m108 300 58-52 62-10 44-52 30-12 36-3 4 33-44 8-52 58-68 10-56 42z" fill="{{ _faixa }}"/><path d="m228 238 44-52 30-12 1 38-52 58-5-2z" fill="{{ _dobra }}"/><path d="m356 171 46 9 41 23 13 22-12 5-36-18-47-7z" fill="{{ _faixa }}"/>
-<path class="n-ponta" data-ponta="f" d="M18 372 38 338 66 292 108 272 166 248 178 280 128 334 126 338z" fill="{{ _faixa }}"/>
+{% if fita %}<path data-fita="f" d="M166 248 108 272 66 300 22 334 -60 340 -210 340 -262 366 -420 366 -9000 366 -9000 420 -420 420 -238 420 -186 394 -60 394 62 390 128 334 178 280z" fill="{{ _faixa }}"/><path data-fita="d" d="M-210 340 -262 366 -238 420 -186 394z" fill="{{ _dobra }}"/>{% else %}<path class="n-ponta" data-ponta="f" d="M18 372 38 338 66 292 108 272 166 248 178 280 128 334 126 338z" fill="{{ _faixa }}"/>{% endif %}
 {%- endmacro %}
 
 {% set _humor_da_pose = {'corre':'aberto', 'parado':'aberto', 'acena':'feliz', 'pula':'forca', 'festa':'riso'} %}
@@ -73,7 +73,7 @@
 <svg class="nuno nuno-{{ quem }} humor-{{ humor }}{{ ' com-raios' if raios }}{{ ' ' ~ classe if classe }}" viewBox="0 60 540 420" {% if rotulo %}role="img" aria-label="{{ rotulo }}"{% else %}aria-hidden="true" focusable="false"{% endif %}>
 {% if sombra %}<ellipse class="n-sombra" cx="282" cy="462" rx="136" ry="11" fill="#8a0b0b"/>{% endif %}
 <g class="n-corpo" stroke-linejoin="round" stroke-linecap="round">
-{% if quem == 'arquivo' %}{{ _arquivo() }}{{ _humores(352, 322) }}{% elif quem == 'cerebro' %}{{ _cerebro() }}{{ _humores(352, 288) }}{% else %}{{ _nuvem(fita) }}{{ _humores(389, 298) }}{% endif %}
+{% if quem == 'arquivo' %}{{ _arquivo(fita) }}{{ _humores(352, 322) }}{% elif quem == 'cerebro' %}{{ _cerebro(fita) }}{{ _humores(352, 288) }}{% else %}{{ _nuvem(fita) }}{{ _humores(389, 298) }}{% endif %}
 {{ _sinais(432, 118) if quem == 'nuvem' else _sinais(434, 112) }}</g></svg>
 {%- endmacro %}
 

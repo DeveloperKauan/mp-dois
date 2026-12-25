@@ -5,7 +5,7 @@ from functools import lru_cache
 from math import ceil
 from statistics import median
 
-from flask import abort, jsonify, redirect, render_template, request, url_for
+from flask import abort, jsonify, make_response, redirect, render_template, request, url_for
 
 from analises import analises, chave
 from chamadas import pagina_de_chamadas
@@ -222,6 +222,9 @@ def mapa():
     return resposta.make_conditional(request)
 
 
+analises.add_app_template_global(disputa.frase_da_vaga)
+
+
 def referencias_relatadas(codigo):
     """Notas relatadas do lote ativo, quando houver alguma para este curso."""
     return sorted((r for r in lote_ativo()["referencias"].values() if r.get("oferta_id") == codigo),
@@ -266,6 +269,20 @@ def ficha(codigo):
         por_coluna=por_coluna, maior=max(COLUNAS_MINIMAS * por_coluna // 10, ceil(maior / por_coluna)))
 
 
+@analises.get("/ofertas/2026/<codigo>/vaga", endpoint="vaga")
+def vaga(codigo):
+    """O quadro da disputa de um curso, para trocar sem recarregar a página."""
+    o = disputa.cursos().get(codigo)
+    if o is None:
+        abort(404)
+    resposta = make_response(render_template("vaga.html", o=o, outros=disputa.em_outros_lugares(o)))
+    resposta.headers["X-Robots-Tag"] = "noindex"
+    resposta.add_etag()
+    resposta.cache_control.public = True
+    resposta.cache_control.max_age = 3600
+    return resposta.make_conditional(request)
+
+
 def cartao_publico(oferta, detalhes=False):
     codigo = identificador(oferta)
     cartao = dict({campo: oferta[campo] for campo in ("curso", "local", "campus", "turno")},
@@ -273,7 +290,7 @@ def cartao_publico(oferta, detalhes=False):
     if detalhes:
         o = disputa.cursos()[codigo]
         cartao.update(nome=o["rotulo"], lugar=f'{o["universidade"]} {o["onde"]}, {o["quando"]}',
-                      area=o["area"], escola=o["escola"], taxa=o["taxa"])
+                      area=o["area"], escola=o["escola"], taxa=o["taxa"], frase=disputa.frase_da_vaga(o["taxa"]))
     return cartao
 
 

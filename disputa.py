@@ -17,6 +17,8 @@ NOMES = {"USP": "USP", "UNESP": "Unesp", "UNICAMP": "Unicamp", "FATEC": "Fatec"}
 QUANDO = {"Integral": "integral", "Noite": "à noite", "Manhã": "de manhã", "Tarde": "à tarde", "EaD": "a distância"}
 # A pista vai de 0,4 a 1.000 pessoas por vaga. A cada marca, a disputa fica dez vezes maior.
 PISTA = (0.4, 1000)
+# O tamanho de uma sala de aula, para o número caber na cabeça.
+SALA = 40
 
 
 @lru_cache(maxsize=1)
@@ -122,6 +124,33 @@ def mesmo_curso(oferta, limite=None):
     iguais = sorted((o for o in cursos().values() if chave(o["nome"]).split(" - ")[0] == nome),
                     key=lambda o: (o["taxa"], o["id"]))
     return iguais[:limite]
+
+
+def frase_da_vaga(taxa):
+    """O número contado em salas de aula, que todo mundo conhece."""
+    pessoas = round(taxa)
+    if taxa < 1:
+        return "Tem mais cadeira do que gente que marcou como 1ª opção."
+    if pessoas <= 1:
+        return "É quase uma pessoa para cada cadeira."
+    if pessoas <= SALA * 0.9:
+        return f"Em uma sala de {SALA} alunos, {pessoas} querem a mesma cadeira."
+    if pessoas < SALA * 1.25:
+        return "É uma sala de aula inteira querendo a mesma cadeira."
+    # Meia sala só faz diferença quando são poucas.
+    cheias, meia = divmod(round(taxa / SALA * 2), 2) if taxa < 10 * SALA else (round(taxa / SALA), 0)
+    salas = "uma sala" if cheias == 1 else f"{cheias} salas"
+    return (f"{'É' if cheias == 1 else 'São'} {salas}{' e meia' if meia else ''} de {SALA} alunos "
+            "querendo a mesma cadeira.")
+
+
+def em_outros_lugares(oferta, limite=3):
+    """O mesmo curso em outras cidades ou horários, do menos ao mais disputado, sem repetir a mesma procura."""
+    outros = [o for o in mesmo_curso(oferta) if o["id"] != oferta["id"]]
+    if len(outros) > limite:
+        passo = (len(outros) - 1) / (limite - 1)
+        outros = [outros[round(i * passo)] for i in range(limite)]
+    return outros
 
 
 def comparacoes(nomes, limite=4):

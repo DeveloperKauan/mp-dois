@@ -70,7 +70,7 @@ import calculadora
 import boletim
 import jornada
 import cursos_pagina
-from edicao import AREA_ESTUDANTE, proxima_data, relogio_brasilia
+from edicao import agenda_edicao, proxima_data, relogio_brasilia
 from relatos import configurar, CHAMADAS, coleta_disponivel
 configurar(app)
 import estaticos
@@ -97,11 +97,12 @@ guia.configurar(app)
 import novidades
 novidades.configurar(app)
 import disputa
-import nota
-from treino import RODADAS
 
 
-CURSOS_DA_CAPA = ("Psicologia", "Medicina", "Enfermagem", "Direito", "Engenharia Civil", "Ciências Econômicas", "Pedagogia")
+# Os mais procurados que todo mundo reconhece, para quem ainda não sabe o que buscar.
+CURSOS_DA_CAPA = ("Psicologia", "Medicina", "Enfermagem", "Direito", "Administração", "Pedagogia")
+# O exemplo da conversa: o mesmo curso, no mesmo campus, de dia e à noite.
+ENFERMAGEM_RIBEIRAO = ("940d4f59533cbcfa", "1291c1c11f008753")
 
 
 @app.route('/')
@@ -109,17 +110,18 @@ def index_page():
     # Links antigos de busca, filtro e ficha, inclusive os que circulam nas redes.
     if request.args.keys() & {'explorar', 'q', 'curso', 'turno', 'uni', 'ordem', 'p'}:
         return redirect(cursos_pagina.endereco_antigo(request.args), 302)
-    evento, panorama = proxima_data(), disputa.panorama()
-    valores = {area: {prova: round(float(v), 4) for prova, v in nota.valor_do_acerto(area).items()}
-               for area in nota.areas_curso()}
-    return render_template('landing.html', evento=evento, area_estudante=AREA_ESTUDANTE,
-                           dias=max(0, (evento.inicio - relogio_brasilia().date()).days) if evento else None,
-                           avisos=avisos_ativos(), coleta_aberta=coleta_disponivel(app),
-                           total=panorama["total"], unesp=panorama["escolas"]["UNESP"],
-                           valores=valores, maior=max(max(v.values()) for v in valores.values()),
-                           comparacoes=disputa.comparacoes(CURSOS_DA_CAPA),
-                           data=date.fromisoformat(disputa.fonte()).strftime("%d/%m/%Y"),
-                           questao=RODADAS[0][0])
+    agora, evento, cursos = relogio_brasilia(), proxima_data(), disputa.cursos()
+    destaque = min(cursos.values(), key=lambda o: o["posicao"])
+    exemplo = [cursos[i] for i in ENFERMAGEM_RIBEIRAO if i in cursos]
+    return render_template(
+        'landing.html', evento=evento, hoje=agora.date(), agora=agora, total=len(cursos),
+        dias=max(0, (evento.inicio - agora.date()).days) if evento else None,
+        depois=[e for e in agenda_edicao()[0] if evento and e.ingresso == evento.ingresso and e.inicio > evento.inicio][:2],
+        novidades=novidades.principais(agora, 4), enfermagem=exemplo if len(exemplo) == 2 else None,
+        destaque=destaque, outros=disputa.em_outros_lugares(destaque),
+        atalhos=[(nome, max(itens, key=lambda o: o["primeira"])["id"]) for nome in CURSOS_DA_CAPA
+                 if (itens := [o for o in cursos.values() if o["rotulo"].split(",")[0] == nome])],
+        data=date.fromisoformat(disputa.fonte()).strftime("%d/%m/%Y"))
 
 
 @app.route('/links')

@@ -1,0 +1,10 @@
+{% from 'partes/nuno.html' import personagem %}
+{# Um controle que se arrasta pela cabeça do personagem. A faixa dele é a parte preenchida.
+   O <input type="range"> de verdade fica por cima, transparente: teclado, leitor de tela e toque são os do navegador. #}
+{% macro regua(id, rotulo, maximo, valor=0, quem='nuvem', humor='aberto', passo=1, unidade='acertos', nome=none, extra='') -%}
+<div class="regua" data-regua style="--x:{{ '%.4f'|format(valor / maximo) }}">
+<div class="regua-topo"><label for="{{ id }}">{{ rotulo }}</label><p><output for="{{ id }}" data-regua-valor>{{ valor }}</output> <span>de {{ maximo }}</span></p></div>
+<div class="regua-pista"><div class="regua-linha" aria-hidden="true"><div class="regua-nuno">{{ personagem(quem, humor, fita=true, sombra=false) }}</div></div>
+<input type="range" id="{{ id }}"{% if nome %} name="{{ nome }}"{% endif %} min="0" max="{{ maximo }}" step="{{ passo }}" value="{{ valor }}" aria-valuetext="{{ valor }} {{ unidade }}" data-unidade="{{ unidade }}" autocomplete="off"{{ ' ' ~ extra if extra }}></div>
+</div>
+{%- endmacro %}
