@@ -71,7 +71,7 @@ Os desenhos originais da marca continuam em `static/` (`nuvem.svg`, `nuno-voo.sv
 
 Quem chega pelo celular não rola sete telas para achar um número. Cada informação ocupa o espaço que merece, sem que nada suma do site.
 
-- No celular, o desenho fica ao lado do título ou do número, com até 100 px. Sozinho na linha, só na capa e nos quadrinhos.
+- No celular, o desenho fica ao lado do título ou do número e ocupa até um terço da largura. Sozinho na linha, só na capa e nos quadrinhos.
 - Uma informação, uma linha: o nome, o número e, embaixo, uma explicação miúda. Cartão só quando a pessoa precisa escolher.
 - Explicação longa, fonte e exceção vão para uma `.dobra`, com a pergunta escrita na linha de abrir.
 - Lista comprida mostra as primeiras e termina em um "Ver mais" que diz o que vem.
