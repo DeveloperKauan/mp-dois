@@ -55,6 +55,27 @@ PALAVRAS = """() => {
   }
   return ruins.slice(0, 8);
 }"""
+# Uma peça que se move pode ficar, sem ninguém ver, por cima de um link e engolir o toque. Leva cada alvo ao meio da tela, na ordem
+# da página, e vê quem está ali. Bastam três de cada tipo; as janelas ficam com o caminho do aluno, que clica nelas de verdade.
+TOQUE = """async () => {
+  const quadro = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const nome = e => `${e.tagName}.${e.getAttribute('class') || ''} "${e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 30)}"`;
+  const vistos = {}, ruins = [];
+  let antes = -1, alvos = 0;
+  for (const e of document.querySelectorAll('a[href], button, summary, label, select, textarea')) {
+    if (!e.checkVisibility({visibilityProperty: true}) || e.disabled || e.closest('dialog, .pular')) continue;
+    const tipo = e.tagName + e.getAttribute('class') + e.parentElement.getAttribute('class');
+    if ((vistos[tipo] = (vistos[tipo] || 0) + 1) > 3) continue;
+    e.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'});
+    if (Math.abs(scrollY - antes) > 120) { await quadro(); antes = scrollY; }
+    const r = [...e.getClientRects()].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    if (!r || r.width < 3 || r.height < 3) continue;
+    alvos++;
+    const ali = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!ali || !(e.contains(ali) || ali.closest('label')?.control === e)) ruins.push(`${nome(e)} atrás de ${ali ? nome(ali) : 'nada, está fora da tela'}`);
+  }
+  return {alvos, ruins};
+}"""
 
 
 def abrir(navegador, base, largura, altura, **opcoes):
@@ -85,6 +106,19 @@ def telas(navegador, base):
         assert not erros, erros
         contexto.close()
         print(f"{largura}x{altura}, letra {texto}%, {'com' if script else 'sem'} JavaScript: {len(TELAS)} telas certas", flush=True)
+
+
+def toque(navegador, base, largura, altura):
+    contexto, p, erros = abrir(navegador, base, largura, altura)
+    total = 0
+    for rota in TELAS:
+        p.goto(base + rota, wait_until="load")
+        m = p.evaluate(TOQUE)
+        assert not m["ruins"], (rota, largura, m["ruins"])
+        total += m["alvos"]
+    assert not erros, erros
+    contexto.close()
+    print(f"Toque em {largura}px: {total} links e botões livres", flush=True)
 
 
 def entrar_no_grupo(contexto, p, botao):
@@ -187,5 +221,7 @@ if __name__ == "__main__":
         aluno(navegador, base, 390, 844)
         aluno(navegador, base, 1280, 800)
         teclado(navegador, base)
+        toque(navegador, base, 390, 844)
+        toque(navegador, base, 1280, 800)
         telas(navegador, base)
         navegador.close()

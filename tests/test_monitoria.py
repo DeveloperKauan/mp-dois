@@ -65,6 +65,12 @@ class MonitoriaTest(unittest.TestCase):
             self.assertIn(fonte, texto, rota)
             self.assertNotRegex(html.casefold(), r"garantimos|aprovação garantida|vagas limitadas|última chance")
 
+    def test_quem_somos_abre_a_pagina_do_projeto_na_aba_monitoria(self):
+        capa, sobre = self.c.get("/").text, self.c.get("/sobre").text
+        self.assertRegex(capa, r'(?s)<a class="q-fecho[^"]*" href="/sobre">.*?<b>Quem somos</b>')
+        for menu in ('topo-monitoria" href="/monitoria"', 'barra-monitoria" href="/monitoria"'):
+            self.assertIn(menu + ' aria-current="true"', sobre)
+
     def test_a_mensagem_pronta_pede_para_nao_mandar_documentos(self):
         for rota in ("/", "/monitoria", "/calculadora"):
             self.assertIn("Não mande RG, CPF, boletim ou senha", self.c.get(rota).text, rota)

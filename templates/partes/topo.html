@@ -5,7 +5,7 @@
  ('Estudar', '/estudar', 'book-open', aqui.startswith(('/estudar', '/prepara'))),
  ('Novidades', '/novidades', 'newspaper', aqui in ('/novidades', '/agenda', '/provao-2026')),
 ] %}
-{% set na_monitoria = aqui == '/monitoria' %}
+{% set na_monitoria = aqui in ('/monitoria', '/sobre') %}
 {% macro atual(alvo, ativa) %}{% if ativa %} aria-current="{{ 'page' if aqui == alvo else 'true' }}"{% endif %}{% endmacro %}
 {% macro novidade(alvo) %}{% if alvo == '/novidades' %} data-novidade="{{ ultima_novidade }}"{% endif %}{% endmacro %}
 <header class="topo">
