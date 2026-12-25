@@ -1,0 +1,9 @@
+{% from 'partes/ui.html' import icone %}
+{# A tira de gibi: uma linha inteira clicável, com a cena à esquerda, o nome com uma frase e a seta. Quem chama desenha a cena.
+   mais: uma frase a mais, que no celular desce para uma segunda linha. fora: o link abre outro site. #}
+{% macro tira(para, nome, frase, classe='', mais='', fora=false) -%}
+<a class="tira surge{{ ' com-mais' if mais }}{{ ' ' ~ classe if classe }}" href="{{ para }}"{% if fora %} target="_blank" rel="noopener noreferrer"{% endif %}><span class="tira-cena" aria-hidden="true">{{ caller() }}</span>
+<span class="tira-fala"><b>{{ nome }}</b><span>{{ frase }}{% if fora %}<span class="so-leitor"> (abre em outro site)</span>{% endif %}</span></span>
+{% if mais %}<span class="tira-mais">{{ mais }}</span>
+{% endif %}<span class="tira-segue" aria-hidden="true">{{ icone('arrow-up-right' if fora else 'arrow-right', 36) }}</span></a>
+{%- endmacro %}

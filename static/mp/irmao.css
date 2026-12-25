@@ -1,0 +1,26 @@
+/* O Prepara, nosso outro projeto. A tira usa as cores de lá, para a pessoa perceber que vai para outro lugar. */
+.tira-prepara{--fundo:#00664d;--ponto:#0b7a5e;--seta:#43e4a2;--seta-funda:#24cd91;--seta-cor:#102e2a}
+.ritmo{position:absolute;inset:0;display:flex;align-items:flex-end;gap:4px;padding-inline:5px}
+.ritmo i{flex:1;height:calc(var(--h)*.86%);border-radius:4px 4px 0 0;background:#1a9271;transform-origin:50% 100%}
+.ritmo i:nth-child(n+9){display:none}
+.fone{position:absolute;left:47%;bottom:-3px;width:96%;height:auto;overflow:visible;transform:translateX(-50%)}
+@media (min-width:621px){
+.ritmo i:nth-child(n+9){display:block}
+.fone{left:46%;width:auto;height:112%;bottom:-6px}
+}
+.fone-cabeca,.fone-olhos,.fone-nota{transform-box:fill-box}
+.fone-cabeca{transform-origin:55% 92%}.fone-olhos{transform-origin:50% 55%}.fone-nota{transform-origin:50% 100%}
+
+/* Quando a tira chega à tela, o Miolo ouve oito tempos de música e depois só respira. Com o ponteiro em cima, a música volta. */
+@media (prefers-reduced-motion:no-preference){
+.fone{animation:fone-respira 4.6s ease-in-out infinite}
+.fone-olhos{animation:n-pisca 5.4s -1s infinite}
+.visto .fone-cabeca{animation:fone-acena .58s cubic-bezier(.4,0,.4,1) .35s 8}
+.visto .ritmo i{animation:ritmo .29s ease-in-out calc(.35s - var(--i)*.17s) 18 alternate}
+.visto .fone-nota{animation:fone-nota 1.16s ease-out calc(.35s + var(--i,0)*.58s) 4 backwards}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.tira-prepara:hover :is(.fone-cabeca,.ritmo i,.fone-nota){animation-iteration-count:infinite}}
+@keyframes fone-respira{0%,100%{translate:0 2px}50%{translate:0 -4px}}
+@keyframes fone-acena{0%,100%{transform:none}38%{transform:translateY(9px) rotate(3.4deg) scale(1.03,.95)}70%{transform:translateY(-4px) rotate(-1.6deg) scale(.99,1.02)}}
+@keyframes ritmo{from{transform:scaleY(1)}to{transform:scaleY(.38)}}
+@keyframes fone-nota{0%{transform:translate(16px,34px) scale(.2) rotate(20deg);opacity:0}30%{opacity:1}72%{opacity:1}100%{transform:translate(-9px,-30px) rotate(-12deg);opacity:0}}

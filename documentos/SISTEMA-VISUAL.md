@@ -19,7 +19,7 @@ A monitoria é um **cursinho gratuito**: aulas, resolução de questões e apoio
 - A capa mostra o que tem no cursinho com ícone e movimento, e logo depois explica o que é o projeto.
 - Páginas parecidas ficam juntas. Antes de criar uma aba, veja se o assunto cabe em uma que existe.
 - Informação simples ocupa pouco espaço. As medidas estão em "Do tamanho certo".
-- O Prepara é um projeto irmão, com repositório próprio. Aqui ele só é apresentado, e só quando `PREPARA_URL` tem um endereço `https`.
+- O Prepara é outro projeto, com repositório e site próprios. Aqui ele só é apresentado, e só quando `PREPARA_URL` tem um endereço `https`. Diga só o que já existe lá, sem data e sem prometer tutor de inteligência artificial. Para não confundir: a monitoria tem gente e aula no grupo; no Prepara a pessoa estuda sozinha; e `/prepara`, neste site, é o plano da semana.
 - O Duet publica notícias sozinho (`conteudo/LEIA-ME.md`). O resto do site só muda com a validação do Kauan.
 
 ## Cores e letras
@@ -50,7 +50,9 @@ Títulos e números grandes usam Montserrat 900 itálica. O texto usa Plus Jakar
 | Convite | `estudar()` e `convite()` em `partes/monitoria.html` | O botão amarelo com o Nuno e a faixa vermelha no fim das páginas |
 | Carteirinha | `partes/turma.html`, `mp/turma.css`, `mp/turma.js` | Dois toques viram a apresentação da pessoa, e no fim aparece a entrada na turma. Fica só no aparelho (`mp.turma.v1`) |
 | Lousa | `giz.py`, `partes/lousa.html`, `mp/lousa.css`, `mp/lousa.js` | O giz da capa: uma aula, uma questão, uma redação e o caminho da matrícula, escritos traço por traço |
-| Quadrinhos | `partes/quadrinhos.html`, `mp/quadrinhos.css` | O que é o projeto, em quatro cenas. A tira de baixo é inteira um link para "Quem somos" e fica só com o nome e uma linha |
+| Quadrinhos | `partes/quadrinhos.html`, `mp/quadrinhos.css` | O que é o projeto, em quatro cenas. A tira de baixo leva para "Quem somos" e fica só com o nome e uma linha |
+| Tira | `partes/tira.html`, `mp/tira.css` | Uma linha inteira clicável, no traço dos quadrinhos: a cena, o nome com uma frase e a seta. É assim em "Quem somos" e no Prepara |
+| Prepara | `partes/irmao.html`, `mp/irmao.css` | A tira do outro projeto, com o Miolo de fone e as cores de lá |
 | Boleto | `partes/boleto.html`, `mp/boleto.css`, `mp/boleto.js` | Tudo o que tem no cursinho, a R$ 0,00. É brincadeira e precisa continuar parecendo uma: sem banco, sem número e sem código de pagamento |
 | Figuras | `partes/figuras.html`, `mp/figuras.css` | Oito ícones grandes no traço do Nuno: aulas, questões, redação, dúvidas, provas, treino, plano e matrícula. Mexem uma vez quando aparecem |
 | Mensagem pronta | `partes/monitoria.html`, `mp/levar.js` | Para quem já tem uma dúvida: monta a pergunta com o que a pessoa fez no site, copia e abre o grupo |

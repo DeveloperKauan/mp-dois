@@ -7,6 +7,7 @@
 {% from 'partes/figuras.html' import figura %}
 {% from 'partes/quadrinhos.html' import historia %}
 {% from 'partes/boleto.html' import boleto %}
+{% from 'partes/irmao.html' import prepara %}
 {% set sem_ajuda = true %}
 {% set tem_grupo = canais_projeto.estudo.id in ('whatsapp', 'discord') %}
 {% block titulo %}Cursinho gratuito para o Provão Paulista{% endblock %}
@@ -14,9 +15,11 @@
 {% block classe %}pagina-capa no-comeco{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/lousa.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/tira.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/quadrinhos.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/boleto.css') }}">
-<link rel="stylesheet" href="{{ estatico('mp/landing.css') }}">{% endblock %}
+{% if canais_projeto.prepara %}<link rel="stylesheet" href="{{ estatico('mp/irmao.css') }}">
+{% endif %}<link rel="stylesheet" href="{{ estatico('mp/landing.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/vaga.js') }}"></script>
 <script defer src="{{ estatico('mp/lousa.js') }}"></script>
 <script defer src="{{ estatico('mp/boleto.js') }}"></script>
@@ -43,10 +46,9 @@
 <section class="secao fundo-raio cobranca" id="simulador" aria-labelledby="titulo-boleto" tabindex="-1"><div class="miolo cobranca-grade">
 <div class="cobranca-texto"><h2 id="titulo-boleto">Olha o boleto do seu cursinho</h2>
 <p>Tudo o que um cursinho tem, aqui tem. <span class="sem-quebra">Só muda o preço.</span></p>
-{{ estudar('home', 'bt-tinta') }}
-{% if canais_projeto.prepara.startswith('https') %}<p class="cobranca-irmao">Quer um cursinho digital com trilhas de estudo? <a href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Conheça o Prepara</a>, nosso projeto irmão.</p>{% endif %}</div>
+{{ estudar('home', 'bt-tinta') }}</div>
 {{ boleto() }}
-</div></section>
+</div>{% if canais_projeto.prepara %}<div class="miolo cobranca-irmao">{{ prepara(canais_projeto) }}</div>{% endif %}</section>
 
 <section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas" tabindex="-1"><div class="miolo">
 <div class="vagas-topo">

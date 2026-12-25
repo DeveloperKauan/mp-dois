@@ -126,6 +126,7 @@
 .semana-dias i{display:grid;place-items:center;height:clamp(42px,4.4vw,56px);border-radius:8px;background:rgb(255 255 255/.16);font:italic 900 1.15rem/1 var(--titulo);transition:translate .3s var(--mola)}
 .semana-dias .tem{background:var(--raio);color:var(--tinta)}
 
+.oficinas-irmao{margin-top:clamp(24px,2.8vw,36px)}
 .roteiros{margin-top:26px}
 .roteiros-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 20px}
 .roteiros-lista a{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:700}

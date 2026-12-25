@@ -67,7 +67,7 @@ class MonitoriaTest(unittest.TestCase):
 
     def test_quem_somos_abre_a_pagina_do_projeto_na_aba_monitoria(self):
         capa, sobre = self.c.get("/").text, self.c.get("/sobre").text
-        self.assertRegex(capa, r'(?s)<a class="q-fecho[^"]*" href="/sobre">.*?<b>Quem somos</b>')
+        self.assertRegex(capa, r'(?s)<a class="tira[^"]*" href="/sobre">.*?<b>Quem somos</b>')
         for menu in ('topo-monitoria" href="/monitoria"', 'barra-monitoria" href="/monitoria"'):
             self.assertIn(menu + ' aria-current="true"', sobre)
 

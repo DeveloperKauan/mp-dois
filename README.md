@@ -20,7 +20,7 @@ As telas e os endereços estão no [inventário](documentos/INVENTARIO.md); o vi
 
 A rota `/prepara` abre a aplicação de estudos. Para publicá-la em um serviço separado, use o mesmo repositório e o comando `gunicorn 'prepara_site:criar_app()'`. Cada origem tem seu próprio armazenamento, sem migração automática de rascunhos.
 
-O cursinho digital Prepara é outro projeto, com repositório próprio. Configure `PREPARA_URL` com o endereço HTTPS dele para o cartão e o link aparecerem no site. Sem essa variável, nada é mostrado, e o plano da semana continua em `/prepara`.
+O cursinho digital [Prepara](https://github.com/DeveloperKauan/to-do-list-ai) é outro projeto, com repositório e site próprios. Aqui já está pronto o lugar dele: a tira com o Miolo na página inicial e em `/estudar`, o link no fim de cada rodada do treino e os links dos rodapés. Tudo aparece junto quando `PREPARA_URL` tem o endereço HTTPS dele, no painel do Render, em *Environment*. Sem essa variável, nada é mostrado, e o plano da semana continua em `/prepara`.
 
 O plano e as anotações só persistem com a opção de salvamento marcada. A prática individual usa exercícios locais e funciona após a instalação do cache em HTTPS ou localhost. O diagnóstico em `/prepara#treino` exige conexão e mantém a correção no servidor. Em `/prepara#turmas`, os professores podem gerar um relatório local e preparar uma mensagem de proposta. O envio é manual e não há cobrança.
 
