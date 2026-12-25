@@ -1,8 +1,8 @@
 {
   "id": "/prepara",
   "lang": "pt-BR",
-  "name": "Prepara, plano de estudos",
-  "short_name": "Prepara",
+  "name": "Plano da semana, do Meu Provão",
+  "short_name": "Meu plano",
   "description": "Sua semana de estudos, com revisões e caderno pessoal.",
   "start_url": "/prepara",
   "scope": "/prepara",

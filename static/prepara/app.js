@@ -139,7 +139,7 @@ function render() {
               elo('school', 'Para escolas', 'elo') +
               btn(state ? 'today' : 'setup', state ? 'Meu plano' : 'Criar plano', 'bt bt-p');
   $('header').innerHTML =
-    `<div class="topo-miolo"><a class="marca" href="#${home()}" data-act="home" aria-label="Prepara, início"><span class="marca-selo">${poses.rosto}</span><span class="marca-nome">Prepara</span></a>${isApp ? `<nav class="rotas" aria-label="Seu plano">${abas.map(([k, , t]) => elo(k, t, '', atual(k))).join('')}</nav>` : ''}<div class="topo-acoes">${acoes}</div></div>`;
+    `<div class="topo-miolo"><a class="marca" href="#${home()}" data-act="home" aria-label="Plano da semana, início"><span class="marca-selo">${poses.rosto}</span><span class="marca-nome">Plano da semana</span></a>${isApp ? `<nav class="rotas" aria-label="Seu plano">${abas.map(([k, , t]) => elo(k, t, '', atual(k))).join('')}</nav>` : ''}<div class="topo-acoes">${acoes}</div></div>`;
   const barra = $('.barra');
   barra.hidden = !isApp;
   barra.innerHTML = isApp
@@ -165,7 +165,7 @@ function render() {
       )();
   $('footer').hidden = focus || route === 'setup';
   $('footer').innerHTML =
-    `<div class="rodape-corpo"><div class="miolo rodape-base"><p>${isApp ? (persist ? 'Seu plano está salvo neste navegador.' : 'Seu plano existe só nesta aba.') : 'O Prepara é o plano de estudos do Meu Provão. É gratuito e funciona sem internet depois da primeira visita.'}</p>${elo('school', 'Para escolas')}<a href="${portal}/monitoria" target="_blank" rel="noopener noreferrer">Monitoria gratuita</a>${btn(isApp ? 'settings' : 'privacy', isApp ? 'Meus dados' : 'Privacidade', 'rodape-dados')}<a href="${portal}/">Meu Provão</a></div></div>`;
+    `<div class="rodape-corpo"><div class="miolo rodape-base"><p>${isApp ? (persist ? 'Seu plano está salvo neste navegador.' : 'Seu plano existe só nesta aba.') : 'Um plano de estudos do Meu Provão. É gratuito e funciona sem internet depois da primeira visita.'}</p>${elo('school', 'Para escolas')}<a href="${portal}/monitoria" target="_blank" rel="noopener noreferrer">Monitoria gratuita</a>${btn(isApp ? 'settings' : 'privacy', isApp ? 'Meus dados' : 'Privacidade', 'rodape-dados')}<a href="${portal}/">Meu Provão</a></div></div>`;
   document.title =
     {
       today: 'Hoje',
@@ -178,26 +178,28 @@ function render() {
       materiais: 'Materiais',
       treino: 'Diagnóstico da turma',
       turmas: 'Relatório da turma',
-    }[route] + ' | Prepara';
-  if (route === 'start') document.title = 'Prepara | Seu plano de estudos para o vestibular';
+    }[route] + ' | Plano da semana';
+  if (route === 'start') document.title = 'Plano da semana | Meu Provão';
   if (focus) updateTimer();
   if (route === 'start') refreshPreview();
   else corre();
   if (route === 'turmas') requestAnimationFrame(() => $('#turmas').scrollIntoView());
 }
 
-/* A sessão é um caminho de quatro paradas. A faixa do Nuno cobre o que já foi feito, como na calculadora. */
-function volta(x, idx = 0, humor = 'aberto', nomes = null) {
-  const p = parts(x),
-    onde = Math.min(idx, p.length - 1);
-  return `<div class="trilha volta" data-parada="${onde}" style="--n:${p.length};--i:${onde}"><div class="trilha-linha" aria-hidden="true"><div class="trilha-nuno volta-nuno nuno-toque">${poses[humor]}</div></div>
- <ol class="volta-trechos">${p
-   .map(
-     ([nome, m], i) =>
-       `<li class="${i < idx ? 'feito' : ''}${i === onde ? ' aqui' : ''}"><a${i === idx && route === 'focus' ? ' aria-current="step"' : ''}><i>${ic('check', 15)}</i><b>${nomes?.[i] ? `<span class="longo">${nomes[i]}</span><span class="curto">${nome}</span>` : nome}</b><small>${m} min</small></a></li>`,
-   )
-   .join('')}</ol></div>`;
+/* A sessão em quatro passos. A barra de cada um se enche quando ele termina, como na calculadora. */
+function volta(x, idx = 0, nomes = null) {
+  const p = parts(x);
+  return `<div class="trilha volta" data-parada="${idx}" style="--n:${p.length}"><ol class="volta-trechos">${p
+    .map(
+      ([nome, m], i) =>
+        `<li class="${i < idx ? 'feito' : ''}"><a${i === idx ? ' aria-current="step"' : ''}><i></i><b>${nomes?.[i] ? `<span class="longo">${nomes[i]}</span><span class="curto">${nome}</span>` : nome}</b><small>${m} min</small></a></li>`,
+    )
+    .join('')}</ol></div>`;
 }
+/* O Nuno ao lado do título, com a cara do momento. */
+const comNuno = (texto, humor) =>
+  `<div class="com-nuno"><div>${texto}</div><div class="volta-nuno nuno-toque" aria-hidden="true">${poses[humor]}</div></div>`;
+/* Quando um passo termina, a barra dele se enche na frente da pessoa. */
 function corre() {
   const v = $('#screen .volta');
   clearTimeout(corridaID);
@@ -209,22 +211,20 @@ function corre() {
     de = volteiAte ?? ate;
   volteiAte = ate;
   if (MP.calmo()) return;
-  if (route === 'end') {
-    corridaID = setTimeout(() => {
-      const r = v.querySelector('.volta-nuno').getBoundingClientRect();
-      MP.festeja(r.left + r.width / 2, r.top + r.height / 3, 34);
-    }, 320);
-    return;
+  if (de < ate) {
+    const novos = [...v.querySelectorAll('li')].slice(de, ate);
+    novos.forEach((li) => li.classList.remove('feito'));
+    void v.offsetWidth;
+    novos.forEach((li) => li.classList.add('feito'));
   }
-  if (de === ate) return;
-  v.classList.add('parada');
-  v.style.setProperty('--i', de);
-  void v.offsetWidth;
-  v.classList.remove('parada');
-  v.style.setProperty('--i', ate);
+  if (route !== 'end') return;
+  corridaID = setTimeout(() => {
+    const r = $('#screen .volta-nuno').getBoundingClientRect();
+    MP.festeja(r.left + r.width / 2, r.top + r.height / 3, 34);
+  }, 320);
 }
 
-/* Os dias são raias. A faixa vermelha embaixo de cada um é o tempo de estudo, de 0 a 45 minutos. */
+/* Um dia por linha. O medidor à direita é o tempo de estudo, de 0 a 45 minutos. */
 const nomeDoDia = (d) => (d === today() ? 'Hoje' : DAYS[day(d)]);
 const minutosDoDia = (x) => (x.id == null || x.kind === 'end' ? 0 : x.mins);
 const temaDoDia = (x) =>
@@ -250,7 +250,7 @@ function preview() {
   return `<div class="semana-topo"><h2>Sua semana</h2><span class="badge" aria-live="polite"></span></div>
  <div class="dias dias-curtos days">${data.map((x) => `<button type="button" class="${classeDoDia(x, 'date')}" data-act="peek:${x.d}" style="--m:${minutosDoDia(x)}" ${x.id == null ? 'disabled' : ''}>${miolo(x, true)}</button>`).join('')}</div>`;
 }
-/* Na chegada, o Nuno mostra uma sessão inteira, parada por parada. Trocar o tempo ou o dia começa outra. */
+/* Na chegada, a sessão do dia passa inteira, passo por passo. Trocar o tempo ou o dia começa outra. */
 function refreshPreview() {
   const data = makeWeek(draft),
     sel = data.find((x) => x.d === miniDay && x.id != null) ||
@@ -263,20 +263,21 @@ function refreshPreview() {
   });
   clearTimeout(corridaID);
   $('#demoVolta').innerHTML =
-    `<h2 class="item">${sel.d === today() ? 'Hoje' : parseDay(sel.d).toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')}: ${sel.mins} minutos de ${safe(noMeio(sel))}</h2>` +
-    volta(sel, 0, 'aberto', PASSOS.map((t, i) => (i === 2 && sel.id === 4 ? 'Escrever' : t)));
+    comNuno(`<h2 class="item">${sel.d === today() ? 'Hoje' : parseDay(sel.d).toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')}: ${sel.mins} minutos de ${safe(noMeio(sel))}</h2>`, 'pensa') +
+    volta(sel, 0, PASSOS.map((t, i) => (i === 2 && sel.id === 4 ? 'Escrever' : t)));
   if (MP.calmo()) return;
   const v = $('#demoVolta .volta'),
-    paradas = [...v.querySelectorAll('li')];
+    nuno = $('#demoVolta .nuno'),
+    passos = [...v.querySelectorAll('li')];
   const anda = (i) => {
     if (!v.isConnected) return;
-    paradas.forEach((li, k) => {
+    passos.forEach((li, k) => {
       li.classList.toggle('feito', k < i);
-      li.classList.toggle('aqui', k === i);
+      if (k === i) li.firstElementChild.setAttribute('aria-current', 'step');
+      else li.firstElementChild.removeAttribute('aria-current');
     });
-    v.style.setProperty('--i', i);
-    if (i < paradas.length - 1) corridaID = setTimeout(() => anda(i + 1), 1500);
-    else MP.pose(v.querySelector('.nuno'), 'feliz');
+    MP.humor(nuno, ['pensa', 'oculos', 'foco', 'aberto', 'feliz'][i]);
+    if (i < passos.length) corridaID = setTimeout(() => anda(i + 1), 1500);
   };
   const chegou = new IntersectionObserver(
     ([e]) => {
@@ -292,7 +293,7 @@ function refreshPreview() {
 const linkDoGrupo = (classe, texto, extra = '') =>
   `<a class="${classe}" href="${safe(grupo)}" ${canal ? 'data-grupo-monitoria data-origem-monitoria="estudar"' : ''} target="_blank" rel="noopener noreferrer" ${extra}>${texto}</a>`;
 const convite = () =>
-  `<section class="convite" aria-labelledby="titulo-convite"><div class="miolo convite-grade"><div class="convite-turma" aria-hidden="true">${poses.turma}</div>
+  `<section class="convite" aria-labelledby="titulo-convite"><div class="miolo convite-grade"><div class="turma convite-turma" aria-hidden="true">${poses.turma}</div>
  <div class="convite-texto"><h2 id="titulo-convite">Travou no plano? Pergunta pra turma</h2><p>Na monitoria gratuita, universitários ajudam com a prova, a nota, o curso e a matrícula.</p>
  <div class="acoes">${linkDoGrupo('bt bt-papel bt-g', ic('message-circle', 22) + ({ whatsapp: 'Entrar no grupo do WhatsApp', discord: 'Entrar pelo Discord' }[canal] || 'Ver como falar com a equipe'))}</div></div></div></section>`;
 function duvida(l) {
@@ -403,9 +404,9 @@ function dashboard() {
             ? 'O próximo estudo é ' + dataLonga(more[0].d) + '. Se quiser, comece agora.'
             : 'Você decide qual será o próximo passo.';
   return `<section class="capa hoje"><div class="miolo"><div class="hoje-topo"><p>${maiuscula(dataLonga(today()))}</p>${btn('edit', ic('sliders-horizontal', 18) + 'Editar plano')}</div>
- <h1>${safe(title)}</h1><p class="capa-texto">${safe(hint)}</p>
+ ${comNuno(`<h1>${safe(title)}</h1><p class="capa-texto">${safe(hint)}</p>`, finished ? 'feliz' : ready ? 'aberto' : 'dorme')}
  <div class="acoes">${btn(ready ? 'begin' : x.kind === 'end' ? 'edit' : finished ? 'progress' : 'addtoday', ready ? ic('play') + (active ? 'Continuar' : 'Começar agora') : finished ? 'Abrir meu caderno' : x.kind === 'end' ? 'Escolher objetivo' : 'Estudar agora', 'bt bt-g')}${ready && !active ? btn('slot:' + x.d, 'Mudar tempo ou tema') + btn('skip:' + x.d, 'Hoje não dá') : active ? btn('abandon', 'Descartar sessão') : finished ? btn('addtoday', 'Estudar mais um pouco') : btn('week', 'Ver a semana')}</div></div>
- <div class="miolo">${ready ? volta(x, active ? x.idx : 0) : finished ? volta(x, 4, 'feliz') : `<div class="trilha volta-livre" style="--n:1;--i:0" aria-hidden="true"><div class="trilha-linha"><div class="trilha-nuno volta-nuno nuno-toque">${poses.dorme}</div></div></div>`}</div></section>
+ ${ready || finished ? `<div class="miolo">${volta(x, finished ? 4 : active ? x.idx : 0)}</div>` : ''}</section>
  <section class="secao"><div class="miolo hoje-grade"><div><div class="secao-linha"><h2>Próximos dias</h2>${btn('week', 'Ver a semana')}</div>${more.length ? rows(more.slice(0, 3)) : '<p>Sem outras sessões nos próximos seis dias.</p>'}<div class="acoes">${btn('ics', ic('calendar-days') + 'Levar para o calendário')}</div></div>
  ${ready && l ? `<div class="recado-meu"><h2>Você anotou</h2><p class="written">${safe(l.notes[3] || l.notes[0] || 'Nada por escrito. Tente lembrar do que mudou desde a última sessão.')}</p><small>${dataLonga(l.date)}</small></div>` : ''}</div></section>`;
 }
@@ -519,8 +520,8 @@ function result() {
     next = slots.find((x) => x.id != null && x.kind !== 'done'),
     rev = slots.find((x) => x.id === l.id && x.kind === 'review');
   const travou = l.ok === false || l.level === 0;
-  return `<div class="miolo sessao fim"><h1>Sessão concluída!</h1><p class="capa-texto">${safe(l.topic)}. ${l.ok === false ? 'O exercício deixou uma dúvida, então o tema volta antes.' : l.level === 0 ? 'Vamos retomar este assunto em breve.' : 'O seu caderno está em dia.'}</p>
- ${volta(l, 4, 'festa')}
+  return `<div class="miolo sessao fim">${comNuno(`<h1>Sessão concluída!</h1><p class="capa-texto">${safe(l.topic)}. ${l.ok === false ? 'O exercício deixou uma dúvida, então o tema volta antes.' : l.level === 0 ? 'Vamos retomar este assunto em breve.' : 'O seu caderno está em dia.'}</p>`, 'festa')}
+ ${volta(l, 4)}
  ${travou ? levar(l) : l.notes[3] ? `<div class="recado-meu"><h2>Você anotou</h2><p class="written">${safe(l.notes[3])}</p></div>` : ''}
  ${next ? `<h2>Próxima sessão</h2>${rows([next])}` : '<p>Você chegou ao fim das datas planejadas. Ajuste a semana para continuar.</p>'}
  ${rev ? `<p>${safe(l.topic)} volta em ${dataLonga(rev.d)}. ${l.level === 0 ? 'Vamos retomar a dúvida em outra situação.' : l.level === 1 ? 'Mais uma chance de praticar.' : 'Tente explicar sem olhar as suas notas.'}</p>` : ''}
@@ -533,7 +534,7 @@ function resources() {
     ['file-check', 'Provas e gabaritos', 'O código do pé da página abre a prova certa', '/estudar/provas'],
     ['list-checks', 'Matéria por matéria', 'Onde estão as 90 questões e os guias da equipe', '/estudar'],
     ['pen-line', 'Oficina de redação', 'Conte as linhas e confira as regras', '/estudar/redacao'],
-    ['graduation-cap', 'Outros vestibulares', 'Compare o Provão com Fuvest e Enem', '/estudar/vestibulares'],
+    ['graduation-cap', 'Outros vestibulares', 'Compare o Provão com Fuvest e Enem', '/estudar/edital#vestibulares'],
   ];
   return `<div class="miolo estreito"><h1>O que você quer revisar?</h1>
  <p class="capa-texto">Abra uma matéria para ver um exemplo e, se quiser, estude agora.</p>
@@ -591,12 +592,8 @@ function download(content, name, type = 'text/plain;charset=utf-8') {
 }
 const acoes = (...botoes) => `<div class="acoes">${botoes.join('')}</div>`;
 function comemora() {
-  const n = $('.volta-nuno');
-  if (!n || MP.calmo()) return;
-  n.animate(
-    [{ transform: 'none' }, { transform: 'translateY(-38px)', easing: 'cubic-bezier(.4,0,.8,.4)' }, { transform: 'none' }],
-    { duration: 520, easing: 'cubic-bezier(.2,.7,.4,1)' },
-  );
+  const r = $('#feedback')?.getBoundingClientRect();
+  if (r) MP.festeja(r.left + 34, r.top + 26, 18);
 }
 function stopClock() {
   clearTimeout(saveWait);
@@ -793,7 +790,7 @@ function action(key) {
     case 'privacy':
       pop(
         'Seu plano é seu',
-        '<p>Você pode usar só esta aba ou guardar o plano neste navegador. O Prepara não envia suas respostas, anotações ou datas para lugar nenhum.</p><p>Em um computador compartilhado, use só a aba. Quando você fecha ou atualiza a página, o plano some.</p>' +
+        '<p>Você pode usar só esta aba ou guardar o plano neste navegador. O site não envia suas respostas, anotações ou datas para lugar nenhum.</p><p>Em um computador compartilhado, use só a aba. Quando você fecha ou atualiza a página, o plano some.</p>' +
           acoes(btn('close', 'Entendi', 'bt')),
       );
       break;
@@ -843,7 +840,7 @@ function action(key) {
       break;
     case 'download':
       download(
-        'Meu caderno do Prepara\n\n' +
+        'Meu caderno de estudos\n\n' +
           state.log
             .map(
               (x) =>
@@ -890,7 +887,7 @@ function action(key) {
         r = EXERCISES[teamExample + 4];
       download(
         [
-          'Roteiro de revisão do Prepara',
+          'Roteiro de revisão do Meu Provão',
           subjects[teamExample][1],
           'Segunda: peça que resolvam individualmente.',
           q.enunciado,

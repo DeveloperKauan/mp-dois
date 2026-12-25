@@ -1,6 +1,6 @@
-/* Prepara: só o que é próprio do plano de estudos. O resto vem de mp/base.css, nuno.css e questao.css. */
+/* Plano da semana: só o que é próprio dele. O resto vem de mp/base.css, nuno.css, questao.css e trilha.css. */
 body:not(.app){--barra:0px}
-.marca-nome{width:auto;font-size:1.55rem;line-height:1;letter-spacing:-.05em}
+.marca-nome{width:5.4em;letter-spacing:-.045em}
 .topo-acoes{gap:22px;margin-left:auto}
 @media (min-width:861px){.app .topo-acoes{margin-left:0}}
 .topo-acoes .elo{font-size:1rem;text-decoration-color:transparent}
@@ -36,41 +36,41 @@ legend{padding-bottom:9px;font-weight:700;font-size:.97rem}
 .dias-semana .date{padding:10px 0}
 .dias-semana .date[aria-pressed=true]{background:var(--pista);border-color:var(--pista);color:#fff}
 
-/* Uma raia por dia. A faixa embaixo é o tempo de estudo, de 0 a 45 minutos. */
+/* Uma linha por dia. O medidor embaixo dos minutos vai de 0 a 45. */
 .dias{display:grid}
-.dia{--m:0;position:relative;display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:4px 16px;align-items:center;width:100%;padding:14px 4px 20px;border:0;background:none;text-align:left;transition:background .15s}
-.dia::before,.dia::after{content:"";position:absolute;left:0;bottom:0;height:7px;border-radius:2px}
-.dia::before{right:0;background:repeating-linear-gradient(90deg,transparent 0 calc(33.333% - 2px),var(--papel) calc(33.333% - 2px) 33.333%),#efd5c9}
-.dia::after{width:calc(var(--m)/45*100%);background:var(--pista);box-shadow:inset 0 -2px 0 var(--vinho);transition:width .55s var(--sai)}
+.dia{--m:0;position:relative;display:grid;grid-template-columns:74px minmax(0,1fr) 68px;gap:4px 16px;align-items:center;width:100%;padding:14px 4px;border:0;border-top:2px solid var(--linha);background:none;text-align:left;transition:background .15s}
+.dia:last-child{border-bottom:2px solid var(--linha)}
+.dia::after{content:"";position:absolute;right:4px;top:calc(50% + 10px);width:64px;height:6px;border-radius:3px;background:linear-gradient(var(--cor,var(--pista)),var(--cor,var(--pista))) no-repeat 0 0/calc(var(--m)/45*100%) 100% #ecdccd;transition:background-size .55s var(--sai)}
 @media (hover:hover){button.dia:not(:disabled):hover{background:var(--areia)}}
 .dia-quando{font-size:.92rem;font-weight:600;color:var(--apagado);white-space:nowrap}
 .dia-quando b{color:var(--tinta);font-size:1.02rem}
 .dia-raia{display:flex;gap:14px;align-items:center;min-width:0}
 .dia-icone{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:var(--rosado);color:var(--pista)}
 .dia-nome{min-width:0;line-height:1.3}.dia-nome b{display:block;overflow-wrap:anywhere}.dia-nome small{display:block}
-.dia-fim{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dia-fim{width:64px;margin-bottom:14px;font-weight:750;font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap}
+.dia-fim .ic{display:block}
+.dia-livre:not(.date)::after{display:none}.dia-livre:not(.date) .dia-fim{display:grid;justify-items:end;margin:0}
 .dia-livre b,.dia-livre .dia-fim{color:var(--apagado)}
 .dia-livre .dia-nome b{font-weight:600}
 .dia-livre .dia-icone{background:var(--areia);color:var(--apagado)}
-.dia-feito .dia-fim{color:var(--gramado)}.dia-feito::after{background:var(--gramado);box-shadow:inset 0 -2px 0 #155a3a}
-.dias-curtos .dia{padding:9px 4px 14px}
+.dia-feito{--cor:var(--gramado)}.dia-feito .dia-fim{color:var(--gramado)}
+.dias-curtos .dia{padding:10px 4px}
 .dias-curtos .dia-icone{display:none}
-.dias-curtos .dia::before,.dias-curtos .dia::after{height:6px}
 .dias-curtos .dia[aria-pressed=true] .dia-nome b{color:var(--pista)}
 .dias-curtos .dia:disabled{cursor:default;color:var(--apagado)}
-@media (max-width:600px){.dia{grid-template-columns:66px minmax(0,1fr) auto;gap:4px 10px}.dia-raia{gap:11px}}
+@media (max-width:600px){.dia{grid-template-columns:66px minmax(0,1fr) 66px;gap:4px 10px}.dia-raia{gap:11px}}
 
-/* A sessão é um caminho de quatro paradas (mp/trilha.css). O tempo de cada uma fica embaixo do nome. */
+/* A sessão em quatro passos (mp/trilha.css). O tempo de cada um fica embaixo do nome. */
 .volta{margin-top:clamp(18px,2.4vw,34px)}
 .volta a small{display:block;font-size:.95rem;font-weight:600}
-.volta .aqui i{scale:0}
-.volta .aqui b{color:var(--tinta);font-weight:800}
+.volta b span{font-size:inherit;font-weight:inherit}
 .volta .curto{display:none}
-.volta.parada *{transition:none!important}
-.volta-nuno{cursor:pointer;view-transition-name:none}
-.volta-livre{height:var(--alto);margin-top:26px}
-.volta-livre .trilha-linha::before{right:0}
-@media (max-width:760px){.volta .longo{display:none}.volta .curto{display:inline}}
+.volta .feito small{color:var(--tinta)}
+@media (max-width:760px){.volta .longo{display:none}.volta .curto{display:inline}.volta a small{font-size:.85rem}}
+.com-nuno{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px clamp(14px,3vw,40px);align-items:center}
+.volta-nuno{width:clamp(88px,12vw,150px);cursor:pointer}
+.volta-nuno svg{display:block;width:100%;height:auto}
+@media (max-width:620px){.hoje .com-nuno{grid-template-columns:minmax(0,1fr)}.hoje .volta-nuno{order:-1;width:104px}}
 
 /* Chegada */
 .hero{overflow-x:clip}
@@ -91,6 +91,7 @@ legend{padding-bottom:9px;font-weight:700;font-size:.97rem}
 .volta-casa{margin:-10px 0 10px;text-decoration-color:transparent}
 @media (hover:hover){.volta-casa:hover{text-decoration-color:var(--pista)}.volta-casa:hover .ic{transform:translateX(-3px)}}
 .convite-texto h2{max-width:17ch}
+.convite-texto .acoes{margin-top:24px;justify-items:start}
 .ajustes+.acoes{margin-top:28px}
 
 /* A dúvida da sessão, pronta para o grupo */
@@ -103,7 +104,7 @@ legend{padding-bottom:9px;font-weight:700;font-size:.97rem}
 .montar{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(36px,6vw,88px);align-items:start}
 .montar form{display:grid;gap:22px;margin-top:26px}
 .montar .semana{position:sticky;top:calc(var(--topo) + 28px);padding:24px 26px 28px;border-radius:18px;background:var(--areia)}
-.montar .semana .dia::before{background:repeating-linear-gradient(90deg,transparent 0 calc(33.333% - 2px),var(--areia) calc(33.333% - 2px) 33.333%),#e6cdbf}
+.montar .semana .dia{border-color:#e2cfbd}
 #estimate{font-weight:700}
 .guardar small{display:block;margin:2px 0 0 36px}
 @media (max-width:900px){.montar{grid-template-columns:minmax(0,1fr)}.montar .semana{position:static;margin-top:4px}.montar .segments{display:grid;grid-template-columns:repeat(4,1fr)}.montar .chip{padding-inline:0}}
@@ -130,7 +131,7 @@ legend{padding-bottom:9px;font-weight:700;font-size:.97rem}
 .choice:active{transform:translateY(4px);box-shadow:0 0 0 var(--linha-forte)}
 .como-foi h2{font-size:1.5rem}.como-foi p{margin-top:6px}
 .fim{display:grid;gap:18px}
-.fim .volta{margin:0}.fim>h2{margin-top:14px}
+.fim .volta{margin:6px 0 0}.fim>h2{margin-top:14px}
 @media (max-width:620px){
 .humores{grid-template-columns:1fr}.choice{min-height:64px}
 .focus .sessao-acoes:has(.primary){position:sticky;z-index:20;bottom:0;margin-inline:calc(var(--lado)*-1);padding:12px var(--lado) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--papel) 14px)}
@@ -144,7 +145,7 @@ legend{padding-bottom:9px;font-weight:700;font-size:.97rem}
 .historia{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(5px,1.2vw,12px);align-items:end;margin-top:34px;text-align:center}
 .historia>div{display:grid;gap:7px;justify-items:center}
 .historia span[aria-hidden]{display:flex;flex-direction:column-reverse;gap:4px;width:min(64px,100%);min-height:calc(var(--max)*26px);padding-bottom:6px;border-bottom:3px solid var(--linha-forte)}
-.historia i{height:22px;border-radius:3px;background:var(--pista);box-shadow:inset 0 -5px 0 var(--vinho)}
+.historia i{height:22px;border-radius:5px;background:var(--pista)}
 .historia small{font-weight:650;line-height:1.3}.historia .hoje small{color:var(--tinta);font-weight:800}
 .entry>summary small{display:block;font-weight:500}
 

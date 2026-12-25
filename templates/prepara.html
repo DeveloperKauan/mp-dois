@@ -1,6 +1,6 @@
 {% from 'partes/nuno.html' import personagem, rosto %}
 {% set grupo = canais_projeto.estudo %}{% set com_grupo = grupo.id in ('whatsapp', 'discord') %}
-{# O Prepara funciona dentro do Meu Provão ou sozinho, e abre sem internet: por isso os endereços não levam versão. #}
+{# O plano da semana funciona dentro do Meu Provão ou sozinho, e abre sem internet: por isso os endereços não levam versão. #}
 {% macro i(nome, tamanho=20) %}<svg class="ic" width="{{ tamanho }}" height="{{ tamanho }}" aria-hidden="true" focusable="false"><use href="/static/icones.svg#{{ nome }}"/></svg>{% endmacro %}
 <!doctype html>
 <html lang="pt-BR">
@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf4">
-<title>Prepara | Seu plano de estudos para o vestibular</title>
+<title>Plano da semana | Meu Provão</title>
 <meta name="description" content="Escolha seu tempo, monte sua semana de estudos e retome o que ficou difícil. Prepare-se para o Provão Paulista, Enem e vestibulares.">
 {% if url_publica is defined %}<link rel="canonical" href="{{ url_publica('prepara') }}">{% endif %}
 <link rel="icon" href="/static/icone-nuno.png">
@@ -22,13 +22,14 @@
 <link rel="stylesheet" href="/static/mp/trilha.css">
 <link rel="stylesheet" href="/static/prepara/style.css">
 <script defer src="/static/mp/app.js"></script>
+<script defer src="/static/mp/vivo.js"></script>
 <script defer src="/static/prepara/conteudo.js"></script>
 <script defer src="/static/prepara/planner.js"></script>
 <script defer src="/static/prepara/app.js"></script>
 </head>
-<body data-portal="{{ portal }}" data-grupo="{{ grupo.url if com_grupo else portal ~ '/estudar/apoio' }}" data-canal="{{ grupo.id if com_grupo else '' }}">
+<body data-portal="{{ portal }}" data-grupo="{{ grupo.url if com_grupo else portal ~ '/monitoria#contatos' }}" data-canal="{{ grupo.id if com_grupo else '' }}">
 <a class="pular" href="#main">Pular para o conteúdo</a>
-<header class="topo"><div class="topo-miolo"><a class="marca" href="/prepara"><span class="marca-selo">{{ rosto() }}</span><span class="marca-nome">Prepara</span></a></div></header>
+<header class="topo"><div class="topo-miolo"><a class="marca" href="/prepara"><span class="marca-selo">{{ rosto() }}</span><span class="marca-nome">Plano da semana</span></a></div></header>
 <nav class="barra" aria-label="Seu plano no celular" hidden></nav>
 <main id="main" tabindex="-1">
 <div id="screen">
@@ -74,13 +75,14 @@
 <dialog class="folha" aria-labelledby="modalTitle"></dialog>
 <div role="status" class="recado toast" hidden></div>
 <template id="nunos">
-<div data-pose="aberto">{{ personagem('nuvem', 'aberto', fita=true, sombra=false) }}</div>
-<div data-pose="feliz">{{ personagem('nuvem', 'feliz', fita=true, sombra=false) }}</div>
-<div data-pose="dorme">{{ personagem('nuvem', 'dorme', fita=true, sombra=false) }}</div>
-<div data-pose="festa">{{ personagem('nuvem', 'riso', fita=true, sombra=false) }}</div>
+<div data-pose="aberto">{{ personagem('nuvem', 'aberto', sombra=false) }}</div>
+<div data-pose="feliz">{{ personagem('nuvem', 'feliz', sombra=false) }}</div>
+<div data-pose="pensa">{{ personagem('nuvem', 'pensa', sombra=false) }}</div>
+<div data-pose="dorme">{{ personagem('nuvem', 'dorme', sombra=false) }}</div>
+<div data-pose="festa">{{ personagem('nuvem', 'riso', sombra=false) }}</div>
 <div data-pose="cerebro">{{ personagem('cerebro', 'oculos') }}</div>
 <div data-pose="arquivo">{{ personagem('arquivo', 'feliz') }}</div>
-<div data-pose="turma">{{ personagem('cerebro', 'feliz', 'convite-cerebro') }}{{ personagem('arquivo', 'aberto', 'convite-arquivo') }}{{ personagem('nuvem', 'riso', 'convite-nuvem') }}</div>
+<div data-pose="turma">{{ personagem('cerebro', 'feliz') }}{{ personagem('nuvem', 'riso') }}{{ personagem('arquivo', 'aberto') }}</div>
 <div data-pose="rosto">{{ rosto() }}</div>
 </template>
 <script type="application/json" id="itens">{{ itens|tojson }}</script>
