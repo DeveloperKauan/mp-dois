@@ -3,6 +3,7 @@
 {% from 'partes/nuno.html' import personagem, rosto %}
 {% from 'partes/abas.html' import abas %}
 {% from 'partes/curso.html' import raia_curso, por_vaga %}
+{% block imagem %}compartilhar-vagas{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}">
 {{ super() }}{% endblock %}
 {% block abas %}{{ abas('cursos', 'leituras') }}{% endblock %}

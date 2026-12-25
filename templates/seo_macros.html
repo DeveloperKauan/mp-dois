@@ -1,4 +1,5 @@
-{% macro metadados(titulo, descricao, canonica, tipo='website') -%}
+{# As imagens saem de ferramentas/gerar_previa.py. #}
+{% macro metadados(titulo, descricao, canonica, tipo='website', imagem='compartilhar') -%}
 <link rel="canonical" href="{{ canonica }}">
 <meta property="og:type" content="{{ tipo }}">
 <meta property="og:locale" content="pt_BR">
@@ -6,9 +7,9 @@
 <meta property="og:title" content="{{ titulo }}">
 <meta property="og:description" content="{{ descricao }}">
 <meta property="og:url" content="{{ canonica }}">
-<meta property="og:image" content="{{ url_publica('static',filename='compartilhar.png') }}">
+<meta property="og:image" content="{{ url_publica('static', filename=imagem ~ '.png') }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Meu Provão — Planeje sua próxima prova com o Nuno">
+<meta property="og:image:alt" content="{{ 'Quanta gente quer a mesma vaga que você? Uma escola com quase todas as janelas acesas e uma cadeira na porta.' if imagem == 'compartilhar-vagas' else 'Quem já entrou ajuda você a entrar. Monitoria gratuita do Provão Paulista.' }}">
 <meta name="twitter:card" content="summary_large_image">
 {%- endmacro %}

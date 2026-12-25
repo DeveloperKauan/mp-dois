@@ -6,6 +6,7 @@
 {% set um = achados[0] if total == 1 else none %}
 {% block titulo %}Quem foi chamado em 2026 no Provão Paulista{% endblock %}
 {% block descricao %}Pesquise quantas pessoas cada curso da USP, Unesp, Unicamp, Fatec e Univesp chamou em cada lista do Provão Paulista no ingresso de 2026.{% endblock %}
+{% block imagem %}compartilhar-vagas{% endblock %}
 {% block canonica %}{{ url_publica('analises.cursos', aba='chamadas') }}{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/curso.js') }}"></script>{% endblock %}

@@ -5,7 +5,6 @@ from flask_cors import CORS
 import json
 import os
 
-from avisos_home import avisos_ativos
 from canais_editoriais import canais_do_projeto
 from recursos_editoriais import CADASTRO_EDITORIAL
 

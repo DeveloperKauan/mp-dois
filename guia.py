@@ -5,7 +5,6 @@ from flask import make_response, redirect, render_template, request, url_for
 
 import edicao
 from analises import SED, provas_comparadas
-from avisos_home import avisos_ativos
 from dados_planejamento import pacote_p2
 from metricas_produto import registrar
 from nota import areas_curso

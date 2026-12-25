@@ -39,8 +39,3 @@
 {% macro duas_partes(passos, maior) -%}
 <i class="partes" style="--p:{{ '%.2f'|format(100 * passos[0].novos / maior) }};--d:{{ '%.2f'|format(100 * (passos[-1].total - passos[0].novos) / maior) }}" aria-hidden="true"></i>
 {%- endmacro %}
-
-{# Uma carinha por pessoa. #}
-{% macro turma(quantos, classe='') -%}
-<span class="turma{{ ' ' ~ classe if classe }}" aria-hidden="true">{{ ('<i></i>'*quantos)|safe }}</span>
-{%- endmacro %}

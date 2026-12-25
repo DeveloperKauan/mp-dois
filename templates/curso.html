@@ -10,6 +10,7 @@
 {% block titulo %}{{ o.rotulo }}, {{ frase_lugar }}, {{ o.quando }}: {{ por_vaga(o.taxa) }} candidatos por vaga{% endblock %}
 {% block sufixo %}{% endblock %}
 {% block descricao %}{{ o.primeira|br }} pessoas marcaram {{ o.rotulo }} ({{ frase_lugar }}, {{ o.campus }}, {{ o.turno }}) como 1ª opção para {{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} no Provão Paulista 2026.{% if o.chamados %} Em 2026, {{ o.chamados.total }} foram chamadas.{% endif %}{% endblock %}
+{% block imagem %}compartilhar-vagas{% endblock %}
 {% block canonica %}{{ url_publica('analises.ficha', codigo=o.id) }}{% endblock %}
 {% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
 {"@type":"ListItem","position":1,"name":"Meu Provão","item":url_publica("index_page")},

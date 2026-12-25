@@ -5,6 +5,7 @@
 {% from 'partes/abas.html' import abas %}
 {% block titulo %}Candidatos por vaga no Provão Paulista 2026{% endblock %}
 {% block descricao %}Veja quantas pessoas disputam cada vaga em {{ panorama.total }} cursos da USP, Unesp, Unicamp e Fatec, quantas foram chamadas em 2026 e onde a disputa é menor.{% endblock %}
+{% block imagem %}compartilhar-vagas{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}"><link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/vaga.js') }}"></script><script defer src="{{ estatico('mp/cursos.js') }}"></script>{% endblock %}
 

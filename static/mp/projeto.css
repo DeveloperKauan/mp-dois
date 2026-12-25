@@ -40,6 +40,7 @@
 @media (max-width:760px){.equipe{grid-template-columns:minmax(0,1fr)}.equipe .peito{justify-self:center}}
 
 /* O combinado é um papel assinado, e o Arquivo toma conta dele. */
+#combinado{overflow-x:clip}
 .trato{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(36px,6vw,92px);align-items:center}
 .trato-texto p{max-width:42ch;margin-top:16px;font-size:1.1rem}
 .trato-texto .acoes{margin-top:24px}

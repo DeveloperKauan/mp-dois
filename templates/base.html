@@ -1,4 +1,4 @@
-{% from 'partes/ui.html' import icone, escola, salvar, pista %}
+{% from 'partes/ui.html' import icone, escola, salvar %}
 {% from 'partes/nuno.html' import nuno, rosto %}
 {% from 'seo_macros.html' import metadados %}
 <!doctype html>
@@ -9,9 +9,10 @@
 {%- set titulo %}{% block titulo %}Meu Provão{% endblock %}{% endset %}
 {%- set descricao %}{% block descricao %}Calcule sua nota do Provão Paulista matéria por matéria e compare cursos nas universidades públicas de São Paulo.{% endblock %}{% endset %}
 {%- set canonica %}{% block canonica %}{{ url_publica(request.endpoint) if request.endpoint else '' }}{% endblock %}{% endset %}
+{%- set imagem %}{% block imagem %}compartilhar{% endblock %}{% endset %}
 <title>{{ titulo|trim }}{% block sufixo %} | Meu Provão{% endblock %}</title>
 <meta name="description" content="{{ descricao|trim }}">
-{% block seo %}{{ metadados(titulo|trim, descricao|trim, canonica|trim, 'article' if request.endpoint == 'analises.materia_30' else 'website') }}{% endblock %}
+{% block seo %}{{ metadados(titulo|trim, descricao|trim, canonica|trim, 'article' if request.endpoint == 'analises.materia_30' else 'website', imagem|trim) }}{% endblock %}
 {% block dados_estruturados %}{% endblock %}
 <meta name="theme-color" content="#fffaf4">
 <link rel="icon" href="{{ estatico('icone-nuno.png') }}">
