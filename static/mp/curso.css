@@ -47,6 +47,4 @@
 .outros-fim{margin-top:24px}
 
 
-@keyframes gente-chega{from{opacity:0;transform:translate(26px,-14px) scale(.5)}}
-@keyframes gente-pula{to{transform:translateY(-34%)}}
 @media (max-width:760px){.largada-curta{margin-top:22px}.vagas-grupo th small{display:block;margin-left:0}}
