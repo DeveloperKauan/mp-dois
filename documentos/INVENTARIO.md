@@ -6,7 +6,7 @@ Atualizado em 25/12/2026, com o redesenho. O visual está em [SISTEMA-VISUAL.md]
 
 | Endereço | A pergunta que responde | Para onde leva |
 | --- | --- | --- |
-| `/` | O que é o Meu Provão e como o grupo ajuda? | Grupo da monitoria, candidatos por vaga, datas |
+| `/` | O que é o Meu Provão e o que tem no cursinho? | Carteirinha da turma, candidatos por vaga, datas |
 | `/inicio` | Em que pé eu estou? Curso escolhido, nota, próxima data e cursos salvos (`#salvos`). | Calculadora, página do curso, monitoria |
 | `/cursos-e-vagas` | Quanta gente quer cada vaga? Busca, régua da disputa e como ler o número (`#como-ler`). | Página do curso |
 | `/cursos-e-vagas?aba=chamadas` | Quantos foram chamados em 2026? | Página do curso |
@@ -21,7 +21,7 @@ Atualizado em 25/12/2026, com o redesenho. O visual está em [SISTEMA-VISUAL.md]
 | `/prepara` | Quanto tempo eu tenho hoje? Monta o plano da semana e traz um diagnóstico para professores. | Treino |
 | `/novidades` | O que abriu e o que mudou nos vestibulares paulistas? | Fonte oficial de cada notícia |
 | `/agenda` | O que acontece até a matrícula e o que eu faço em cada caso (`#o-que-fazer`)? | Área do Estudante, matrícula, monitoria |
-| `/monitoria` | Como funciona o grupo, o que perguntar e com quem falar (`#contatos`)? | Grupo, Instagram, Vunesp |
+| `/monitoria` | O que tem no cursinho (`#aulas`, `#questoes`, `#redacao`, `#duvidas`, `#curso`, `#matricula`), como começar (`#mensagem`) e com quem falar (`#contatos`)? | Carteirinha da turma, Instagram, Vunesp |
 | `/sobre` | Quem faz o site e de onde vêm os números (`#fontes`)? | Instagram, monitoria |
 | `/formulario` | Relato de nota. A coleta está **pausada**: religar envolve dados de menores e é decisão do Kauan. | Monitoria |
 

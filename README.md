@@ -6,7 +6,7 @@ O site reúne dados públicos agregados: distribuição de acertos, escolhas por
 
 ## O que tem no site
 
-Tudo leva para a monitoria gratuita: o grupo em que universitários e outros estudantes ajudam com a prova, a nota, o curso e a matrícula.
+Tudo leva para a monitoria, que é um cursinho gratuito: universitários voluntários dão aula, resolvem questões e tiram dúvidas até a matrícula. O convite é um só em todo o site ("Quero estudar de graça"): a pessoa faz a carteirinha em dois toques e, no fim dela, entra no grupo da turma.
 
 - **Cursos:** quantas pessoas querem cada vaga em 925 cursos, em salas de 40 alunos, e quantos foram chamados em 2026.
 - **Nota:** a calculadora por matéria, com o peso que o edital dá a cada área conforme o curso, e a comparação com a turma toda ou com quem passou.
@@ -36,7 +36,7 @@ python -m unittest discover -s tests -v
 gunicorn -b 127.0.0.1:8000 app:app
 ```
 
-- **Interface:** com o servidor aberto, `python tests/browser_percurso.py http://127.0.0.1:8000` anda pelo site como um aluno (curso, nota e mensagem para o grupo), confere o teclado e abre todas as telas em onze combinações de aparelho, tamanho de letra e JavaScript, do celular pequeno ao computador e com a letra em 200%. Nenhum pedido sai para fora do site.
+- **Interface:** com o servidor aberto, `python tests/browser_percurso.py http://127.0.0.1:8000` anda pelo site como um aluno (carteirinha, curso, nota e mensagem para o grupo), confere o teclado e abre todas as telas em onze combinações de aparelho, tamanho de letra e JavaScript, do celular pequeno ao computador e com a letra em 200%. Nenhum pedido sai para fora do site.
 - **Dados:** [fontes e reprodução](pesquisa/README.md) e [validação temporal](pesquisa/VALIDACAO.md). Microdados e PDFs nominais ficam fora do Git.
 - **Linguagem e SEO:** [escuta de estudantes, descoberta e publicação](documentos/DESCOBERTA.md).
 - **Desempenho:** [procedimento de medição](tests/DESEMPENHO.md). Os números são de laboratório, não de produção.

@@ -26,22 +26,23 @@ h1,p{position:absolute}
 p{font-size:30px;line-height:1.25;font-weight:700}
 body>.nuno{position:absolute}.nuno svg{width:100%;display:block}
 </style>
-{% from 'partes/nuno.html' import personagem %}{% from 'partes/vaga.html' import cena %}
+{% from 'partes/nuno.html' import personagem, rosto %}{% from 'partes/vaga.html' import cena %}
 {% macro marca() %}<div class="marca"><img src="/static/logo-nuno.svg" alt="">Meu<br>Provão</div>{% endmacro %}
 <body>"""
 IMAGENS = {
-    "compartilhar": """<style>
-.marca{left:64px;top:44px}
-h1{left:64px;top:304px;width:700px;font-size:84px;line-height:.93}
-p{left:66px;top:558px}
-.guia{right:44px;top:-2px;width:424px}
-.cerebro{right:270px;top:362px;width:236px}
-.arquivo{right:44px;top:378px;width:236px}
-</style>{{ marca() }}
-<h1>Quem já entrou ajuda você a entrar</h1><p>Monitoria gratuita do Provão Paulista</p>
-<div class="nuno cerebro">{{ personagem('cerebro', 'oculos', sombra=false) }}</div>
-<div class="nuno arquivo">{{ personagem('arquivo', 'feliz', sombra=false) }}</div>
-<div class="nuno guia">{{ personagem('nuvem', 'feliz', sombra=false, fita=true) }}</div>""",
+    "compartilhar": """<link rel="stylesheet" href="/static/mp/figuras.css"><link rel="stylesheet" href="/static/mp/lousa.css">
+{% from 'partes/lousa.html' import lousa %}<style>
+body{background:#d90a0a;color:#fff}
+body::before{content:"";position:absolute;inset:0;background:#c70808;clip-path:polygon(0 12%,24% 0,58% 0,38% 31%,64% 52%,100% 34%,100% 78%,70% 100%,30% 100%,0 74%,19% 47%)}
+.marca{left:54px;top:50px;color:#fff}.marca .nuno{width:92px}
+h1{left:52px;top:172px;font-size:119px;line-height:.84;letter-spacing:-.055em}h1 span{display:block;width:max-content}
+.fim{left:58px;top:404px;font:italic 900 43px/1 var(--titulo);letter-spacing:-.045em;white-space:nowrap}
+.diz{left:58px;top:474px;width:500px;font-size:29px;line-height:1.36}
+.lousa{position:absolute;right:46px;top:58px;width:554px}.lousa-cena:not([data-cena=aulas]){display:none}.lousa-pausa{display:none}
+.lousa-frase{position:static;min-height:0;padding:12px 18px 14px;font-size:24px}
+</style><div class="marca">{{ rosto('feliz') }}Meu<br>Provão</div>
+<h1><span>Cursinho</span><span>de graça</span></h1><p class="fim">para o Provão Paulista</p>
+<p class="diz">Aulas, questões resolvidas e apoio até a matrícula, com universitários.</p>{{ lousa() }}""",
     "compartilhar-vagas": """<style>
 .marca{left:640px;top:44px}
 .v-cena{position:absolute;left:0;top:0;width:580px;height:630px;aspect-ratio:auto}
