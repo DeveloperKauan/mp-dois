@@ -1,0 +1,11 @@
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
+{# Um caminho em passos. A faixa do Nuno cobre o que já ficou para trás e a cabeça dele marca onde a pessoa está.
+   passos: [(chave, nome, endereço)]. Sem JavaScript, cada parada é um link para o trecho da página. #}
+{% macro trilha(passos, rotulo, atual=0, humor='aberto') -%}
+<nav class="trilha" style="--n:{{ passos|length }};--i:{{ atual }}" aria-label="{{ rotulo }}" data-trilha>
+<div class="trilha-linha" aria-hidden="true"><div class="trilha-nuno" data-nuno-voa>{{ personagem('nuvem', humor, fita=true, sombra=false) }}</div></div>
+<ol>{% for chave, nome, alvo in passos %}
+<li><a href="{{ alvo }}" data-passo="{{ chave }}"{% if loop.index0 == atual %} aria-current="step"{% endif %}><i>{{ icone('check', 15) }}</i><b>{{ nome }}</b><span data-passo-nota></span></a></li>{% endfor %}
+</ol></nav>
+{%- endmacro %}

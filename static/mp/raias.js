@@ -1,4 +1,4 @@
-/* A raia de uma matéria: o número, os botões de tirar e somar e a pistinha que dá para arrastar. */
+/* A raia de uma matéria: o número e a tira com um pedaço por questão, que se toca ou se arrasta. */
 (() => {
 'use strict';
 const lido = el => {
@@ -21,11 +21,10 @@ const pinta = el => {
   linha.style.setProperty('--v', f.toFixed(4));
   linha.classList.toggle('vazia', v === null);
   linha.classList.toggle('cheia', f === 1);
-  linha.classList.toggle('perto-do-fim', f > .8);
 };
 
-/* opcoes.pista: um elemento da página que serve de pistinha no lugar da padrão; opcoes.folga: quanto sobra de cada lado dela. */
-const raia = (el, mudou, {pista, folga = 23, segue} = {}) => {
+/* opcoes.pista: um elemento da página que serve de tira no lugar da padrão; opcoes.botoes: põe os botões de tirar e somar. */
+const raia = (el, mudou, {pista, botoes = false, segue} = {}) => {
   const passo = +el.dataset.passo, linha = el.closest('[data-raia]'), caixa = el.parentElement;
   const muda = v => {
     const novo = Math.max(0, Math.min(+el.dataset.max, Math.round(v * 2) / 2));
@@ -48,28 +47,33 @@ const raia = (el, mudou, {pista, folga = 23, segue} = {}) => {
     b.onclick = () => { if (!segurou) anda(); segurou = false; };
     return b;
   };
-  el.before(botao(-1, 'M5 12h14', 'Tirar'));
-  el.after(botao(1, 'M12 5v14M5 12h14', 'Somar'));
+  if (botoes) {
+    el.before(botao(-1, 'M5 12h14', 'Tirar'));
+    el.after(botao(1, 'M12 5v14M5 12h14', 'Somar'));
+  }
 
   if (!pista) {
     pista = document.createElement('div');
     pista.className = 'pistinha';
     pista.setAttribute('aria-hidden', 'true');
-    pista.innerHTML = '<i></i><b></b>';
-    caixa.before(pista);
+    pista.innerHTML = '<i></i>';
+    caixa.after(pista);
   }
-  /* Arrasta de lado, toca para marcar e rola a página sem mexer no número. */
+  /* Arrasta de lado, toca para marcar e rola a página sem mexer no número. Com poucos pedaços, vale o que está debaixo do dedo. */
   let toque = null;
-  const vai = x => {
-    const r = pista.getBoundingClientRect();
-    muda(Math.round(Math.max(0, Math.min(1, (x - r.left - folga) / (r.width - folga * 2))) * el.dataset.max / passo) * passo);
+  const em = x => {
+    const r = pista.getBoundingClientRect(), n = Math.max(0, Math.min(1, (x - r.left) / r.width)) * el.dataset.max / passo;
+    return (+el.dataset.max > 40 ? Math.round(n) : Math.ceil(n - .05)) * passo;
   };
+  const vai = x => muda(em(x));
+  /* Tocar de novo no único pedaço marcado volta para zero. */
+  const toca = x => { const v = em(x); muda(v === passo && lido(el) === passo ? 0 : v); };
   const agarra = e => { toque.puxa = true; pista.setPointerCapture(e.pointerId); linha.classList.add('puxando'); };
   const solta = () => { toque = null; linha.classList.remove('puxando'); };
   pista.onpointerdown = e => {
     if (e.button) return;
     toque = {x: e.clientX, y: e.clientY, puxa: false};
-    if (e.pointerType === 'mouse') { agarra(e); vai(e.clientX); }
+    if (e.pointerType === 'mouse') { agarra(e); toca(e.clientX); }
   };
   pista.onpointermove = e => {
     if (!toque) return;
@@ -80,7 +84,7 @@ const raia = (el, mudou, {pista, folga = 23, segue} = {}) => {
     }
     vai(e.clientX);
   };
-  pista.onpointerup = e => { if (toque && !toque.puxa) vai(e.clientX); solta(); };
+  pista.onpointerup = e => { if (toque && !toque.puxa) toca(e.clientX); solta(); };
   pista.onpointercancel = solta;
 
   el.addEventListener('input', () => { arruma(el, linha); pinta(el); mudou(el); });

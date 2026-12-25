@@ -54,7 +54,7 @@ html:not(.js) .morro{cursor:auto}
 .comparadas .materia{align-content:start}
 html:not(.js) .comparadas .contador{display:none}
 html:not(.js) .comparadas .pistinha b{display:none}
-.comparada .pistinha::after{content:"";position:absolute;z-index:2;bottom:4px;left:calc(var(--rosto)/2 + var(--m)*(100% - var(--rosto)));width:4px;height:30px;margin-left:-2px;border-radius:2px;background:var(--tinta);box-shadow:0 0 0 2px var(--papel);transition:left .4s var(--sai)}
+.comparada .pistinha::after{content:"";position:absolute;z-index:2;inset-block:5px;left:calc(5px + var(--m)*(100% - 10px));width:4px;margin-left:-2px;background:var(--tinta);box-shadow:0 0 0 2px var(--papel);transform:skewX(-14deg);transition:left .4s var(--sai)}
 .comparada-lugar{grid-column:1/-1;min-height:1.6em;font-size:.97rem;font-weight:650;color:var(--apagado)}
 .comparada-lugar b{font:italic 900 1.2rem/1 var(--titulo);letter-spacing:-.03em;color:var(--pista)}
 .comparada-lugar.acima b{color:var(--gramado)}
