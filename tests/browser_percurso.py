@@ -87,12 +87,27 @@ def telas(navegador, base):
         print(f"{largura}x{altura}, letra {texto}%, {'com' if script else 'sem'} JavaScript: {len(TELAS)} telas certas", flush=True)
 
 
+def entrar_no_grupo(contexto, p, botao):
+    expect(p.locator(botao)).to_have_attribute("href", re.compile("^https://(chat.whatsapp.com|discord.gg)/"))
+    with contexto.expect_page() as grupo:
+        p.locator(botao).click()
+    assert "whatsapp" in grupo.value.url or "discord" in grupo.value.url or grupo.value.url.startswith(("about:", "chrome-error:")), grupo.value.url
+    grupo.value.close()
+
+
 def aluno(navegador, base, largura, altura):
-    """Curso, nota e monitoria: o caminho que o site quer que todo mundo faça."""
+    """Carteirinha, curso, nota e monitoria: o caminho que o site quer que todo mundo faça."""
     contexto, p, erros = abrir(navegador, base, largura, altura, permissions=["clipboard-read", "clipboard-write"])
     menu = "nav.barra" if largura < 768 else "header nav.rotas"
     p.goto(base + "/")
-    expect(p.locator(".heroi [data-grupo-monitoria]").first).to_have_attribute("href", re.compile("^https://(chat.whatsapp.com|discord.gg)/"))
+    p.locator(".heroi [data-abre=turma]").click()
+    for escolha in ("[name=turma-serie][value='3']", "[name=turma-foco][value=aulas]"):
+        p.locator(f"#turma label:has({escolha})").click()
+    expect(p.locator("#turma [data-carteira]")).to_contain_text("3ª série")
+    entrar_no_grupo(contexto, p, "#turma [data-turma-ir]")
+    assert p.evaluate("navigator.clipboard.readText()") == "Oi! Sou da 3ª série e quero começar pelas aulas."
+    p.keyboard.press("Escape")
+    expect(p.locator("#turma")).to_be_hidden()
 
     p.locator(f"{menu} a[href='/cursos-e-vagas']").click()
     procura = p.locator("#procura [name=q]")
@@ -128,10 +143,7 @@ def aluno(navegador, base, largura, altura):
     p.locator("#resultado [data-abre=levar]").click()
     mensagem = p.locator("#levar [data-mensagem-texto]")
     expect(mensagem).to_have_value(re.compile(re.escape(nota)))
-    with contexto.expect_page() as grupo:
-        p.locator("#levar [data-mensagem-ir]").click()
-    assert "whatsapp" in grupo.value.url or "discord" in grupo.value.url or grupo.value.url.startswith(("about:", "chrome-error:")), grupo.value.url
-    grupo.value.close()
+    entrar_no_grupo(contexto, p, "#levar [data-mensagem-ir]")
     assert p.evaluate("navigator.clipboard.readText()") == mensagem.input_value()
     p.keyboard.press("Escape")
     expect(p.locator("#levar")).to_be_hidden()
@@ -140,7 +152,7 @@ def aluno(navegador, base, largura, altura):
     expect(p.locator("main")).to_contain_text(NOME)
     assert nota not in p.url and not erros, (p.url, erros)
     contexto.close()
-    print(f"Curso, nota {nota} e monitoria em {largura}px: chegou", flush=True)
+    print(f"Carteirinha, curso, nota {nota} e monitoria em {largura}px: chegou", flush=True)
 
 
 def teclado(navegador, base):
