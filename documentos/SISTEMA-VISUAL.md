@@ -6,7 +6,7 @@ Para quem vai mexer em uma tela. O que já foi decidido, com o que a tela é mon
 
 Quem usa é um adolescente terminando a escola ou a mãe, o pai ou o responsável por ele, quase sempre no celular. Cada tela responde a uma pergunta dessa pessoa e mostra um próximo passo para a **monitoria**, que é o objetivo do site.
 
-A monitoria é um **cursinho gratuito**: aulas, resolução de questões e apoio até a matrícula, com universitários voluntários. O grupo do WhatsApp é só a porta da turma, não o produto. Dias, horários e matérias das aulas ainda não foram informados, então o site manda perguntar no grupo e não inventa.
+A monitoria é um **cursinho gratuito**: aulas, resolução de questões e apoio até a matrícula, com universitários voluntários. O grupo do WhatsApp é só a porta da turma, não o produto. Tem monitoria de todas as matérias. Os dias e horários são avisados no grupo, então o site diz isso e nunca publica um dia ou uma hora de aula.
 
 ## O que o Kauan já decidiu
 

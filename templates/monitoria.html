@@ -7,14 +7,14 @@
 {% set discord = canais_projeto.discord if grupo.id == 'whatsapp' %}
 {% set sem_ajuda = true %}
 {% block titulo %}Monitoria: o cursinho gratuito do Provão Paulista{% endblock %}
-{% block descricao %}Aulas, questões resolvidas, redação e tira-dúvidas do Provão Paulista com universitários voluntários, de graça. Veja também com quem falar sobre nota e matrícula.{% endblock %}
+{% block descricao %}Aulas de todas as matérias, questões resolvidas, redação e tira-dúvidas do Provão com universitários voluntários, de graça. Veja com quem falar sobre nota e matrícula.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/monitoria.css') }}">{% endblock %}
 
 {% block conteudo %}
 <section class="capa mon-capa"><div class="miolo mon-grade">
 <div class="mon-texto">
 <h1>O cursinho gratuito do Provão</h1>
-<p class="capa-texto">{% if grupo_ativo %}Universitários voluntários dão aula, resolvem questões e tiram dúvidas. A turma se encontra {{ 'no WhatsApp' if grupo.id == 'whatsapp' else 'no Discord' }}.{% else %}O grupo está indisponível agora. Veja como falar com a equipe do projeto.{% endif %}</p>
+<p class="capa-texto">{% if grupo_ativo %}Universitários voluntários dão aula de todas as matérias, resolvem questões e tiram dúvidas. A turma se encontra {{ 'no WhatsApp' if grupo.id == 'whatsapp' else 'no Discord' }}.{% else %}O grupo está indisponível agora. Veja como falar com a equipe do projeto.{% endif %}</p>
 <div class="acoes">{{ estudar('capa') }}{% if grupo_ativo %}<noscript><a class="elo" href="{{ grupo.url }}" data-grupo-monitoria data-origem-monitoria="capa" target="_blank" rel="noopener noreferrer">Abrir o grupo da turma</a></noscript>{% endif %}</div>
 <ul class="mon-certezas">
 <li>{{ icone('check', 20) }}De graça e sem cadastro</li>
@@ -28,7 +28,7 @@
 <div class="secao-topo"><h2 id="titulo-cursinho">O que tem no cursinho</h2></div>
 <ul class="mon-tem">
 {% for id, fig, nome, texto, para, acao in [
- ('aulas', 'aulas', 'Aulas', 'Universitários explicam o que cai na prova. Dias e matérias, você pergunta no grupo.' if grupo_ativo else 'Universitários explicam o que cai na prova.', '/estudar', 'Revisar uma matéria agora'),
+ ('aulas', 'aulas', 'Aulas', 'Tem de todas as matérias. Os dias e horários a gente manda no grupo.' if grupo_ativo else 'Universitários explicam todas as matérias da prova.', '/estudar', 'Revisar uma matéria agora'),
  ('questoes', 'questoes', 'Questões resolvidas', 'Mande a que travou e diga até onde você foi. A conta sai passo a passo.', '/estudar', 'Treinar agora'),
  ('redacao', 'redacao', 'Redação', 'Escreva aqui com um tema que já caiu e peça a opinião da turma.', '/estudar/redacao', 'Escrever uma redação'),
  ('duvidas', 'duvidas', 'Tira-dúvidas da nota', 'Como a conta funciona e quanto cada matéria vale no seu curso.', '/calculadora', 'Calcular a minha nota'),
@@ -82,7 +82,7 @@ Link da fonte oficial:</textarea></label>
 </div></section>
 
 <section class="secao fundo-areia" aria-labelledby="titulo-antes"><div class="miolo"><div class="secao-topo"><h2 id="titulo-antes">Antes de entrar</h2></div>
-<details class="dobra"><summary>Quem dá as aulas e responde?</summary><div class="dobra-corpo"><p>Universitários voluntários do Meu Provão. No grupo, outros estudantes também ajudam. As dúvidas são respondidas por quem pode na hora, então não há horário marcado para elas.</p></div></details>
+<details class="dobra"><summary>Quem dá as aulas e responde?</summary><div class="dobra-corpo"><p>Universitários voluntários do Meu Provão.{% if grupo_ativo %} No grupo, outros estudantes também ajudam.</p><p>As aulas têm dia e horário, e a gente avisa no grupo. As dúvidas, responde quem pode na hora.{% endif %}</p></div></details>
 {% if grupo.id == 'whatsapp' %}<details class="dobra"><summary>Meu número aparece para os outros?</summary><div class="dobra-corpo"><p>Em grupos do WhatsApp, os participantes veem o número uns dos outros. {% if canais_projeto.discord %}Se preferir não mostrar o seu, <a href="{{ canais_projeto.discord.url }}" data-grupo-monitoria data-origem-monitoria="estudar" target="_blank" rel="noopener noreferrer">use o Discord</a>, onde aparece só o nome que você escolher.{% endif %}</p></div></details>{% endif %}
 <details class="dobra"><summary>Dá para perguntar sem entrar no grupo?</summary><div class="dobra-corpo"><p>O formulário de dúvidas não está disponível sem login.{% if canais_projeto.instagram %} Se não quiser entrar no grupo, <a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">mande uma mensagem no Instagram</a> do projeto.{% endif %}</p></div></details>
 <details class="dobra"><summary>O que eu não devo mandar no grupo?</summary><div class="dobra-corpo"><p>RG, CPF, foto do boletim, senha da Área do Estudante e endereço. Ninguém da monitoria pede esses dados nem cobra pela ajuda.</p></div></details>

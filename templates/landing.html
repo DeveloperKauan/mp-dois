@@ -8,8 +8,9 @@
 {% from 'partes/quadrinhos.html' import historia %}
 {% from 'partes/boleto.html' import boleto %}
 {% set sem_ajuda = true %}
+{% set tem_grupo = canais_projeto.estudo.id in ('whatsapp', 'discord') %}
 {% block titulo %}Cursinho gratuito para o Provão Paulista{% endblock %}
-{% block descricao %}Aulas, questões resolvidas e apoio até a matrícula, com universitários voluntários. Veja também quantas pessoas disputam cada vaga na USP, Unicamp, Unesp e Fatec.{% endblock %}
+{% block descricao %}Aulas de todas as matérias, questões resolvidas e apoio até a matrícula, com universitários voluntários. Veja quanta gente disputa a vaga na USP, Unesp, Unicamp e Fatec.{% endblock %}
 {% block classe %}pagina-capa no-comeco{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/lousa.css') }}">
@@ -26,7 +27,7 @@
 <section class="heroi" aria-labelledby="chamada"><div class="miolo heroi-grade">
 <div class="heroi-texto">
 <h1 id="chamada"><span class="heroi-grande"><span>Cursinho</span> <span>de graça</span></span> <span class="heroi-fim">para o Provão Paulista</span></h1>
-<p class="heroi-sub">Universitários dão aula, resolvem questões e ajudam você até a matrícula.</p>
+<p class="heroi-sub">Universitários dão aula de todas as matérias, resolvem questões e ajudam você até a matrícula.</p>
 <div class="heroi-acao">{{ estudar('capa') }}</div>
 <p class="heroi-prova">{{ figura('matricula') }}<span><b>+200 alunos</b> aprovados em 2026</span></p>
 </div>
@@ -87,7 +88,7 @@
 <div class="antes-topo"><h2 id="titulo-antes">Antes de entrar</h2><div class="antes-quem nuno-toque" data-antes-quem aria-hidden="true">{{ personagem('arquivo', 'aberto', sombra=false) }}</div></div>
 <div>
 <details class="dobra" data-humor="riso"><summary>É de graça mesmo?</summary><div class="dobra-corpo"><p>Sim. Ninguém paga para estudar, perguntar ou usar o site. Se alguém cobrar em nome do Meu Provão, não pague.</p></div></details>
-<details class="dobra" data-humor="oculos"><summary>Quem dá as aulas?</summary><div class="dobra-corpo"><p>Universitários voluntários. O Meu Provão nasceu com estudantes da USP para ajudar quem vem da escola pública. <a href="/sobre">Conheça o projeto</a></p></div></details>
+<details class="dobra" data-humor="oculos"><summary>Quem dá as aulas{{ ', e quando' if tem_grupo }}?</summary><div class="dobra-corpo"><p>Universitários voluntários, de todas as matérias.{% if tem_grupo %} Os dias e horários a gente manda no grupo da turma.{% endif %}</p><p>O Meu Provão nasceu com estudantes da USP para ajudar quem vem da escola pública. <a href="/sobre">Conheça o projeto</a></p></div></details>
 <details class="dobra" id="familia" data-humor="feliz"><summary>Sou mãe ou pai. Isso serve para mim?</summary><div class="dobra-corpo"><p>Serve. O Provão Paulista dá vaga na USP, Unesp, Unicamp, Fatec e Univesp para quem estuda em escola pública de São Paulo, e vale desde a 1ª série. Você também pode perguntar.</p>
 <p><a href="/monitoria" data-abre="levar" data-assunto="familia" data-origem="home">Escrever a minha pergunta</a> ou <a href="/estudar/edital">entender as regras da prova</a></p></div></details>
 <details class="dobra" data-humor="foco"><summary>Ainda estou na 1ª ou na 2ª série. Já vale a pena?</summary><div class="dobra-corpo"><p>Vale. Essas duas provas já são metade da nota final, então ajuda começar cedo.</p></div></details>
