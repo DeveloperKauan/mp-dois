@@ -1,5 +1,8 @@
 # Meu Provão | revisão de produto de 12/12/2026
 
+> **Registro histórico.** As telas e os roteiros de navegador citados aqui são de antes do redesenho de 25/12/2026.
+> O site de hoje está no [inventário](INVENTARIO.md) e no [sistema visual](SISTEMA-VISUAL.md).
+
 ## O que muda no plano original
 
 O plano reúne dois produtos e um horizonte de seis meses. Para o aluno que chega agora, o problema mais urgente é conseguir chegar de uma dúvida a uma decisão e voltar sem perder o que fez. Este ciclo cobre apenas o mp-dois. Stat of Mind, vendas e novas bancas ficam fora deste lançamento.

@@ -4,17 +4,23 @@ O [Meu Provão](https://mp-dois.onrender.com/) é um projeto educacional para es
 
 O site reúne dados públicos agregados: distribuição de acertos, escolhas por vaga, convocações históricas por oferta e calendário oficial. A nota oficial e a classificação são consultadas na Vunesp. Os agregados são gerados fora do servidor; a consulta não baixa nem processa microdados individuais.
 
-## Experiência do estudante
+## O que tem no site
 
-A busca inicial aceita curso, cidade e instituição. A ficha leva a `/desempenho`, que envia os acertos por POST para `/planejar` e mantém a oferta escolhida. A página `/salvos` compara até 24 ofertas guardadas no navegador. A central `/guias` também funciona sem JavaScript, com todas as ferramentas à vista.
+Tudo leva para a monitoria gratuita: o grupo em que universitários e outros estudantes ajudam com a prova, a nota, o curso e a matrícula.
 
-O roteiro mensal mantém o progresso no dispositivo. O calendário em `/provao-2026?baixar=ingresso.ics` é uma cópia das datas previstas.
+- **Cursos:** quantas pessoas querem cada vaga em 925 cursos, em salas de 40 alunos, e quantos foram chamados em 2026.
+- **Nota:** a calculadora por matéria, com o peso que o edital dá a cada área conforme o curso, e a comparação com a turma toda ou com quem passou.
+- **Estudar:** treino com correção na hora, provas e gabaritos oficiais, redação e as regras em português claro.
+- **Novidades:** notícias dos vestibulares paulistas e as datas do Provão até a matrícula.
+- **Meu curso:** o curso escolhido, a nota, a próxima data e os cursos salvos, guardados só no aparelho.
 
-O [registro das primeiras versões](documentos/PLANO-PRODUTO.md) documenta a análise dos dados e o plano anterior à reconstrução. Para verificar a interface atual com o servidor local em execução, use `python tests/browser_guia.py http://localhost:5000` em um ambiente com Playwright e Chromium.
+As telas e os endereços estão no [inventário](documentos/INVENTARIO.md); o visual, os mascotes e o movimento, no [sistema visual](documentos/SISTEMA-VISUAL.md). Para publicar uma notícia, mude só o `conteudo/novidades.json`, como explica o [guia das novidades](conteudo/LEIA-ME.md). O [plano](documentos/PLANO-PRODUTO.md) e o [registro de execução](documentos/ESTADO-EXECUCAO.md) guardam a história das versões anteriores.
 
 ## Prepara
 
-A rota `/prepara` abre a aplicação de estudos. Para publicá-la em um serviço separado, use o mesmo repositório e o comando `gunicorn 'prepara_site:criar_app()'`. Configure `PREPARA_URL` no Meu Provão com a URL HTTPS desse serviço. Sem essa variável o portal abre a versão local em outra aba. Cada origem tem seu próprio armazenamento, sem migração automática de rascunhos.
+A rota `/prepara` abre a aplicação de estudos. Para publicá-la em um serviço separado, use o mesmo repositório e o comando `gunicorn 'prepara_site:criar_app()'`. Cada origem tem seu próprio armazenamento, sem migração automática de rascunhos.
+
+O cursinho digital Prepara é outro projeto, com repositório próprio. Configure `PREPARA_URL` com o endereço HTTPS dele para o cartão e o link aparecerem no site. Sem essa variável, nada é mostrado, e o plano da semana continua em `/prepara`.
 
 O plano e as anotações só persistem com a opção de salvamento marcada. A prática individual usa exercícios locais e funciona após a instalação do cache em HTTPS ou localhost. O diagnóstico em `/prepara#treino` exige conexão e mantém a correção no servidor. Em `/prepara#turmas`, os professores podem gerar um relatório local e preparar uma mensagem de proposta. O envio é manual e não há cobrança.
 
@@ -30,7 +36,7 @@ python -m unittest discover -s tests -v
 gunicorn -b 127.0.0.1:8000 app:app
 ```
 
-- **Interface:** `tests/browser_home.py`, `tests/browser_analises.py` e `tests/browser_recursos.py` exercitam Chromium em tamanhos de celular e desktop. O percurso de 30 acertos até curso e chamadas usa os agregados reais.
+- **Interface:** com o servidor aberto, `python tests/browser_percurso.py http://127.0.0.1:8000` anda pelo site como um aluno (curso, nota e mensagem para o grupo), confere o teclado e abre todas as telas em seis tamanhos, do celular pequeno ao computador e com a letra em 200%. Nenhum pedido sai para fora do site.
 - **Dados:** [fontes e reprodução](pesquisa/README.md) e [validação temporal](pesquisa/VALIDACAO.md). Microdados e PDFs nominais ficam fora do Git.
 - **Linguagem e SEO:** [escuta de estudantes, descoberta e publicação](documentos/DESCOBERTA.md).
 - **Desempenho:** [procedimento de medição](tests/DESEMPENHO.md). Os números são de laboratório, não de produção.
@@ -39,26 +45,25 @@ gunicorn -b 127.0.0.1:8000 app:app
 
 O serviço Render usa `gunicorn app:app`, com a porta fornecida pela hospedagem. A origem canônica padrão é `https://mp-dois.onrender.com`; só altere `PROVAO_URL_PUBLICA` se houver uma mudança de domínio confirmada. Use `PROVAO_INDEXAVEL=0` em prévias.
 
-Não registre segredos no Git. Depois de publicar, confirme na URL pública `/`, `/provao-2026`, `/analises`, `/calculadora`, `/robots.txt`, `/sitemap.xml` e o download do CSV agregado.
+Não registre segredos no Git. Depois de publicar, confirme na URL pública `/`, `/cursos-e-vagas`, `/agenda`, `/analises`, `/calculadora`, `/robots.txt`, `/sitemap.xml` e o download do CSV agregado.
 
 Para as funções de comunidade que usam o banco, configure `SUPABASE_URL` e
 `SUPABASE_ANON_KEY` no ambiente da hospedagem. As rotas de envio e monitoria de redação permanecem pausadas até haver armazenamento privado, controle de acesso e autorização separada para publicação. A consulta
 de cursos, acertos, calendário e chamadas não depende dessas variáveis.
 
-## Planejamento seriado e nota final
+## Nota, dados e convites
 
-A entrada pela home leva a `/planejar`. O modo de exercício histórico aceita
-acertos de etapas anteriores e uma meta na escala comunitária; a nota oficial
-continua no portal da banca. `/nota-final` acompanha boletim, opções escolhidas
-e calendário aplicável. Rode `tests/browser_planejamento.py` contra o servidor
-local para conferir o percurso com e sem JavaScript.
+A calculadora faz uma estimativa. A Vunesp não publica como padroniza os acertos,
+e a nota que vale é a do boletim. Notas e acertos nunca entram no endereço nem são
+guardados no servidor. A coleta de relatos em `/formulario` está pausada e só volta
+por decisão da equipe, porque envolve dados de menores de idade.
 
 O catálogo, os comparativos Seduc e o estudo não dependem de um lote opcional.
 O P2 validado acompanha a aplicação. Para ensaiar a promoção ou a reversão de
 agregados opcionais, veja [o contrato e os comandos de prévia](pesquisa/CONTRATO-LOTES.md).
 O site não escreve nesses arquivos e não consulta planilhas ao atender o aluno.
 
-A home usa o convite atual de WhatsApp. Ele pode ser configurado com
-`MONITORIA_WHATSAPP_URL`. Preencha `MONITORIA_CONTATO_URL` quando a equipe
+O convite do WhatsApp pode ser trocado com `MONITORIA_WHATSAPP_URL`. Sem ele, o
+site oferece o Discord; sem os dois, mostra como falar com a equipe. Preencha `MONITORIA_CONTATO_URL` quando a equipe
 confirmar um canal individual. Os eventos de monitoria registram a exibição do
 convite e o clique de saída, por origem, sem campos do cenário.

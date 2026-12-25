@@ -63,8 +63,6 @@
 <path class="n-ponta" data-ponta="f" d="M18 372 38 338 66 292 108 272 166 248 178 280 128 334 126 338z" fill="{{ _faixa }}"/>
 {%- endmacro %}
 
-{% set _humor_da_pose = {'corre':'aberto', 'parado':'aberto', 'acena':'feliz', 'pula':'forca', 'festa':'riso'} %}
-
 {# Um personagem inteiro. quem: nuvem, arquivo ou cerebro.
    humor: aberto, feliz, riso, forca, pisca, pensa, dorme, foco, raro, oculos ou escuro. #}
 {% macro personagem(quem='nuvem', humor='aberto', classe='', rotulo=none, raios=false, sombra=true) -%}
@@ -73,11 +71,6 @@
 <g class="n-corpo" stroke-linejoin="round" stroke-linecap="round">
 {% if quem == 'arquivo' %}{{ _arquivo() }}{{ _humores(352, 322) }}{% elif quem == 'cerebro' %}{{ _cerebro() }}{{ _humores(352, 288) }}{% else %}{{ _nuvem() }}{{ _humores(389, 298) }}{% endif %}
 {{ _sinais(432, 118) if quem == 'nuvem' else _sinais(434, 112) }}</g></svg>
-{%- endmacro %}
-
-{# Nuno. As poses antigas (corre, acena, festa…) viram humores. #}
-{% macro nuno(pose='aberto', classe='', rotulo=none, raios=false, sombra=true) -%}
-{{ personagem('nuvem', _humor_da_pose.get(pose, pose), classe, rotulo, raios, sombra) }}
 {%- endmacro %}
 
 {# Só a cabeça, sem sombra e com o quadro justo: marca, botões e marcadores. #}
