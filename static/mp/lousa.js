@@ -27,7 +27,8 @@ function escreve(tracos, vel, comeco = 0) {
     const total = p.getTotalLength(), a = p.getPointAtLength(0);
     if (ultimo) t += Math.min(240, 24 + Math.hypot(a.x - ultimo.x, a.y - ultimo.y) / 2.4);
     const dura = Math.max(46, Math.min(820, total / vel));
-    vivas.push(p.animate([{strokeDashoffset: 1.02}, {strokeDashoffset: 0}], {duration: dura, delay: t, fill: 'backwards'}));
+    /* escondido até a sua vez: há navegador que desenha a ponta redonda de um traço ainda vazio */
+    vivas.push(p.animate([{strokeDashoffset: 1.02, visibility: 'hidden'}, {strokeDashoffset: 0, visibility: 'visible'}], {duration: dura, delay: t, fill: 'backwards'}));
     const n = Math.min(14, Math.max(2, Math.ceil(total / 26)));
     for (let i = 0; i <= n; i++) {
       const {x, y} = i ? p.getPointAtLength(total * i / n) : a;
@@ -41,7 +42,7 @@ function escreve(tracos, vel, comeco = 0) {
 /* O giz segue a rota; os olhos da turma seguem o giz. */
 function segue(fim) {
   if (rota.length < 2 || calmo()) return;
-  mao.hidden = false;
+  mao.removeAttribute('hidden');
   const quadros = rota.map(r => ({transform: `translate(${r.x}px,${r.y}px)`, offset: Math.min(1, r.t / fim)}));
   if (quadros[0].offset) quadros.unshift({...quadros[0], offset: 0});
   vivas.push(giz.animate(quadros, {duration: fim, fill: 'both'}));
@@ -84,7 +85,7 @@ const vaiSozinha = () => !mexeu && !calmo();
 function limpa() {
   for (const a of vivas) a.cancel();
   vivas = []; rota = []; marcos = []; relogio = 0;
-  mao.hidden = true;
+  mao.setAttribute('hidden', '');
   turma.nuvem.classList.remove('formado');
   $$('.terminou', lousa).forEach(n => n.classList.remove('terminou'));
 }
