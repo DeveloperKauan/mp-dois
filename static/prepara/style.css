@@ -86,13 +86,13 @@ legend{padding-bottom:9px;font-weight:700;font-size:.97rem}
 #demoVolta .volta{margin-top:16px}
 @media (max-width:860px){.hero-grade{grid-template-columns:minmax(0,1fr)}.hero .segments{display:grid;grid-template-columns:repeat(4,1fr)}.hero .chip{padding-inline:0;font-size:1rem}}
 @media (max-width:560px){.topo-acoes .elo{display:none}}
-.ajustes li{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,1.2fr);gap:4px 22px;align-items:center;padding:18px 0}
-@media (max-width:760px){.ajustes li{grid-template-columns:auto minmax(0,1fr);align-items:start}.ajustes p{grid-column:2}}
+.ajustes li{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,1.2fr);gap:4px 22px;align-items:center;padding:14px 0}
+@media (max-width:760px){.ajustes li{grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:12px 0}.ajustes .raia-icone{grid-row:1/3}.ajustes p{grid-column:2}}
 .volta-casa{margin:-10px 0 10px;text-decoration-color:transparent}
 @media (hover:hover){.volta-casa:hover{text-decoration-color:var(--pista)}.volta-casa:hover .ic{transform:translateX(-3px)}}
 .convite-texto h2{max-width:17ch}
-.convite-texto .acoes{margin-top:24px;justify-items:start}
-.ajustes+.acoes{margin-top:28px}
+.convite-texto .acoes{margin-top:18px;justify-items:start}
+.ajustes+.acoes{margin-top:20px}
 
 /* A dúvida da sessão, pronta para o grupo */
 .levar-duvida{padding:clamp(22px,3vw,34px);border-radius:20px;background:var(--areia)}

@@ -17,7 +17,7 @@ const leitura = n =>
   'Passou das 30 linhas da folha. Corte o que se repete.';
 const cara = n => !n ? 'dorme' : n <= 7 ? 'pensa' : n <= 15 ? 'foco' : n <= 20 ? 'feliz' : n <= 30 ? 'riso' : 'raro';
 /* No celular a folha começa curta e desce junto com o texto. */
-texto.rows = matchMedia('(max-width:760px)').matches ? 9 : 17;
+texto.rows = matchMedia('(max-width:760px)').matches ? 6 : 15;
 const cresce = () => { texto.style.height = 'auto'; texto.style.height = `${texto.scrollHeight}px`; };
 let antes = -1;
 const conta = () => {
