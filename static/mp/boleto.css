@@ -57,6 +57,8 @@
 /* A impressão. Sem JavaScript ou com movimento reduzido, o boleto já está pronto e carimbado. */
 .imprimindo :is(.boleto-corre,.boleto){will-change:transform;transition:transform .15s cubic-bezier(.3,.7,.4,1)}
 .imprimindo .boleto-janela{overflow:hidden}
+/* Antes de imprimir, essa janela fica parada em cima do que vem antes do boleto. O toque passa por ela e só vale no papel. */
+.imprimindo .boleto-corre{pointer-events:none}.imprimindo .boleto{pointer-events:auto}
 .imprimindo :is(.boleto-carimbo,.boleto-nuno){visibility:hidden}
 .imprimindo .maquina-boca::after{background:var(--raio);animation:luz .34s steps(2,jump-none) infinite}
 .rodando .maquina-boca{animation:treme .11s linear infinite}

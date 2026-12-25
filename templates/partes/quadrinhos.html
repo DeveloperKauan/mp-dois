@@ -1,4 +1,5 @@
 {% from 'partes/nuno.html' import personagem %}
+{% from 'partes/ui.html' import icone %}
 {# O que é o Meu Provão, contado em quatro quadrinhos. O texto de cada quadro é texto de verdade; o desenho é só desenho.
    .q-moldura é a tinta em volta e .q-fundo é o que fica preso dentro dela. O resto pode sair do quadro. #}
 {% set _tinta, _papel = '#1a1210', '#fffaf4' %}
@@ -38,4 +39,8 @@
 <svg class="q-grito" viewBox="0 0 280 180" aria-hidden="true" focusable="false"><path d="m34 66-26-30 48 4 6-30 36 22 26-26 24 26 42-24 6 32 52-8-20 32 40 22-38 20 18 34-50-4-8 26-26-14-34 26-22-30-32 22-12-26-50 8 12-34-32-22z" fill="{{ _papel }}" stroke="{{ _tinta }}" stroke-width="10" stroke-linejoin="round"/><text x="136" y="104" text-anchor="middle" transform="rotate(-6 136 90)">Passei!</text></svg>
 <span class="q-quem nuno-toque formado" aria-hidden="true">{{ personagem('nuvem', 'riso', sombra=false, capelo=true) }}</span></li>
 </ol>
+{# A tira que fecha a página: a turma, quem ela é e a seta. A tira inteira é o link. #}
+<a class="q-fecho surge" href="/sobre"><span class="q-turma" aria-hidden="true">{% for quem, humor in (('arquivo', 'feliz'), ('nuvem', 'aberto'), ('cerebro', 'oculos')) %}<span style="--i:{{ loop.index0 }}">{{ personagem(quem, humor, 'nuno-vivo', sombra=false) }}</span>{% endfor %}</span>
+<span class="q-fala"><b>Quem somos</b><span>Universitários voluntários</span></span>
+<span class="q-segue" aria-hidden="true">{{ icone('arrow-right', 36) }}</span></a>
 {%- endmacro %}

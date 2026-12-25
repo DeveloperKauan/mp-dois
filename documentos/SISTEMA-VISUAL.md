@@ -49,7 +49,7 @@ Títulos e números grandes usam Montserrat 900 itálica. O texto usa Plus Jakar
 | Convite | `estudar()` e `convite()` em `partes/monitoria.html` | O botão amarelo com o Nuno e a faixa vermelha no fim das páginas |
 | Carteirinha | `partes/turma.html`, `mp/turma.css`, `mp/turma.js` | Dois toques viram a apresentação da pessoa, e no fim aparece a entrada na turma. Fica só no aparelho (`mp.turma.v1`) |
 | Lousa | `giz.py`, `partes/lousa.html`, `mp/lousa.css`, `mp/lousa.js` | O giz da capa: uma aula, uma questão, uma redação e o caminho da matrícula, escritos traço por traço |
-| Quadrinhos | `partes/quadrinhos.html`, `mp/quadrinhos.css` | O que é o projeto, em quatro cenas |
+| Quadrinhos | `partes/quadrinhos.html`, `mp/quadrinhos.css` | O que é o projeto, em quatro cenas. A tira de baixo é inteira um link para "Quem somos" e fica só com o nome e uma linha |
 | Boleto | `partes/boleto.html`, `mp/boleto.css`, `mp/boleto.js` | Tudo o que tem no cursinho, a R$ 0,00. É brincadeira e precisa continuar parecendo uma: sem banco, sem número e sem código de pagamento |
 | Figuras | `partes/figuras.html`, `mp/figuras.css` | Oito ícones grandes no traço do Nuno: aulas, questões, redação, dúvidas, provas, treino, plano e matrícula. Mexem uma vez quando aparecem |
 | Mensagem pronta | `partes/monitoria.html`, `mp/levar.js` | Para quem já tem uma dúvida: monta a pergunta com o que a pessoa fez no site, copia e abre o grupo |
@@ -81,6 +81,7 @@ O movimento mostra o que mudou, nunca segura a leitura. O conteúdo já está na
 - `[data-conta]`: o número conta até o valor. O leitor de tela recebe o número pronto.
 - `.capa-pula`: os mascotes do topo pousam ao abrir. `MP.pula()` dá um pulinho com peso.
 - Janelas (`.folha`) sobem por onde vão sair.
+- Moldura que fica parada em cima de outra coisa enquanto espera a animação leva `pointer-events:none`. Senão ela não aparece, mas engole o toque do link que está embaixo.
 - Todo movimento fica dentro de `@media (prefers-reduced-motion:no-preference)`, e todo `:hover`, dentro de `@media (hover:hover)`.
 
 ## Texto
