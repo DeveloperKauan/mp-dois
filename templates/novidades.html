@@ -52,8 +52,8 @@
 <a href="/novidades#noticias" data-sobre=""{% if not filtro %} aria-current="true"{% endif %}>Todas</a>
 {% for chave, nome in vestibulares %}<a href="/novidades?vestibular={{ chave }}#noticias" data-sobre="{{ chave }}"{% if filtro == chave %} aria-current="true"{% endif %}>{{ nome }}</a>
 {% endfor %}</nav><p class="so-leitor" role="status" data-filtro-aviso></p>{% endif %}
-{% if lista %}<ol class="noticias">{% for n in lista[:9] %}{{ noticia(n) }}{% endfor %}</ol>
-{% if lista|length > 9 %}<details class="noticias-antigas"{% if filtro %} open{% endif %}><summary><span>Ver as mais antigas</span>{{ icone('chevron-down', 20) }}</summary><ol class="noticias">{% for n in lista[9:] %}{{ noticia(n) }}{% endfor %}</ol></details>{% endif %}
+{% if lista %}<ol class="noticias">{% for n in lista[:6] %}{{ noticia(n) }}{% endfor %}</ol>
+{% if lista|length > 6 %}<details class="noticias-antigas"{% if filtro %} open{% endif %}><summary><span>Ver as anteriores</span>{{ icone('chevron-down', 20) }}</summary><ol class="noticias">{% for n in lista[6:] %}{{ noticia(n) }}{% endfor %}</ol></details>{% endif %}
 {% else %}<p>Nenhuma notícia por enquanto. As datas do Provão estão <a href="/agenda">nesta página</a>.</p>{% endif %}
 <p class="miudo apagado nov-nota">As datas podem mudar depois que a notícia sai. Antes de se inscrever ou fazer matrícula, confirme na página oficial. Viu algo errado aqui? <a href="/monitoria#or-projeto">Fale com a equipe</a>.</p>
 </section>

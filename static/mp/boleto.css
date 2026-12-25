@@ -47,9 +47,13 @@
 .cobranca-grade{grid-template-columns:minmax(0,1fr);gap:0}
 .cobranca-texto{display:contents}
 .cobranca-texto>p{margin-top:10px;font-size:1.1rem}
-.cobranca-texto .bt{order:3;width:100%;margin-top:30px}
+.cobranca-texto .bt{order:3;width:100%;margin-top:26px}
 .cobranca-texto>.cobranca-irmao{order:4;margin-top:20px;font-size:1rem}
-.maquina{margin:26px -8px 0}
+.maquina{margin:22px -8px 0}
+.boleto{padding-top:26px}
+.boleto-itens a{min-height:54px;padding-block:5px}
+.boleto-itens .figura{width:38px}
+.boleto-itens small{margin-top:0;line-height:1.2}
 .boleto-saida{margin-inline:14px}
 .boleto-carimbo{left:12px}
 }

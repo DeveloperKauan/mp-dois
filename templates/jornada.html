@@ -66,7 +66,7 @@
 
 <section class="secao" id="provas" aria-labelledby="titulo-provas"><div class="miolo provas-ja">
 <div><h2 id="titulo-provas">Já dá para corrigir a prova de 2026</h2>
-<p>As provas e os gabaritos oficiais estão aqui. Escolha a sua série e ache o seu caderno pelo código no pé da página.</p></div>
+<p>Escolha a sua série e ache o seu caderno pelo código no pé da página.</p></div>
 <ul class="provas-series">
 {% for n, dias in provas.items() %}<li><a href="/estudar/provas?serie={{ n }}"><b>{{ n }}ª</b><span>série{% if dias|length > 1 %}<small>{{ dias[0].data[:2]|int }} e {{ dias[1].data[:2]|int }} de novembro</small>{% endif %}</span></a></li>
 {% endfor %}</ul>
@@ -85,14 +85,14 @@
 {% for codigo, quantas in itens[n].items() %}{% set m = materias[codigo] %}{% set guia = por_materia.get(m.nome) %}
 <li><span class="quantas-nome">{{ icone(m.icone, 22) }}<b>{{ m.nome }}</b></span>
 <span class="nivel" style="--v:{{ '%.3f'|format(quantas / (itens[n].values()|max)) }};--k:{{ loop.index0 }}" aria-hidden="true"></span><b class="quantas-total">{{ quantas }}<span class="so-leitor"> questões</span></b>
-{% if guia %}{% set caiu = guia.caiu[n - 1] %}<span class="quantas-guia"><a href="{{ guia.url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir o guia de {{ m.nome }} no Google Docs">Guia de {{ m.nome }}{{ icone('arrow-up-right', 18) }}</a><small>Em {{ caiu.ano }}, caiu {{ caiu.assunto }}</small></span>{% endif %}</li>
+{% if guia %}{% set caiu = guia.caiu[n - 1] %}<span class="quantas-guia"><a href="{{ guia.url }}" target="_blank" rel="noopener noreferrer"><b>Guia<span class="so-leitor"> de {{ m.nome }}, no Google Docs</span></b>{{ icone('arrow-up-right', 18) }}<small>em {{ caiu.ano }}, caiu {{ caiu.assunto }}</small></a></span>{% endif %}</li>
 {% endfor %}
 {% if n == 3 %}<li class="quantas-redacao"><span class="quantas-nome">{{ icone('notebook-pen', 22) }}<b>Redação</b></span><span class="quantas-frase">Sozinha, vale 20 dos 100 pontos.</span><span class="quantas-guia"><a href="/estudar/redacao">Treinar redação{{ icone('arrow-right', 18) }}</a></span></li>{% endif %}
 </ul>{% endfor %}
-<div class="grade-2 materias-fim">
+<details class="dobra materias-fim"><summary>Quem escreveu os guias, e as matérias sem guia</summary><div class="dobra-corpo">
 <p>Os guias foram escritos pela equipe a partir das provas de 2023 a 2025: {% for autoria, dela in guias|groupby('autoria')|reverse %}{{ dela|map(attribute='nome')|join(' e ')|lower }} por {{ autoria }}{{ ', ' if loop.revindex > 2 else ' e ' if not loop.last }}{% endfor %}. Eles mostram o que já caiu, não o que vai cair.</p>
 <p>Ainda não temos guia das outras matérias. O conteúdo completo está no edital: <a href="{{ edital_provao }}#page=35">1ª série</a>, <a href="{{ edital_provao }}#page=39">2ª série</a> e <a href="{{ edital_provao }}#page=44">3ª série</a> (PDF).</p>
-</div>
+</div></details>
 </div></section>
 
 <section class="secao" aria-label="Redação e plano da semana"><div class="miolo grade-2 oficinas">
@@ -104,7 +104,7 @@
 </a>
 <a class="semana" href="/prepara">
 <h2>Monte a sua semana</h2>
-<p>Diga quanto tempo você tem por dia. O plano divide as matérias e lembra o que revisar.</p>
+<p>Diga quanto tempo você tem. O plano divide as matérias e lembra o que revisar.</p>
 <span class="semana-dias" aria-hidden="true">{% for d in ('S','T','Q','Q','S','S','D') %}<i{% if loop.index in (1, 2, 4, 5) %} class="tem"{% endif %}>{{ d }}</i>{% endfor %}</span>
 <span class="elo">Montar meu plano{{ icone('arrow-right') }}</span>
 </a>

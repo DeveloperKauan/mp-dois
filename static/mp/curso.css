@@ -28,11 +28,16 @@
 .ficha-duas .curso-atual,.ficha-duas .curso-atual:first-child{border-color:transparent}
 .ficha-dobras .dobra>summary small{display:block;margin-top:2px;font-weight:600;font-size:.97rem;letter-spacing:0}
 @media (max-width:900px){
-.ficha-grade{grid-template:"nome" auto "cena" auto "acao" auto/minmax(0,1fr);gap:0}
-.ficha .vaga-cena{max-width:none;margin-top:44px;margin-bottom:18px}
-.ficha .v-cena{--alto:.88}
-.ficha .v-sala~.v-nuno{bottom:52%}
-.ficha .vaga-cena:has(.v-sala){margin-top:22px}
+/* O desenho pequeno ao lado do número, como no resto do site: os botões e os fatos cabem na primeira tela. */
+.ficha-grade{grid-template:"titulo titulo" auto "lugar lugar" auto "cena numero" auto "acao acao" auto/min(34%,200px) minmax(0,1fr);gap:0 clamp(16px,3vw,28px);align-items:center}
+.ficha-nome{display:contents}
+.ficha h1{grid-area:titulo}
+.ficha-lugar{grid-area:lugar;margin-block:10px 16px}
+.ficha .vaga-numero{grid-area:numero;margin-top:0;gap:9px}
+.ficha .vaga-numero b{padding-bottom:.09em;font-size:min(clamp(4.4rem,2.6rem + 10vw,8.4rem),21vw)}
+.ficha .vaga-numero>span{flex-basis:100%;font-size:1.1rem}
+.ficha .v-cena>svg{border-radius:18px}
+.ficha .v-predio text,.ficha .v-legenda{display:none}
 .ficha-duas{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){.ficha-acao .bt{width:100%}.ficha-botoes .bt{padding-inline:12px;gap:7px}.ficha-topo{gap:4px}}

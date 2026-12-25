@@ -101,12 +101,13 @@
 
 <aside class="meses-lado" aria-labelledby="titulo-mes">
 <h2 id="titulo-mes">No calendário</h2>
+<details class="dobra meses-dobra" data-dobra-celular open><summary>Ver no calendário</summary>
 <div class="meses-grade">{% for mes in meses %}
 <table class="mes" id="{{ mes.id }}"><caption>{{ mes.nome }}</caption>
 <thead><tr>{% for sigla, nome in semana %}<th scope="col" abbr="{{ nome }}">{{ sigla[0] }}</th>{% endfor %}</tr></thead>
 <tbody>{% for linha in mes.grade %}<tr>{% for c in linha %}<td>{% if c and c.eventos %}<a href="#{{ c.eventos[0].ancora }}" aria-label="{{ c.falada }}: {{ titulo_passo(c.eventos[0].ancora) }}"{% if c.dia < hoje %} class="ja"{% endif %}>{{ c.dia.day }}</a>{% elif c %}<span{% if c.dia == hoje %} class="hoje" title="Hoje"{% endif %}>{{ c.dia.day }}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
 {% endfor %}</div>
-<p class="miudo apagado">São as datas previstas no edital. Se a Vunesp mudar alguma, salve o calendário de novo.</p>
+<p class="miudo apagado">São as datas previstas no edital. Se a Vunesp mudar alguma, salve o calendário de novo.</p></details>
 </aside>
 </div>
 
@@ -186,11 +187,11 @@
 
 {% if outros %}<section class="secao" id="outros-vestibulares" aria-labelledby="titulo-outros" tabindex="-1"><div class="miolo">
 <div class="secao-topo"><h2 id="titulo-outros">E os outros vestibulares?</h2>
-<p>Quem fez o Provão também pode estar na Fuvest, na Unicamp, na Unesp, na Fatec ou no Sisu. Estes são os próximos dias.</p></div>
+<p>Os próximos dias da Fuvest, da Unicamp, da Unesp, da Fatec e do Sisu.</p></div>
 {% macro outra(m) %}<li><a class="raia-elo" href="{{ m.link }}"><span class="noticia-selo"><b>{{ m.dia.day }}</b><small>{{ m.mes }}</small></span>
 <span><b>{{ m.o_que }}</b><small>{{ m.vestibular }}{% if m.quando %}, {{ m.quando }}{% endif %}</small></span>{{ icone('chevron-right', 22) }}</a></li>{% endmacro %}
-<ul class="raias ag-outras">{% for m in outros[:6] %}{{ outra(m) }}{% endfor %}</ul>
-{% if outros|length > 6 %}<details class="ag-mais"><summary><span>Ver mais {{ outros|length - 6 }} {{ 'data' if outros|length == 7 else 'datas' }}</span>{{ icone('chevron-down', 20) }}</summary><ul class="raias ag-outras">{% for m in outros[6:] %}{{ outra(m) }}{% endfor %}</ul></details>{% endif %}
+<ul class="raias ag-outras">{% for m in outros[:4] %}{{ outra(m) }}{% endfor %}</ul>
+{% if outros|length > 4 %}<details class="ag-mais"><summary><span>Ver mais {{ outros|length - 4 }} {{ 'data' if outros|length == 5 else 'datas' }}</span>{{ icone('chevron-down', 20) }}</summary><ul class="raias ag-outras">{% for m in outros[4:] %}{{ outra(m) }}{% endfor %}</ul></details>{% endif %}
 </div></section>{% endif %}
 
 <section class="miolo secao" id="perguntas" aria-labelledby="titulo-perguntas">

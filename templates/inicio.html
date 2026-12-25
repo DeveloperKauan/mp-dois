@@ -29,7 +29,7 @@
 <div class="pn-passo" data-pn-passo>
 <div data-se="vazio nota" data-escolhe-curso>
 <form action="/cursos-e-vagas" role="search"><label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search" data-pn-busca></label></form>
-<p class="atalhos atalhos-soltos">{% for nome in conhecidos %}<a href="{{ url_for('analises.cursos', q=nome|lower) }}#resultado" data-sugere="{{ nome }}">{{ nome }}</a>{% endfor %}</p>
+<p class="atalhos atalhos-soltos desliza">{% for nome in conhecidos %}<a href="{{ url_for('analises.cursos', q=nome|lower) }}#resultado" data-sugere="{{ nome }}">{{ nome }}</a>{% endfor %}</p>
 <ul class="sugestoes sugestoes-fixas" data-sugestoes hidden></ul>
 <p class="pn-duvida">Em dúvida entre dois? <a href="/monitoria" data-abre="levar" data-assunto="curso" data-origem="painel">Pergunte para quem já faz</a>.</p>
 </div>

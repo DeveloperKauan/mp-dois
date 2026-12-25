@@ -18,6 +18,7 @@ A monitoria é um **cursinho gratuito**: aulas, resolução de questões e apoio
 - Um convite só, com o mesmo nome no site inteiro: "Quero estudar de graça". Ele abre a carteirinha, e o botão do grupo só aparece no fim dela. Nada de link de WhatsApp espalhado pela página.
 - A capa mostra o que tem no cursinho com ícone e movimento, e logo depois explica o que é o projeto.
 - Páginas parecidas ficam juntas. Antes de criar uma aba, veja se o assunto cabe em uma que existe.
+- Informação simples ocupa pouco espaço. As medidas estão em "Do tamanho certo".
 - O Prepara é um projeto irmão, com repositório próprio. Aqui ele só é apresentado, e só quando `PREPARA_URL` tem um endereço `https`.
 - O Duet publica notícias sozinho (`conteudo/LEIA-ME.md`). O resto do site só muda com a validação do Kauan.
 
@@ -41,11 +42,11 @@ Títulos e números grandes usam Montserrat 900 itálica. O texto usa Plus Jakar
 
 | Peça | Arquivos | Para quê |
 | --- | --- | --- |
-| Base | `mp/base.css`, `mp/app.js`, `base.html` | Botões, abas, janelas, barra do celular, sugestões de curso, favoritos |
+| Base | `mp/base.css`, `mp/app.js`, `base.html` | Botões, abas, janelas, dobras, barra do celular, sugestões de curso, favoritos |
 | Abas | `partes/abas.html` | As telas irmãs de cada parte do menu |
 | Anel da nota | `partes/anel.html`, `mp/anel.css` | 100 pontos em uma volta, divididos pelo que cada prova vale |
 | Matéria | `mp/raias.css`, `mp/raias.js` | O nome, o número e uma barra que se toca ou arrasta |
-| Vaga | `partes/vaga.html`, `mp/vaga.css`, `mp/vaga.js` | A disputa em salas de 40 alunos: sala ou escola acesa |
+| Vaga | `partes/vaga.html`, `mp/vaga.css`, `mp/vaga.js` | A disputa em salas de 40 alunos. O desenho é pequeno e fica ao lado do número de pessoas por vaga |
 | Convite | `estudar()` e `convite()` em `partes/monitoria.html` | O botão amarelo com o Nuno e a faixa vermelha no fim das páginas |
 | Carteirinha | `partes/turma.html`, `mp/turma.css`, `mp/turma.js` | Dois toques viram a apresentação da pessoa, e no fim aparece a entrada na turma. Fica só no aparelho (`mp.turma.v1`) |
 | Lousa | `giz.py`, `partes/lousa.html`, `mp/lousa.css`, `mp/lousa.js` | O giz da capa: uma aula, uma questão, uma redação e o caminho da matrícula, escritos traço por traço |
@@ -65,6 +66,18 @@ Títulos e números grandes usam Montserrat 900 itálica. O texto usa Plus Jakar
 O Nuno acompanha e reage, o Cérebro explica conta e questão, o Arquivo cuida de data, papel e prova. O humor precisa combinar com o que está escrito ao lado. Com `capelo=true`, o Nuno guarda um capelo que só aparece dentro de `.formado`.
 
 Os desenhos originais da marca continuam em `static/` (`nuvem.svg`, `nuno-voo.svg`, `cerebro.svg`, `arquivo.svg`, `mp.svg`, `icone-mp.svg`). O site não usa esses arquivos direto, mas todo desenho novo parte deles.
+
+## Do tamanho certo
+
+Quem chega pelo celular não rola sete telas para achar um número. Cada informação ocupa o espaço que merece, sem que nada suma do site.
+
+- No celular, o desenho fica ao lado do título ou do número e ocupa até um terço da largura. Sozinho na linha, só na capa e nos quadrinhos.
+- Uma informação, uma linha: o nome, o número e, embaixo, uma explicação miúda. Cartão só quando a pessoa precisa escolher.
+- Explicação longa, fonte e exceção vão para uma `.dobra`, com a pergunta escrita na linha de abrir.
+- Lista comprida mostra as primeiras e termina em um "Ver mais" que diz o que vem.
+- `<details class="dobra" data-dobra-celular open>` fica aberto no computador e fechado no celular. Sem JavaScript, fica aberto nos dois. É assim no mapa do rodapé e no calendário de `/agenda`.
+- `<p class="desliza">` é a fileira de atalhos que, no celular, corre para o lado em uma linha só.
+- Página com mais de seis alturas de celular tem algo repetido. A exceção é a capa.
 
 ## Telas pequenas e celulares antigos
 

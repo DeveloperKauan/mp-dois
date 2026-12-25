@@ -46,10 +46,10 @@ details[open]>summary .noticia-selo b{color:var(--pista)}
 .passo>details[open]::details-content{height:auto}
 }
 @media (max-width:760px){
-.rota{--eixo:14px}
+.rota{--eixo:14px;--meio:39px}
 .passo{padding-left:calc(var(--eixo)*2 + 14px)}
 .passo-no{left:calc((var(--eixo) + 14px)*-1);width:22px;height:22px;margin:-11px 0 0 -11px}
-.passo>details>summary{grid-template-columns:minmax(3.4rem,auto) minmax(0,1fr);gap:12px;padding:12px 10px 12px 8px}
+.passo>details>summary{grid-template-columns:minmax(3.4rem,auto) minmax(0,1fr);gap:12px;padding:9px 10px 9px 8px}
 .passo-nome>b{font-size:1.1rem}
 .passo-corpo{padding:2px 16px 18px}
 }

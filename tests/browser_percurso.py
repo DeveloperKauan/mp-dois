@@ -94,6 +94,8 @@ def telas(navegador, base):
         for rota in TELAS:
             r = p.goto(base + rota, wait_until="load")
             assert r.status == (404 if "nao-existe" in rota else 200), (rota, r.status)
+            dobras = p.evaluate("[...document.querySelectorAll('[data-dobra-celular]')].map(d => d.open)")
+            assert all(aberta == (largura > 760 or not script) for aberta in dobras), ("dobra do celular", rota, largura, script, dobras)
             if texto != 100:
                 p.evaluate("t => document.documentElement.style.fontSize = t + '%'", texto)
             if script:
@@ -103,6 +105,8 @@ def telas(navegador, base):
             if script and texto < 200:
                 ruins = p.evaluate(PALAVRAS)
                 assert not ruins, (rota, largura, texto, ruins)
+                sobra = p.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                assert sobra <= 0, ("sobra para o lado com tudo aberto", rota, largura, texto, sobra)
         assert not erros, erros
         contexto.close()
         print(f"{largura}x{altura}, letra {texto}%, {'com' if script else 'sem'} JavaScript: {len(TELAS)} telas certas", flush=True)

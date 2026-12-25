@@ -80,6 +80,14 @@ class PaginasTest(unittest.TestCase):
                 self.assertIn('href="/monitoria"', barra)
                 self.assertRegex(html, r'data-grupo-monitoria|data-abre="levar"')
 
+    def test_o_que_dobra_no_celular_chega_aberto(self):
+        """Só o script fecha essas partes. Quem está sem ele continua vendo tudo."""
+        for rota in PAGINAS:
+            with self.subTest(rota=rota):
+                dobras = re.findall(r"<details[^>]*\bdata-dobra-celular\b[^>]*>", self.c.get(rota).text)
+                self.assertTrue(dobras)
+                self.assertEqual([d for d in dobras if not d.endswith(" open>")], [])
+
     def test_links_e_ancoras_existem(self):
         @lru_cache(maxsize=None)
         def carregar(rota):
