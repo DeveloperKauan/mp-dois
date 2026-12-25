@@ -1,7 +1,8 @@
-/* Treino: uma questão por vez. A resposta é corrigida no servidor; só o melhor resultado de cada rodada fica no aparelho. */
+/* Treino: uma questão por vez, corrigida no servidor. Acertou, a faixa fica lisa; errou, fica um nó para desatar depois.
+   Só o melhor resultado de cada rodada fica no aparelho. */
 (() => {
 'use strict';
-const {$, $$, calmo} = window.MP;
+const {$, $$, calmo, humor} = MP;
 const CHAVE = 'mp.treino.v1', TOTAL = 4;
 
 /* ── Melhor resultado de cada rodada ── */
@@ -26,27 +27,9 @@ document.addEventListener('change', e => {
 
 const palco = $('[data-treino]'), form = $('[data-questoes]');
 if (!palco || form.classList.contains('corrigida')) return;
-const rodada = palco.dataset.treino, prova = $('[data-prova]', palco), quem = $('[data-nuno]', prova);
-const questoes = $$('.questao', form), barreiras = $$('.prova-mundo .barreira', prova), erradas = [];
-const poses = Object.fromEntries($$('[data-pose]', quem).map(e => [e.dataset.pose, e]));
-const posa = nome => { for (const k in poses) poses[k].hidden = k !== nome; };
-/* O mundo anda 1,15 s; a barreira chega ao Nuno quando 62% do caminho já passou. */
-const DURA = 1150, TOQUE = 660;
+const rodada = palco.dataset.treino, prova = $('[data-prova]', palco), svg = $('.trilha-nuno svg', prova), trilha = MP.trilha(prova);
+const questoes = $$('.questao', form), modelo = $('[data-volta]', form).content.firstElementChild, erradas = [];
 let n = 0;
-
-function corre(ate, acertou) {
-  const corpo = $('svg', poses.anda);
-  posa('anda');
-  prova.style.setProperty('--m', ate);
-  if (acertou === false) barreiras[ate - 1].classList.add('caiu', 'cai');
-  if (calmo()) return Promise.resolve();
-  MP.pose(corpo, 'corre');
-  if (acertou) quem.animate([{transform: 'none', easing: 'cubic-bezier(.2,.7,.4,1)'},
-    {transform: 'translateY(-60%) rotate(-7deg)', easing: 'cubic-bezier(.6,0,.8,.3)'}, {transform: 'none'}], {duration: 620, delay: TOQUE - 320});
-  if (acertou === false) quem.animate([{transform: 'none'}, {transform: 'rotate(15deg) translateY(4%)', offset: .3}, {transform: 'rotate(-6deg)', offset: .7}, {transform: 'none'}],
-    {duration: 460, delay: TOQUE - 60, easing: 'ease-out'});
-  return new Promise(ok => setTimeout(() => { MP.pose(corpo, 'parado'); ok(); }, DURA));
-}
 
 /* As opções do formulário viram botões: um toque já responde. */
 for (const q of questoes) for (const rotulo of $$('.alternativa', q)) {
@@ -59,16 +42,9 @@ for (const q of questoes) for (const rotulo of $$('.alternativa', q)) {
 }
 form.addEventListener('submit', e => e.preventDefault());
 
-const icone = nome => $(`.modelo-${nome}`, form).content.cloneNode(true);
-for (const nome of ['check', 'x']) {
-  const t = document.createElement('template');
-  t.className = 'modelo-' + nome;
-  t.innerHTML = `<svg class="ic" aria-hidden="true"><use href="${$('.questao-materia use').getAttribute('href').split('#')[0]}#${nome}"/></svg>`;
-  form.append(t);
-}
-
+const falada = b => $('span', b).textContent;
 async function responde(b) {
-  const q = questoes[n], botoes = $$('.alternativa', q), lista = $('.alternativas', q);
+  const q = questoes[n], botoes = $$('.alternativa', q);
   botoes.forEach(x => x.disabled = true);
   $('.nota-erro', q)?.remove();
   let r;
@@ -85,41 +61,51 @@ async function responde(b) {
     q.append(erro);
     return b.focus();
   }
-  const acertou = +b.value === r.correta;
-  lista.classList.add('respondida');
-  botoes[r.correta].classList.add('certa');
+  const certa = botoes[r.correta], acertou = b === certa;
+  /* em respostas longas, sobram só a marcada e a certa: elas sobem e abrem espaço para a explicação */
+  const ficam = acertou ? [b] : [b, certa], antes = ficam.map(x => x.getBoundingClientRect().top);
+  certa.classList.add('certa');
   if (!acertou) { b.classList.add('errada'); erradas.push([n, r.tarefa]); }
+  $('.alternativas', q).classList.add('respondida');
+  if (!calmo()) ficam.forEach((x, i) => {
+    const dy = antes[i] - x.getBoundingClientRect().top;
+    if (dy) x.animate({translate: [`0 ${dy}px`, 'none']}, {duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)'});
+  });
+  trilha.paradas[n].classList.add(acertou ? 'feito' : 'deu-no');
+  humor(svg, acertou ? 'riso' : 'raro');
+  if (!calmo()) svg.parentElement.animate(acertou
+    ? [{transform: 'none'}, {transform: 'translateY(-26%) rotate(-7deg)', offset: .4, easing: 'ease-in'}, {transform: 'none'}]
+    : [{transform: 'none'}, {transform: 'translateX(-7%) rotate(-5deg)', offset: .2}, {transform: 'translateX(6%) rotate(5deg)', offset: .5}, {transform: 'none'}],
+    {duration: 460, easing: 'cubic-bezier(.2,.7,.4,1)'});
 
-  const volta = document.createElement('div'), titulo = document.createElement('strong');
-  const texto = document.createElement('p'), tarefa = document.createElement('p'), segue = document.createElement('button');
-  volta.className = 'volta';
-  volta.tabIndex = -1;
-  titulo.append(icone(acertou ? 'check' : 'x'), acertou ? 'Acertou, o Nuno pulou!' : `Caiu. A certa é a ${'ABCD'[r.correta]}.`);
-  titulo.classList.toggle('errou', !acertou);
+  const volta = modelo.cloneNode(true), [texto, tarefa] = $$('p', volta), segue = $('button', volta), leva = $('a', volta);
+  humor($('svg', volta), acertou ? 'riso' : 'pensa');
+  $('strong', volta).textContent = acertou ? 'Acertou!' : `Deu nó. A certa é a ${'ABCD'[r.correta]}.`;
   texto.textContent = r.explicacao;
-  tarefa.className = 'volta-tarefa';
   tarefa.textContent = 'Para fixar: ' + r.tarefa[0].toLowerCase() + r.tarefa.slice(1);
-  segue.type = 'button';
-  segue.className = 'bt';
-  segue.textContent = n + 1 < TOTAL ? 'Próxima barreira' : 'Cruzar a chegada';
+  tarefa.hidden = !acertou;
+  segue.textContent = n + 1 < TOTAL ? 'Próxima questão' : 'Ver como foi';
   segue.onclick = avanca;
-  volta.append(titulo, texto, tarefa, segue);
+  leva.hidden = acertou;
+  leva.dataset.texto = `Oi! Fiz esta questão de ${q.dataset.materia} no Meu Provão e deu nó:\n\n“${$('.enunciado', q).textContent}”\n\nMarquei “${falada(b)}” e a certa é “${falada(certa)}”. Alguém me explica?`;
   q.append(volta);
   volta.focus({preventScroll: true});
-  const topo = prova.getBoundingClientRect().top;
-  if (topo < 40 || segue.getBoundingClientRect().bottom > innerHeight - 70) prova.scrollIntoView({behavior: calmo() ? 'auto' : 'smooth'});
-  corre(n + 1, acertou);
+  /* a questão inteira na tela, do enunciado aos botões; se não couber, os botões ganham */
+  const acima = q.getBoundingClientRect().top - 84, abaixo = volta.getBoundingClientRect().bottom - innerHeight + (innerWidth > 860 ? 24 : 100);
+  const anda = abaixo > 0 ? abaixo : acima < 0 ? Math.max(acima, abaixo) : 0;
+  if (anda) scrollBy({top: anda, behavior: calmo() ? 'auto' : 'smooth'});
 }
 
 function avanca() {
   if (++n >= TOTAL) return termina();
-  posa('pensa');
+  trilha.vai(String(n), 'aberto');
   questoes[n - 1].classList.remove('atual');
   questoes[n].classList.add('atual', 'entra');
   $('.enunciado', questoes[n]).focus({preventScroll: true});
+  if (prova.getBoundingClientRect().top < 60) prova.scrollIntoView({behavior: calmo() ? 'auto' : 'smooth'});
 }
 
-async function termina() {
+function termina() {
   const acertos = TOTAL - erradas.length, fim = $('[data-fim]', palco), m = melhores();
   const [titulo, texto] = JSON.parse(palco.dataset.fins)[acertos];
   if (!(m[rodada] >= acertos)) MP.grava(CHAVE, {...m, [rodada]: acertos});
@@ -127,23 +113,25 @@ async function termina() {
   form.hidden = true;
   $('[data-fim-titulo]', fim).textContent = titulo;
   $('[data-fim-texto]', fim).textContent = texto;
+  const leva = $('[data-fim-levar]', fim), proxima = leva.nextElementSibling;
   for (const [i, tarefa] of erradas) {
     const li = $$('li', fim)[i], p = $('p', li);
-    li.classList.add('caiu');
-    $('.barreira', li).classList.add('caiu');
+    li.classList.add('deu-no');
     p.textContent = tarefa;
     p.hidden = false;
   }
+  leva.hidden = !erradas.length;
+  proxima.classList.toggle('bt-2', erradas.length > 0);
+  leva.dataset.texto = `Oi! Treinei no Meu Provão, acertei ${acertos} de ${TOTAL} e dei nó em ${erradas.map(([i]) => `${questoes[i].dataset.tema.toLowerCase()} (${questoes[i].dataset.materia})`).join(', ').replace(/, ([^,]*)$/, ' e $1')}. Alguém me ajuda a entender?`;
   const nome = $(`[data-rodada="${rodada}"] b`).textContent;
-  MP.cartaz?.({titulo: `Pulei ${acertos} de ${TOTAL} barreiras`, linha: 'Matemática, português, física e geografia', numero: `${acertos}/${TOTAL}`,
-    legenda: `acertos na rodada ${nome}`, rodape: 'E você, pula quantas?', pose: acertos > 2 ? 'pula' : 'corre'});
+  MP.cartaz?.({titulo: `Acertei ${acertos} de ${TOTAL} questões`, linha: 'Matemática, português, física e geografia', numero: `${acertos}/${TOTAL}`,
+    legenda: `acertos na rodada ${nome}`, rodape: 'E você, acerta quantas?'});
   $('[data-abre=cartaz-treino]', fim).hidden = !MP.cartaz;
   fim.hidden = false;
   fim.focus({preventScroll: true});
   prova.scrollIntoView({behavior: calmo() ? 'auto' : 'smooth'});
-  await corre(TOTAL + 1);
-  posa(acertos > 2 ? 'festa' : 'pensa');
-  if (acertos === TOTAL) { const c = quem.getBoundingClientRect(); MP.festeja(c.left + c.width / 2, c.top + c.height * .4, 40); }
+  trilha.vai('4', acertos > 2 ? 'riso' : acertos ? 'feliz' : 'pensa');
+  if (acertos === TOTAL) setTimeout(() => { const c = svg.getBoundingClientRect(); MP.festeja(c.left + c.width / 2, c.top + c.height * .4, 40); }, calmo() ? 0 : 720);
 }
 form.addEventListener('click', e => { const b = e.target.closest('.alternativa'); if (b && !b.disabled) responde(b); });
 })();

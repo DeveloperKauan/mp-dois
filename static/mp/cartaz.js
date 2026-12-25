@@ -49,7 +49,8 @@ function cabeca(ctx, d, maior) {
   ctx.fillText(d.linha, M, y);
   let n = maior;
   do { n -= 10; escreve(ctx, titulo(n), C.pista, -n * .06); } while (ctx.measureText(d.numero).width > L * .56);
-  y += 34 + n * .71;
+  /* a barra de "3/4" sobe mais que os algarismos */
+  y += 34 + Math.max(n * .71, ctx.measureText(d.numero).actualBoundingBoxAscent);
   ctx.fillText(d.numero, M - n * .035, y);
   const x = M + ctx.measureText(d.numero).width + n * .06;
   escreve(ctx, texto(46, 800), C.tinta, -1);

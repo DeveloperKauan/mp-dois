@@ -1,54 +1,49 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
-{% from 'partes/nuno.html' import nuno, rosto %}
-{% from 'partes/cenario.html' import cenario %}
+{% from 'partes/nuno.html' import personagem, rosto %}
+{% from 'partes/abas.html' import abas %}
 {% from 'partes/cartaz.html' import cartaz %}
-{% set grupo = canais_projeto.estudo %}
-{% set grupo_ativo = grupo.id in ('whatsapp', 'discord') %}
 {% set fins = [
- ('Caíram as quatro', 'Aqui, errar não tira ponto de ninguém. Veja o que revisar e tente de novo.'),
- ('Uma ficou de pé', 'Agora você já sabe por onde começar a revisão.'),
- ('Duas de pé, duas no chão', 'Metade do caminho. Revise as que caíram e volte.'),
- ('Só uma caiu', 'Falta pouco para pular as quatro.'),
- ('Pulou as quatro!', 'Quatro de quatro. A próxima rodada tem outras quatro esperando.')] %}
+ ('Quatro nós na faixa', 'Aqui, errar não tira ponto de ninguém. Leve as dúvidas para a turma ou tente de novo.'),
+ ('Uma certa, três nós', 'Agora você já sabe por onde começar a revisão.'),
+ ('Metade sem nó', 'Duas certas de quatro. Desate as outras duas e volte.'),
+ ('Só um nó', 'Falta pouco para a faixa ficar lisa.'),
+ ('Faixa lisa!', 'Quatro de quatro. A próxima rodada tem outras quatro esperando.')] %}
 {% block titulo %}Estudar para o Provão Paulista: treino, provas e redação{% endblock %}
 {% block descricao %}Treine com questões corrigidas na hora, baixe as provas e os gabaritos de 2026 e veja quantas questões cada matéria tem no Provão Paulista.{% endblock %}
-{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cenario.css') }}">
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/trilha.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/questao.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/estudar.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/cartaz.js') }}"></script>
+<script defer src="{{ estatico('mp/trilha.js') }}"></script>
 <script defer src="{{ estatico('mp/estudar.js') }}"></script>{% endblock %}
 
-{% macro barreira(caiu=false) -%}
-<svg class="barreira{{ ' caiu' if caiu }}" viewBox="0 0 100 110"><g fill="none" stroke="#1a1210" stroke-width="7" stroke-linecap="round"><path d="M76 86V24M76 86H54M26 104V42M26 104H5"/></g><path d="m12 30 76-20v23L12 54z" fill="#fff"/><path d="m27 26 15-4-8 26-15 4zM52 19l15-4-8 26-15 4zM77 13l11-3v14l-4 10-15 4z" fill="#d90a0a"/><path d="m12 30 76-20v23L12 54z" fill="none" stroke="#1a1210" stroke-width="6" stroke-linejoin="round"/></svg>
+{# Questão errada dá um nó na faixa do Nuno. #}
+{% macro no() -%}
+<svg class="no" viewBox="0 0 84 60" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="butt" stroke-linejoin="round"><path d="M4 48 34 47 59 31 62 15 51 7 40 15" stroke="#1a1210" stroke-width="17"/><path d="M4 48 34 47 59 31 62 15 51 7 40 15" stroke="#b30808" stroke-width="8"/><path d="M80 48 50 47 25 31 22 15 33 7 44 15 48 29 42 41" stroke="#1a1210" stroke-width="17"/><path d="M80 48 50 47 25 31 22 15 33 7 44 15 48 29 42 41" stroke="#f0140b" stroke-width="8"/></g></svg>
 {%- endmacro %}
 
 {% block conteudo %}
-<section class="capa treino" id="praticar" aria-labelledby="titulo-treino" data-treino="{{ rodada }}" data-fins='{{ fins|tojson }}'>
-<div class="miolo">
-<h1 id="titulo-treino">Pule as quatro barreiras</h1>
-<p class="capa-texto">Acertou a questão, o Nuno pula. Errou, a barreira cai, você lê a explicação e a corrida continua.</p>
-</div>
-<div class="prova" style="--m:{{ 5 if correcao else 0 }}" aria-hidden="true" data-prova>
-{{ cenario() }}
-<div class="prova-chao"></div>
-<div class="prova-mundo">
-<div class="chegada"><b>Chegada</b></div>
-{% for q in questoes %}<div class="obstaculo" style="--i:{{ loop.index0 }}">{{ barreira(correcao and correcao.marcadas[loop.index0] != q.gabarito) }}</div>
-{% endfor %}</div>
-<div class="capa-nuno" data-nuno><span data-pose="anda" hidden>{{ nuno('parado', raios=false) }}</span><span data-pose="pensa"{% if correcao and correcao.acertos > 2 %} hidden{% endif %}>{{ nuno('pensa', raios=false) }}</span><span data-pose="festa"{% if not (correcao and correcao.acertos > 2) %} hidden{% endif %}>{{ nuno('festa') }}</span></div>
-</div>
+{% set erradas = [] %}{% if correcao %}{% for q in questoes %}{% if correcao.marcadas[loop.index0] != q.gabarito %}{% set _ = erradas.append(q) %}{% endif %}{% endfor %}{% endif %}
+<section class="treino" id="praticar" aria-labelledby="titulo-treino" data-treino="{{ rodada }}" data-fins='{{ fins|tojson }}'>
+<div class="miolo treino-topo">{{ abas('estudar', 'treino') }}
+<h1 id="titulo-treino">Desate quatro questões</h1>
+<div class="trilha treino-trilha" style="--n:5;--i:{{ 4 if correcao else 0 }}" aria-hidden="true" data-prova>
+<div class="trilha-linha"><div class="trilha-nuno" data-nuno-voa>{{ personagem('nuvem', 'aberto' if not correcao else 'riso' if correcao.acertos > 2 else 'pensa', fita=true, sombra=false) }}</div></div>
+<ol>{% for q in questoes %}{% set certa = correcao and correcao.marcadas[loop.index0] == q.gabarito %}<li><a data-passo="{{ loop.index0 }}"{% if loop.first and not correcao %} aria-current="step"{% endif %}{% if correcao %} class="{{ 'feito' if certa else 'deu-no' }}"{% endif %}><i>{{ icone('check', 15) }}</i>{{ no() }}</a></li>{% endfor %}
+<li><a data-passo="4"{% if correcao %} aria-current="step"{% endif %}><i class="treino-fim">{{ icone('flag', 15) }}</i></a></li></ol>
+</div></div>
 
 <div class="miolo fim" data-fim tabindex="-1"{% if not correcao %} hidden{% endif %}>
 <div><h2 data-fim-titulo>{{ fins[correcao.acertos][0] if correcao }}</h2>
 <p data-fim-texto>{{ fins[correcao.acertos][1] if correcao }}</p>
-<div class="acoes"><a class="bt bt-g" href="/estudar?treino={{ 1 + rodada % rodadas|length }}">Próxima rodada: {{ rodadas[rodada % rodadas|length] }}</a>
-<a class="bt bt-2" href="/estudar?treino={{ rodada }}">{{ icone('rotate-ccw') }}Refazer esta</a></div>
-<div class="fim-elos"><button type="button" class="fim-elo" data-abre="cartaz-treino" hidden>{{ icone('share-2') }}Mostrar para alguém</button>
-{% if grupo_ativo %}<a class="fim-elo" href="{{ grupo.url }}" data-grupo-monitoria data-origem-monitoria="estudar" target="_blank" rel="noopener noreferrer">{{ icone('message-circle') }}Tirar uma dúvida na monitoria</a>{% endif %}</div>
+<div class="acoes"><a class="bt bt-g" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="estudar" data-fim-levar{% if not erradas %} hidden{% endif %}>{{ icone('message-circle') }}Levar meus nós para a turma</a>
+<a class="bt bt-2 bt-g" href="/estudar?treino={{ 1 + rodada % rodadas|length }}">Próxima rodada: {{ rodadas[rodada % rodadas|length] }}</a></div>
+<div class="fim-elos"><a class="fim-elo" href="/estudar?treino={{ rodada }}">{{ icone('rotate-ccw') }}Refazer esta</a>
+<button type="button" class="fim-elo" data-abre="cartaz-treino" hidden>{{ icone('share-2') }}Mostrar para alguém</button></div>
 </div>
 <ol class="fim-lista" data-fim-lista>{% for q in questoes %}{% set certa = correcao and correcao.marcadas[loop.index0] == q.gabarito %}
-<li{% if correcao and not certa %} class="caiu"{% endif %}>{{ barreira(correcao and not certa) }}<div><b>{{ disciplinas[q.disciplina].nome }}</b><span>{{ q.tema }}</span><p{% if not correcao or certa %} hidden{% endif %}>{{ q.tarefa if correcao and not certa }}</p></div></li>{% endfor %}
+<li{% if correcao and not certa %} class="deu-no"{% endif %}><span class="fim-marca" aria-hidden="true"><i>{{ icone('check', 20) }}</i>{{ no() }}</span><div><b>{{ disciplinas[q.disciplina].nome }}</b><span>{{ q.tema }}</span><p{% if not correcao or certa %} hidden{% endif %}>{{ q.tarefa if correcao and not certa }}</p></div></li>{% endfor %}
 </ol>
 </div>
 
@@ -56,17 +51,19 @@
 <input type="hidden" name="treino" value="{{ rodada }}">
 {% if incompleto %}<p class="nota nota-erro" role="alert">{{ icone('circle-alert') }}<span>Escolha uma alternativa em cada questão e corrija de novo.</span></p>{% endif %}
 {% for q in questoes %}{% set i = loop.index0 %}
-<div class="questao{{ ' atual' if loop.first }}" role="group" aria-labelledby="enunciado-{{ i }}" data-item="{{ (rodada - 1) * 4 + i }}">
+<div class="questao{{ ' atual' if loop.first }}" role="group" aria-labelledby="enunciado-{{ i }}" data-item="{{ (rodada - 1) * 4 + i }}" data-materia="{{ disciplinas[q.disciplina].nome }}" data-tema="{{ q.tema }}">
 <div class="questao-texto"><p class="questao-materia">{{ icone(disciplinas[q.disciplina].icone) }}{{ disciplinas[q.disciplina].nome }}<span>{{ loop.index }} de {{ loop.length }}</span></p>
 <p class="enunciado" id="enunciado-{{ i }}" tabindex="-1">{{ q.enunciado }}</p></div>
 <div class="alternativas{{ ' respondida' if correcao }}">
 {% for opcao in q.alternativas %}{% set marcada = correcao and correcao.marcadas[i] == loop.index0 %}
 <label class="alternativa{% if correcao and q.gabarito == loop.index0 %} certa{% elif marcada %} errada{% endif %}"><input type="radio" name="item{{ i }}" value="{{ loop.index0 }}" required{% if marcada %} checked{% endif %}{% if correcao %} disabled{% endif %}><b aria-hidden="true">{{ 'ABCD'[loop.index0] }}</b><span>{{ opcao }}</span></label>
 {% endfor %}</div>
-{% if correcao %}<div class="volta"><p>{{ q.explicacao }}</p></div>{% endif %}
+{% if correcao %}<div class="volta">{{ rosto('feliz', quem='cerebro') }}<div><p>{{ q.explicacao }}</p></div></div>{% endif %}
 </div>
 {% endfor %}
-{% if not correcao %}<button class="bt bt-g corrige-todas">Corrigir as quatro</button>{% endif %}
+{% if not correcao %}<button class="bt bt-g corrige-todas">Corrigir as quatro</button>
+<template data-volta><div class="volta" tabindex="-1">{{ rosto('feliz', quem='cerebro') }}<div><strong></strong><p></p><p class="volta-tarefa"></p>
+<div class="acoes"><button type="button" class="bt"></button><a class="elo" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="estudar">Levar para a turma</a></div></div></div></template>{% endif %}
 </form>
 
 <div class="miolo"><nav class="rodadas" aria-label="Rodadas do treino">
@@ -86,7 +83,7 @@
 
 <section class="secao fundo-areia materias" id="materias" aria-labelledby="titulo-materias" tabindex="-1"><div class="miolo">
 <div class="secao-topo"><h2 id="titulo-materias">Onde estão as 90 questões</h2>
-<p>Só português e matemática já somam 36. Cada carinha é uma questão.</p></div>
+<p>Só português e matemática já somam 36. Cada risco é uma questão.</p></div>
 <fieldset class="escolhas"><legend class="so-leitor">Série da prova</legend>
 {% for n in (1, 2, 3) %}<label class="escolha"><input type="radio" name="serie-das-questoes" value="{{ n }}"{% if n == 3 %} checked{% endif %} data-ver-serie><span>{{ n }}ª série</span></label>
 {% endfor %}</fieldset>
@@ -95,8 +92,8 @@
 <ul class="quantas" data-serie="{{ n }}"{% if n != 3 %} hidden{% endif %} aria-label="Questões por matéria na {{ n }}ª série">
 {% for codigo, quantas in itens[n].items() %}{% set m = materias[codigo] %}{% set guia = por_materia.get(m.nome) %}
 <li><span class="quantas-nome">{{ icone(m.icone, 22) }}<b>{{ m.nome }}</b></span>
-<span class="quantas-linha"><span class="turma quantas-gente" aria-hidden="true">{% for _ in range(quantas) %}<i></i>{% endfor %}</span><b>{{ quantas }}</b><span class="so-leitor"> questões</span></span>
-{% if guia %}{% set caiu = guia.caiu[n - 1] %}<span class="quantas-guia"><a href="{{ guia.url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir o guia de {{ m.nome }} no Google Docs">Guia de {{ m.nome }}{{ icone('arrow-up-right', 18) }}</a><small>Já caiu {{ caiu.assunto }} ({{ caiu.ano }})</small></span>{% endif %}</li>
+<span class="quantas-linha" aria-hidden="true">{% for _ in range(quantas) %}<i style="--k:{{ loop.index0 }}"></i>{% endfor %}</span><b class="quantas-total">{{ quantas }}<span class="so-leitor"> questões</span></b>
+{% if guia %}{% set caiu = guia.caiu[n - 1] %}<span class="quantas-guia"><a href="{{ guia.url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir o guia de {{ m.nome }} no Google Docs">Guia de {{ m.nome }}{{ icone('arrow-up-right', 18) }}</a><small>Em {{ caiu.ano }}, caiu {{ caiu.assunto }}</small></span>{% endif %}</li>
 {% endfor %}
 {% if n == 3 %}<li class="quantas-redacao"><span class="quantas-nome">{{ icone('notebook-pen', 22) }}<b>Redação</b></span><span class="quantas-frase">Sozinha, vale 20 dos 100 pontos.</span><span class="quantas-guia"><a href="/estudar/redacao">Treinar redação{{ icone('arrow-right', 18) }}</a></span></li>{% endif %}
 </ul>{% endfor %}

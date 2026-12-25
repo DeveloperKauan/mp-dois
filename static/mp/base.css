@@ -201,6 +201,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 
 /* As duas partes de Novidades: a aba branca desliza de uma para a outra, e o cartão amarelo cresce até virar a capa das datas */
 .abas{width:max-content;margin-bottom:clamp(20px,3vw,38px)}
+.abas a{padding-inline:clamp(9px,2.6vw,17px)}
 .abas [aria-current]{view-transition-name:aba}
 @media (max-width:520px){.abas{width:100%;margin-bottom:22px}}
 

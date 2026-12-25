@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import personagem, rosto %}
-{% from 'partes/novidades.html' import abas, etiqueta, linhas %}
+{% from 'partes/abas.html' import abas %}
+{% from 'partes/novidades.html' import etiqueta, linhas %}
 {% from 'partes/passos.html' import titulo_passo, proxima %}
 {% block titulo %}Novidades: prazos e listas dos vestibulares paulistas{% endblock %}
 {% block descricao %}Prazos de inscrição, resultados e mudanças no Provão Paulista, na Fuvest, na Unicamp, na Unesp, na Fatec e no Sisu, com o link da página oficial.{% endblock %}
@@ -25,7 +26,7 @@
 {% endmacro %}
 
 {% block conteudo %}
-<section class="nov-capa"><div class="miolo">{{ abas('noticias') }}
+<section class="nov-capa"><div class="miolo">{{ abas('novidades', 'noticias') }}
 <div class="nov-capa-grade">
 <div class="nov-texto"><h1>O que mudou nos vestibulares paulistas</h1>
 <p class="capa-texto">Prazos, listas e regras de quem quer uma vaga pública em São Paulo. Toda notícia leva para a página oficial.</p></div>

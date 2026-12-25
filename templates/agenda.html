@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from 'partes/ui.html' import icone, escola %}
 {% from 'partes/nuno.html' import personagem, rosto %}
-{% from 'partes/novidades.html' import abas %}
+{% from 'partes/abas.html' import abas %}
 {% from 'partes/passos.html' import titulo_passo, contagem %}
 {% block titulo %}Datas do Provão Paulista 2026: boletim, chamadas e matrícula{% endblock %}
 {% block descricao %}Quando sai o boletim, a 1ª, a 2ª e a 3ª chamada do Provão Paulista 2026 e o que fazer em cada data, até a matrícula na USP e na Fatec.{% endblock %}
@@ -65,7 +65,7 @@
 {% endmacro %}
 
 {% block conteudo %}
-<section class="ag-capa"><div class="miolo">{{ abas('datas') }}
+<section class="ag-capa"><div class="miolo">{{ abas('novidades', 'datas') }}
 <div class="ag-agora">
 <div class="ag-texto">
 {% if proximo %}<h1>{{ contagem(proximo, dias, hoje) }}</h1>
