@@ -1,0 +1,70 @@
+/* O boleto do cursinho: o papel sai da máquina linha por linha, conforme a pessoa rola, e o Nuno carimba no fim. */
+.cobranca{background:var(--raio)}
+.cobranca-grade{display:grid;grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr);gap:30px clamp(32px,4.6vw,60px);align-items:center}
+.cobranca-texto>p{margin-top:16px;font-size:1.2rem;font-weight:600}
+.cobranca-texto .bt{margin-top:28px;padding-right:22px}
+.cobranca-texto>.cobranca-irmao{margin-top:22px;font-size:1rem;font-weight:600}
+.bt-tinta{--fundo:var(--tinta);--sola:#a87400;--cor:#fff}
+
+.maquina{position:relative;isolation:isolate}
+.maquina-boca{position:relative;z-index:2;display:block;height:26px;border-radius:13px;background:var(--tinta)}
+.maquina-boca::before{content:"";position:absolute;inset:10px 26px auto;height:7px;border-radius:4px;background:#000}
+.maquina-boca::after{content:"";position:absolute;right:11px;top:9px;width:8px;height:8px;border-radius:50%;background:#5fd08f}
+.boleto-saida{margin:-13px 20px 0;filter:drop-shadow(0 9px 0 #cf9400)}
+.boleto{position:relative;padding:32px clamp(16px,2.4vw,30px) 14px;background:#fffdf9}
+.boleto-serra{display:block;height:11px;margin-top:-1px;background:conic-gradient(from -36deg at 50% 100%,#fffdf9 72deg,transparent 0) 50% 0/15.98px 11px repeat-x}
+.boleto-nome{display:flex;align-items:center;gap:13px;max-width:none;line-height:1.2}
+.boleto-nome svg{flex:none;width:60px}
+.boleto-nome b{display:block;font:italic 900 min(clamp(1.3rem,1.1rem + .9vw,1.75rem),6.4vw)/1.05 var(--titulo);letter-spacing:-.04em}
+.boleto-nome b+span{color:var(--apagado);font-weight:600}
+.boleto-campos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 14px;margin-top:16px;padding-block:12px;border-block:2.5px solid var(--tinta)}
+.boleto-campos dt{color:var(--apagado);font-size:.92rem;font-weight:600;line-height:1.2}
+.boleto-campos dd{margin:2px 0 0;font-size:1.08rem;font-weight:800;line-height:1.2}
+.boleto-itens li+li{border-top:2px dashed #dccab9}
+.boleto-itens a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:13px;align-items:center;min-height:66px;margin-inline:-8px;padding:8px;border-radius:12px;color:var(--tinta);text-decoration:none;transition:background .15s}
+@media (hover:hover){.boleto-itens a:hover{background:#fff1cc;color:var(--tinta)}.boleto-itens a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}}
+.boleto-itens a:active{background:#ffe7ab}
+.boleto-itens b{display:block;font-size:1.08rem;font-weight:800;line-height:1.2;letter-spacing:-.015em}
+.boleto-itens small{display:block;margin-top:2px;color:var(--apagado);font-size:.96rem;font-weight:500;line-height:1.25}
+.boleto-preco{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.boleto-total{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;max-width:none;padding-top:14px;border-top:2.5px solid var(--tinta);font-size:1.12rem;font-weight:800;line-height:1.1}
+.boleto-total b{font:italic 900 min(clamp(2.6rem,1.9rem + 2.4vw,3.7rem),13vw)/.95 var(--titulo);letter-spacing:-.055em;white-space:nowrap}
+.boleto-fim{position:relative;height:104px;margin-top:12px}
+.boleto-barras{position:absolute;left:0;bottom:12px;width:min(62%,300px);height:62px;background:linear-gradient(90deg,var(--tinta) 0 4px,transparent 0 6px,var(--tinta) 0 8px,transparent 0 13px,var(--tinta) 0 16px,transparent 0 18px,var(--tinta) 0 24px,transparent 0 27px,var(--tinta) 0 28px,transparent 0 32px,var(--tinta) 0 37px,transparent 0 40px,var(--tinta) 0 42px,transparent 0 47px,var(--tinta) 0 49px,transparent 0 51px) 0 0/51px 100%}
+.boleto-carimbo{position:absolute;left:52px;bottom:20px;padding:5px 15px 7px;border:5px solid var(--pista);border-radius:11px;background:rgb(255 253 249/.9);color:var(--pista);font:italic 900 min(2.1rem,8.2vw)/1 var(--titulo);letter-spacing:-.045em;white-space:nowrap;transform:rotate(-8deg)}
+.boleto-nuno{position:absolute;right:-4px;bottom:0;width:min(33%,142px)}
+.boleto-nuno .nuno{width:100%;height:auto}
+
+@media (min-width:1160px){
+.boleto-itens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.boleto-itens li+li{border-top:0}.boleto-itens li:nth-child(n+3){border-top:2px dashed #dccab9}
+.boleto-itens a{min-height:74px}
+.boleto-campos{justify-content:start;gap:10px 56px}
+}
+@media (max-width:860px){
+.cobranca-grade{grid-template-columns:minmax(0,1fr);gap:0}
+.cobranca-texto{display:contents}
+.cobranca-texto>p{margin-top:10px;font-size:1.1rem}
+.cobranca-texto .bt{order:3;width:100%;margin-top:30px}
+.cobranca-texto>.cobranca-irmao{order:4;margin-top:20px;font-size:1rem}
+.maquina{margin:26px -8px 0}
+.boleto-saida{margin-inline:14px}
+.boleto-carimbo{left:12px}
+}
+
+/* A impressão. Sem JavaScript ou com movimento reduzido, o boleto já está pronto e carimbado. */
+.imprimindo :is(.boleto-corre,.boleto){will-change:transform;transition:transform .15s cubic-bezier(.3,.7,.4,1)}
+.imprimindo .boleto-janela{overflow:hidden}
+.imprimindo :is(.boleto-carimbo,.boleto-nuno){visibility:hidden}
+.imprimindo .maquina-boca::after{background:var(--raio);animation:luz .34s steps(2,jump-none) infinite}
+.rodando .maquina-boca{animation:treme .11s linear infinite}
+.carimbando .boleto-carimbo{animation:carimba .3s cubic-bezier(.2,.9,.3,1) .42s backwards}
+.carimbando .boleto-nuno{animation:nuno-carimba 1.3s linear both}
+.carimbando .boleto{animation:papel-treme .34s ease-out .42s}
+.carimbando .boleto-total b{animation:total-pula .5s var(--mola) .46s}
+@keyframes luz{from{opacity:1}to{opacity:.25}}
+@keyframes treme{0%,100%{transform:none}50%{transform:translateY(1.5px)}}
+@keyframes carimba{from{transform:rotate(-8deg) scale(1.26);opacity:0}}
+@keyframes papel-treme{0%,100%{transform:none}25%{transform:translateY(5px) rotate(.5deg)}60%{transform:translateY(-2px) rotate(-.3deg)}}
+@keyframes total-pula{40%{transform:scale(1.09)}}
+@keyframes nuno-carimba{0%{transform:translate(var(--ate,-120%),-460px) rotate(-10deg);animation-timing-function:cubic-bezier(.6,0,.95,.6)}32%{transform:translate(var(--ate,-120%),0) scale(1.2,.68);animation-timing-function:ease-out}41%{transform:translate(var(--ate,-120%),0) scale(1.12,.8);animation-timing-function:cubic-bezier(.2,.7,.5,1)}62%{transform:translate(calc(var(--ate,-120%)*.42),-74px) rotate(9deg) scale(.95,1.06);animation-timing-function:cubic-bezier(.5,0,.8,.5)}82%{transform:scale(1.12,.86);animation-timing-function:ease-out}92%{transform:translateY(-7px) scale(.98,1.03)}100%{transform:none}}
