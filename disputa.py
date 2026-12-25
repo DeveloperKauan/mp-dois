@@ -2,38 +2,26 @@
 
 A procura conta quem marcou o curso como 1ª opção (Aluno ON, 28/11/2026) e as vagas são as do edital.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import lru_cache
-import json
-from pathlib import Path
+from math import log10
 from statistics import median
 
-from analises import chave
+from analises import chave, ler
 from dados_planejamento import pacote_p2
 from guia import base
 from nota import areas_curso
+from ofertas import area_da_oferta
 
-PASTA = Path(__file__).parent / "static" / "pesquisa"
-NOMES = {"USP": "USP", "UNICAMP": "Unicamp", "UNESP": "Unesp", "FATEC": "Fatec"}
-
-
-@lru_cache(maxsize=1)
-def _areas():
-    dados = json.loads((PASTA / "areas_cursos.json").read_bytes())
-    return dados["areas"], frozenset(dados["inferidas"])
+NOMES = {"USP": "USP", "UNESP": "Unesp", "UNICAMP": "Unicamp", "FATEC": "Fatec"}
+QUANDO = {"Integral": "integral", "Noite": "à noite", "Manhã": "de manhã", "Tarde": "à tarde", "EaD": "a distância"}
+# A pista vai de 0,4 a 1.000 pessoas por vaga. A cada marca, a disputa fica dez vezes maior.
+PISTA = (0.4, 1000)
 
 
 @lru_cache(maxsize=1)
 def _historico():
-    return json.loads((PASTA / "historico_ofertas.json").read_bytes())["ofertas"]
-
-
-def area_da_oferta(codigo):
-    return _areas()[0].get(codigo)
-
-
-def area_inferida(codigo):
-    return codigo in _areas()[1]
+    return ler("historico_ofertas.json")["ofertas"]
 
 
 def chamados(codigo):
@@ -51,16 +39,51 @@ def chamados(codigo):
                 por_vaga=acumulado / vagas)
 
 
+def lugar_na_pista(taxa):
+    """Posição de 0 a 100 na pista de disputa."""
+    inicio, fim = map(log10, PISTA)
+    return 100 * (min(max(log10(max(taxa, PISTA[0])), inicio), fim) - inicio) / (fim - inicio)
+
+
+def _onde(o):
+    """A cidade basta, menos na capital, onde o bairro separa um campus do outro."""
+    if o["cidade"] != "São Paulo" or chave(o["cidade"]) in chave(o["campus"]):
+        return o["cidade"]
+    bairro = o["campus"].split(" (")[0].removeprefix("Fatec ").removeprefix("USP ")
+    return "São Paulo, " + ("USP Leste" if bairro == "Leste" else bairro)
+
+
+def _quando(o):
+    if o["periodo"] in QUANDO:
+        return QUANDO[o["periodo"]]
+    turno = chave(o["turno"])
+    if turno.startswith("vespertino/"):
+        return "tarde e noite"
+    return ("tarde" if "tarde" in turno else "manhã") + ", depois noite"
+
+
+def _com_rotulos(ofertas):
+    """Nome, lugar e horário do jeito que se fala. O grau só aparece quando separa dois cursos iguais."""
+    vestidas = [dict(o, universidade=NOMES[o["escola"]], onde=_onde(o), quando=_quando(o),
+                     rotulo=o["nome"].replace("/ ", ", ")) for o in ofertas]
+    iguais = Counter((o["rotulo"], o["escola"], o["onde"], o["quando"]) for o in vestidas)
+    for o in vestidas:
+        grau = o["curso"].partition("(")[2].rstrip(")").lower()
+        if iguais[o["rotulo"], o["escola"], o["onde"], o["quando"]] > 1 and grau:
+            o["rotulo"] += ", " + grau
+    return vestidas
+
+
 @lru_cache(maxsize=1)
 def cursos():
     """Todas as ofertas com o que a página de cursos precisa mostrar."""
-    ofertas = [o for o in base().values() if o["taxa"] is not None]
+    ofertas = _com_rotulos(o for o in base().values() if o["taxa"] is not None)
     ordem = sorted(ofertas, key=lambda o: (-o["taxa"], chave(o["nome"]), o["id"]))
     por_escola = defaultdict(int)
     dados = {}
     for posicao, o in enumerate(ordem, 1):
         por_escola[o["escola"]] += 1
-        dados[o["id"]] = dict(o, universidade=NOMES[o["escola"]], area=area_da_oferta(o["id"]),
+        dados[o["id"]] = dict(o, area=area_da_oferta(o["id"]), lugar=lugar_na_pista(o["taxa"]),
                               posicao=posicao, posicao_escola=por_escola[o["escola"]],
                               chamados=chamados(o["id"]), escolhas=sum(o["opcoes"]))
     return dados

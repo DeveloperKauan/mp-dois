@@ -206,8 +206,10 @@ MP.numero = (el, valor, casas = 0) => {
   el.mpQuadro = requestAnimationFrame(quadro);
 };
 
+/* ── Pessoas por vaga: inteiro a partir de 10, uma casa abaixo disso ── */
+MP.taxa = v => v.toLocaleString('pt-BR', {maximumFractionDigits: v < 9.95 ? 1 : 0, minimumFractionDigits: v < 9.95 ? 1 : 0});
+
 /* ── Busca com sugestões do catálogo. A consulta vai no corpo do pedido, nunca no endereço. ── */
-const milhar = n => Math.round(n).toLocaleString('pt-BR');
 let buscas = 0;
 MP.sugere = (campo, lista, escolhe) => {
   const id = 'sugestoes-' + ++buscas;
@@ -228,9 +230,9 @@ MP.sugere = (campo, lista, escolhe) => {
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', 'false');
       const nome = document.createElement('b'), onde = document.createElement('span'), taxa = document.createElement('small');
-      nome.textContent = o.curso.split(' (')[0];
-      onde.textContent = o.local.replace(' · ', ', ').replace('UNICAMP', 'Unicamp').replace('UNESP', 'Unesp').replace('FATEC', 'Fatec') + ', ' + o.turno.split(' · ')[0].toLowerCase();
-      if (o.vagas) taxa.textContent = milhar(o.primeira / o.vagas) + ' por vaga';
+      nome.textContent = o.nome;
+      onde.textContent = o.lugar;
+      taxa.textContent = MP.taxa(o.taxa) + ' por vaga';
       li.append(nome, onde, taxa);
       li.onpointerdown = e => { e.preventDefault(); fecha(); escolhe(o); };
       return li;
@@ -247,7 +249,7 @@ MP.sugere = (campo, lista, escolhe) => {
     tempo = setTimeout(async () => {
       pedido = new AbortController();
       try {
-        const r = await fetch('/api/catalogo', {method: 'POST', body: new URLSearchParams({q, detalhes: 'vagas'}), signal: pedido.signal});
+        const r = await fetch('/api/catalogo', {method: 'POST', body: new URLSearchParams({q, detalhes: 'disputa'}), signal: pedido.signal});
         if (!r.ok) return;
         itens = (await r.json()).itens || [];
         if (document.activeElement === campo) mostra();
@@ -262,7 +264,11 @@ MP.sugere = (campo, lista, escolhe) => {
     else if (e.key === 'Enter' && ativo >= 0) { e.preventDefault(); const o = itens[ativo]; fecha(); escolhe(o); }
   });
   campo.addEventListener('blur', () => setTimeout(fecha, 120));
-  campo.addEventListener('focus', () => { if (itens.length && campo.value.trim().length > 1) mostra(); });
+  campo.addEventListener('focus', () => {
+    if (itens.length && campo.value.trim().length > 1) mostra();
+    /* No celular o teclado cobre a metade de baixo: o campo sobe para as sugestões caberem. */
+    if (innerWidth <= 860) setTimeout(() => campo.scrollIntoView({block: 'start', behavior: calmo.matches ? 'auto' : 'smooth'}), 220);
+  });
 };
 for (const f of $$('[data-busca]')) MP.sugere($('input[type=search]', f), $('[data-sugestoes]', f), o => location.assign(o.url));
 

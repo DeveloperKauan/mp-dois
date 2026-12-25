@@ -42,6 +42,7 @@ time,.num{font-variant-numeric:tabular-nums}
 .pular{position:fixed;z-index:90;top:10px;left:10px;padding:12px 18px;background:var(--tinta);color:#fff;border-radius:10px;transform:translateY(-200%)}
 .pular:focus{transform:none;color:#fff}
 .sem-quebra{white-space:nowrap}
+@media (hover:hover){.so-toque{display:none}}@media (hover:none){.so-mouse{display:none}}
 
 /* Botões: a sola escura comprime no toque. */
 .bt{--fundo:var(--pista);--sola:var(--vinho);--cor:#fff;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 22px;border:0;border-radius:13px;background:var(--fundo);color:var(--cor);box-shadow:0 4px 0 var(--sola);font-weight:750;line-height:1.2;letter-spacing:-.01em;text-align:center;text-decoration:none;transition:transform .12s var(--sai),box-shadow .12s var(--sai),background .15s;-webkit-tap-highlight-color:transparent}
@@ -235,6 +236,9 @@ td{font-variant-numeric:tabular-nums}
 .folha-fechar{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:12px;background:var(--areia)}
 .folha-fechar:hover{background:#ecdccb}
 @media (max-width:620px){.folha{width:100%;max-width:100%;margin:auto 0 0;padding:26px 20px calc(24px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;max-height:90dvh}}
+.folha-cartaz{width:min(520px,100%)}
+.folha-cartaz canvas{display:block;width:min(100%,42dvh);height:auto;margin-inline:auto;border-radius:14px;background:var(--areia);box-shadow:0 0 0 1.5px var(--linha)}
+.folha-cartaz .acoes{justify-content:center;gap:12px}
 .dados-lista{display:grid;gap:2px}
 .dados-lista li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:2px solid var(--linha);font-weight:700}
 .dados-lista span{font-weight:500;color:var(--apagado);text-align:right}

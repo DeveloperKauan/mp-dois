@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from flask import Response, render_template, request
+from flask import Response, redirect, request, url_for
 
 from analises import analises
 from dados_planejamento import pacote_p2
@@ -262,11 +262,11 @@ def calendario_mensal(datas=None):
 
 @analises.get("/provao-2026")
 def edicao_atual():
+    """Arquivos de calendário. As datas moram em /agenda; o endereço antigo leva para lá com a mesma âncora."""
     from metricas_produto import registrar
 
-    if request.method == "GET":
-        arquivo = request.args.get("baixar") in {"ingresso.ics", "aplicacao-extra.ics"}
-        registrar("agenda_consultada", "arquivo" if arquivo else "pagina")
+    if request.args.get("baixar") in {"ingresso.ics", "aplicacao-extra.ics"} and request.method == "GET":
+        registrar("agenda_consultada", "arquivo")
     if request.args.get("baixar") == "ingresso.ics":
         return calendario_ingresso(agenda_edicao()[0])
     if request.args.get("baixar") == "aplicacao-extra.ics":
@@ -286,14 +286,7 @@ def edicao_atual():
         return Response("\r\n".join(linhas) + "\r\n", content_type="text/calendar; charset=utf-8",
                         headers={"Content-Disposition": 'attachment; filename="provao-aplicacao-extra.ics"',
                                  "X-Robots-Tag": "noindex"})
-    datas, mensais = agenda_edicao()
-    rotulos = {"gabarito": "Gabarito", "resultado-vunesp": "Desempenho III", "listas-vunesp": "1ª chamada prevista"}
-    return render_template(
-        "edicao_atual.html", meses=calendario_mensal(datas), semana=SEMANA, sem_dia=mensais,
-        proximo=proxima_data(datas=datas), destaques=[(e, rotulos[e.ancora]) for e in datas if e.ancora in rotulos], edital=EDITAL_2026,
-        portal=PORTAL, retificacao=RETIFICACAO_2026, area=AREA_ESTUDANTE,
-        extra_portoes=EXTRA_PORTOES, extra_inicio=EXTRA_INICIO, extra_quem=EXTRA_QUEM, extra_aviso=EXTRA_AVISO,
-    )
+    return redirect(url_for("agenda"), 301)
 
 
 def _dobrar(linha):

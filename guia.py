@@ -1,168 +1,89 @@
-"""Navegação pública. Somente dados de ofertas e agregados saem do servidor."""
-from collections import Counter
-from datetime import datetime
+"""Início, cursos salvos, agenda e fontes. Só dados de cursos e agregados saem do servidor."""
 from functools import lru_cache
-from math import ceil
 
-from flask import abort, make_response, render_template, request, url_for
+from flask import make_response, redirect, render_template, request, url_for
 
 import edicao
 from avisos_home import avisos_ativos
-import planejamento
-from analises import chave
 from dados_planejamento import pacote_p2
-from ofertas import catalogo, texto_busca_oferta, historico_da_oferta, relevancia_curso
 from metricas_produto import registrar
-from prepara_site import ITENS, configurar as configurar_prepara
+from ofertas import catalogo, texto_busca_oferta
+from prepara_site import configurar as configurar_prepara
+from relatos_de_nota import faixas_de_relatos, texto_faixa
 
-ESCOLAS = ('USP', 'UNICAMP', 'UNESP', 'FATEC')
-ORDENS = ('Mais procurados', 'Menor concorrência', 'Maior concorrência', 'Mais vagas', 'Nome do curso')
+ESCOLAS = ("USP", "UNICAMP", "UNESP", "FATEC")
+_PERIODOS = {"matutino": "Manhã", "vespertino": "Tarde", "noturno": "Noite", "noite": "Noite", "integral": "Integral",
+             "manhã": "Manhã", "tarde": "Tarde", "ead": "EaD"}
+LIMITE_SALVOS = 24
 
 
 @lru_cache(maxsize=1)
 def base():
-    linhas = pacote_p2()['catalogo.json']['vagas_por_grupo_verificadas']
-    grupos = {v['oferta_id']: v for v in linhas}
+    """Cada curso com escola, cidade, turno, procura por vaga e a divisão oficial das vagas por grupo."""
+    grupos = {v["oferta_id"]: v for v in pacote_p2()["catalogo.json"]["vagas_por_grupo_verificadas"]}
     dados = {}
     for codigo, o in catalogo().items():
-        uni, cidade = o['local'].split(' · ', 1)
-        turno = o['turno'].split(' · ')[0]
-        tipo = {'matutino':'Manhã', 'vespertino':'Tarde', 'noturno':'Noite',
-                'noite':'Noite', 'integral':'Integral', 'manhã':'Manhã',
-                'tarde':'Tarde','ead':'EaD'}.get(turno.lower(), 'Misto')
-        vagas = o['vagas']
-        dados[codigo] = dict(o, id=codigo, escola=uni, cidade=cidade, periodo=tipo,
-            nome=o['curso'].split('(')[0].strip(), primeira=o['opcoes'][0],
-            taxa=o['opcoes'][0]/vagas if vagas else None, grupo=grupos.get(codigo),
-            busca=texto_busca_oferta(o))
+        escola, cidade = o["local"].split(" · ", 1)
+        vagas = o["vagas"]
+        dados[codigo] = dict(o, id=codigo, escola=escola, cidade=cidade,
+                             periodo=_PERIODOS.get(o["turno"].split(" · ")[0].lower(), "Misto"),
+                             nome=o["curso"].split("(")[0].strip(), primeira=o["opcoes"][0],
+                             taxa=o["opcoes"][0] / vagas if vagas else None, grupo=grupos.get(codigo),
+                             busca=texto_busca_oferta(o))
     return dados
 
 
-def detalhes(o):
-    ref, linhas = historico_da_oferta(o)
-    chamadas = Counter()
-    for (lista, _), n in linhas:
-        chamadas[lista] += n
-    return dict(o, historico=ref, listas=sorted(chamadas.items(), key=lambda x:int(x[0])))
+def sem_guardar(pagina):
+    resposta = make_response(pagina)
+    resposta.headers.update({"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex"})
+    return resposta
 
 
-def alternativas(oferta, limite=3):
-    """Outras ofertas de mesmo nome e período de ingresso, com denominador válido."""
-    if not oferta:
-        return []
-    nome = chave(oferta['nome'])
-    candidatas = (o for o in base().values()
-                  if o['id'] != oferta['id'] and chave(o['nome']) == nome and o['taxa'] is not None)
-    return sorted(candidatas, key=lambda o: (o['taxa'], -o['vagas'], o['id']))[:limite]
+def _escolhidos():
+    """Os cursos salvos ficam no navegador. A página pede cada um pelo código público."""
+    import disputa
+    ids = dict.fromkeys(request.args.get("ids", "")[:LIMITE_SALVOS * 17].split(","))
+    return [disputa.cursos()[i] for i in ids if i in disputa.cursos()][:LIMITE_SALVOS]
 
 
-def pagina(aba, **kwargs):
-    return render_template('guia.html', aba=aba, portal=edicao.AREA_ESTUDANTE,
-                           edital=edicao.RETIFICACAO_2026, **kwargs)
-
-
-def inicio(**contexto):
-    q = request.args.get('q', '')[:90].strip()
-    uni = request.args.get('uni', '')
-    turno = request.args.get('turno', '')
-    ordem = request.args.get('ordem', type=int, default=0)
-    ordem = ordem if ordem in range(len(ORDENS)) else 0
-    dados = base()
-    periodos = sorted({o['periodo'] for o in dados.values()})
-    uni = uni if uni in ESCOLAS else ''
-    turno = turno if turno in periodos else ''
-    termos = chave(q).split()
-    lista = [o for o in dados.values() if (not uni or o['escola']==uni)
-             and (not turno or turno==o['periodo']) and all(t in o['busca'] for t in termos)]
-    def criterio(o):
-        return ( -o['primeira'], o['taxa'] if o['taxa'] is not None else float('inf'),
-                 -(o['taxa'] or 0), -o['vagas'], chave(o['curso']) )[ordem]
-    lista.sort(key=criterio)
-    if not ordem and termos:
-        lista.sort(key=lambda o: relevancia_curso(o['nome'], termos))
-    elif not ordem:
-        # Sem busca, mostre uma amostra de cursos diferentes.
-        vistos, unicos, outros = set(), [], []
-        for o in lista:
-            (outros if o['nome'] in vistos else unicos).append(o)
-            vistos.add(o['nome'])
-        lista = unicos + outros
-    paginas = max(1, ceil(len(lista)/12))
-    num = min(paginas,max(1,request.args.get('p',1,type=int)))
-    filtros = dict(q=q, uni=uni, turno=turno, ordem=ordem, p=num)
-    def link(**mudar):
-        f = {**filtros, **mudar}
-        params = {k:v for k,v in f.items() if v and not (k=='p' and v==1)}
-        return url_for('index_page' if params else 'inicio_page', **params, _anchor='cursos')
-    atual = dados.get(request.args.get('curso'))
-    if atual:
-        registrar('ficha_aberta', 'geral')
-    elif q or uni or turno:
-        registrar('busca_curso', 'com_resultado' if lista else 'vazia')
-    data = datetime.fromisoformat(pacote_p2()['catalogo.json']['ofertas']['atualizado_em'])
-    return pagina('Cursos', cursos=lista[(num-1)*12:num*12], total=len(lista), paginas=paginas,
-                  escolas=ESCOLAS, periodos=periodos, ordens=ORDENS, link=link,
-                  alternativas=alternativas(atual), oferta=detalhes(atual) if atual else None, data=data.strftime('%d/%m/%Y'), **filtros, **contexto)
-
-
-def privado(resposta):
-    r = make_response(resposta)
-    r.headers.update({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex'})
-    return r
-
-
-def configurar(app, faixas_boletim):
-    @app.get('/guias')
-    def guias():
-        return pagina('Guias')
-
-    @app.get('/biblioteca')
-    def biblioteca():
-        return pagina('Biblioteca')
-
-    @app.get('/dados')
-    def dados_publicos():
-        return pagina('Dados', notas=faixas_boletim())
-
-    @app.get('/salvos')
-    def salvos():
-        ids = dict.fromkeys(request.args.get('ids','')[:410].split(','))
-        cursos = [detalhes(base()[i]) for i in ids if i in base()][:24]
-        if len(cursos) == 2:
-            registrar('comparacao_exibida', 'duas_ofertas')
-        ranking = sorted(cursos, key=lambda o: (o['taxa'] is None, o['taxa']))
-        return privado(pagina('Salvos', cursos=cursos, ranking=ranking))
-
-    @app.get('/agenda')
-    def agenda():
-        registrar('agenda_consultada', 'pagina')
-        eventos, meses = edicao.agenda_edicao()
-        calendario = edicao.calendario_mensal(eventos)
+def configurar(app):
+    @app.get("/inicio")
+    def inicio_page():
+        import disputa
+        evento = edicao.proxima_data()
         hoje = edicao.relogio_brasilia().date()
-        mes_ativo = min(max(hoje.strftime('mes-%Y-%m'), calendario[0]['id']), calendario[-1]['id'])
-        return pagina('Agenda', eventos=eventos, meses=meses, avisos=avisos_ativos(),
-                      proximo=edicao.proxima_data(), hoje=hoje, calendario=calendario,
-                      semana=edicao.SEMANA, mes_ativo=mes_ativo)
+        return render_template("inicio.html", evento=evento, avisos=avisos_ativos(), panorama=disputa.panorama(),
+                               dias=max(0, (evento.inicio - hoje).days) if evento else None)
 
-    @app.route('/desempenho', methods=['GET','POST'])
-    def resultado():
-        etapa = request.form.get('serie',type=int) if request.method=='POST' else request.args.get('serie',1,type=int)
-        if etapa not in (1,2,3):
-            abort(400)
-        ano = request.form.get('ano',type=int) if request.method=='POST' else request.args.get('ano',2026,type=int)
-        n = request.form.get('n',type=int)
-        erro = request.method=='POST' and (ano not in range(2023,2027) or n is None or not 0 <= n <= 90)
-        dados = faixa = None
-        if not erro and n is not None:
-            dados = planejamento.comparar_etapa(ano, planejamento.SERIES[etapa-1], n)
-            if etapa < 3 and (dados or ano==2026):
-                faixa = planejamento.projecao_historica(str(etapa),n)
-        filtros = {k:request.args[k][:90] for k in ('curso','q','turno','uni','ordem','p') if k in request.args}
-        retorno = url_for('index_page', **filtros, _anchor='cursos')
-        coorte = next((k for k, (_, anos, _) in planejamento.CENARIOS.items()
-                       if anos[etapa-1] == ano and not k.startswith('eja')), None)
-        tela = pagina('Meu resultado', retorno=retorno, coorte=coorte, serie=etapa, ano=ano, n=n, erro=erro,
-                              dados=dados, faixa=faixa, oferta=base().get(request.args.get('curso')))
-        return privado(tela) if request.method == 'POST' or request.args else tela
+    @app.get("/salvos")
+    def salvos():
+        cursos = _escolhidos()
+        if len(cursos) == 2:
+            registrar("comparacao_exibida", "duas_ofertas")
+        pagina = render_template("salvos.html", cursos=sorted(cursos, key=lambda o: o["posicao"]), limite=LIMITE_SALVOS)
+        return sem_guardar(pagina) if "ids" in request.args else pagina
+
+    @app.get("/agenda")
+    def agenda():
+        registrar("agenda_consultada", "pagina")
+        datas, meses = edicao.agenda_edicao()
+        hoje = edicao.relogio_brasilia().date()
+        proximo = edicao.proxima_data(datas=datas)
+        return render_template("agenda.html", datas=datas, meses_sem_dia=meses, proximo=proximo, hoje=hoje,
+                               dias=max(0, (proximo.inicio - hoje).days) if proximo else None, avisos=avisos_ativos(),
+                               calendario=edicao.calendario_mensal(datas), semana=edicao.SEMANA,
+                               portal=edicao.PORTAL, area=edicao.AREA_ESTUDANTE)
+
+    @app.get("/dados")
+    def dados_publicos():
+        import disputa
+        return render_template("dados.html", relatos=faixas_de_relatos(), texto_faixa=texto_faixa, panorama=disputa.panorama())
+
+    # Páginas que viraram parte de outras.
+    for antigo, destino in (("/guias", "analises.jornada"), ("/desempenho", "analises.painel")):
+        app.add_url_rule(antigo, "antigo_" + antigo.strip("/"), lambda destino=destino: redirect(url_for(destino), 301 if request.method == "GET" else 303),
+                         methods=("GET", "POST") if antigo == "/desempenho" else ("GET",))
+    app.add_url_rule("/biblioteca", "antigo_biblioteca",
+                     lambda: redirect(url_for("analises.estudar_material", material="provas"), 301))
 
     configurar_prepara(app)

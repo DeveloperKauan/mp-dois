@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone, escola %}
+{% from 'partes/nuno.html' import nuno, rosto %}
+{% from 'partes/curso.html' import raia_curso, por_vaga %}
+{% block titulo %}Candidatos por vaga no Provão Paulista 2026{% endblock %}
+{% block descricao %}Veja quantas pessoas disputam cada vaga em {{ panorama.total }} cursos da USP, Unesp, Unicamp e Fatec, quantas foram chamadas em 2026 e onde a disputa é menor.{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ estatico('mp/cursos.js') }}"></script>{% endblock %}
+
+{% macro filtro(campo, rotulo, opcoes, todas) %}
+<label class="filtro{{ ' filtro-ativo' if c[campo] }}"><span class="so-leitor">{{ rotulo }}</span>
+<select name="{{ campo }}" form="procura">
+<option value="">{{ todas }}</option>
+{% for valor, nome in opcoes %}<option value="{{ valor }}"{% if c[campo] == valor %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+</select></label>
+{% endmacro %}
+
+{% block conteudo %}
+{% set primeiro = lista[0] if c.q and lista else none %}
+<section class="capa capa-cursos"><div class="miolo">
+<h1>Quantos candidatos por vaga?</h1>
+<p class="capa-texto">Se o número é 40, são 40 pessoas que marcaram o curso como 1ª opção para cada lugar. Procure o seu entre {{ panorama.total }} opções na USP, Unesp, Unicamp e Fatec.</p>
+<form id="procura" class="procura" action="/cursos-e-vagas" role="search" data-busca>
+<label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" value="{{ c.q }}" placeholder="Curso, cidade ou os dois" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
+<button class="bt bt-g">Procurar</button>
+<ul class="sugestoes" data-sugestoes hidden></ul>
+{% if c.ordem != 'concorridos' %}<input type="hidden" name="ordem" value="{{ c.ordem }}">{% endif %}
+</form>
+</div>
+
+<div class="largada" data-largada>
+<div class="miolo"><div class="largada-campo largada-ceu">
+<div class="capa-nuno" data-corredor style="--onde:{{ '%.1f'|format(primeiro.lugar if primeiro else lugar_do_meio) }}%">{{ nuno('parado', raios=false) }}</div>
+<p class="largada-fala" data-fala style="--onde:{{ '%.1f'|format(primeiro.lugar if primeiro else lugar_do_meio) }}">
+{%- if primeiro %}<b>{{ por_vaga(primeiro.taxa) }} por vaga</b> {{ primeiro.rotulo }}, {{ primeiro.universidade }} {{ primeiro.onde }}
+{%- elif lista %}<b>{{ por_vaga(meio) }} por vaga</b> {{ 'é o meio desta lista: metade tem menos, metade tem mais.' if filtrada else 'é o meio da pista: metade dos cursos tem menos, metade tem mais.' }}
+{%- else %}<b>Nenhum curso assim</b> Tente outra palavra ou tire um filtro.{% endif -%}
+</p>
+</div></div>
+<div class="largada-chao"><div class="miolo">
+{% for raia in chao.raias %}
+<div class="largada-raia{{ ' largada-raia-fora' if c.uni and c.uni != raia.id }}" data-raia="{{ loop.index0 }}">
+<a class="largada-nome" href="{{ link(uni='' if c.uni == raia.id else raia.id) }}#resultado" data-filtra><b>{{ raia.nome }}</b><span>metade tem até {{ por_vaga(raia.meio) }}</span></a>
+<div class="largada-campo">
+<svg viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="{{ 'traco-apagado' if acesos else 'traco' }}" d="{{ raia.tracos }}"/>{% if acesos %}<path class="traco-aceso" d="{{ acesos[raia.id] }}"/>{% endif %}</svg>
+</div></div>
+{% endfor %}
+<div class="largada-campo largada-marcas" aria-hidden="true">{% for n, x in chao.marcas %}<span style="--x:{{ '%.2f'|format(x) }}">{{ n|br }}{% if n >= 100 %}<i> por vaga</i>{% endif %}</span>{% endfor %}</div>
+</div></div>
+</div>
+<div class="miolo largada-legenda"><p class="miudo apagado"><span data-com-js hidden>Cada traço é um curso. <span class="so-mouse">Passe o mouse</span><span class="so-toque">Toque</span> para ver qual é. </span>A cada linha branca, a disputa fica dez vezes maior.</p></div>
+</section>
+
+<section class="miolo resultado" id="resultado" aria-labelledby="titulo-resultado" tabindex="-1">
+<div class="resultado-topo">
+<h2 id="titulo-resultado" role="status">{{ total|br }} {{ 'curso' if total == 1 else 'cursos' }}{% if resumo %} <span>{{ resumo }}</span>{% endif %}</h2>
+<nav class="trilho" aria-label="Ordem da lista">{% for chave, (nome, _) in ordens.items() %}<a href="{{ link(ordem=chave) }}#resultado" data-filtra{% if c.ordem == chave %} aria-current="true"{% endif %}>{{ nome }}</a>{% endfor %}</nav>
+</div>
+<div class="filtros" data-filtros>
+{{ filtro('uni', 'Universidade', escolas.items(), 'Todas as universidades') }}
+{{ filtro('area', 'Área do curso', areas.items(), 'Todas as áreas') }}
+{{ filtro('turno', 'Período', periodos.items(), 'Qualquer período') }}
+{{ filtro('grupo_vagas', 'Vagas para quem é de', [('A','Vagas para escola estadual'),('C','Vagas para Etec'),('B','Vagas para outra pública ou EJA')], 'Vagas de todas as escolas') }}
+<noscript><button class="bt bt-p" form="procura">Filtrar</button></noscript>
+{% if filtrada %}<a class="elo" href="{{ link(q='', uni='', area='', turno='', grupo_vagas='') }}#resultado" data-filtra>{{ icone('x', 18) }}Limpar</a>{% endif %}
+</div>
+
+{% if lista %}
+<ol class="cursos" style="--maior:{{ maior }}" data-lista>
+{% for o in lista %}{{ raia_curso(o, (grupos[c.grupo_vagas], vagas_do_grupo(o, c.grupo_vagas)) if c.grupo_vagas) }}
+{% endfor %}</ol>
+<div class="cursos-fim">
+<p class="miudo apagado">Cada ponto vermelho é uma pessoa que quer a mesma vaga.</p>
+<nav class="acoes" aria-label="Mais cursos" data-paginas>
+{% if p > 1 %}<a class="bt bt-2" href="{{ link(p=p-1 if p > 2 else '') }}#resultado" data-anterior>{{ icone('chevron-left') }}Voltar</a>{% endif %}
+{% if p < paginas %}<a class="bt bt-2" href="{{ link(p=p+1) }}#resultado" data-mais>Mostrar mais {{ [20, total - p*20]|min }}</a>{% endif %}
+</nav></div>
+{% else %}
+<div class="vazio">
+{{ nuno('pensa', raios=false) }}
+<div>{% if sugestao %}<h3>Você quis dizer <a href="{{ link(q=sugestao, uni='', area='', turno='', grupo_vagas='') }}#resultado" data-filtra>{{ sugestao }}</a>?</h3>
+{% else %}<h3>Nenhum curso com essa combinação</h3>{% endif %}
+<p>Escreva só uma parte do nome, como “enfermagem” ou “computação”, ou procure pela cidade.</p>
+<div class="acoes"><a class="bt bt-2" href="/cursos-e-vagas#resultado" data-filtra>Ver todos os {{ panorama.total }}</a></div></div>
+</div>
+{% endif %}
+</section>
+
+<section class="secao fundo-areia" aria-labelledby="titulo-antes"><div class="miolo">
+<div class="secao-topo"><h2 id="titulo-antes">Antes de desistir de um curso</h2>
+<p>Muita gente por vaga assusta. Mas o número conta só uma parte da história.</p></div>
+<div class="grade-2 motivos">
+<div class="motivo">{{ icone('users-round', 26) }}<h3>Ele mostra procura, não nota</h3><p>O número diz quantas pessoas querem a vaga. Não diz quanto elas tiraram, nem qual foi a última nota chamada. Não encontramos nota de corte oficial publicada para nenhum curso.</p></div>
+<div class="motivo">{{ icone('footprints', 26) }}<h3>A lista anda</h3><p>Quem é chamado e não faz a matrícula abre lugar para o próximo. No ingresso de 2026, metade dos cursos da Unesp chamou {{ panorama.escolas.UNESP.chamados_por_vaga|br(0) }} pessoas ou mais para cada vaga.</p></div>
+<div class="motivo">{{ icone('list-checks', 26) }}<h3>Cada pessoa marca até quatro cursos</h3><p>Aqui contamos só quem pôs o curso em 1º lugar. Quem marcou como 2ª, 3ª ou 4ª opção também concorre, e no fim cada pessoa fica com uma vaga só.</p></div>
+<div class="motivo">{{ icone('map-pin', 26) }}<h3>Outra cidade, outra disputa</h3><p>{% set menor, grande = exemplo[0], exemplo[-1] %}{{ grande.rotulo }} tem {{ por_vaga(grande.taxa) }} pessoas por vaga na {{ grande.universidade }} em {{ grande.cidade }} e {{ por_vaga(menor.taxa) }} na {{ menor.universidade }} em {{ menor.cidade }}. <a href="{{ link(q='psicologia', uni='', area='', turno='', grupo_vagas='', ordem='tranquilos') }}#resultado" data-filtra>Compare todas</a>.</p></div>
+</div>
+<div class="acoes motivos-fim"><a class="bt bt-g" href="/calculadora">{{ icone('calculator', 22) }}Calcular minha nota</a></div>
+</div></section>
+
+<section class="miolo secao" aria-label="Sobre os números">
+<details class="dobra" id="fontes"><summary>De onde vêm os números?</summary><div class="dobra-corpo">
+<p>As inscrições são do <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui os dados à Vunesp, com atualização de {{ data }}. Dividimos as pessoas que marcaram o curso como 1ª opção pelas vagas do <a href="{{ retificacao_provao }}">edital retificado</a>, para entrar no 1º semestre de 2027.</p>
+<p>Os chamados vêm das listas da Vunesp e da Fuvest para o ingresso de 2026. Quem apareceu em mais de uma lista do mesmo curso conta mais de uma vez. <a href="/dados">Ver todas as fontes</a>.</p></div></details>
+<details class="dobra"><summary>O que são as vagas por tipo de escola?</summary><div class="dobra-corpo">
+<p>O edital separa as vagas em três grupos: <strong>A</strong> para quem estuda na rede estadual, <strong>C</strong> para as Etecs e <strong>B</strong> para outras escolas públicas e quem conclui a EJA. Se sobram vagas em um grupo, elas passam para outro.</p>
+<p>O site da procura não informa quantas pessoas disputam dentro de cada grupo. Por isso o candidato por vaga é sempre do curso inteiro. <a href="/estudar/edital#grupos">Ver o meu grupo</a>.</p></div></details>
+<details class="dobra"><summary>Onde vejo as listas de chamada de 2026?</summary><div class="dobra-corpo">
+<p>Na página de cada curso aparece quantas pessoas foram chamadas em cada lista. Se preferir, <a href="/cursos-e-vagas?aba=chamadas">pesquise nas listas</a> por nome ou código.</p></div></details>
+</section>
+{% endblock %}

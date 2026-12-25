@@ -1,0 +1,24 @@
+{% from 'partes/ui.html' import escola, salvar %}
+
+{# Número de pessoas por vaga: inteiro a partir de 10, uma casa abaixo disso. #}
+{% macro por_vaga(taxa) -%}{{ taxa|br(0 if taxa >= 10 else 1) }}{%- endmacro %}
+
+{# Cada ponto é uma pessoa, dez por coluna. A escala (--maior) vem da lista e vale para todas as raias. #}
+{% macro gente(taxa) -%}
+{% set n = taxa|round|int %}<span class="gente" style="--cheias:{{ n // 10 }};--resto:{{ n % 10 }}" aria-hidden="true"><i></i><i></i></span>
+{%- endmacro %}
+
+{% macro lugar(o) -%}{{ escola(o.escola) }} {{ o.onde }}, {{ o.quando }}{%- endmacro %}
+
+{# Uma raia por curso. grupo: (rótulo, vagas do grupo) quando a lista foi filtrada por grupo de vagas. #}
+{% macro raia_curso(o, grupo=none, botao=true, atual=false, titulo=none) -%}
+<li class="curso{{ ' curso-atual' if atual }}">
+<{{ 'div' if atual else 'a' }} class="curso-elo"{% if not atual %} href="/ofertas/2026/{{ o.id }}"{% endif %}>
+<span class="curso-nome"><b>{{ titulo or o.rotulo }}</b><span>{{ lugar(o) if not titulo else escola(o.escola) ~ ' ' ~ o.quando }}</span>
+<small>{% if grupo %}{{ grupo[1].total }} de {{ o.vagas }} vagas para {{ grupo[0] }}{% else %}{{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }}{% if o.chamados %}, {{ o.chamados.total }} chamados em 2026{% endif %}{% endif %}</small></span>
+{{ gente(o.taxa) }}
+<span class="curso-taxa"><b>{{ por_vaga(o.taxa) }}</b> por vaga</span>
+</{{ 'div' if atual else 'a' }}>
+{% if botao %}{{ salvar(o.id, o.rotulo ~ ', ' ~ o.universidade ~ ' ' ~ o.onde, 'salvar-so') }}{% endif %}
+</li>
+{%- endmacro %}
