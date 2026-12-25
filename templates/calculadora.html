@@ -3,6 +3,7 @@
 {% from 'partes/nuno.html' import personagem, rosto %}
 {% from 'partes/trilha.html' import trilha %}
 {% from 'partes/cartaz.html' import cartaz %}
+{% from 'partes/abas.html' import abas %}
 {% block titulo %}Calculadora de nota do Provão Paulista por matéria{% endblock %}
 {% block descricao %}Coloque os acertos de cada matéria nas três séries e a redação. A calculadora usa os pesos do edital de 2026 e muda a conta conforme o curso.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/trilha.css') }}"><link rel="stylesheet" href="{{ estatico('mp/raias.css') }}"><link rel="stylesheet" href="{{ estatico('mp/calculadora.css') }}">{% endblock %}
@@ -46,7 +47,8 @@
 
 {% block conteudo %}
 <section class="calc-topo"><div class="miolo">
-<h1>Sua nota, matéria por matéria</h1>
+{{ abas('nota', 'calculadora') }}
+<h1>Sua nota por matéria</h1>
 {{ trilha([('curso','Curso','#etapa-curso'),('1','1ª série','#etapa-1'),('2','2ª série','#etapa-2'),('3','EJA' if eja else '3ª série','#etapa-3'),('red','Redação','#etapa-red'),('resultado','Nota','#resultado')], 'Passos da conta') }}
 </div></section>
 

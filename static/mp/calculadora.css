@@ -2,6 +2,9 @@
 .calc-topo{padding-top:clamp(18px,3vw,40px);overflow-x:clip}
 .calc-topo h1{max-width:none;font-size:clamp(1.72rem,1.2rem + 2.2vw,3.1rem)}
 .calc-topo .trilha{margin-top:clamp(4px,1.4vw,20px)}
+.calc-topo .abas{margin-bottom:clamp(14px,2.4vw,30px)}
+/* No celular, depois do primeiro passo só ficam a trilha e a pergunta. */
+@media (max-width:860px){.calc-topo h1{font-size:clamp(1.6rem,.35rem + 5.6vw,2.4rem)}.no-meio .calc-topo :is(.abas,h1){display:none}}
 .calculadora{overflow-x:clip}
 .calculadora .nota-erro{margin-top:20px}
 .calc-grade{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:clamp(36px,6.4vw,92px);align-items:start;padding-top:clamp(24px,3vw,40px)}

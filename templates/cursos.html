@@ -2,6 +2,7 @@
 {% from 'partes/ui.html' import icone, escola %}
 {% from 'partes/nuno.html' import personagem, rosto %}
 {% from 'partes/curso.html' import raia_curso, por_vaga %}
+{% from 'partes/abas.html' import abas %}
 {% block titulo %}Candidatos por vaga no Provão Paulista 2026{% endblock %}
 {% block descricao %}Veja quantas pessoas disputam cada vaga em {{ panorama.total }} cursos da USP, Unesp, Unicamp e Fatec, quantas foram chamadas em 2026 e onde a disputa é menor.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}"><link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">{% endblock %}
@@ -17,10 +18,11 @@
 
 {% block conteudo %}
 {% set fim = paradas|length - 1 %}{% set topo = [barras|max, 1]|max %}
-<section class="topa-capa" aria-labelledby="titulo-cursos"><div class="miolo topa-grade">
-<div class="topa-texto">
+<section class="topa-capa" aria-labelledby="titulo-cursos"><div class="miolo">
+{{ abas('cursos', 'cursos') }}
+<div class="topa-grade"><div class="topa-texto">
 <h1 id="titulo-cursos">Quantos candidatos por vaga?</h1>
-<p class="capa-texto">É quanta gente quer a mesma cadeira que você. Procure o seu curso entre {{ panorama.total }} opções na USP, Unesp, Unicamp e Fatec.</p>
+<p class="capa-texto">São {{ panorama.total }} cursos na USP, Unesp, Unicamp e Fatec. Procure o seu.</p>
 <form id="procura" class="procura" action="/cursos-e-vagas" role="search">
 <label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" value="{{ c.q }}" placeholder="Curso, cidade ou os dois" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
 <button class="bt bt-g procura-ir">Procurar</button>
@@ -38,7 +40,7 @@
 </div>
 <p class="topa-dica miudo apagado">As barras contam os cursos.<span data-so-js hidden> Arraste o Nuno.</span></p>
 </div>
-</div></section>
+</div></div></section>
 
 <section class="miolo resultado" id="resultado" aria-labelledby="titulo-resultado" tabindex="-1">
 <div class="resultado-topo"><div class="filtros" data-filtros>

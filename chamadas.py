@@ -95,12 +95,15 @@ def pagina_de_chamadas():
         if contagens:
             passos = _passos(contagens)
             achados.append(dict(x, passos=passos, total=passos[-1]["total"]))
+    novos = Counter()
+    for x in achados:
+        novos.update({str(p["lista"]): p["novos"] for p in x["passos"]})
     if termos:
         achados.sort(key=lambda x: relevancia_curso(x["nome"], termos))
     visiveis = achados[:LIMITE]
     geral = panorama()
     return dict(consulta=consulta, semestre=semestre, grupo=grupo, escola_atual=escola, codigo=codigo, grupos=GRUPOS,
                 escolas=ESCOLAS, achados=visiveis, total=len(achados), chamados=sum(x["total"] for x in achados),
-                panorama=geral, filtrada=filtrada,
+                soma=_passos(novos) if novos else [], panorama=geral, filtrada=filtrada,
                 maior=max([x["total"] for x in visiveis] or [c["chamados"]["total"] for c in geral["destaques"]]),
                 sem_grupo_na_fuvest=grupo and semestre != "2" and escola in ("", "USP"))

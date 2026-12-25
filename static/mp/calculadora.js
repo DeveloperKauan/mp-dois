@@ -79,6 +79,7 @@ function vai(passo, {historia = true, rola = true, foca = true} = {}) {
     for (const p of ORDEM) for (const el of telas[p]) el.hidden = p !== passo;
     form.dataset.passo = passo;
     document.documentElement.classList.toggle('em-passos', passo !== 'resultado');
+    document.documentElement.classList.toggle('no-meio', passo !== 'resultado' && passo !== 'curso');
     rotulos();
     if (rola) {
       /* na nota, o placar encosta no topo; nas provas, a trilha fica à vista */
