@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% block titulo %}Calculadora do Enem | Média ponderada para o Sisu 2027{% endblock %}
+{% block descricao %}Calcule a média do Enem com os pesos de dois cursos. Compare as edições de 2024, 2025 e 2026 para o Sisu 2027 sem enviar suas notas.{% endblock %}
+{% block imagem %}compartilhar-enem{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/guias.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ estatico('mp/media-enem.js') }}"></script>{% endblock %}
+{% from 'partes/descoberta.html' import revisao %}
+{% block conteudo %}
+<section class="miolo guia-capa guia-dupla">
+<div class="pilha"><h1>Calculadora do Enem para o Sisu 2027</h1>
+<p class="capa-texto">Compare a média ponderada do Enem para dois cursos. Uma edição pode favorecer você em Matemática e outra em Redação.</p>
+<p><a href="#como-calcular">Como fazer a conta</a> · <a href="#datas-sisu">Datas do Sisu</a></p></div>
+<aside class="guia-placar media-placar" id="placar" aria-live="polite" aria-atomic="true">
+<span>Minha média</span><strong>—</strong><p>Preencha um boletim completo ou experimente os números do exemplo.</p></aside></section>
+<section class="miolo media-form" id="simular" hidden>
+<form autocomplete="off" novalidate>
+<div class="media-painel">
+<fieldset><legend>Quais provas você fez?</legend>
+<p>Marque só os anos em que participou sem ser treineiro, com redação acima de zero.</p>
+<div class="media-anos">{% for ano in [2026, 2025, 2024] %}<label><input type="checkbox" data-edicao="{{ ano }}"{% if loop.first %} checked{% endif %}> {{ ano }}</label>{% endfor %}</div>
+<div class="media-grade" data-notas><b>Área</b>{% for ano in [2026, 2025, 2024] %}<b data-ano="{{ ano }}">{{ ano }}</b>{% endfor %}
+{% for area in areas_enem %}<span>{{ area }}</span>{% for ano in [2026, 2025, 2024] %}
+<input data-ano="{{ ano }}" aria-label="{{ area }} {{ ano }}" type="text" inputmode="decimal" maxlength="7" placeholder="—">{% endfor %}{% endfor %}</div></fieldset>
+<fieldset><legend>Pesos do curso</legend>
+<p>Copie os pesos do termo de adesão da instituição. Com tudo em 1, você vê a média simples.</p>
+<label class="media-duas"><input type="checkbox" data-duas> Comparar com outro curso</label>
+<div class="media-grade" data-pesos><b>Área</b><b>Curso A</b><b data-segundo>Curso B</b>
+{% for area in areas_enem %}<span>{{ area }}</span>
+{% for opcao in ['A','B'] %}<input data-peso="{{ opcao }}"{% if opcao == 'B' %} data-segundo{% endif %} type="text" aria-label="Peso de {{ area }} no curso {{ opcao }}" inputmode="decimal" value="1" maxlength="6">{% endfor %}{% endfor %}</div></fieldset>
+</div>
+<p class="media-erro" role="alert"></p>
+<div class="acoes"><button class="bt bt-g" type="submit">Calcular minha média</button>
+<button class="bt bt-2" type="button" data-exemplo>Testar exemplo</button><button type="reset" class="media-limpar">Limpar</button></div>
+<p class="guia-nota">O cálculo acontece neste aparelho. O site não salva nem envia suas notas.</p>
+<div class="media-saida pilha" tabindex="-1" hidden></div>
+</form></section>
+<noscript><div class="miolo"><p>Sem JavaScript, use a conta abaixo para cada boletim. Compare o resultado de cada ano separadamente.</p></div></noscript>
+<section class="secao fundo-areia" id="como-calcular"><div class="miolo guia-dupla">
+<div class="pilha"><h2>Como calcular a média com pesos?</h2>
+<p>Multiplique cada nota pelo peso da área, some os cinco resultados e divida pela soma dos pesos. Use as notas oficiais do boletim de uma única edição por vez.</p>
+<p>Por exemplo, com 600 em Linguagens, 650 em Humanas, 700 em Natureza, 800 em Matemática e 900 na Redação, a média simples é 730. Se Matemática tiver peso 2 e as demais áreas peso 1, a conta muda.</p>
+<p class="guia-equacao">4.450 ÷ 6 = 741,67</p>
+<p>O peso dobrado acrescenta 800 à soma das notas e 1 à soma dos pesos. O exemplo é fictício. O curso pode exigir notas mínimas, bônus ou outras condições que a simulação não verifica.</p></div>
+<div class="pilha" id="datas-sisu"><h2>Qual nota vale no Sisu 2027?</h2>
+<p>Para cada opção de curso, o Sisu considera a edição válida do Enem de 2024, 2025 ou 2026 com a maior média ponderada. Não dá para juntar a redação de um ano com a matemática de outro.</p>
+<p>Inscrições de <b>19 a 23 de janeiro de 2027</b>. A chamada regular sai em 29 de janeiro. Quem não for selecionado em nenhuma das duas opções pode manifestar interesse na lista de espera de uma delas até 2 de fevereiro.</p>
+<p><a href="https://mecnormas.mec.gov.br/pesquisa/detalhar/16798">Edital do MEC</a> · <a href="https://acessounico.mec.gov.br/sisu">Consultar vagas e inscrição no Sisu</a></p>
+<p><a href="/guia-vestibulares">Onde mais posso usar o Enem?</a> · <a href="/calculadora">Calcular a nota do Provão Paulista</a></p></div>
+</div></section>
+{{ revisao() }}
+{% endblock %}

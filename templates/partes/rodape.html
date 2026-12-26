@@ -5,9 +5,9 @@
 {# No celular a barra de baixo já leva às partes do site, então o mapa fica dobrado (app.js). Sem JavaScript ele vem aberto. #}
 <details class="rodape-dobra" data-dobra-celular open><summary>Todas as páginas</summary>
 <nav class="rodape-mapa" aria-label="Mapa do site">
-<div><h3>Seu curso</h3><a href="/cursos-e-vagas">Candidatos por vaga</a><a href="/cursos-e-vagas?aba=chamadas">Chamados em 2026</a><a href="/inicio">Meu curso e salvos</a></div>
-<div><h3>Sua nota</h3><a href="/calculadora">Calcular por matéria</a><a href="/analises">Comparar meus acertos</a><a href="/agenda">Datas e matrícula</a><a href="{{ canais_projeto.area_estudante }}">Área do Estudante da Vunesp</a></div>
-<div><h3>Seu estudo</h3><a href="/estudar">Treinar com questões</a><a href="/estudar/provas">Provas e gabaritos</a><a href="/estudar/redacao">Redação</a><a href="/prepara">Plano da semana</a>{% if canais_projeto.prepara %}<a href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Prepara, cursinho digital</a>{% endif %}</div>
+<div><h3>Seu curso</h3><a href="/cursos-e-vagas">Candidatos por vaga</a><a href="/guia-vestibulares">Guia de vestibulares</a><a href="/cursos-e-vagas?aba=chamadas">Chamados em 2026</a><a href="/inicio">Meu curso e salvos</a></div>
+<div><h3>Sua nota</h3><a href="/calculadora">Calcular por matéria</a><a href="/nota-de-corte-provao-paulista">Nota de corte do Provão</a><a href="/analises">Comparar meus acertos</a><a href="/calculadora/enem-sisu">Média do Enem e Sisu</a><a href="/agenda">Datas e matrícula</a><a href="{{ canais_projeto.area_estudante }}">Área do Estudante da Vunesp</a></div>
+<div><h3>Seu estudo</h3><a href="/estudar">Treinar com questões</a><a href="/estudar/provas">Provas do Provão</a><a href="/provas-anteriores">Provas de outros vestibulares</a><a href="/estudar/redacao">Redação</a><a href="/prepara">Plano da semana</a>{% if canais_projeto.prepara %}<a href="{{ canais_projeto.prepara }}" target="_blank" rel="noopener noreferrer">Prepara, cursinho digital</a>{% endif %}</div>
 <div><h3>O projeto</h3><a href="/monitoria">Monitoria grátis</a><a href="/novidades">Novidades</a><a href="/sobre">Quem somos e fontes</a>{% if canais_projeto.instagram %}<a href="{{ canais_projeto.instagram.url }}" rel="noreferrer">Instagram</a>{% endif %}</div>
 </nav></details>
 <div class="rodape-base">

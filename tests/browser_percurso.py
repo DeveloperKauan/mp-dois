@@ -14,7 +14,9 @@ CURSO, NOME = "6a1ee0bdb1bc744f", "Medicina"
 TELAS = ("/", "/inicio", "/salvos?ids=c1b4f548dfc53212," + CURSO, "/monitoria", "/monitoria?correcao=" + CURSO, "/novidades",
          "/agenda", "/sobre", "/formulario", "/cursos-e-vagas", "/cursos-e-vagas?q=psicologia", "/cursos-e-vagas?aba=chamadas",
          "/ofertas/2026/" + CURSO, "/calculadora", "/analises", "/analises/30-acertos-em-2025", "/estudar", "/estudar/provas",
-         "/estudar/redacao", "/estudar/edital", "/prepara", "/pagina-que-nao-existe")
+         "/estudar/redacao", "/estudar/edital", "/prepara", "/pagina-que-nao-existe",
+         "/cursos-e-vagas/fatec", "/cursos-e-vagas/medicina", "/cursos-e-vagas/usp", "/nota-de-corte-provao-paulista",
+         "/guia-vestibulares", "/provas-anteriores", "/calculadora/enem-sisu")
 # Largura, altura, tamanho do texto e JavaScript: muita gente usa a letra do celular aumentada, e às vezes o script não chega.
 APARELHOS = ((320, 640, 100, True), (360, 740, 100, True), (390, 844, 100, True), (390, 844, 130, True), (390, 844, 200, True),
              (740, 360, 100, True), (820, 1180, 100, True), (861, 1000, 100, True), (1280, 800, 100, True), (320, 640, 100, False), (1280, 800, 100, False))
@@ -218,10 +220,46 @@ def teclado(navegador, base):
     print("Teclado: atalho, janelas e volta do foco certos", flush=True)
 
 
+def media_enem(navegador, base):
+    contexto, p, erros = abrir(navegador, base, 390, 844, reduced_motion="reduce")
+    p.goto(base + "/calculadora/enem-sisu")
+    tentativas = []
+    p.on("request", lambda r: tentativas.append(r.url) if r.method == "POST" or r.resource_type in ("fetch", "xhr") else None)
+    p.locator("[data-exemplo]").click()
+    saida = p.locator(".media-saida")
+    expect(saida).to_contain_text("Curso A · Enem 2026 · 741,67")
+    expect(saida).to_contain_text("Curso B · Enem 2025 · 791,43")
+    p.locator('[data-edicao="2024"]').check()
+    expect(saida).to_be_hidden()
+    for campo in p.locator('input[data-ano="2024"]').all():
+        campo.fill("810,5")
+    enviar = p.locator('.media-form [type="submit"]')
+    enviar.click()
+    expect(saida).to_contain_text("Curso A · Enem 2024 · 810,50")
+    expect(saida).to_contain_text("Curso B · Enem 2024 · 810,50")
+    redacao = p.get_by_label("Redação 2024", exact=True)
+    redacao.fill("0")
+    enviar.click()
+    expect(redacao).to_be_focused()
+    expect(saida).to_be_hidden()
+    redacao.fill("810,5")
+    for campo in p.locator('[data-peso="A"]').all():
+        campo.fill("0")
+    enviar.click()
+    expect(p.locator(".media-erro")).to_contain_text("maior que zero")
+    p.locator('.media-form [type="reset"]').click()
+    expect(p.locator(".media-erro")).to_be_empty()
+    expect(p.locator('[data-edicao="2024"]')).not_to_be_checked()
+    assert not erros and not tentativas, (erros, tentativas)
+    contexto.close()
+    print("Enem e Sisu OK. Dois cursos, três anos, vírgula, erros e cálculo local.", flush=True)
+
+
 if __name__ == "__main__":
     base = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000").rstrip("/")
     with sync_playwright() as pw:
         navegador = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        media_enem(navegador, base)
         aluno(navegador, base, 390, 844)
         aluno(navegador, base, 1280, 800)
         teclado(navegador, base)

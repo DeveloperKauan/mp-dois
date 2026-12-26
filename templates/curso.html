@@ -6,9 +6,9 @@
 {% set frase_lugar = o.universidade ~ ' ' ~ o.onde %}
 {% set posto = 'O mais disputado' if o.posicao == 1 else 'O menos disputado' if o.posicao == panorama.total else o.posicao ~ 'º mais disputado' %}
 {% set materias = {'linguagens':'Português e inglês','matematica':'Matemática','natureza':'Física, química e biologia','humanas':'História, geografia, filosofia e sociologia'} %}
-{% block titulo %}{{ o.rotulo }}, {{ frase_lugar }}, {{ o.quando }}: {{ por_vaga(o.taxa) }} candidatos por vaga{% endblock %}
+{% block titulo %}{{ titulo_oferta }}{% endblock %}
 {% block sufixo %}{% endblock %}
-{% block descricao %}{{ o.primeira|br }} pessoas marcaram {{ o.rotulo }} ({{ frase_lugar }}, {{ o.campus }}, {{ o.turno }}) como 1ª opção para {{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} no Provão Paulista 2026.{% if o.chamados %} Em 2026, {{ o.chamados.total }} foram chamadas.{% endif %}{% endblock %}
+{% block descricao %}{{ resumo_oferta }}{% endblock %}
 {% block imagem %}compartilhar-vagas{% endblock %}
 {% block canonica %}{{ url_publica('analises.ficha', codigo=o.id) }}{% endblock %}
 {% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
@@ -34,7 +34,7 @@
 <div class="acoes">{{ perguntar(o, 'Perguntar a quem já entrou', 'bt bt-g') }}
 <a class="bt bt-2 bt-g" href="/calculadora?curso={{ o.id }}" data-minha-nota data-area="{{ o.area or '' }}">{{ icone('calculator', 22) }}<span>Calcular minha nota</span></a></div>
 <ul class="ficha-fatos">
-<li>{{ icone('users-round', 22) }}<span><b>{{ o.primeira|br }}</b> {{ 'pessoa marcou' if o.primeira == 1 else 'pessoas marcaram' }} como 1ª opção, para <b>{{ o.vagas|br }}</b> {{ 'vaga' if o.vagas == 1 else 'vagas' }}</span></li>
+<li>{{ icone('users-round', 22) }}<span>Provão Paulista 2026 · ingresso em 2027<br><b>{{ o.primeira|br }}</b> {{ 'pessoa marcou' if o.primeira == 1 else 'pessoas marcaram' }} como 1ª opção, para <b>{{ o.vagas|br }}</b> {{ 'vaga' if o.vagas == 1 else 'vagas' }}. <a href="#fontes">Fonte e data</a></span></li>
 {% if o.escolhas > o.primeira %}<li>{{ icone('list-checks', 22) }}<span>Outras <b>{{ (o.escolhas - o.primeira)|br }}</b> marcaram como 2ª, 3ª ou 4ª e também concorrem</span></li>{% endif %}
 <li>{{ icone('school', 22) }}<span><a href="#meu-grupo">Ver as vagas para a sua escola</a></span></li>
 {% if minimo %}<li>{{ icone('circle-alert', 22) }}<span>A {{ o.universidade }} pede no mínimo <b>{{ minimo }} acertos</b> na prova da 3ª série</span></li>{% endif %}
@@ -53,7 +53,7 @@
 
 <section class="ficha-notas" id="notas" aria-labelledby="titulo-notas"><div class="miolo">
 <h2 id="titulo-notas">Com que nota dá para passar?</h2>
-<p>Não há nota de corte oficial.{% if relatos %} Estas são as notas de {{ relatos.n }} aprovados em 2026, de todos os cursos juntos:{% endif %}</p>
+<p>A relação de candidatos por vaga mede a procura pelo curso inteiro. As listas consultadas não informam a nota de corte por grupo. <a href="/nota-de-corte-provao-paulista">O que dá para saber?</a>{% if relatos %} Estas são as notas de {{ relatos.n }} aprovados em 2026, de todos os cursos juntos:{% endif %}</p>
 {% if referencias %}<table><caption>Notas contadas por aprovados neste curso</caption><thead><tr><th scope="col">Ingresso</th><th scope="col">Grupo</th><th scope="col">Menor nota</th></tr></thead><tbody>{% for x in referencias if x.menor_nota is not none %}<tr><td>{{ x.semestre }}º semestre de {{ x.ingresso }}</td><td>{{ x.grupo }}, {{ x.modalidade_rotulo }}</td><td>{{ x.menor_nota|replace('.', ',') }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% if relatos %}<ul class="notas-faixas">{% for f in relatos.faixas %}<li{% if f.n == relatos.pico %} class="mais-comum"{% endif %}><b>{{ '<' ~ f.ate if loop.first else (f.de ~ '+') if loop.last else f.de ~ '–' ~ f.ate }}</b><span>{{ f.n }} {{ 'pessoa' if f.n == 1 else 'pessoas' }}</span></li>{% endfor %}</ul>{% endif %}
 <a class="elo" href="/analises#boletim">Comparar o meu boletim{{ icone('arrow-right', 18) }}</a>
@@ -65,13 +65,15 @@
 {% if parecidos.lista %}<ol class="cursos">{% for x in parecidos.lista %}{{ raia_curso(x, atual=x.id == o.id, botao=false, base=o if parecidos.tipo == 'curso', maior=parecidos.lista|map(attribute='taxa')|max) }}{% endfor %}</ol>
 {% else %}<p>Este é o único curso da área nesta cidade.</p>{% endif %}
 <div class="acoes">{% if parecidos.tipo == 'curso' and parecidos.total > parecidos.lista|length %}<a class="bt bt-2" href="{{ url_for('analises.cursos', q=o.nome[:90], ordem='tranquilos', _anchor='resultado') }}">Ver as {{ parecidos.total }} opções</a>{% endif %}
+{% set familia = curso_da_oferta(o) %}{% if familia %}<a class="elo" href="{{ url_for('comparar_cursos', slug=familia) }}">Comparar {{ cursos_guia[familia] }} por campus</a>{% endif %}
+<a class="elo" href="{{ url_for('comparar_cursos', slug=o.escola|lower) }}">Cursos da {{ o.universidade }} no Provão</a>
 <a class="elo" href="{{ url_for('analises.cursos', q=o.cidade, _anchor='resultado') }}">Cursos em {{ o.cidade }}{{ icone('arrow-right', 18) }}</a></div>
 </div>
 
 <div id="historico" aria-labelledby="titulo-chamados" role="region" tabindex="-1">
 {% if o.chamados %}{% set c = o.chamados %}
-<h2 id="titulo-chamados">{% if c.alem %}Em 2026, a lista andou {{ c.alem }} {{ 'lugar' if c.alem == 1 else 'lugares' }}{% else %}Em 2026, a lista parou nas vagas{% endif %}</h2>
-<p>{{ c.total }} {{ 'pessoa foi chamada' if c.total == 1 else 'pessoas foram chamadas' }} para {{ c.vagas }} {{ 'vaga' if c.vagas == 1 else 'vagas' }}.{% if c.alem %} Isso muda todo ano.{% endif %}</p>
+<h2 id="titulo-chamados">Quantas convocações houve em 2026?</h2>
+<p>{{ c.total }} {{ 'convocação' if c.total == 1 else 'convocações' }} para {{ c.vagas }} {{ 'vaga' if c.vagas == 1 else 'vagas' }}. Uma pessoa pode aparecer em mais de uma lista. O total muda a cada ano.</p>
 {{ escada(c.listas, c.vagas) }}
 {% else %}
 <h2 id="titulo-chamados">Quantos foram chamados em 2026?</h2>
@@ -91,6 +93,7 @@
 {% else %}<p>Não encontramos a área deste curso no edital, então a calculadora usa o mesmo valor para todas as matérias da 3ª série.</p>{% endif %}
 <p><a href="/calculadora?curso={{ o.id }}">Calcular minha nota para este curso</a></p></div></details>
 <details class="dobra" id="fontes"><summary>De onde vêm os números?</summary><div class="dobra-corpo">
+<p>No Provão Paulista 2026, {{ o.rotulo }} ({{ frase_lugar }}, {{ o.quando }}) teve {{ o.primeira|br }} {{ 'escolha' if o.primeira == 1 else 'escolhas' }} de 1ª opção para {{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} no 1º semestre de 2027. A divisão dá {{ o.taxa|br(2) }} por vaga.</p>
 <p>Inscrições: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui os dados à Vunesp, atualizados em {{ data }}. Vagas: <a href="{{ retificacao_provao }}">edital retificado</a>, código {{ o.grupo.codigo_oficial }}, {{ o.grupo.referencia_documental }}, {{ o.campus }}, {{ o.turno }}.</p>
 <p>Chamados: listas da Vunesp e da Fuvest do ingresso de 2026. Uma pessoa que aparece em duas listas conta duas vezes.{% if por_grupo and por_grupo.parcial %} As listas da Fuvest não informam o grupo.{% endif %}</p>
 <p>Quantas pessoas disputam cada grupo não é divulgado: o número por vaga é do curso inteiro. As notas são do boletim, contadas por aprovados{% if relatos %} e conferidas em {{ relatos.data }}{% endif %}, e os pesos da prova mudaram em 2026.</p>

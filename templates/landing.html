@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'partes/descoberta.html' import instituicoes %}
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import personagem %}
 {% from 'partes/lousa.html' import lousa %}
@@ -11,7 +12,7 @@
 {% set sem_ajuda = true %}
 {% set tem_grupo = canais_projeto.estudo.id in ('whatsapp', 'discord') %}
 {% block titulo %}Cursinho gratuito para o Provão Paulista{% endblock %}
-{% block descricao %}Aulas de todas as matérias, questões resolvidas e apoio até a matrícula, com universitários voluntários. Veja quanta gente disputa a vaga na USP, Unesp, Unicamp e Fatec.{% endblock %}
+{% block descricao %}Estude de graça para o Provão Paulista. Calcule a nota, compare vagas e veja provas, gabaritos e datas da USP, Unesp, Unicamp e Fatec.{% endblock %}
 {% block classe %}pagina-capa no-comeco{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/lousa.css') }}">
@@ -24,7 +25,6 @@
 <script defer src="{{ estatico('mp/lousa.js') }}"></script>
 <script defer src="{{ estatico('mp/boleto.js') }}"></script>
 <script defer src="{{ estatico('mp/landing.js') }}"></script>{% endblock %}
-{% block dados_estruturados %}<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"WebSite","name":"Meu Provão","url":url_publica('index_page'),"inLanguage":"pt-BR","description":"Cursinho gratuito para o Provão Paulista, com aulas, questões resolvidas, calculadora de nota e guia de cursos."}|tojson }}</script>{% endblock %}
 
 {% block conteudo %}
 <section class="heroi" aria-labelledby="chamada"><div class="miolo heroi-grade">
@@ -37,10 +37,20 @@
 {{ lousa() }}
 </div></section>
 
+<nav class="miolo atalhos-provas" aria-label="Calculadoras e guias" id="vestibulares">
+{% for url, desenho, titulo in [
+  ('/calculadora', 'questoes', 'Nota do Provão'),
+  ('/calculadora/enem-sisu', 'plano', 'Enem e Sisu'),
+  ('/provas-anteriores', 'provas', 'Provas antigas'),
+  ('/guia-vestibulares', 'matricula', 'Vestibulares 2027')] %}
+<a href="{{ url }}">{{ figura(desenho) }}<span>{{ titulo }}</span>{{ icone('arrow-right', 18) }}</a>
+{% endfor %}
+</nav>
+
 <section class="secao projeto" id="projeto" aria-labelledby="titulo-projeto" tabindex="-1"><div class="miolo">
 <h2 id="titulo-projeto">O que é o Meu Provão?</h2>
 {{ historia() }}
-<p class="projeto-fonte">O número de aprovados é do balanço do próprio projeto.</p>
+<p class="projeto-fonte">O número de aprovados é do balanço do próprio projeto. <a href="/sobre">Conheça o Meu Provão</a>.</p>
 </div></section>
 
 <section class="secao fundo-raio cobranca" id="simulador" aria-labelledby="titulo-boleto" tabindex="-1"><div class="miolo cobranca-grade">
@@ -53,7 +63,7 @@
 <section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas" tabindex="-1"><div class="miolo">
 <div class="vagas-topo">
 <div><h2 id="titulo-vagas">Quanta gente quer a mesma vaga que você?</h2>
-<p>São {{ total }} cursos na USP, Unesp, Unicamp, Fatec e Univesp.</p></div>
+<p>Compare {{ total }} opções do Provão Paulista para o 1º semestre de 2027.</p>{{ instituicoes() }}<p class="miudo"><a href="/nota-de-corte-provao-paulista">E a nota de corte do Provão?</a></p></div>
 <div>
 <form action="/cursos-e-vagas" role="search" data-vaga-busca>
 <label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
@@ -91,11 +101,12 @@
 <div>
 <details class="dobra" data-humor="riso"><summary>É de graça mesmo?</summary><div class="dobra-corpo"><p>Sim. Ninguém paga para estudar, perguntar ou usar o site. Se alguém cobrar em nome do Meu Provão, não pague.</p></div></details>
 <details class="dobra" data-humor="oculos"><summary>Quem dá as aulas{{ ', e quando' if tem_grupo }}?</summary><div class="dobra-corpo"><p>Universitários voluntários, de todas as matérias.{% if tem_grupo %} Os dias e horários a gente manda no grupo da turma.{% endif %}</p><p>O Meu Provão nasceu com estudantes da USP para ajudar quem vem da escola pública. <a href="/sobre">Conheça o projeto</a></p></div></details>
+<details class="dobra"><summary>Também vou fazer o Enem. Por onde começo?</summary><div class="dobra-corpo"><p>Treine com <a href="/provas-anteriores">provas anteriores e gabaritos</a> e monte um <a href="/prepara">plano de estudos</a>. Se já tem o boletim, <a href="/calculadora/enem-sisu">calcule a média do Enem para o Sisu</a> com os pesos do curso.</p></div></details>
 <details class="dobra" id="familia" data-humor="feliz"><summary>Sou mãe ou pai. Isso serve para mim?</summary><div class="dobra-corpo"><p>Serve. O Provão Paulista dá vaga na USP, Unesp, Unicamp, Fatec e Univesp para quem estuda em escola pública de São Paulo, e vale desde a 1ª série. Você também pode perguntar.</p>
 <p><a href="/monitoria" data-abre="levar" data-assunto="familia" data-origem="home">Escrever a minha pergunta</a> ou <a href="/estudar/edital">entender as regras da prova</a></p></div></details>
 <details class="dobra" data-humor="foco"><summary>Ainda estou na 1ª ou na 2ª série. Já vale a pena?</summary><div class="dobra-corpo"><p>Vale. Essas duas provas já são metade da nota final, então ajuda começar cedo.</p></div></details>
 <details class="dobra" data-humor="raro"><summary>Vocês garantem a minha vaga?</summary><div class="dobra-corpo"><p>Não, e desconfie de quem promete. A lista depende da nota de todo mundo que quer o mesmo curso. O que a gente faz é ajudar você a estudar, entender a sua nota, escolher melhor e não perder prazo.</p></div></details>
-<details class="dobra" data-humor="forca"><summary>Minha nota foi baixa. Ainda dá?</summary><div class="dobra-corpo"><p>Dá. São três chamadas e depois uma lista de espera. Em 2026, {{ cem }} de cada 100 cursos chamaram mais gente do que tinham de vagas. <a href="/cursos-e-vagas?aba=chamadas">Ver quantos foram chamados</a></p></div></details>
+<details class="dobra" data-humor="forca"><summary>Minha nota foi baixa. Ainda dá?</summary><div class="dobra-corpo"><p>Acompanhe as próximas chamadas e os prazos da lista de espera. Em 2026, houve mais convocações do que vagas em {{ listas.andaram }} das {{ listas.ligados }} opções com histórico comparável. <a href="/cursos-e-vagas?aba=chamadas">Ver quantos foram chamados</a></p></div></details>
 </div></div></section>
 
 {{ convite(canais_projeto, 'rodape', 'Ano que vem, quem dá aula pode ser você', 'Estude com a gente agora. Quando passar, volte para ensinar quem vem depois.', id='comunidade') }}

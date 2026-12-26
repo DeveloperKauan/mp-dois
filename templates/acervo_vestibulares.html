@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from 'partes/nuno.html' import personagem %}
+{% set enem = 'https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos' %}
+{% block titulo %}Provas anteriores e gabaritos do Enem e dos vestibulares{% endblock %}
+{% block descricao %}Encontre provas antigas do Enem, Fuvest, Unicamp, Unesp, Provão Paulista e outras seleções nas cinco regiões. Veja como corrigir seu simulado pelos gabaritos oficiais.{% endblock %}
+{% block imagem %}compartilhar-provas{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/guias.css') }}">{% endblock %}
+{% from 'partes/descoberta.html' import revisao %}
+{% block conteudo %}
+<section class="miolo guia-capa guia-abre">
+<div class="pilha"><h1>Provas anteriores e gabaritos oficiais</h1>
+<p class="capa-texto">Escolha o vestibular e abra o caderno na página de quem aplicou a prova. Confira o ano, o dia e a versão antes de olhar o gabarito.</p>
+<nav class="atalhos-guia" aria-label="Ir ao acervo"><a href="#enem">Enem</a><a href="#paulistas">São Paulo</a><a href="#brasil">Outros estados</a><a href="#corrigir">Como corrigir</a></nav></div>
+<div class="guia-mascote" aria-hidden="true">{{ personagem('cerebro','oculos',sombra=false) }}</div></section>
+<section class="fundo-areia secao" id="enem"><div class="miolo guia-dupla">
+<div class="pilha"><h2>Provas do Enem</h2>
+<p>No Inep, abra o ano e escolha a aplicação. Confira se a cor, o número e o dia do caderno correspondem ao gabarito. No primeiro dia, corrija só a língua estrangeira que você escolheu.</p></div>
+<div class="pilha"><div class="acoes">{% for ano in [2026,2025,2024,2023] %}<a class="bt bt-2" href="{{ enem }}/{{ ano }}">Enem {{ ano }}</a>{% endfor %}</div>
+<a href="{{ enem }}">Todas as edições no Inep</a>
+<a href="/calculadora/enem-sisu">Já tenho o boletim e quero calcular a média</a></div>
+</div></section>
+<section class="secao miolo pilha" id="paulistas">
+<h2>Vestibulares de São Paulo</h2>
+<div class="guia-arquivos">
+{% for nome, destino, dica in [
+ ('Provão Paulista', '/estudar/provas', 'Selecione a série, o dia e o caderno. Some seus acertos e confira seis questões comentadas.'),
+ ('Fuvest · USP', 'https://www.fuvest.br/acervo-vestibular/', 'Entre no ano de ingresso e procure as provas da fase desejada. Confira se o gabarito foi retificado.'),
+ ('Unicamp', 'https://www.comvest.unicamp.br/vestibulares-anteriores/1a-fase-2a-fase-comentadas/', 'Veja nas provas comentadas da Comvest quais etapas do raciocínio aparecem na resposta.'),
+ ('Unesp', 'https://www.vunesp.com.br/VNSP2504', 'Na edição 2026 da Vunesp, procure “Provas e Gabaritos”. Separe a primeira fase dos dois dias da segunda.'),
+ ('Fatec', 'https://vestibular.fatec.sp.gov.br/provas-gabaritos/', 'Escolha o semestre de ingresso e abra a prova e o gabarito da mesma aplicação.') ] %}
+<a href="{{ destino }}"><b>{{ nome }}</b><span>{{ dica }}</span></a>{% endfor %}
+</div></section>
+<section id="brasil" class="secao miolo pilha"><h2>Provas pelo Brasil</h2>
+<div class="guia-arquivos">
+{% for nome, destino, dica in [
+ ('UFAM · AM','https://www.edoc.ufam.edu.br/handle/123456789/12241?locale=pt_BR','PSC 2027, 1ª etapa. No repositório, abra a prova objetiva e o gabarito definitivo.'),
+ ('UECE · CE','https://www.cev.uece.br/home/home/concursos-servicos/encerrados/vestibulares/vestibular-uece/','No histórico da CEV, escolha o semestre e a fase que você vai treinar.'),
+ ('UnB · DF','https://www.cebraspe.org.br/vestibulares/VESTUNB_26','No vestibular de 2026 do Cebraspe, confira o tipo de caderno e os gabaritos definitivos.'),
+ ('UERJ · RJ','https://www.revista.vestibular.uerj.br/questao/','Leia a resolução das questões comentadas na revista da UERJ depois de tentar responder.'),
+ ('UFPR · PR','https://servicos.nc.ufpr.br/PortalNC/VestibularesAnteriores','Entre no processo seletivo do ano escolhido para encontrar os materiais publicados pela banca.'),
+ ('UFSC · SC','https://vestibularunificado2027.ufsc.br/provas-anteriores/','Escolha uma edição do vestibular unificado. Confira a soma das proposições nas questões de somatório.') ] %}
+<a href="{{ destino }}"><b>{{ nome }}</b><span>{{ dica }}</span></a>{% endfor %}
+</div></section>
+<section id="corrigir" class="secao fundo-areia"><div class="miolo guia-dupla"><div class="pilha"><h2>Errei. E agora?</h2>
+<p>Marque separadamente as que você acertou no chute. Depois refaça as erradas e os chutes sem consultar o gabarito. Escreva uma frase explicando onde travou.</p>
+<a href="/prepara">Encaixar a revisão no plano da semana</a></div>
+<div class="pilha"><h3>Faltou conteúdo?</h3><p>Releia o conceito e resolva outra questão sobre o mesmo tema.</p>
+<h3>Leu rápido demais?</h3><p>Reescreva o pedido da questão com suas palavras. Circule unidades e termos como “exceto”.</p>
+<h3>Faltou tempo?</h3><p>Repita um bloco de questões com o relógio ligado e anote qual tipo de questão mais atrasou você.</p></div></div></section>
+{{ revisao() }}
+{% endblock %}

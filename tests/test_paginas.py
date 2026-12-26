@@ -15,7 +15,8 @@ PAGINAS = (
     "/", "/inicio", "/cursos-e-vagas", f"/ofertas/2026/{PSICOLOGIA_USP}", "/cursos-e-vagas?aba=chamadas",
     "/calculadora", "/analises", "/analises/30-acertos-em-2025", "/monitoria", "/novidades", "/agenda", "/sobre",
     "/estudar", "/estudar/provas", "/estudar/redacao", "/estudar/edital", "/formulario",
-    f"/salvos?ids={PSICOLOGIA_USP},{MEDICINA_BAURU}",
+    f"/salvos?ids={PSICOLOGIA_USP},{MEDICINA_BAURU}", "/cursos-e-vagas/medicina", "/provas-anteriores",
+    "/guia-vestibulares", "/calculadora/enem-sisu", "/nota-de-corte-provao-paulista",
 )
 # Endereços do site anterior: cada um precisa cair na página que assumiu o assunto.
 ANTIGOS = {

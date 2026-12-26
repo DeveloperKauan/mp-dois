@@ -10,7 +10,7 @@
 {% set aberto = cadernos.get(codigo) %}
 
 {% block chamada %}Ache a sua prova{% endblock %}
-{% block abertura %}Escolha a série, o dia e o número do caderno.{% endblock %}
+{% block abertura %}Escolha a série, o dia e o número do caderno. <a href="/provas-anteriores">Procurando Enem ou outro vestibular?</a>{% endblock %}
 {% block capa_fim %}
 {% if aberto %}
 <form class="acha" method="get" action="/estudar/provas" id="gabarito-2026" data-acha='{{ {'cadernos': cadernos, 'antigos': anteriores}|tojson }}'>

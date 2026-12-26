@@ -10,6 +10,16 @@
 <meta property="og:image" content="{{ url_publica('static', filename=imagem ~ '.png') }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{{ 'Quanta gente quer a mesma vaga que você? Uma escola com quase todas as janelas acesas e uma cadeira na porta.' if imagem == 'compartilhar-vagas' else 'Cursinho de graça para o Provão Paulista. Ao lado, uma lousa com uma aula desenhada a giz e os mascotes assistindo.' }}">
+{% set alt = {
+    'compartilhar-vagas': 'Quanta gente quer a mesma vaga que você? Uma escola com quase todas as janelas acesas e uma cadeira na porta.',
+    'compartilhar-vestibulares': 'Vestibulares 2027. Onde usar a nota do Enem? Veja as formas de ingresso.',
+    'compartilhar-enem': 'Média do Enem. Compare os pesos de dois cursos para o Sisu 2027.',
+    'compartilhar-provas': 'Provas e gabaritos. Treine com provas do Enem e de vestibulares de todo o Brasil.'
+}.get(imagem, 'Cursinho de graça para o Provão Paulista. Ao lado, uma lousa com uma aula desenhada a giz e os mascotes assistindo.') %}
+<meta property="og:image:alt" content="{{ alt }}">
+<meta name="twitter:image:alt" content="{{ alt }}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ titulo }}">
+<meta name="twitter:description" content="{{ descricao }}">
+<meta name="twitter:image" content="{{ url_publica('static', filename=imagem ~ '.png') }}">
 {%- endmacro %}
