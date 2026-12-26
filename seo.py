@@ -1,4 +1,6 @@
 """Descoberta de páginas públicas. Nenhum dado individual é indexado aqui."""
+from datetime import datetime, time
+from email.utils import format_datetime
 from functools import lru_cache
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
@@ -6,16 +8,18 @@ from xml.etree import ElementTree as ET
 from flask import Response, request, url_for
 
 from ofertas import catalogo
+from tempo import BRASILIA
 
 DOMINIO_PADRAO = "https://mp-dois.onrender.com"
 PUBLICAS = (
     "index_page", "analises.calculadora", "analises.cursos", "agenda",
     "analises.painel", "analises.materia_30", "analises.jornada", "monitoria", "novidades", "prepara", "sobre_page",
+    "guia_vestibulares", "acervo_vestibulares", "media_enem", "nota_corte",
 )
 # Endereço com busca, filtro ou escolha de alguém não entra nos buscadores.
 PARAMETROS_DE_USO = {"explorar", "curso", "uni", "turno", "area", "p", "ids", "acertos", "pontos", "nota", "ano", "serie",
                     "q", "oferta", "pagina", "ordem", "grupo", "grupo_vagas", "semestre", "instituicao", "codigo",
-                    "p1", "p2", "p3", "red", "conclusao", "meta", "modo", "coorte", "correcao", "vestibular", "secao", "versao"}
+                    "ate", "turno_filtro", "p1", "p2", "p3", "red", "conclusao", "meta", "modo", "coorte", "correcao", "vestibular", "secao", "versao"}
 
 FILTROS_DE_ESTUDO = {"treino", "disciplina", "edicao", "mes", "de",
                      "r_disciplina", "r_serie", "r_edicao", "r_mes"}
@@ -37,11 +41,59 @@ def configurar_seo(app, dominio, indexavel=True):
 
     def noindex():
         ep = request.endpoint or ""
-        return (not indexavel or
+        return (not indexavel or request.method not in {"GET", "HEAD"} or
+                ep in {"inicio_page", "salvos", "formulario_page", "analises.mapa_cursos", "analises.vaga"} or
                 bool(PARAMETROS_DE_USO.intersection(request.args)) or
                 (ep in ("analises.jornada", "analises.estudar_material") and
-                 (request.method == "POST" or bool(FILTROS_DE_ESTUDO.intersection(request.args)))))
+                 bool(FILTROS_DE_ESTUDO.intersection(request.args))))
 
+    def dados_seo(titulo, descricao, canonica, canais):
+        """Só descreve conteúdo editorial, nunca consultas ou resultados de alunos."""
+        if not canonica or noindex():
+            return []
+        from analises import SED
+        from edicao import RETIFICACAO_2026
+
+        ep = request.endpoint
+        home = url_publica("index_page")
+        projeto = {"@type": "Organization", "@id": home + "#organizacao", "name": "Meu Provão",
+                   "url": home, "logo": url_publica("static", filename="icone-nuno.png")}
+        if canais.get("instagram"):
+            projeto["sameAs"] = [canais["instagram"]["url"]]
+        site = {"@type": "WebSite", "@id": home + "#site", "name": "Meu Provão", "url": home, "inLanguage": "pt-BR"}
+        comum = {"@context": "https://schema.org", "inLanguage": "pt-BR", "description": str(descricao),
+                 "url": str(canonica), "publisher": projeto}
+        if ep == "index_page":
+            return [{**comum, **site}]
+        tipos = {"sobre_page": "AboutPage", "analises.cursos": "CollectionPage", "comparar_cursos": "CollectionPage",
+                 "novidades": "CollectionPage", "acervo_vestibulares": "CollectionPage", "analises.materia_30": "Article"}
+        pagina = {**comum, "@type": tipos.get(ep, "WebPage"), "@id": canonica + "#pagina",
+                  "name": str(titulo), "isPartOf": site}
+        if ep in {"guia_vestibulares", "nota_corte", "media_enem", "acervo_vestibulares"}:
+            from vestibulares import REVISAO_GUIAS
+            pagina.update(author=projeto, dateModified=REVISAO_GUIAS.isoformat())
+        if ep in {"media_enem", "analises.calculadora", "prepara", "analises.painel"}:
+            pagina["mainEntity"] = {"@type": "WebApplication", "name": str(titulo), "url": str(canonica),
+                                    "applicationCategory": "EducationalApplication", "operatingSystem": "Web",
+                                    "inLanguage": "pt-BR", "isAccessibleForFree": True}
+        if ep in {"analises.ficha", "comparar_cursos"}:
+            pagina["citation"] = ["https://alunoon.com.br/provao/", RETIFICACAO_2026]
+        if ep == "sobre_page":
+            pagina["mainEntity"] = {"@id": projeto["@id"]}
+        if ep == "analises.materia_30":
+            pagina.update(headline="Fiz 30 acertos. Isso é bom?", author=projeto, citation=SED,
+                          mainEntityOfPage=str(canonica), about={"@id": canonica + "#distribuicao"})
+            dados = {"@context": "https://schema.org", "@type": "Dataset", "@id": canonica + "#distribuicao",
+                     "name": "Distribuição dos acertos na 3ª série do Provão Paulista 2025",
+                     "description": "Quantidade de registros por total de acertos entre estudantes com os dois dias de prova e acertos completos nos microdados da Seduc-SP.",
+                     "url": canonica + "#distribuicao", "creator": projeto, "isBasedOn": SED,
+                     "temporalCoverage": "2025", "variableMeasured": ["Acertos", "Registros"],
+                     "distribution": {"@type": "DataDownload", "encodingFormat": "text/csv",
+                                      "contentUrl": url_publica("analises.csv_30")}}
+            return [pagina, dados]
+        return [pagina]
+
+    app.add_template_global(dados_seo)
     app.add_template_global(url_publica)
     app.add_template_global(noindex)
     app.add_template_global(indexavel, "seo_indexavel")
@@ -68,18 +120,70 @@ def configurar_seo(app, dominio, indexavel=True):
         raiz = ET.Element("urlset", xmlns=ns)
         if indexavel:
             from jornada import MATERIAIS_ESTUDO
+            from vestibulares import INSTITUICOES, CURSOS
 
             urls = [url_publica(ep) for ep in PUBLICAS] + [url_publica("analises.cursos", aba="chamadas")]
             urls.extend(url_publica("analises.estudar_material", material=m) for m in MATERIAIS_ESTUDO)
+            urls.extend(url_publica("comparar_cursos", slug=s) for s in (*INSTITUICOES, *CURSOS))
             urls.extend(url_publica("analises.ficha", codigo=codigo) for codigo in sorted(catalogo()))
             for url in urls:
                 ET.SubElement(ET.SubElement(raiz, "url"), "loc").text = url
         return ET.tostring(raiz, encoding="utf-8", xml_declaration=True)
 
-    @app.get("/sitemap.xml")
-    def sitemap():
-        resposta = Response(xml_publico(), content_type="application/xml; charset=utf-8")
+    def publicar(conteudo, tipo, segundos=3600):
+        resposta = Response(conteudo, content_type=tipo + "; charset=utf-8")
         resposta.add_etag()
         resposta.cache_control.public = True
-        resposta.cache_control.max_age = 3600
+        resposta.cache_control.max_age = segundos
         return resposta.make_conditional(request)
+
+    @app.get("/sitemap.xml")
+    def sitemap():
+        return publicar(xml_publico(), "application/xml")
+
+    @app.get("/novidades.xml")
+    def rss():
+        from novidades import visiveis
+
+        raiz = ET.Element("rss", version="2.0")
+        canal = ET.SubElement(raiz, "channel")
+        ET.SubElement(canal, "title").text = "Meu Provão | Novidades dos vestibulares"
+        ET.SubElement(canal, "link").text = url_publica("novidades")
+        ET.SubElement(canal, "description").text = "Prazos, resultados e chamadas com fontes oficiais."
+        ET.SubElement(canal, "language").text = "pt-BR"
+        for n in visiveis()[:30] if indexavel else ():
+            item = ET.SubElement(canal, "item")
+            link = url_publica("novidades", _anchor=n.id)
+            ET.SubElement(item, "title").text = n.titulo
+            ET.SubElement(item, "link").text = link
+            ET.SubElement(item, "guid", isPermaLink="true").text = link
+            ET.SubElement(item, "description").text = n.resumo
+            ET.SubElement(item, "category").text = n.vestibular
+            ET.SubElement(item, "pubDate").text = format_datetime(datetime.combine(n.data, time(), BRASILIA))
+        return publicar(ET.tostring(raiz, encoding="utf-8", xml_declaration=True), "application/rss+xml", 900)
+
+    @app.get("/llms.txt")
+    def indice_leitura():
+        from vestibulares import INSTITUICOES, CURSOS
+
+        linhas = ["# Meu Provão", "", "> Projeto independente de universitários voluntários. Cursinho gratuito, dados do Provão Paulista e orientação para vestibulandos."]
+        if indexavel:
+            linhas += ["", "## Vestibulares e estudo", ""]
+            for nome, ep in [("Como entrar nas universidades públicas", "guia_vestibulares"),
+                             ("Provas anteriores e gabaritos oficiais", "acervo_vestibulares"),
+                             ("Média do Enem com pesos do Sisu 2027", "media_enem"),
+                             ("Monitoria gratuita", "monitoria"), ("Novidades dos vestibulares", "novidades")]:
+                linhas.append(f"- [{nome}]({url_publica(ep)})")
+            linhas += ["", "## Provão Paulista 2026", "",
+                       "As vagas de 1º semestre são para ingresso em 2027. A procura considera a primeira opção por vaga, sem separar grupos. Convocações de 2026 são históricas. Estimativas e relatos não são notas de corte.", ""]
+            for nome, ep in [("Calendário e resultado", "agenda"), ("Candidatos por vaga", "analises.cursos"),
+                             ("Nota de corte e mínimo de acertos", "nota_corte"), ("Estimativa de nota por matéria", "analises.calculadora"), ("Acertos por série", "analises.painel"),
+                             ("Análise de 30 acertos em 2025", "analises.materia_30"), ("Quem somos e fontes", "sobre_page")]:
+                linhas.append(f"- [{nome}]({url_publica(ep)})")
+            linhas.append(f"- [Chamadas anteriores]({url_publica('analises.cursos', aba='chamadas')})")
+            for slug, nome in (("edital", "Regras e grupos"), ("provas", "Cadernos e gabaritos"), ("redacao", "Redação")):
+                linhas.append(f"- [{nome}]({url_publica('analises.estudar_material', material=slug)})")
+            linhas += ["", "## Comparações por instituição e curso", ""]
+            for slug, nome in [(s, v[1]) for s, v in INSTITUICOES.items()] + list(CURSOS.items()):
+                linhas.append(f"- [{nome}]({url_publica('comparar_cursos', slug=slug)})")
+        return publicar("\n".join(linhas) + "\n", "text/plain")

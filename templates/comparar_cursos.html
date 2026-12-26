@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from 'partes/ui.html' import icone %}
+{% from 'partes/descoberta.html' import comparar, instituicoes %}
+{% set tema = ('Cursos da ' ~ nome) if instituicao else nome %}
+{% set total = ofertas|length %}
+{% set maior, menor = ofertas[0], ofertas[-1] %}
+{% block titulo %}{{ tema }} no Provão Paulista 2026 | {{ vagas|br }} vagas em {{ cidades|length }} cidades{% endblock %}
+{% block sufixo %}{% endblock %}
+{% block descricao %}{{ tema }} no Provão Paulista. Compare {{ vagas|br }} vagas em {{ total }} opções para 2027, candidatos por vaga, turnos e chamadas anteriores.{% endblock %}
+{% block canonica %}{{ url_publica('comparar_cursos', slug=slug) }}{% endblock %}
+{% block imagem %}compartilhar-vagas{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/guias.css') }}">{% endblock %}
+{% block conteudo %}
+<section class="miolo guia-capa">
+<a class="elo" href="/cursos-e-vagas">{{ icone('arrow-left', 19) }}Cursos e vagas</a>
+<div class="guia-dupla">
+<div class="pilha"><h1>{{ tema }} no Provão Paulista</h1>
+<p class="capa-texto">No Provão Paulista 2026, {{ 'a ' ~ nome ~ ' oferece' if instituicao else nome ~ ' tem' }} <strong>{{ vagas|br }} vagas</strong> em {{ total }} opções para o 1º semestre de 2027. São {{ cidades|length }} cidades.</p>
+{% if instituicao %}<p>{{ instituicao[1] }}. {{ instituicao[4] }} <a href="{{ instituicao[3] }}">{{ instituicao[2] }}</a>.</p>{% endif %}
+<div class="acoes"><a href="#comparar" class="bt">{{ 'Escolher cidade' if instituicao else 'Comparar as opções' }}{{ icone('chevron-down', 18) }}</a><a href="#fontes" class="elo">Como foi calculado</a></div></div>
+<aside class="guia-placar" aria-label="Resumo da procura"><span>Mediana de 1ª opção por vaga</span>
+<strong>{{ mediana|br(1) }}</strong><p>É o valor central quando colocamos as opções em ordem de procura por vaga.</p>
+<small>Aluno ON · {{ data.strftime('%d/%m/%Y') }}</small></aside>
+</div></section>
+<section class="miolo guia-lista" id="comparar" aria-labelledby="titulo-comparar">
+<h2 id="titulo-comparar">{{ 'Cursos por cidade' if instituicao else 'Onde a disputa foi menor?' }}</h2>
+<p>A procura por vaga variou de <b>{{ menor.taxa|br(1) }}</b> {% if instituicao %}em {{ menor.rotulo }}, {% else %}em {% endif %}{{ menor.onde }} ({{ menor.universidade }}, {{ menor.quando }}) a <b>{{ maior.taxa|br(1) }}</b> {% if instituicao %}em {{ maior.rotulo }}, {% else %}em {% endif %}{{ maior.onde }} ({{ maior.universidade }}, {{ maior.quando }}). Clique na opção para conferir as vagas dos grupos A, B e C.</p>
+{% if instituicao and cidades|length > 8 %}
+<nav class="guia-alfabeto" aria-label="Ir à primeira cidade de cada letra">{% for letra, grupo in cidades|list|groupby(0) %}<a class="bt bt-2 bt-p" href="#cidade-{{ letra }}">{{ letra }}</a>{% endfor %}</nav>
+{% endif %}
+{% macro linha(o) -%}
+<tr><th scope="row"><a href="{{ url_for('analises.ficha', codigo=o.id) }}">
+{{ o.rotulo if instituicao else o.universidade ~ ' ' ~ o.onde }}<small>{{ (o.onde ~ ' · ') if instituicao and o.onde != o.cidade }}{{ o.quando }}{% if not instituicao and o.rotulo != nome %} · {{ o.rotulo }}{% endif %}</small></a></th>
+<td data-label="Vagas 2027">{{ o.vagas }}</td><td data-label="1ª opção">{{ o.primeira|br }}</td><td data-label="Por vaga"><strong>{{ o.taxa|br(1) }}</strong></td><td data-label="Conv. 2026">{{ o.chamados.total if o.chamados else 'N/D' }}</td></tr>
+{%- endmacro %}
+{% macro tabela(itens, titulo) -%}
+<div class="guia-tabela"><table><caption class="so-leitor">{{ titulo }} · Provão Paulista 2026</caption>
+<thead><tr><th scope="col">{{ 'Curso e turno' if instituicao else 'Local e turno' }}</th><th scope="col">Vagas<br>2027</th><th scope="col">1ª opção</th><th scope="col">Por vaga</th><th scope="col">Convocações<br>2026</th></tr></thead>
+<tbody>{% for o in itens %}{{ linha(o) }}{% endfor %}</tbody></table></div>
+{%- endmacro %}
+{% if instituicao %}
+{% for cidade, itens in cidades.items() %}
+<details class="dobra guia-cidade"{% if loop.changed(cidade[0]) %} id="cidade-{{ cidade[0] }}"{% endif %}{% if cidades|length <= 4 %} open{% endif %}>
+<summary><span>{{ cidade }}</span> <small>{{ itens|length }} {{ 'opção' if itens|length == 1 else 'opções' }} · {% set locais = itens|sum(attribute='vagas') %}{{ locais|br }} {{ 'vaga' if locais == 1 else 'vagas' }}</small></summary>
+{{ tabela(itens, nome ~ ' em ' ~ cidade) }}</details>
+{% endfor %}
+{% else %}
+{{ tabela(ofertas|reverse, nome) }}
+{% endif %}
+<p class="miudo apagado">A última coluna conta convocações para o ingresso de 2026. Há histórico comparável em {{ historico }} das {{ total }} opções. N/D significa que falta uma ligação segura com a lista daquele ano.</p>
+</section>
+<section class="secao fundo-areia" id="fontes"><div class="miolo guia-dupla">
+<div class="pilha"><h2>Isso é nota de corte?</h2>
+<p>Não. Dividimos as escolhas de 1ª opção pelas vagas do curso, somando todos os grupos. O resultado mede a procura. A classificação também depende da sua nota, do grupo e das chamadas.</p>
+<p>Em {{ maior.onde }}, por exemplo, {{ maior.rotulo }} ({{ maior.universidade }}, {{ maior.quando }}) teve {{ maior.primeira|br }} primeiras opções para {{ maior.vagas }} {{ 'vaga' if maior.vagas == 1 else 'vagas' }}. Isso dá {{ maior.taxa|br(1) }} por vaga.</p>
+<p class="miudo">O Meu Provão cruzou as escolhas do <a href="https://alunoon.com.br/provao/">Aluno ON</a> de <time datetime="{{ data }}">{{ data.strftime('%d/%m/%Y') }}</time> com o <a href="{{ retificacao_provao }}">edital retificado</a>. As chamadas são das listas da Vunesp e da Fuvest. Uma pessoa pode aparecer mais de uma vez. <a href="/sobre#fontes">Fontes e método</a>.</p></div>
+<div class="pilha"><h2>Compare outras opções</h2>
+{{ instituicoes(slug) }}{{ comparar(slug) }}
+<p><a href="/calculadora">Calcular a nota do Provão por matéria</a> · <a href="/guia-vestibulares">Outras formas de ingresso</a></p></div>
+</div></section>
+{% endblock %}

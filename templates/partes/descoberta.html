@@ -1,0 +1,11 @@
+{% macro revisao() -%}
+<p class="miolo guia-revisao">Por <a href="/sobre#fontes">Meu Provão</a> · Revisado em <time datetime="{{ revisao_guias }}">{{ revisao_guias.strftime('%d/%m/%Y') }}</time></p>
+{%- endmacro %}
+{% macro instituicoes(atual='') -%}
+<nav class="atalhos-guia" aria-label="Cursos por instituição">{% for slug, item in instituicoes_guia.items() if slug != atual %}
+<a href="{{ url_for('comparar_cursos', slug=slug) }}">{{ {'usp':'USP', 'unesp':'Unesp', 'unicamp':'Unicamp', 'fatec':'Fatec'}[slug] }}</a>{% endfor %}</nav>
+{%- endmacro %}
+{% macro comparar(atual='') -%}
+<nav class="atalhos-guia" aria-label="Compare o curso em outras cidades">{% for slug, rotulo in cursos_guia.items() if slug != atual %}
+<a href="{{ url_for('comparar_cursos', slug=slug) }}">{{ 'ADS' if slug == 'ads' else rotulo }}</a>{% endfor %}</nav>
+{%- endmacro %}

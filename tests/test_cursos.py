@@ -141,7 +141,7 @@ class PaginaDoCursoTest(unittest.TestCase):
         self.assertIn("810", html)
         self.assertIn(f"{curso['primeira']:,}".replace(",", "."), html)
         self.assertIn("22 acertos", html)
-        self.assertIn(f"{curso['chamados']['total']} pessoas foram chamadas", html)
+        self.assertIn(f"{curso['chamados']['total']} convocações", html)
         # O dado de um ano não vira promessa para o outro.
         self.assertNotRegex(html.casefold(), r"nota de corte é|você passa|chance de \d")
 

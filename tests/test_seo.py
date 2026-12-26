@@ -10,12 +10,16 @@ from app import app
 from jornada import MATERIAIS_ESTUDO
 from ofertas import catalogo
 from seo import origem_publica
+from vestibulares import CURSOS, INSTITUICOES
 
 SITE = "https://mp-dois.onrender.com"
 ENDERECO = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
 CHAMADOS = "/cursos-e-vagas?aba=chamadas"
 PAGINAS = {"/", "/calculadora", "/cursos-e-vagas", CHAMADOS, "/agenda", "/analises", "/analises/30-acertos-em-2025",
-           "/estudar", "/monitoria", "/novidades", "/prepara", "/sobre"} | {f"/estudar/{m}" for m in MATERIAIS_ESTUDO}
+           "/estudar", "/monitoria", "/novidades", "/prepara", "/sobre",
+           "/guia-vestibulares", "/provas-anteriores", "/calculadora/enem-sisu", "/nota-de-corte-provao-paulista"}
+PAGINAS.update(f"/estudar/{m}" for m in MATERIAIS_ESTUDO)
+PAGINAS.update(f"/cursos-e-vagas/{slug}" for slug in (*INSTITUICOES, *CURSOS))
 
 
 def meta(html, nome):

@@ -8,9 +8,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf4">
-<title>Plano da semana | Meu Provão</title>
-<meta name="description" content="Escolha seu tempo, monte sua semana de estudos e retome o que ficou difícil. Prepare-se para o Provão Paulista, Enem e vestibulares.">
-{% if url_publica is defined %}<link rel="canonical" href="{{ url_publica('prepara') }}">{% endif %}
+{% set titulo = 'Plano de estudos para o Enem e vestibulares' %}
+{% set descricao = 'Escolha seu tempo, monte sua semana de estudos e retome o que ficou difícil. Prepare-se para o Provão Paulista, Enem e vestibulares.' %}
+<title>{{ titulo }} | Meu Provão</title>
+<meta name="description" content="{{ descricao }}">
+{% if url_publica is defined %}{% from 'seo_macros.html' import metadados %}
+<meta name="robots" content="{{ 'noindex' if noindex() else 'max-image-preview:large' }}">
+{% set url = url_publica('prepara') %}{{ metadados(titulo, descricao, url) }}
+{% for dado in dados_seo(titulo, descricao, url, canais_projeto) %}<script type="application/ld+json">{{ dado|tojson }}</script>{% endfor %}
+{% endif %}
 <link rel="icon" href="/static/icone-nuno.png">
 <link rel="manifest" href="/static/prepara/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/static/icone-nuno.png">

@@ -25,3 +25,42 @@ As páginas principais servem HTML e links sem depender de JavaScript. As págin
 - Compartilhe o endereço de uma página útil e específica (calendário, artigo ou ficha), onde a comunidade permite, sem repetição, tráfego comprado ou promessa de aprovação.
 
 [Google sobre recursos de IA](https://developers.google.com/search/docs/appearance/ai-features) · [Google sobre sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) · [OpenAI sobre crawlers](https://developers.openai.com/api/docs/bots).
+
+## Atualização de 25/12/2026
+
+A capa dá acesso à nota do Provão, à média do Enem, às provas antigas e às formas de ingresso. O guia de vestibulares compara Sisu, ENEM-USP, Unesp-Enem e Enem-Unicamp. O acervo aponta para organizadores das cinco regiões. O boletim da calculadora do Enem fica no navegador.
+
+As quatro páginas por instituição e as doze por curso usam o catálogo existente. Uma opção identifica uma oferta de curso, local e turno. As comparações mantêm a edição, o semestre, a data da coleta e o denominador junto dos números. Ausência de histórico comparável aparece como N/D. A lista de nomes de cursos em `vestibulares.py` é explícita para manter Medicina e Medicina Veterinária separadas.
+
+### Como reproduzir a auditoria local
+
+Com as dependências do projeto instaladas, rode na raiz do repositório.
+
+```sh
+python -m unittest discover -s tests
+python tests/auditar_sitemap.py
+node --test tests/prepara_planner.test.js
+```
+
+Com a aplicação local em execução e o Playwright disponível, rode também `python tests/browser_percurso.py http://127.0.0.1:8000`. O roteiro cobre o exemplo da média ponderada, navegação por teclado, toque e leitura com JavaScript desligado. Para conferir os cartões de compartilhamento, use `python ferramentas/gerar_previa.py` em um diretório de saída separado.
+
+O rastreamento começa em `/` e conta os menores caminhos pelos links HTML que apontam a outras URLs canônicas do mapa. Não executa scripts, não envia formulários e não passa por páginas de filtros ou paginação. A aba pública de chamadas tem URL canônica própria. Os resultados abaixo descrevem a estrutura interna e não medem páginas indexadas pelo Google.
+
+| Medida local | Versão 6113efccf8bf | Versão proposta |
+|---|---:|---:|
+| Páginas no mapa | 940 | 960 |
+| Páginas alcançáveis por esses caminhos | 77 | 960 |
+| Fichas alcançáveis por esses caminhos | 62 de 925 | 925 de 925 |
+| Descrições com mais de 170 caracteres | 522 | 0 |
+
+A auditoria verifica resposta HTTP, canônica, título, descrição, marcação estruturada, imagem de compartilhamento e distância de até dois links a partir da capa. Os 170 caracteres são uma escolha editorial do projeto. O Google pode montar outra descrição para a consulta.
+
+### Como acompanhar o efeito nos cliques
+
+1. Anote a data do deploy. Confirme o domínio canônico, o mapa e uma amostra das novas páginas na inspeção de URL do Search Console. Confira também uma ficha com acentos, uma página de cada instituição e uma busca filtrada.
+2. Em Desempenho, selecione Pesquisa na Web, Brasil e um único período de 28 dias completos. Exporte a aba **Páginas** em CSV. Repita com os mesmos filtros nos 28 dias completos seguintes ao lançamento. Guarde os arquivos fora do Git. Compare também com a mesma fase do calendário anterior quando possível, pois boletins, inscrições e chamadas mudam a procura.
+3. Rode `python ferramentas/medir_busca.py antes.csv depois.csv`. A ferramenta lê os CSVs em português ou inglês, soma cliques e impressões por grupo e calcula a CTR pelas somas. O relatório omite URLs individuais. Linhas ausentes não equivalem a zero. A tabela exportada pode ser parcial e a soma por página pode diferir do gráfico por propriedade.
+4. Acompanhe cliques de quem ainda não conhece o projeto. Na aba **Consultas**, filtre separadamente termos de marca, Provão, curso e cidade, Enem e Sisu e provas antigas. Compare celular e computador. Comece pelas páginas com muitas impressões e poucos cliques para buscas semelhantes em posições próximas. Confira se o título responde à busca e se o primeiro parágrafo entrega o que ele promete.
+5. Revise as fontes de cada seleção ao sair um novo edital. Atualize os anos válidos, datas, links, exemplo, testes e cartões. Altere a data de conferência somente quando revisar o conteúdo. O RSS em `/novidades.xml` acompanha as notícias visíveis. O índice de leitura em `/llms.txt` descreve as fontes e os limites das estimativas.
+
+[Relatório de desempenho da Pesquisa Google](https://support.google.com/webmasters/answer/7576553?hl=pt-BR) · [Como o Google cria snippets](https://developers.google.com/search/docs/appearance/snippet?hl=pt-br).

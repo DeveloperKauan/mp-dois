@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from 'partes/descoberta.html' import comparar %}
+{% block titulo %}Nota de corte do Provão Paulista 2026 | Quantos acertos?{% endblock %}
+{% block descricao %}Entenda o mínimo de {{ minimo }} acertos, a diferença entre nota e concorrência e o que as chamadas de Medicina na USP Bauru mostram sobre o Provão Paulista.{% endblock %}
+{% block imagem %}compartilhar-vagas{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/guias.css') }}">{% endblock %}
+{% from 'partes/descoberta.html' import revisao %}
+{% block conteudo %}
+<section class="miolo guia-capa guia-dupla">
+<div class="pilha"><h1>Qual é a nota de corte do Provão Paulista?</h1>
+<p class="capa-texto">As listas de convocação do Provão Paulista não mostram a nota do último chamado por curso e grupo. Para o ingresso em 2027, dá para conferir o mínimo de acertos, as vagas e a procura por curso.</p>
+<div class="acoes"><a href="/calculadora" class="bt">Estimar minha nota</a><a href="/analises#boletim" class="elo">Já tenho o boletim</a></div></div>
+<aside class="guia-placar"><span>Mínimo da 3ª série em 2026</span><strong>{{ minimo }}<small> / 90</small></strong>
+<p>Na USP, Unesp e Unicamp, esse é o mínimo de acertos na soma dos dois dias. Mesmo atingindo o mínimo, você ainda depende da classificação.</p>
+<a href="/estudar/edital#minimo">Ver a regra da prova</a></aside></section>
+<section class="secao fundo-areia"><div class="miolo guia-dupla">
+<div class="pilha"><h2>Medicina na USP Bauru</h2>
+<p>Até {{ data.strftime('%d/%m/%Y') }}, {{ o.primeira }} pessoas tinham marcado Medicina em Bauru como primeira opção para {{ o.vagas }} vagas do primeiro semestre de 2027. Com os dados do <a href="https://alunoon.com.br/provao/">Aluno ON</a> e do <a href="{{ retificacao_provao }}">edital retificado</a>, a conta fica assim.</p>
+<p class="guia-equacao">{{ o.primeira }} ÷ {{ o.vagas }} = {{ o.taxa|br(0) }} por vaga</p>
+<p>O {{ o.taxa|br(0) }} conta pessoas por vaga. Ele não diz quantos pontos você precisa tirar. A procura soma todos os grupos, e a disputa por uma vaga depende do seu grupo.</p>
+<a href="{{ url_for('analises.ficha', codigo=o.id, _anchor='meu-grupo') }}">Ver as vagas de Medicina em Bauru por grupo</a></div>
+<div class="pilha"><h2>E se a lista andar?</h2>
+{% if o.chamados %}<p>Para o ingresso de 2026, a mesma oferta teve {{ o.chamados.vagas }} vagas e {{ o.chamados.total }} convocações. Foram {{ o.chamados.alem }} além das vagas iniciais. Uma pessoa pode aparecer em mais de uma lista.</p>{% endif %}
+<p>Esse histórico ajuda a decidir quais listas acompanhar. As vagas, as escolhas e as notas mudam de um ano para o outro. Uma nota relatada por um aprovado também não identifica o último convocado.</p>
+<p><a href="/cursos-e-vagas?aba=chamadas">Consultar chamadas de 2026</a> · <a href="/agenda">Ver resultado e datas de matrícula</a></p>
+<p class="miudo">Análise do <a href="/sobre#fontes">Meu Provão</a>. Confira a classificação no <a href="https://provaopaulistaseriado.vunesp.com.br/">portal da Vunesp</a>.</p></div></div></section>
+<section class="miolo secao pilha"><h2>Como está a disputa no seu curso?</h2>{{ comparar() }}
+<a href="/cursos-e-vagas">Buscar todos os cursos por nome ou cidade</a></section>
+{{ revisao() }}
+{% endblock %}

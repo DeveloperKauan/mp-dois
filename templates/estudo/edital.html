@@ -64,7 +64,7 @@
 {% call regra('minimo', minimo, 'acertos', 'Tem um mínimo de acertos?', 'Sim, na USP, na Unesp e na Unicamp. Na Fatec, não.') %}
 <div class="minimo" role="img" aria-label="{{ minimo }} das 90 questões da 3ª série"><span class="nivel" style="--v:{{ '%.4f'|format(minimo / 90) }}"></span><p aria-hidden="true"><b>{{ minimo }}</b> de 90 questões</p></div>
 <p>É na prova da 3ª série, somando os dois dias. Fatec e Univesp não pedem mínimo.</p>
-<p>Chegar aos {{ minimo }} deixa você na disputa, mas não garante a vaga. <b>Não é nota de corte:</b> essa seria a menor nota chamada em cada curso, e a Vunesp não publica.</p>
+<p>Chegar aos {{ minimo }} deixa você na disputa, mas não garante a vaga. <b>Não é nota de corte:</b> essa seria a menor nota chamada em cada curso, e a Vunesp não publica. <a href="/nota-de-corte-provao-paulista">Veja o exemplo de Medicina na USP Bauru</a>.</p>
 {% endcall %}
 
 {% call regra('listas', '3', 'listas', 'Como funciona a chamada?', 'Recusou uma vaga? Você continua na disputa.') %}
@@ -121,7 +121,7 @@
 {% else %}<a class="bt bt-p bt-2" href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/" rel="noreferrer">Site do Enem{{ icone('arrow-up-right', 18) }}</a><a class="elo" href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos" rel="noreferrer">Provas anteriores{{ icone('arrow-up-right', 18) }}</a>{% endif %}</div></div>
 </article>{% endfor %}</div>
 <div class="grade-2 juntar">
-<div class="pilha"><h3>Dá para juntar os três</h3><p>Quem é da rede pública pode fazer o Provão durante o ensino médio e, no último ano, também a Fuvest e o Enem. O que você estuda para um ajuda nos outros.</p>
+<div class="pilha"><h3>Dá para juntar os três</h3><p><a href="/guia-vestibulares">Comparar vestibulares e seleções pelo Enem</a></p><p>Quem é da rede pública pode fazer o Provão durante o ensino médio e, no último ano, também a Fuvest e o Enem. O que você estuda para um ajuda nos outros.</p>
 <div class="acoes"><a class="bt" href="/monitoria" data-abre="levar" data-assunto="questao" data-origem="estudar" data-leva-qual data-texto="Oi! Estou em dúvida entre o Provão, a Fuvest e o Enem. Quais vale a pena fazer no meu caso?">{{ icone('message-circle', 22) }}Montar meu plano no grupo</a></div></div>
 <div>
 <details class="dobra"><summary>Fiz o Enem. Isso já me inscreve na USP?</summary><div class="dobra-corpo"><p>Não. O Vestibular da USP e o Enem-USP têm inscrições separadas. O primeiro usa as provas da Fuvest. O segundo usa a nota do Enem.</p></div></details>

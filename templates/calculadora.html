@@ -5,7 +5,7 @@
 {% from 'partes/anel.html' import anel %}
 {% from 'partes/cartaz.html' import cartaz %}
 {% from 'partes/abas.html' import abas %}
-{% block titulo %}Calculadora de nota do Provão Paulista por matéria{% endblock %}
+{% block titulo %}Calculadora de nota do Provão Paulista 2026 por matéria{% endblock %}
 {% block descricao %}Coloque os acertos de cada matéria nas três séries e a redação. A calculadora usa os pesos do edital de 2026 e muda a conta conforme o curso.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/trilha.css') }}"><link rel="stylesheet" href="{{ estatico('mp/raias.css') }}"><link rel="stylesheet" href="{{ estatico('mp/anel.css') }}"><link rel="stylesheet" href="{{ estatico('mp/calculadora.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/nota.js') }}"></script><script defer src="{{ estatico('mp/raias.js') }}"></script><script defer src="{{ estatico('mp/trilha.js') }}"></script><script defer src="{{ estatico('mp/cartaz.js') }}"></script><script defer src="{{ estatico('mp/calculadora.js') }}"></script>{% endblock %}

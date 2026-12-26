@@ -6,13 +6,12 @@
 {% block titulo %}Fiz 30 acertos na 3ª série do Provão Paulista de 2025: isso é bom?{% endblock %}
 {% block descricao %}Na 3ª série do Provão Paulista 2025, 30 acertos ficaram bem no meio de {{ r.total|br }} alunos. Veja quantos acertaram menos, o mesmo tanto e mais.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cem.css') }}"><link rel="stylesheet" href="{{ estatico('mp/analises.css') }}">{% endblock %}
-{% block dados_estruturados %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": titulo|trim, "description": descricao|trim, "inLanguage": "pt-BR", "mainEntityOfPage": canonica|trim, "author": {"@type": "Organization", "name": "Meu Provão", "url": url_publica("sobre_page")}, "publisher": {"@type": "Organization", "name": "Meu Provão"}, "citation": sed}|tojson }}</script>{% endblock %}
 {% block conteudo %}
 <article>
 <section class="capa"><div class="miolo">
 {{ abas('nota', 'analises', dentro=true) }}
 <h1>Fiz 30 acertos. Isso é bom?</h1>
-<p class="capa-texto">Na 3ª série de 2025, você ficaria bem no meio da turma: metade dos {{ r.total|br }} alunos acertou até {{ r.quartis[1] }} questões.</p>
+<p class="capa-texto">Na 3ª série do Provão Paulista de 2025, você ficaria bem no meio da turma: metade dos {{ r.total|br }} alunos acertou até {{ r.quartis[1] }} questões.</p>
 <figure class="morro-cena">{{ morro(r, 30, true) }}
 <figcaption>Quanto mais alto, mais alunos fizeram aquele total.</figcaption></figure>
 <div class="saida"><div class="saida-nuno" aria-hidden="true">{{ personagem('nuvem', 'feliz', 'nuno-toque', sombra=false) }}</div>
@@ -23,7 +22,7 @@
 <div class="pilha"><h2 id="titulo-leitura">Como ler esse número</h2>
 <p>Ficar no meio não quer dizer passar nem ficar de fora. Muita gente dessa turma não disputa a mesma vaga que você, e a nota final ainda soma a redação e as provas da 1ª e da 2ª séries.</p>
 <p>O que muda o jogo é onde você ganha pontos. Cada curso dá um peso diferente para as matérias: <a href="/calculadora">veja o do seu</a>.</p></div>
-<div><details class="dobra"><summary>De onde vêm os dados?</summary><div class="dobra-corpo"><p>Dos <a href="{{ sed }}">microdados da Secretaria da Educação</a>. Dos {{ r.registros|br }} alunos da base, entraram os que fizeram os dois dias e têm todos os acertos publicados.</p>
+<div id="distribuicao"><p class="miudo">Análise da <a href="/sobre">equipe do Meu Provão</a> com dados da Seduc-SP.</p><details class="dobra"><summary>De onde vêm os dados?</summary><div class="dobra-corpo"><p>Dos <a href="{{ sed }}">microdados da Secretaria da Educação</a>. Dos {{ r.registros|br }} alunos da base, entraram os que fizeram os dois dias e têm todos os acertos publicados.</p>
 <p>{% for f in r.fora %}Nesses dados, {{ f.nome }} conta {{ f.contam }} das {{ f.itens }} questões.{% endfor %} Por isso o total vai até {{ r.limite }}, e não até 90.</p>
 <div class="acoes"><a class="elo" href="{{ url_for('analises.csv_30') }}">Baixar a tabela (CSV){{ icone('download', 18) }}</a></div></div></details></div>
 </div></section>

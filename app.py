@@ -97,6 +97,8 @@ import guia
 guia.configurar(app)
 import novidades
 novidades.configurar(app)
+import vestibulares
+vestibulares.configurar(app)
 import disputa
 from chamadas import panorama
 
@@ -110,7 +112,7 @@ def index_page():
     destaque = min(cursos.values(), key=lambda o: o["posicao"])
     return render_template(
         'landing.html', agora=agora, total=len(cursos), caminho=guia.caminho_ate_a_vaga(agora.date()),
-        cem=round(100 * listas["andaram"] / listas["ligados"]),
+        listas=listas,
         novidades=novidades.principais(agora, 1),
         destaque=destaque, outros=disputa.em_outros_lugares(destaque),
         atalhos=[(nome, max(itens, key=lambda o: o["primeira"])["id"]) for nome in disputa.CONHECIDOS

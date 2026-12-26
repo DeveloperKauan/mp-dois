@@ -8,8 +8,8 @@ from statistics import median
 
 from flask import abort, jsonify, make_response, redirect, render_template, request, url_for
 
-from analises import analises, chave
-from chamadas import pagina_de_chamadas
+from analises import analises, chave, numero_br
+from chamadas import pagina_de_chamadas, panorama as panorama_chamadas
 from dados_planejamento import lote_ativo
 import disputa
 from guia import ESCOLAS, base
@@ -203,7 +203,7 @@ def pagina_de_cursos():
     return render_template(
         "cursos.html", c=c, lista=lista[(p - 1) * POR_PAGINA:p * POR_PAGINA], total=len(lista), p=p, paginas=paginas,
         filtrada=filtrada, link=link, ordens=[(k, nome) for k, (nome, _) in ORDENS.items()], periodos=PERIODOS, grupos=GRUPOS, areas=areas_curso(),
-        escolas=disputa.NOMES, resumo=_resumo_dos_filtros(c), panorama=disputa.panorama(), atalhos=ATALHOS,
+        escolas=disputa.NOMES, resumo=_resumo_dos_filtros(c), panorama=disputa.panorama(), listas=panorama_chamadas(), atalhos=ATALHOS,
         paradas=PARADAS, limites=[(f"{x:g}", f"Até {x:g} por vaga".replace(".", ",")) for x in PARADAS[:-1]],
         marcas=[(PARADAS.index(m), m) for m in MARCAS], barras=barras(achados), parada=parada,
         vazio=None if lista else _por_que_vazio(c, achados), vagas_do_grupo=vagas_do_grupo,
@@ -266,6 +266,37 @@ def parecidos(oferta, limite=4):
     return dict(tipo="cidade", lista=vizinhos[:limite], total=len(vizinhos))
 
 
+def titulo_oferta(o):
+    """Preserva o curso, o campus e o turno. O H1 mantém o nome por extenso."""
+    nome = o["rotulo"]
+    if nome.startswith("Curso 51:"):
+        nome = "Curso 51 de Exatas"
+    elif len(nome) > 50:
+        nome = nome.partition(", ")[0].partition(" com Ênfase")[0]
+    if nome == "Tecnologia em Análise e Desenvolvimento de Sistemas":
+        nome = "Análise e Desenvolvimento de Sistemas"
+    oferta = f"{nome} · {o['universidade']} {o['onde']}, {o['quando']}"
+    taxa = numero_br(o["taxa"], 1).removesuffix(",0")
+    com_procura = f"{oferta} · {taxa} por vaga | Provão 2026"
+    if len(com_procura) <= 66:
+        return com_procura
+    return oferta + (" | Provão Paulista 2026" if len(oferta) <= 50 else " | Provão 2026")
+
+
+def resumo_oferta(o):
+    """Distingue edição e ingresso e evita repetir cidade, campus e sigla."""
+    local = f"{o['universidade']} {o['onde']}, {o['quando']}"
+    vaga = "vaga" if o["vagas"] == 1 else "vagas"
+    procura = f"{numero_br(o['taxa'], 1)} por vaga"
+    dados = f"{numero_br(o['primeira'])} em 1ª opção para {o['vagas']} {vaga} em 2027"
+    texto = f"{o['rotulo']} ({local}). Provão Paulista 2026, {procura}. {dados}. Veja vagas por grupo e chamadas."
+    if len(texto) > 165:
+        texto = f"{o['rotulo']} ({local}). {dados}. {procura} no Provão 2026."
+    if len(texto) > 165:
+        texto = f"{local}. Provão Paulista 2026, código {o['grupo']['codigo_oficial']}. {dados}. {procura}."
+    return texto
+
+
 @analises.get("/ofertas/2026/<codigo>", endpoint="ficha")
 def ficha(codigo):
     o = disputa.cursos().get(codigo)
@@ -278,7 +309,7 @@ def ficha(codigo):
     area, regra = o["area"], regra_informativa_2026()[2]
     valores = nota.valor_do_acerto(area) if area else {}
     return render_template(
-        "curso.html", o=o, panorama=disputa.panorama(),
+        "curso.html", o=o, panorama=disputa.panorama(), resumo_oferta=resumo_oferta(o), titulo_oferta=titulo_oferta(o),
         data=date.fromisoformat(disputa.fonte()).strftime("%d/%m/%Y"),
         endereco_listas=url_for("analises.cursos", aba="chamadas", _anchor="resultado-chamadas", **listas),
         area=areas_curso().get(area), area_inferida=area_inferida(codigo),

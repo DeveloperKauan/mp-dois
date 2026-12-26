@@ -55,6 +55,26 @@ p{left:642px;top:486px;width:480px}
 }
 
 
+CARTAO = """<style>
+.marca{left:60px;top:48px}
+body::before{content:"";position:absolute;inset:0;background:#d90a0a;clip-path:polygon(69% 0,100% 0,100% 100%,56% 100%,68% 55%,58% 55%)}
+h1{left:56px;top:172px;font-size:108px;line-height:.98;letter-spacing:-.06em}
+h1 em{color:#bd0b0b}
+p{left:62px;top:435px;width:560px;font-size:34px;line-height:1.3}
+body>.nuno{width:500px;right:4px;top:126px;transform:rotate(7deg)}
+</style>{{ marca() }}"""
+IMAGENS["compartilhar-enem"] = CARTAO + """
+<h1>Média do<br><em>Enem</em></h1><p>Compare os pesos de dois cursos para o Sisu 2027.</p>
+{{ personagem('cerebro', 'oculos', sombra=false) }}"""
+IMAGENS["compartilhar-vestibulares"] = CARTAO + """
+<style>h1{font-size:94px}</style>
+<h1>Vestibulares<br><em>2027</em></h1><p>Onde usar a nota do Enem? Veja as formas de ingresso.</p>
+{{ personagem('nuvem', 'feliz', sombra=false, capelo=true) }}"""
+IMAGENS["compartilhar-provas"] = CARTAO + """
+<h1>Provas e<br><em>gabaritos</em></h1><p>Treine com provas do Enem e de vestibulares de todo o Brasil.</p>
+{{ personagem('arquivo', 'feliz', sombra=false) }}"""
+
+
 def desenhar(pasta=RAIZ / "static"):
     from flask import render_template_string
 

@@ -4,7 +4,7 @@
 {% from 'partes/abas.html' import abas %}
 {% from 'partes/novidades.html' import etiqueta, linhas %}
 {% from 'partes/passos.html' import proxima %}
-{% block titulo %}Novidades: prazos e listas dos vestibulares paulistas{% endblock %}
+{% block titulo %}Calendário dos vestibulares 2027, resultados e chamadas{% endblock %}
 {% block descricao %}Prazos de inscrição, resultados e mudanças no Provão Paulista, na Fuvest, na Unicamp, na Unesp, na Fatec e no Sisu, com o link da página oficial.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/novidades.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/novidades.js') }}"></script>{% endblock %}
@@ -48,6 +48,7 @@
 
 <section class="secao miolo" id="noticias" aria-labelledby="titulo-noticias" tabindex="-1">
 <h2 id="titulo-noticias">Todas as notícias</h2>
+<p class="miudo"><a href="/guia-vestibulares">Conheça as formas de ingresso</a> · <a href="/novidades.xml">Acompanhar por RSS</a></p>
 {% if vestibulares|length > 1 %}<nav class="filtro" aria-label="Escolher o vestibular" data-filtro>
 <a href="/novidades#noticias" data-sobre=""{% if not filtro %} aria-current="true"{% endif %}>Todas</a>
 {% for chave, nome in vestibulares %}<a href="/novidades?vestibular={{ chave }}#noticias" data-sobre="{{ chave }}"{% if filtro == chave %} aria-current="true"{% endif %}>{{ nome }}</a>

@@ -42,7 +42,7 @@
 .pn-soma-topo{order:-1;flex:1 0 100%;margin:0}
 .pn-anel{flex:0 0 clamp(88px,30vw,124px)}
 .pn-anel .anel-numero b{font-size:min(1.9rem,8vw)}.pn-anel .anel-numero span{font-size:min(.8rem,4vw)}
-.pn-nota .somas-2{display:block;flex:1 1 9rem;width:auto}
+.pn-nota .somas-2{display:block;flex:1 1 9rem;width:auto;min-width:min(100%,11rem)}
 .pn-nota .parte{grid-template-columns:14px minmax(0,1fr) auto;gap:0 8px;min-height:43px;padding:5px 0}
 .pn-nota .parte::before{width:14px;height:14px}
 .pn-nota .parte>span{grid-area:1/3/3/auto}

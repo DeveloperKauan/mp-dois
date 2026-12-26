@@ -1,8 +1,8 @@
 {% set aqui = request.path %}
 {% set rotas = [
  ('Cursos', '/cursos-e-vagas', 'graduation-cap', aqui.startswith(('/cursos-e-vagas', '/ofertas/'))),
- ('Nota', '/calculadora', 'calculator', aqui.startswith(('/calculadora', '/simular', '/planejar', '/analises'))),
- ('Estudar', '/estudar', 'book-open', aqui.startswith(('/estudar', '/prepara'))),
+ ('Nota', '/calculadora', 'calculator', aqui.startswith(('/calculadora', '/simular', '/planejar', '/analises', '/nota-de-corte-provao-paulista'))),
+ ('Estudar', '/estudar', 'book-open', aqui.startswith(('/estudar', '/prepara', '/guia-vestibulares', '/provas-anteriores'))),
  ('Novidades', '/novidades', 'newspaper', aqui in ('/novidades', '/agenda', '/provao-2026')),
 ] %}
 {% set na_monitoria = aqui in ('/monitoria', '/sobre') %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from 'partes/nuno.html' import personagem %}
+{% from 'partes/descoberta.html' import instituicoes, comparar %}
+{% block titulo %}Vestibulares 2027 | Enem, Sisu, Fuvest e Provão Paulista{% endblock %}
+{% block descricao %}Fez o Enem? Confira quais anos da prova valem no Sisu, USP, Unesp e Unicamp. Veja onde se inscrever, consultar vagas e treinar com provas oficiais.{% endblock %}
+{% block imagem %}compartilhar-vestibulares{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/guias.css') }}">{% endblock %}
+{% from 'partes/descoberta.html' import revisao %}
+{% block conteudo %}
+<section class="miolo guia-capa">
+<div class="guia-abre"><div class="pilha"><h1>Quais vestibulares fazer para entrar em 2027?</h1>
+<p class="capa-texto">Fez o Enem em 2025, mas não em 2026? Você pode ter nota válida para o Sisu e o Unesp-Enem. Já o ENEM-USP e o Enem-Unicamp de 2027 usam a edição de 2026.</p>
+<div class="acoes"><a class="bt" href="#onde-usar">Onde usar minha nota</a><a class="elo" href="/provas-anteriores">Treinar com provas antigas</a></div></div>
+<div class="guia-mascote" aria-hidden="true">{{ personagem('arquivo','oculos',sombra=false) }}</div></div></section>
+<section class="secao fundo-areia" id="onde-usar"><div class="miolo">
+<div class="secao-topo"><h2>Onde vale a nota do Enem?</h2>
+<p>Cada seleção tem a sua inscrição, o seu prazo e as suas regras. Compare o ano da prova e confira os critérios do curso antes de escolher.</p></div>
+<div class="guia-opcoes">
+<article><h3>Sisu 2027</h3><b>Enem 2024, 2025 ou 2026</b>
+<p>Até duas opções em instituições participantes de todo o Brasil. Para cada curso, o sistema usa a melhor média ponderada entre as edições válidas.</p>
+<a href="/calculadora/enem-sisu">Calcular a média para cada opção</a><a href="https://acessounico.mec.gov.br/sisu">Portal do Sisu</a></article>
+<article><h3>ENEM-USP</h3><b>Enem 2026</b>
+<p>São 1.500 vagas de ingresso na USP por essa seleção. Veja a tabela de vagas e os pesos da carreira. A inscrição é separada da Fuvest e do Sisu.</p>
+<a href="https://leginf.usp.br/resolucoes/resolucao-cog-no-9083-de-01-de-dezembro-de-2026/">Resolução e anexos da USP</a><a href="https://www.fuvest.br/enem-usp/">Seleção na Fuvest</a></article>
+<article><h3>Unesp-Enem</h3><b>Enem 2025 ou 2026</b>
+<p>A Unesp oferece 726 vagas nessa modalidade. Se você também fez o vestibular da Unesp, acompanhe os dois processos separadamente.</p>
+<a href="https://vestibular.unesp.br/pagina/0p4f71/vestibular-unesp">Formas de ingresso na Unesp</a><a href="https://www.vunesp.com.br/vnsp2604">Unesp-Enem na Vunesp</a></article>
+<article><h3>Enem-Unicamp</h3><b>Enem 2026</b>
+<p>A Comvest oferece 431 vagas e permite até duas opções de curso. Há critérios específicos de participação. Confira em qual modalidade você se encaixa.</p>
+<a href="https://www.unicamp.br/noticias/2026/10/01/comvest-abre-inscricoes-para-modalidade-enem-unicamp-2027-com-cotas-para-pessoas-trans-e-pessoas-com-deficiencia/">Quem pode concorrer na Unicamp</a><a href="https://www.comvest.unicamp.br/">Página da Comvest</a></article>
+</div>
+<p class="guia-nota">As datas variam e uma seleção pode já ter encerrado as inscrições. Consulte o <a href="/agenda">calendário dos vestibulares</a> e o edital de cada processo.</p>
+</div></section>
+<section class="secao miolo guia-dupla"><div class="pilha">
+<h2>E se eu quiser fazer outra prova?</h2>
+<p>Na USP, consulte a carreira e as disciplinas de segunda fase no <a href="https://www.fuvest.br/vestibular-da-usp/">Vestibular da Fuvest</a>. Para a Unesp, veja as duas fases no <a href="https://vestibular.unesp.br/">portal do vestibular</a>. Na Unicamp, confira as provas de habilidades específicas exigidas para alguns cursos na <a href="https://www.comvest.unicamp.br/">Comvest</a>.</p>
+<p>Está procurando um tecnólogo? Confira a unidade e o semestre no <a href="https://vestibular.fatec.sp.gov.br/calendario/">Vestibular das Fatecs</a>.</p>
+<p><a href="/prepara">Montar um plano de estudos para a semana</a></p></div>
+<div class="pilha"><h2>Estudei em escola pública. E o Provão?</h2>
+<p>O Provão Paulista é seriado. A nota reúne as etapas do ensino médio e a redação. Veja <a href="/estudar/edital">quem pode participar e como funciona a EJA</a>.</p>
+<p>Estas são as ofertas do Provão para o primeiro semestre de 2027. Cada link mostra a disputa na instituição ou no curso.</p>
+{{ instituicoes() }}{{ comparar() }}</div></section>
+{{ revisao() }}
+{% endblock %}
