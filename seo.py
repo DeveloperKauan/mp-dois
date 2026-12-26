@@ -121,6 +121,14 @@ def configurar_seo(app, dominio, indexavel=True):
             resposta.headers["X-Robots-Tag"] = "noindex"
         return resposta
 
+    # O Google pede o arquivo na raiz, com o mesmo nome e conteúdo fornecidos.
+    arquivo_google = os.environ.get("GOOGLE_SITE_VERIFICATION_FILE", "").strip()
+    if indexavel and re.fullmatch(r"google[0-9a-f]{16}\.html", arquivo_google):
+        @app.get("/" + arquivo_google)
+        def verificacao_arquivo_google():
+            return Response("google-site-verification: " + arquivo_google, mimetype="text/html",
+                            headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
+
     @app.get("/robots.txt")
     def robots():
         # As páginas públicas ficam abertas ao OAI-SearchBot e aos buscadores.

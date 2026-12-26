@@ -13,6 +13,7 @@
     rotulo();
     opcao.onclick = () => {
       pausado = !pausado;
+      if (pausado) window.MP?.revogarGoogle?.();
       try {
         if (pausado) localStorage.setItem(chave, '1');
         else localStorage.removeItem(chave);
@@ -51,6 +52,7 @@
     if (!acao.startsWith('busca_') && vistos.has(acao)) return;
     if (acao === 'resultado' && !vistos.has('iniciou')) return;
     vistos.add(acao);
+    window.MP.google?.(pagina, origem, tela, acao);
     fetch('/eventos/uso', {
       method: 'POST', mode: 'same-origin', credentials: 'omit', keepalive: true,
       referrerPolicy: 'no-referrer', headers: {'Content-Type': 'application/json'},

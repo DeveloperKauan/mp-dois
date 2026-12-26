@@ -1,0 +1,5 @@
+.permissao-ga:not([hidden]){position:fixed;z-index:40;bottom:calc(var(--barra) + 12px);left:50%;transform:translateX(-50%);width:min(94%,750px);border:1px solid var(--linha);border-radius:18px;box-shadow:0 8px 30px #24130324;background:var(--papel);color:var(--tinta);padding:15px 18px;display:flex;align-items:center;gap:14px;font-size:.91rem;line-height:1.4}
+.permissao-ga div{display:flex;gap:10px}
+.permissao-ga button{border:1px solid var(--vinho);color:var(--vinho);background:white;border-radius:12px;min-height:44px;padding:8px 14px;font-weight:750;cursor:pointer}
+.permissao-ga button:hover{background:var(--rosado)}
+@media(max-width:660px){.permissao-ga:not([hidden]){display:grid;gap:10px}.permissao-ga button{flex:1}}

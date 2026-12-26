@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Meu Provão</title>
+<script>
+  const id = {{ config.GA4_ID|tojson }};
+  window.dataLayer = [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('consent', 'default', {analytics_storage:'granted', ad_storage:'denied',
+    ad_user_data:'denied', ad_personalization:'denied'});
+  gtag('js', new Date());
+  gtag('config', id, {send_page_view:false, allow_google_signals:false,
+    allow_ad_personalization_signals:false, cookie_domain:'none', cookie_expires:7776000,
+    cookie_update:false, cookie_prefix:'mpga'});
+  window.registrar = (pagina, origem, tela, acao, caminho, referencia) => {
+    gtag('event', acao === 'vista' ? 'page_view' : 'mp_' + acao, {
+      send_to:id, page_title:'Meu Provão • ' + pagina, page_location:location.origin + caminho,
+      page_referrer:referencia, secao:pagina, canal:origem, faixa_tela:tela
+    });
+  };
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ config.GA4_ID }}"></script>
+</head><body></body></html>

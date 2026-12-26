@@ -39,7 +39,10 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)e.viewTransition.ready.cat
 <link rel="stylesheet" href="{{ estatico('mp/turma.css') }}">
 {% block estilos %}{% endblock %}
 <script defer src="{{ estatico('mp/app.js') }}"></script>
-{% if pagina_uso and (codigo is not defined or codigo not in (404, 500)) %}<script defer data-pagina="{{ pagina_uso }}" src="{{ estatico('mp/uso.js') }}"></script>{% endif %}
+{% if pagina_uso and (codigo is not defined or codigo not in (404, 500)) %}
+{% if config.GA4_ID %}<link rel="stylesheet" href="{{ estatico('mp/consentimento.css') }}">
+<script defer src="{{ estatico('mp/consentimento.js') }}"></script>{% endif %}
+<script defer data-pagina="{{ pagina_uso }}" src="{{ estatico('mp/uso.js') }}"></script>{% endif %}
 <script defer src="{{ estatico('mp/vivo.js') }}"></script>
 <script defer src="{{ estatico('mp/levar.js') }}"></script>
 <script defer src="{{ estatico('mp/turma.js') }}"></script>
@@ -51,5 +54,10 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)e.viewTransition.ready.cat
 <main id="conteudo" tabindex="-1">{% block conteudo %}{% endblock %}</main>
 {% include 'partes/rodape.html' %}
 {% include 'partes/globais.html' %}
+{% if pagina_uso and config.GA4_ID and (codigo is not defined or codigo not in (404, 500)) %}
+<aside class="permissao-ga" hidden aria-label="Preferência de cookies">
+<p>Podemos usar cookies do Google Analytics para entender como você navega? A escolha é opcional. <a href="/sobre#privacidade">Privacidade</a></p>
+<div><button type="button" data-ga="nao">Recusar</button><button type="button" data-ga="sim">Permitir</button></div>
+</aside>{% endif %}
 </body>
 </html>
