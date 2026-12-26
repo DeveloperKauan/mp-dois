@@ -99,3 +99,7 @@
 .guia-tabela td::before{min-height:0}
 }
 .guia-revisao{padding-block:20px;font-size:.92rem;color:var(--apagado)}
+
+.datas-provao{list-style:none;padding:0}
+.datas-provao li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #e5d2c6;padding-block:13px}
+.datas-provao time{font-weight:800;font-variant-numeric:tabular-nums}

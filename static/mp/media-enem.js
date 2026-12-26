@@ -69,6 +69,13 @@
     return el;
   }
 
+  let exemplo = false;
+  form.addEventListener('input', e => {
+    if (e.target.hasAttribute('data-ano')) {
+      exemplo = false;
+      window.MP?.contar?.('iniciou');
+    }
+  });
   function calcular(e) {
     e.preventDefault();
     limparResultado();
@@ -105,6 +112,7 @@
     }
     saida.append(texto('p', 'Maior média entre as edições informadas, sem bônus ou verificação das notas mínimas. Confira a classificação no Sisu.'));
     saida.hidden = false;
+    if (!exemplo) window.MP?.contar?.('resultado');
     saida.focus({preventScroll: true});
     saida.scrollIntoView({block: 'center'});
   }
@@ -114,6 +122,7 @@
   form.addEventListener('reset', () => queueMicrotask(atualizar));
   form.querySelector('[data-exemplo]').addEventListener('click', () => {
     form.reset();
+    exemplo = true;
     anos[1].checked = true;
     duas.checked = true;
     for (const [grupo, valores] of [[notas(2026), [600,650,700,800,900]], [notas(2025), [650,700,700,640,950]],

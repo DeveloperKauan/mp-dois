@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from 'partes/descoberta.html' import instituicoes %}
+{% block titulo %}Provão Paulista 2026 | Como funciona e onde ver o resultado{% endblock %}
+{% block descricao %}Entenda o Provão Paulista Seriado, consulte o boletim na Vunesp e confira as chamadas de 2027. Veja como calcular a nota e quais vagas existem no seu grupo.{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/guias.css') }}">{% endblock %}
+{% block conteudo %}
+<section class="miolo guia-capa guia-dupla">
+<div class="pilha"><h1>Provão Paulista 2026</h1>
+<p class="capa-texto">O Provão Paulista Seriado é uma forma de entrar na USP, Unesp, Unicamp e nas Fatecs pelo ensino médio público. Na edição de 2026, quem concluiu a 3ª série disputa vagas para 2027.</p>
+<div class="acoes"><a class="bt" href="{{ canais_projeto.area_estudante }}">Ver meu boletim na Vunesp</a><a class="elo" href="/calculadora">Estimar minha nota</a></div>
+<p class="miudo">O Meu Provão é um cursinho gratuito e independente. Use seus dados de acesso só no portal oficial.</p></div>
+<aside class="guia-placar">
+{% if proxima %}{% set evento, nome = proxima %}
+<span>{{ nome }} · {{ evento.inicio.year }}</span>
+<strong><time datetime="{{ evento.inicio }}">{{ evento.inicio.strftime('%d/%m') }}</time></strong>
+{% if evento.ultimo_dia_na_grade != evento.inicio %}<p>O período vai até {{ evento.ultimo_dia_na_grade.strftime('%d/%m/%Y') }}.</p>{% endif %}
+<a href="/agenda#{{ evento.ancora }}">Ver o que fazer nessa data</a>
+{% else %}<span>Ingresso em 2027</span><p>As datas previstas nesta edição já passaram. Confira as publicações mais recentes no portal da Vunesp.</p><a href="/agenda">Consultar o calendário</a>{% endif %}
+</aside></section>
+<section class="secao fundo-areia"><div class="miolo">
+<div class="secao-topo"><h2>Como funciona a sua etapa?</h2><p>No ensino regular, a prova de cada ano soma pontos para a classificação.</p></div>
+<div class="guia-opcoes">
+<article><h3>1ª e 2ª séries</h3><b>25 pontos por ano</b>
+<p>Guarde os acertos por matéria para acompanhar seu desempenho. Para treinar, escolha o caderno da sua série e confira o gabarito do mesmo dia.</p>
+<a href="/estudar/provas#gabarito-2026">Provas e gabaritos de 2026</a><a href="/analises">Comparar meus acertos</a></article>
+<article><h3>3ª série</h3><b>30 pontos de prova e 20 de redação</b>
+<p>O peso das matérias varia com a área do curso. Dois alunos com o mesmo número de acertos podem ter notas diferentes.</p>
+<a href="/estudar/edital#pesos">Conferir os pesos</a><a href="/nota-de-corte-provao-paulista">Há uma nota de corte?</a></article>
+<article><h3>EJA</h3><b>80 pontos de prova e 20 de redação</b>
+<p>Na Educação de Jovens e Adultos, a classificação considera uma etapa. Na calculadora, escolha EJA para simular sua nota sem preencher os anos anteriores.</p>
+<a href="/calculadora?conclusao=eja">Simular pela EJA</a><a href="/estudar/redacao">Treinar redação</a></article>
+</div></div></section>
+<section class="miolo secao guia-dupla" id="resultado"><div class="pilha">
+<h2>Quando sai o resultado do Provão Paulista?</h2>
+<p>O boletim mostra sua nota. Para saber se conseguiu uma vaga, procure seu nome nas listas de chamada e confira o prazo de matrícula da instituição. Veja as datas previstas para o primeiro semestre de 2027.</p>
+<ol class="datas-provao">{% for e, nome in etapas %}
+<li><a href="/agenda#{{ e.ancora }}">{{ nome }}</a><time datetime="{{ e.inicio }}">{{ e.inicio.strftime('%d/%m') }}{% if e.ultimo_dia_na_grade != e.inicio %} a {{ e.ultimo_dia_na_grade.strftime('%d/%m') }}{% endif %}</time></li>
+{% endfor %}</ol>
+<a href="/agenda#matricula-2027">Fui chamado. Como faço a matrícula?</a></div>
+<div class="pilha"><h2>Com quem disputo uma vaga?</h2>
+<p>Comece pela sua escola. A rede estadual paulista integra o grupo A, as Etecs ficam no C e as demais redes públicas e a EJA, no B. Confira os critérios e as reservas de vagas no edital.</p>
+<p>Na busca, abra o curso no campus e no turno que você escolheu. Confira as vagas do seu grupo. O número de candidatos por vaga considera o curso inteiro.</p>
+{{ instituicoes() }}
+<a href="/cursos-e-vagas">Pesquisar por curso ou cidade</a><a href="/estudar/edital#grupos">Ver as regras dos grupos</a>
+<h3>Preciso fazer o Enem também?</h3>
+<p>O Provão tem classificação própria. Se você fez o Enem, confira outras formas de ingresso no <a href="/guia-vestibulares">guia de vestibulares</a>.</p>
+</div></section>
+<section class="miolo pilha"><h2>Fontes e orientação</h2>
+<p>Confira o <a href="{{ edital }}">edital de 2026</a>, a <a href="{{ retificacao }}">retificação das vagas</a> e os avisos no <a href="https://provaopaulistaseriado.vunesp.com.br/">portal do Provão Paulista</a>. A Vunesp divulga a nota oficial. A calculadora do Meu Provão dá uma estimativa.</p>
+<a href="/monitoria">Tirar dúvidas na monitoria gratuita</a></section>
+<p class="miolo guia-revisao">Por <a href="/sobre#fontes">Meu Provão</a> · Revisado em <time datetime="{{ revisao }}">{{ revisao.strftime('%d/%m/%Y') }}</time></p>
+{% endblock %}

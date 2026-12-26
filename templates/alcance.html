@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Alcance e uso | Meu Provão</title>
+<link rel="icon" href="{{ estatico('icone-nuno.png') }}">
+<link rel="stylesheet" href="{{ estatico('mp/alcance.css') }}">
+<script src="{{ estatico('mp/alcance-dados.js') }}" defer></script>
+<script src="{{ estatico('mp/alcance.js') }}" defer></script>
+</head>
+<body>
+<header><nav><a class="marca" href="/"><img alt="" src="{{ estatico('icone-nuno.png') }}" width="38" height="38">Meu Provão</a>
+<span class="selo{% if ativo %} ligado{% endif %}">Contagem {{ 'ativa' if ativo else 'desligada' }}</span></nav></header>
+<main>
+<div class="chamada"><div><h1>Alcance e uso</h1>
+<p>Veja como os alunos encontram o site e o que fazem quando chegam.</p></div>
+<button id="exemplo" type="button">Explorar exemplo</button></div>
+<p class="aviso" id="amostra" hidden>Exemplo com dados fictícios. Nenhum número abaixo representa tráfego real.</p>
+<noscript>Ative o JavaScript para ler os relatórios neste navegador.</noscript>
+<section aria-labelledby="uso">
+<h2 id="uso"><span>01</span> Dentro do site</h2>
+<div class="bloco">
+{% if acesso %}<div class="linha"><label>Chave privada do painel<input type="password" autocomplete="off" id="chave" placeholder="Disponível no Render" maxlength="256"></label>
+<button class="primario" id="abrir" type="button">Carregar contagens</button></div>
+<p>A chave fica no ambiente do serviço mp-dois, em PROVAO_METRICAS_TOKEN. Ela é usada só para esta consulta.</p>{% endif %}
+<details{% if not acesso %} open{% endif %}><summary>Importar contagens do Render ou de uma exportação</summary>
+<p>No Render, abra mp-dois → Logs, procure <code>mp_uso_v1</code> e copie as linhas do período uma vez. Importar substitui a visualização anterior. Não misture arquivos com períodos sobrepostos.</p>
+<label>Linhas do relatório<textarea id="logs" rows="3" spellcheck="false" placeholder="Cole as linhas com mp_uso_v1"></textarea></label>
+<div class="linha"><button id="ler" type="button">Ler contagens</button><label>Ou selecione um arquivo<input type="file" id="arquivo" accept=".txt,.csv,.log,.json"></label></div></details>
+<p>O banco local mostra até 90 dias desta instância. Se a hospedagem reiniciar sem disco persistente, recupere o período disponível nos logs. Exporte regularmente.</p>
+</div>
+<p id="estado" role="status">Nenhuma contagem carregada.</p>
+<div id="relatorio" hidden>
+<div class="linha filtros">
+<label>Desde<input type="date" id="desde"></label><label>Até<input type="date" id="ate"></label>
+<label>Tela<select id="tela"><option value="">Todas</option><option value="pequena">Até 760 px</option><option value="grande">Acima de 760 px</option></select></label>
+<label>Origem<select id="origem"><option value="">Todas</option></select></label>
+<button type="button" id="exportar">Exportar CSV</button></div>
+<div id="numeros" class="numeros"></div>
+<div id="pistas" class="aviso"></div>
+<div class="dupla">
+<div class="bloco"><h3>Origem das entradas</h3><div id="canais"></div></div>
+<div class="bloco"><h3>Primeiras páginas</h3><div id="entradas"></div></div>
+</div>
+<div class="bloco"><h3>Uso das calculadoras</h3><div id="funil"></div>
+<p>O início é a primeira edição de um campo de nota. O resultado só conta após esse início, uma vez por página. O exemplo pronto fica de fora.</p></div>
+<div class="bloco"><h3>Quais páginas levam a uma ação?</h3><div id="paginas"></div>
+<p>Cada tipo de clique conta uma vez por carregamento. Clicar no grupo não confirma a adesão. Contamos buscas ao abrir com um termo, confirmar ou parar de digitar por 1,2 segundo. Uma pausa no meio da digitação pode contar como outra busca.</p></div>
+<details class="bloco"><summary>Ver por dia ou por versão</summary><div id="dias"></div><div id="versoes"></div></details>
+</div>
+<p>Entradas são páginas vistas sem referência interna, inclusive quando o navegador omite a origem. Não representam pessoas únicas. “Google” inclui referências do Google e não comprova busca orgânica. Os horários seguem Brasília.</p>
+</section>
+<section aria-labelledby="busca">
+<h2 id="busca"><span>02</span> Na busca do Google</h2>
+<div class="bloco">
+<p>No <a href="https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fmp-dois.onrender.com%2F" rel="noreferrer" target="_blank">Search Console</a>, selecione um período em Desempenho e exporte em CSV. Descompacte e escolha Consultas ou Páginas. Para comparar, use a mesma aba e períodos de igual duração.</p>
+<div class="linha"><label>Período atual<input type="file" id="atual" accept=".csv,.tsv,.txt"></label>
+<label>Período anterior, opcional<input type="file" id="anterior" accept=".csv,.tsv,.txt"></label>
+<button id="comparar" class="primario" type="button">Analisar</button></div>
+</div>
+<p id="estado-google" role="status">Os arquivos são lidos apenas neste navegador.</p>
+<div id="google" hidden>
+<div id="totais-google" class="numeros"></div><div class="aviso" id="prioridade"></div>
+<div class="bloco"><h3 id="dimensao"></h3><div id="grupos"></div>
+<p>CTR é a parcela das impressões que virou clique. A posição média é ponderada pelas impressões. O Google pode omitir consultas e limitar a quantidade de linhas exportadas. Zero e ausência de dados têm significados diferentes.</p></div>
+<div class="bloco" id="detalhe-consultas"><h3>Buscas com mais impressões</h3><div id="consultas"></div></div>
+</div>
+<details class="bloco"><summary>Primeira configuração no Google</summary>
+<ol><li>Adicione a propriedade de prefixo de URL <code>https://mp-dois.onrender.com/</code> no <a href="https://search.google.com/search-console/welcome" target="_blank" rel="noreferrer">Search Console</a>.</li>
+<li>Escolha “Tag HTML”. Salve apenas o conteúdo de <code>content</code> em <code>GOOGLE_SITE_VERIFICATION</code> no ambiente do mp-dois. Publique a configuração e clique em verificar.</li>
+<li>Envie <a href="/sitemap.xml">sitemap.xml</a>. Na inspeção de URL, confira a capa e <a href="/provao-paulista">o guia do Provão Paulista</a> e solicite a indexação.</li></ol>
+</details>
+</section>
+<footer>O painel não salva a chave nem os arquivos. <button id="limpar" type="button">Limpar tela</button></footer>
+</main></body></html>

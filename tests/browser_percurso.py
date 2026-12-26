@@ -16,7 +16,7 @@ TELAS = ("/", "/inicio", "/salvos?ids=c1b4f548dfc53212," + CURSO, "/monitoria", 
          "/ofertas/2026/" + CURSO, "/calculadora", "/analises", "/analises/30-acertos-em-2025", "/estudar", "/estudar/provas",
          "/estudar/redacao", "/estudar/edital", "/prepara", "/pagina-que-nao-existe",
          "/cursos-e-vagas/fatec", "/cursos-e-vagas/medicina", "/cursos-e-vagas/usp", "/nota-de-corte-provao-paulista",
-         "/guia-vestibulares", "/provas-anteriores", "/calculadora/enem-sisu")
+         "/provao-paulista", "/guia-vestibulares", "/provas-anteriores", "/calculadora/enem-sisu")
 # Largura, altura, tamanho do texto e JavaScript: muita gente usa a letra do celular aumentada, e às vezes o script não chega.
 APARELHOS = ((320, 640, 100, True), (360, 740, 100, True), (390, 844, 100, True), (390, 844, 130, True), (390, 844, 200, True),
              (740, 360, 100, True), (820, 1180, 100, True), (861, 1000, 100, True), (1280, 800, 100, True), (320, 640, 100, False), (1280, 800, 100, False))

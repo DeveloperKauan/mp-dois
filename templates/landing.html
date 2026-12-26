@@ -11,8 +11,9 @@
 {% from 'partes/irmao.html' import prepara %}
 {% set sem_ajuda = true %}
 {% set tem_grupo = canais_projeto.estudo.id in ('whatsapp', 'discord') %}
-{% block titulo %}Cursinho gratuito para o Provão Paulista{% endblock %}
-{% block descricao %}Estude de graça para o Provão Paulista. Calcule a nota, compare vagas e veja provas, gabaritos e datas da USP, Unesp, Unicamp e Fatec.{% endblock %}
+{% block titulo %}Meu Provão | Cursinho grátis para o Provão Paulista{% endblock %}
+{% block sufixo %}{% endblock %}
+{% block descricao %}No Meu Provão, calcule sua nota do Provão Paulista, confira candidatos por vaga, provas e gabaritos e entre na monitoria gratuita de universitários.{% endblock %}
 {% block classe %}pagina-capa no-comeco{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/lousa.css') }}">
@@ -30,12 +31,14 @@
 <section class="heroi" aria-labelledby="chamada"><div class="miolo heroi-grade">
 <div class="heroi-texto">
 <h1 id="chamada"><span class="heroi-grande"><span>Cursinho</span> <span>de graça</span></span> <span class="heroi-fim">para o Provão Paulista</span></h1>
-<p class="heroi-sub">Universitários dão aula de todas as matérias, resolvem questões e ajudam você até a matrícula.</p>
+<p class="heroi-sub">No Meu Provão, universitários dão aula de todas as matérias, resolvem questões e ajudam você até a matrícula.</p>
 <div class="heroi-acao">{{ estudar('capa') }}</div>
 <p class="heroi-prova">{{ figura('matricula') }}<span><b>+200 alunos</b> aprovados em 2026</span></p>
 </div>
 {{ lousa() }}
 </div></section>
+
+<div class="faixa-provao"><a class="miolo" href="/provao-paulista"><strong>Provão Paulista 2026</strong><span>Boletim, chamadas e como funciona {{ icone('arrow-right', 18) }}</span></a></div>
 
 <nav class="miolo atalhos-provas" aria-label="Calculadoras e guias" id="vestibulares">
 {% for url, desenho, titulo in [

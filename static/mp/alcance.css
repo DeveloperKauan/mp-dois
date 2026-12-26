@@ -1,0 +1,60 @@
+@font-face{font-family:Jakarta;src:url(/static/fontes/plus-jakarta-sans.woff2);font-weight:400 800;font-display:swap}
+@font-face{font-family:Montserrat;src:url(/static/fontes/montserrat-900i.woff2);font-weight:900;font-style:italic;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fffaf4;color:#201313;font:500 16px/1.55 Jakarta,system-ui,sans-serif}
+header{background:#d90a0a;color:#fff}
+main,nav{width:min(1100px,92%);margin:auto}
+nav,.linha,.chamada,footer,.barra{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav{padding:16px 0}
+a{color:#971010;font-weight:800}
+.marca{display:flex;align-items:center;gap:9px;font:italic 900 21px Montserrat,sans-serif;font-weight:900;color:white;text-decoration:none}
+.marca img{border-radius:50%;background:#fff}
+.selo{border-radius:20px;background:#fffaf4;color:#73211f;font-size:13px;font-weight:800;padding:5px 12px}
+.ligado{color:#125339;background:#ecfff4}
+.ligado:before{content:"";display:inline-block;width:9px;height:9px;background:#138155;border-radius:50%;margin-right:6px}
+.chamada,.linha,footer{flex-wrap:wrap}
+.chamada{margin:38px 0 24px}
+h1,h2,h3,p{margin:0}
+h1{font:italic 900 clamp(2.5rem,7vw,4.4rem)/1 Montserrat,sans-serif;letter-spacing:-.055em}
+h2{font-size:clamp(1.4rem,3.6vw,2rem);letter-spacing:-.04em;margin:32px 0 16px}
+h2 span{font-size:.63em;display:inline-block;vertical-align:middle;background:#ffe188;padding:3px 10px;border-radius:9px;margin-right:7px}
+h3{font-size:1.15rem;margin-bottom:12px}
+p,li{color:#69524a;font-size:.94rem;margin-block:10px 0}
+code{overflow-wrap:anywhere;color:#401a1a}
+.linha{justify-content:start;align-items:end}
+label,summary{font-weight:750;font-size:.92rem;min-width:0}
+label{display:grid;gap:6px}
+label:has(input[type=file]),label:has(input[type=password]){flex:1 1 195px}
+button,input,textarea,select{color:inherit;font:inherit;border:1px solid #bcaea5;border-radius:10px;padding:9px 13px;background:#fff;min-height:46px;width:100%;min-width:0}
+input,select,textarea{font-size:16px}
+button,summary{cursor:pointer}
+button{font-size:.93rem;width:auto;font-weight:800;border:1.5px solid #201313;box-shadow:0 2px 0 #201313}
+button:hover{background:#fff2c5}
+.primario{background:#d90a0a;color:white;border-color:#a00b0b;box-shadow:0 2px 0 #920909}
+.primario:hover{background:#a00b0b}
+textarea{resize:vertical}
+details label,details .linha,.filtros,.bloco .linha:not(:first-child){margin-block:12px}
+.bloco,.numeros>div,.aviso{border:1px solid #ead9cc;background:white;border-radius:18px;padding:clamp(15px,2.3vw,24px);min-width:0;overflow-wrap:anywhere}
+.bloco{margin-top:16px}
+.bloco>p:first-child{margin-top:0}
+p+details{margin-top:12px}
+.aviso{background:#fff1c5;border-color:#efcd72;font-weight:700;color:#482814;margin-block:16px;line-height:1.55}
+#amostra{position:sticky;top:6px;z-index:1;box-shadow:0 3px 8px #46200f22}
+.dupla,.numeros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.numeros{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}
+.numeros>div{display:grid;align-content:start;gap:5px;color:#6b5148;font-size:.9rem;font-weight:700}
+.numeros strong{font-size:clamp(1.6rem,4.2vw,2.6rem);color:#201313;line-height:1.15;letter-spacing:-.04em}
+.numeros>div:first-child,.numeros>div:first-child strong{background:#a70c0c;color:#fff}
+.barra{font-size:.94rem;margin-top:12px}
+progress{display:block;height:9px;appearance:none;border:0;border-radius:8px;margin-top:5px;width:100%;overflow:hidden}
+progress,progress::-webkit-progress-bar{background:#f9eee7}
+progress::-webkit-progress-value{background:#d90a0a;border-radius:7px}
+progress::-moz-progress-bar{background:#d90a0a;border-radius:7px}
+.rolar{overflow:auto;margin-top:10px}
+table{width:100%;border-spacing:0;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{padding:10px;text-align:right;border-bottom:1px solid #ebdbce;white-space:nowrap}
+th{font-size:.8rem;color:#6d4539;background:#fff5ed}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:130px;font-weight:700}
+footer{margin:40px 0;padding:20px 0;border-top:1px solid #dec7bc;font-size:.92rem}
+@media(max-width:760px){.numeros{grid-template-columns:1fr 1fr;gap:10px}.dupla{display:block}.linha>*{flex:1 1 100%}.linha button{margin-top:4px}.marca{font-size:1rem}.selo{font-size:.72rem}.chamada{margin-top:26px}h1{font-size:clamp(2.1rem,9.3vw,3.3rem)}.bloco{border-radius:14px}}

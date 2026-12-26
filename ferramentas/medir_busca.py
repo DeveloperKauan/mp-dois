@@ -13,6 +13,7 @@ def grupo(caminho):
         return "Comparações"
     return {
         "/": "Página inicial",
+        "/provao-paulista": "Guia do Provão",
         "/cursos-e-vagas": "Busca e chamadas",
         "/calculadora": "Nota do Provão",
         "/calculadora/enem-sisu": "Enem e Sisu",
