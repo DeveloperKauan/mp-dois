@@ -26,7 +26,12 @@
   function ativar() {
     if (quadro || !vista || escolha !== 'sim') return;
     quadro = document.createElement('iframe');
-    quadro.hidden = true;
+    // Janela sem interação. Com display:none o Google dispara rolagem em uma página de altura zero.
+    quadro.setAttribute('aria-hidden', 'true');
+    quadro.tabIndex = -1;
+    quadro.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
+    quadro.dataset.caminho = caminho;
+    quadro.dataset.referencia = referencia;
     quadro.title = 'Estatísticas opcionais';
     quadro.referrerPolicy = 'no-referrer';
     quadro.onload = () => {

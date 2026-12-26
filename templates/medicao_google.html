@@ -3,16 +3,20 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <title>Meu Provão</title>
+<style>body{margin:0;min-height:200vh}</style>
 <script>
   const id = {{ config.GA4_ID|tojson }};
   window.dataLayer = [];
   function gtag() { dataLayer.push(arguments); }
   gtag('consent', 'default', {analytics_storage:'granted', ad_storage:'denied',
     ad_user_data:'denied', ad_personalization:'denied'});
-  gtag('js', new Date());
-  gtag('config', id, {send_page_view:false, allow_google_signals:false,
+  const opcoes = {send_page_view:false, allow_google_signals:false,
     allow_ad_personalization_signals:false, cookie_domain:'none', cookie_expires:7776000,
-    cookie_update:false, cookie_prefix:'mpga'});
+    page_location:location.origin + window.frameElement.dataset.caminho,
+    page_referrer:window.frameElement.dataset.referencia, cookie_update:false, cookie_prefix:'mpga'};
+  gtag('set', opcoes);
+  gtag('js', new Date());
+  gtag('config', id, opcoes);
   window.registrar = (pagina, origem, tela, acao, caminho, referencia) => {
     gtag('event', acao === 'vista' ? 'page_view' : 'mp_' + acao, {
       send_to:id, page_title:'Meu Provão • ' + pagina, page_location:location.origin + caminho,
