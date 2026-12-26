@@ -45,8 +45,10 @@
 <div class="trato-papel surge"><ul>
 <li style="--n:0">{{ icone('check', 28) }}<h3>É de graça</h3><p>O site não pede cadastro e a monitoria não cobra nada.</p></li>
 <li style="--n:1" id="privacidade" tabindex="-1">{{ icone('check', 28) }}<h3>A nota é sua</h3><p>A gente não grava os acertos nem as notas que você digita. O que você salva fica só no seu aparelho, e você apaga quando quiser.</p>
-{% if config.USO_ATIVO %}<p>Contamos páginas vistas, origem por categoria, faixa de tela, cliques e etapas das ferramentas. A contagem não inclui cookies, identificação, IP, endereço visitado, notas ou texto da busca. Os totais diários ficam no servidor por até 90 dias de uso. A hospedagem tem registros técnicos próprios. Você pode desativar a contagem aqui ou pelo sinal de privacidade do navegador.</p>
+{% if config.USO_ATIVO %}<p>Na medição própria, contamos páginas vistas, origem por categoria, faixa de tela, cliques e etapas das ferramentas. A contagem não inclui cookies, identificação, IP, endereço visitado, notas ou texto da busca. Os totais diários ficam no servidor por até 90 dias de uso. A hospedagem tem registros técnicos próprios. Você pode desativar a contagem aqui ou pelo sinal de privacidade do navegador.</p>
 <button type="button" class="trato-dados" data-opcao-uso hidden></button>{% endif %}
+{% if config.GA4_ID and pagina_uso %}<p>Se você permitir, o Google Analytics também usará cookies para medir visitas e ações por até 90 dias neste navegador. O Google recebe dados técnicos da conexão. Nossos eventos excluem notas, mensagens e texto das buscas. Desativamos a personalização de anúncios. <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">Como o Google usa dados</a>.</p>
+<button type="button" class="trato-dados" data-trocar-ga hidden></button>{% endif %}
 <button type="button" class="trato-dados" data-abrir-dados hidden>{{ icone('lock', 18) }}Ver o que está guardado aqui</button></li>
 <li style="--n:2">{{ icone('check', 28) }}<h3>Estimativa tem nome de estimativa</h3><p>Nota oficial, classificação e chamada só saem na Vunesp e na universidade.</p></li>
 <li style="--n:3">{{ icone('check', 28) }}<h3>Somos independentes</h3><p>O projeto não tem ligação oficial com a Vunesp nem com a Secretaria da Educação.</p></li></ul>

@@ -69,6 +69,8 @@ def configurar(app):
     cfg["USO_ATIVO"] = (os.environ.get("PROVAO_METRICAS", "0") == "1"
                         and os.environ.get("PROVAO_INDEXAVEL") != "0")
     cfg["USO_ORIGEM"] = os.environ.get("PROVAO_URL_PUBLICA", DOMINIO_PADRAO).rstrip("/")
+    ga = os.environ.get("GOOGLE_ANALYTICS_ID", "").strip()
+    cfg["GA4_ID"] = ga if re.fullmatch(r"G-[A-Z0-9]{6,20}", ga) else ""
     cfg["USO_TOKEN"] = os.environ.get("PROVAO_METRICAS_TOKEN", "")
     cfg["USO_BANCO"] = os.environ.get("PROVAO_METRICAS_DB") or str(Path(app.instance_path) / "alcance.sqlite3")
     versao = os.environ.get("RENDER_GIT_COMMIT", "")
@@ -119,6 +121,17 @@ def configurar(app):
         except sqlite3.Error:
             app.logger.warning("mp_uso_banco_indisponivel")
         return "", 204
+
+    @app.get("/medicao-google")
+    def medicao_google():
+        # Contêiner sem formulários, texto de alunos, links ou histórico de navegação.
+        if (not elegivel() or not cfg["GA4_ID"] or request.args
+                or request.headers.get("Sec-Fetch-Dest") != "iframe"
+                or request.headers.get("Sec-Fetch-Site") != "same-origin"):
+            return Response(status=404, headers={"X-Robots-Tag": "noindex"})
+        return Response(render_template("medicao_google.html"), headers={
+            "X-Robots-Tag": "noindex", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+            "X-Frame-Options": "SAMEORIGIN", "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'none'"})
 
     @app.get("/alcance")
     def painel_alcance():

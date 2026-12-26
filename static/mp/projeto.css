@@ -109,5 +109,5 @@
 @media (hover:hover){.rel-opcoes a:hover b{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.2em}}
 @media (max-width:520px){.procura-relato{grid-template-columns:minmax(0,1fr)}}
 
-#privacidade>.trato-dados{grid-column:2;max-width:100%;text-align:left}
+#privacidade>p,#privacidade>.trato-dados{grid-column:2;max-width:100%;text-align:left}
 #privacidade p+p{margin-top:10px}
