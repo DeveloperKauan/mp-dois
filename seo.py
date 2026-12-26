@@ -1,5 +1,7 @@
 """Descoberta de páginas públicas. Nenhum dado individual é indexado aqui."""
 from datetime import datetime, time
+import os
+import re
 from email.utils import format_datetime
 from functools import lru_cache
 from urllib.parse import urlsplit
@@ -14,7 +16,7 @@ DOMINIO_PADRAO = "https://mp-dois.onrender.com"
 PUBLICAS = (
     "index_page", "analises.calculadora", "analises.cursos", "agenda",
     "analises.painel", "analises.materia_30", "analises.jornada", "monitoria", "novidades", "prepara", "sobre_page",
-    "guia_vestibulares", "acervo_vestibulares", "media_enem", "nota_corte",
+    "guia_vestibulares", "acervo_vestibulares", "media_enem", "nota_corte", "guia_provao",
 )
 # Endereço com busca, filtro ou escolha de alguém não entra nos buscadores.
 PARAMETROS_DE_USO = {"explorar", "curso", "uni", "turno", "area", "p", "ids", "acertos", "pontos", "nota", "ano", "serie",
@@ -35,6 +37,12 @@ def origem_publica(url):
 
 def configurar_seo(app, dominio, indexavel=True):
     origem = origem_publica(dominio)
+
+    # O Search Console fornece o valor público do atributo content, sem a tag HTML.
+    verificacao = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+    if not indexavel or not re.fullmatch(r"[A-Za-z0-9_-]{12,180}", verificacao):
+        verificacao = ""
+    app.add_template_global(verificacao, "verificacao_google")
 
     def url_publica(endpoint, **args):
         return origem + url_for(endpoint, **args)
@@ -58,9 +66,12 @@ def configurar_seo(app, dominio, indexavel=True):
         home = url_publica("index_page")
         projeto = {"@type": "Organization", "@id": home + "#organizacao", "name": "Meu Provão",
                    "url": home, "logo": url_publica("static", filename="icone-nuno.png")}
+        perfis = ["https://linktr.ee/contatomeuprovao", "https://www.linkedin.com/company/meu-prov%C3%A3o/"]
         if canais.get("instagram"):
-            projeto["sameAs"] = [canais["instagram"]["url"]]
-        site = {"@type": "WebSite", "@id": home + "#site", "name": "Meu Provão", "url": home, "inLanguage": "pt-BR"}
+            perfis.insert(0, canais["instagram"]["url"])
+        projeto.update(sameAs=perfis, alternateName="MeuProvao")
+        site = {"@type": "WebSite", "@id": home + "#site", "name": "Meu Provão",
+                "alternateName": ["Meu Provao", "MeuProvao"], "url": home, "inLanguage": "pt-BR"}
         comum = {"@context": "https://schema.org", "inLanguage": "pt-BR", "description": str(descricao),
                  "url": str(canonica), "publisher": projeto}
         if ep == "index_page":
@@ -72,6 +83,12 @@ def configurar_seo(app, dominio, indexavel=True):
         if ep in {"guia_vestibulares", "nota_corte", "media_enem", "acervo_vestibulares"}:
             from vestibulares import REVISAO_GUIAS
             pagina.update(author=projeto, dateModified=REVISAO_GUIAS.isoformat())
+        if ep == "guia_provao":
+            from edicao import EDITAL_2026, PORTAL
+            from vestibulares import REVISAO_PROVAO
+            pagina.update(author=projeto, dateModified=REVISAO_PROVAO.isoformat(),
+                          about={"@type": "Thing", "name": "Provão Paulista Seriado", "url": PORTAL},
+                          citation=[EDITAL_2026, RETIFICACAO_2026])
         if ep in {"media_enem", "analises.calculadora", "prepara", "analises.painel"}:
             pagina["mainEntity"] = {"@type": "WebApplication", "name": str(titulo), "url": str(canonica),
                                     "applicationCategory": "EducationalApplication", "operatingSystem": "Web",
@@ -176,7 +193,7 @@ def configurar_seo(app, dominio, indexavel=True):
                 linhas.append(f"- [{nome}]({url_publica(ep)})")
             linhas += ["", "## Provão Paulista 2026", "",
                        "As vagas de 1º semestre são para ingresso em 2027. A procura considera a primeira opção por vaga, sem separar grupos. Convocações de 2026 são históricas. Estimativas e relatos não são notas de corte.", ""]
-            for nome, ep in [("Calendário e resultado", "agenda"), ("Candidatos por vaga", "analises.cursos"),
+            for nome, ep in [("Como funciona o Provão Paulista Seriado", "guia_provao"), ("Calendário e resultado", "agenda"), ("Candidatos por vaga", "analises.cursos"),
                              ("Nota de corte e mínimo de acertos", "nota_corte"), ("Estimativa de nota por matéria", "analises.calculadora"), ("Acertos por série", "analises.painel"),
                              ("Análise de 30 acertos em 2025", "analises.materia_30"), ("Quem somos e fontes", "sobre_page")]:
                 linhas.append(f"- [{nome}]({url_publica(ep)})")

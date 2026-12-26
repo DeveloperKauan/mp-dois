@@ -56,7 +56,7 @@
 </div>
 <h2 id="titulo-resultado" role="status">{{ total|br }} {{ 'curso' if total == 1 else 'cursos' }}{% if resumo %} <span>{{ resumo }}</span>{% endif %}<a class="limpar" href="/cursos-e-vagas#resultado" data-limpa{% if not filtrada %} hidden{% endif %}>Limpar</a></h2></div>
 <div class="resultado-lista">
-<ol class="cursos" data-lista{% if not lista %} hidden{% endif %}>
+<ol class="cursos" data-lista{% if c.q %} data-busca-inicial="{{ 'busca_ok' if lista else 'busca_vazia' }}"{% endif %}{% if not lista %} hidden{% endif %}>
 {% for o in lista %}{{ raia_curso(o, (grupos[c.grupo_vagas], vagas_do_grupo(o, c.grupo_vagas)) if c.grupo_vagas) }}
 {% if loop.index == [5, lista|length]|min %}<li class="lista-ajuda" data-ajuda>{{ rosto('pensa') }}<p><b>Ficou entre dois cursos?</b> Pergunte a quem já está na universidade.</p><a class="bt bt-papel bt-p" href="/monitoria" data-abre="levar" data-assunto="curso" data-origem="curso">Perguntar</a></li>{% endif %}
 {% endfor %}</ol>

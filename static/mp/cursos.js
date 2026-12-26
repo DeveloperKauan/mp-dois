@@ -236,17 +236,30 @@ async function atualiza() {
 
 const rola = () => secao.scrollIntoView({behavior: calmo() ? 'auto' : 'smooth'});
 const q = form.elements.q;
+let esperaBusca, pendente = false;
+function contarBusca() {
+  if (!pendente || !cursos || !q.value.trim()) return;
+  pendente = false;
+  MP.contar?.(acha()[0].length ? 'busca_ok' : 'busca_vazia');
+}
+function marcarBusca() {
+  clearTimeout(esperaBusca);
+  pendente = Boolean(q.value.trim());
+  if (pendente && MP.contar) esperaBusca = setTimeout(async () => {
+    try { await carrega(); contarBusca(); } catch { /* sem catálogo, não há resultado para medir */ }
+  }, 1200);
+}
 form.addEventListener('submit', async e => {
   e.preventDefault();
   q.blur();
   await atualiza();
   guarda();
   rola();
-  /* a contagem de buscas com e sem resultado é feita no servidor, sem o texto */
-  if (q.value.trim()) fetch(endereco(filtros()), {method: 'HEAD', keepalive: true}).catch(() => {});
+  // Já temos a lista local. Não reenviar a consulta ao servidor só para contá-la.
+  contarBusca();
 });
 let tempo;
-q.addEventListener('input', () => { clearTimeout(tempo); tempo = setTimeout(() => { atualiza(); guarda(); }, 120); });
+q.addEventListener('input', () => { marcarBusca(); clearTimeout(tempo); tempo = setTimeout(() => { atualiza(); guarda(); }, 120); });
 MP.sugere(q, $('[data-sugestoes]', form), o => location.assign(o.url));
 document.addEventListener('change', e => { if (e.target.form === form && e.target !== q) { atualiza(); guarda(); } });
 document.addEventListener('click', e => {
@@ -258,6 +271,7 @@ document.addEventListener('click', e => {
   if (atalho !== undefined) q.value = elo.textContent;
   if (limpa !== undefined) q.value = '';
   if (sugestao) q.value = sugestao;
+  if (atalho !== undefined || sugestao || limpa !== undefined) marcarBusca();
   if (atalho === undefined && semLimite === undefined) for (const s of $$('select', secao)) if (s.name !== 'ordem') s.value = '';
   vaiPara(FIM);
   atualiza();

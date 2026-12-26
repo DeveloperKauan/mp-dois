@@ -151,3 +151,11 @@
 @media(max-width:580px){.atalhos-provas{padding-block:16px;gap:10px}
 .atalhos-provas a{font-size:min(1rem,4.25vw);gap:7px}
 .atalhos-provas .ic{display:none}}
+
+.faixa-provao{background:var(--raio)}
+.faixa-provao a,.faixa-provao span{display:flex;align-items:center;justify-content:center;gap:8px}
+.faixa-provao a{padding-block:14px;gap:8px 22px;flex-wrap:wrap;color:var(--tinta);text-decoration:none;line-height:1.25}
+.faixa-provao a:hover span{text-decoration:underline}
+.faixa-provao strong{font-weight:900}
+.faixa-provao span{font-size:.94rem;font-weight:650}
+@media(max-width:375px){.faixa-provao span{font-size:.82rem}}

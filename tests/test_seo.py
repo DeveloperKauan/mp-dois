@@ -17,7 +17,7 @@ ENDERECO = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
 CHAMADOS = "/cursos-e-vagas?aba=chamadas"
 PAGINAS = {"/", "/calculadora", "/cursos-e-vagas", CHAMADOS, "/agenda", "/analises", "/analises/30-acertos-em-2025",
            "/estudar", "/monitoria", "/novidades", "/prepara", "/sobre",
-           "/guia-vestibulares", "/provas-anteriores", "/calculadora/enem-sisu", "/nota-de-corte-provao-paulista"}
+           "/provao-paulista", "/guia-vestibulares", "/provas-anteriores", "/calculadora/enem-sisu", "/nota-de-corte-provao-paulista"}
 PAGINAS.update(f"/estudar/{m}" for m in MATERIAIS_ESTUDO)
 PAGINAS.update(f"/cursos-e-vagas/{slug}" for slug in (*INSTITUICOES, *CURSOS))
 

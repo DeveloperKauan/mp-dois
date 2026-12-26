@@ -99,6 +99,8 @@ import novidades
 novidades.configurar(app)
 import vestibulares
 vestibulares.configurar(app)
+import alcance
+alcance.configurar(app)
 import disputa
 from chamadas import panorama
 

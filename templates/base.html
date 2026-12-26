@@ -5,6 +5,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+{% if request.endpoint == 'index_page' and verificacao_google %}<meta name="google-site-verification" content="{{ verificacao_google }}">{% endif %}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 {%- set titulo %}{% block titulo %}Meu Provão{% endblock %}{% endset %}
 {%- set descricao %}{% block descricao %}Calcule sua nota do Provão Paulista matéria por matéria e compare cursos nas universidades públicas de São Paulo.{% endblock %}{% endset %}
@@ -38,6 +39,7 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)e.viewTransition.ready.cat
 <link rel="stylesheet" href="{{ estatico('mp/turma.css') }}">
 {% block estilos %}{% endblock %}
 <script defer src="{{ estatico('mp/app.js') }}"></script>
+{% if pagina_uso and (codigo is not defined or codigo not in (404, 500)) %}<script defer data-pagina="{{ pagina_uso }}" src="{{ estatico('mp/uso.js') }}"></script>{% endif %}
 <script defer src="{{ estatico('mp/vivo.js') }}"></script>
 <script defer src="{{ estatico('mp/levar.js') }}"></script>
 <script defer src="{{ estatico('mp/turma.js') }}"></script>

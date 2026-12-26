@@ -86,7 +86,10 @@ function vai(passo, {historia = true, rola = true, foca = true} = {}) {
       const nota = passo === 'resultado', y = (nota ? telas.resultado[0] : $('[data-trilha]')).getBoundingClientRect().top + scrollY - topo() - (nota ? 0 : 6);
       if (nota || scrollY > y) scrollTo({top: y, behavior: 'instant'});
     }
-    if (passo === 'resultado') chega();
+    if (passo === 'resultado') {
+      chega();
+      MP.contar?.('resultado');
+    }
     if (foca) $('h2', telas[passo][0])?.focus({preventScroll: true});
   };
   if (!antes || calmo()) { troca(); trilha.vai(passo); return; }
@@ -279,7 +282,11 @@ function atualiza() {
   if (pronto) guarda();
 }
 let quadro;
-function agenda() { cancelAnimationFrame(quadro); quadro = requestAnimationFrame(atualiza); }
+function agenda(el) {
+  if (el && el.name !== 'meta') MP.contar?.('iniciou');
+  cancelAnimationFrame(quadro);
+  quadro = requestAnimationFrame(atualiza);
+}
 
 /* ── Guardar: na aba, por padrão; no aparelho, só se a pessoa marcar ── */
 const lembrar = $('[data-lembrar]');

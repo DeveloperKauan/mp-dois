@@ -16,7 +16,7 @@ PAGINAS = (
     "/calculadora", "/analises", "/analises/30-acertos-em-2025", "/monitoria", "/novidades", "/agenda", "/sobre",
     "/estudar", "/estudar/provas", "/estudar/redacao", "/estudar/edital", "/formulario",
     f"/salvos?ids={PSICOLOGIA_USP},{MEDICINA_BAURU}", "/cursos-e-vagas/medicina", "/provas-anteriores",
-    "/guia-vestibulares", "/calculadora/enem-sisu", "/nota-de-corte-provao-paulista",
+    "/provao-paulista", "/guia-vestibulares", "/calculadora/enem-sisu", "/nota-de-corte-provao-paulista",
 )
 # Endereços do site anterior: cada um precisa cair na página que assumiu o assunto.
 ANTIGOS = {
