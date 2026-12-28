@@ -35,7 +35,6 @@
 <a class="bt bt-2 bt-g" href="/calculadora?curso={{ o.id }}" data-minha-nota data-area="{{ o.area or '' }}">{{ icone('calculator', 22) }}<span>Calcular minha nota</span></a></div>
 <ul class="ficha-fatos">
 <li>{{ icone('users-round', 22) }}<span>Provão Paulista 2026 · ingresso em 2027<br><b>{{ o.primeira|br }}</b> {{ 'pessoa marcou' if o.primeira == 1 else 'pessoas marcaram' }} como 1ª opção, para <b>{{ o.vagas|br }}</b> {{ 'vaga' if o.vagas == 1 else 'vagas' }}. <a href="#fontes">Fonte e data</a></span></li>
-{% if o.escolhas > o.primeira %}<li>{{ icone('list-checks', 22) }}<span>Outras <b>{{ (o.escolhas - o.primeira)|br }}</b> marcaram como 2ª, 3ª ou 4ª e também concorrem</span></li>{% endif %}
 <li>{{ icone('school', 22) }}<span><a href="#meu-grupo">Ver as vagas para a sua escola</a></span></li>
 {% if minimo %}<li>{{ icone('circle-alert', 22) }}<span>A {{ o.universidade }} pede no mínimo <b>{{ minimo }} acertos</b> na prova da 3ª série</span></li>{% endif %}
 </ul></div>
@@ -47,9 +46,16 @@
 <ul class="grupos">{% for g, nome in [('A','Escola estadual'),('C','Etec'),('B','Outra pública ou EJA')] %}
 {% set cota = (r.PPI[g] or 0) if com_ppi else 0 %}{% set vagas = (r.EP[g] or 0) + cota %}
 <li><h3>{{ nome }} <small>grupo {{ g }}</small></h3><p class="grupo-vagas"><b>{{ vagas }}</b> {{ 'vaga' if vagas == 1 else 'vagas' }}</p>
-{% if cota or por_grupo %}<p class="grupo-mais">{% if cota %}<span>{{ cota }} de cota PPI</span>{% endif %}{% if por_grupo %}<span>{{ por_grupo.total[g] }} {{ 'chamada' if por_grupo.total[g] == 1 else 'chamadas' }} em 2026</span>{% endif %}</p>{% endif %}
-<p class="grupo-parte">Cerca de <b>{{ parte[g] }}%</b> dos inscritos</p></li>{% endfor %}</ul>
-<p class="miudo apagado">A porcentagem é uma estimativa para o estado todo, não para este curso. {% if com_ppi %}PPI: pretos, pardos e indígenas. {% endif %}{% if por_grupo and por_grupo.parcial %}Chamadas só das listas 1 a 3. {% endif %}<a href="/estudar/edital#grupos">Qual é o meu grupo?</a></p>
+{% if cota or por_grupo %}<p class="grupo-mais">{% if cota %}<span>{{ cota }} de cota PPI</span>{% endif %}{% if por_grupo %}<span>{{ por_grupo.total[g] }} {{ 'chamada' if por_grupo.total[g] == 1 else 'chamadas' }} em 2026</span>{% endif %}</p>{% endif %}</li>{% endfor %}</ul>
+<p class="miudo apagado">{% if com_ppi %}PPI: pretos, pardos e indígenas. {% endif %}{% if por_grupo and por_grupo.parcial %}Chamadas só das listas 1 a 3. {% endif %}<a href="/estudar/edital#grupos">Qual é o meu grupo?</a></p>
+<details class="dobra" id="mais-numeros"><summary><span>Ver mais números <small>candidatos por opção e grupo</small></span></summary><div class="dobra-corpo">
+<h3><b>{{ o.escolhas|br }}</b> {{ 'escolha' if o.escolhas == 1 else 'escolhas' }} por este curso</h3>
+<ul class="notas-faixas">{% for n in o.opcoes %}<li><b>{{ n|br }}</b><span>{{ loop.index }}ª opção</span></li>{% endfor %}</ul>
+<p class="miudo apagado">Cada pessoa pode marcar até 4 cursos.</p>
+<h3>Inscritos por grupo, em estimativa</h3>
+<ul class="inscritos-grupo">{% for g, nome in [('A','Escola estadual'),('C','Etec'),('B','Outra pública ou EJA')] %}<li><span>{{ nome }}</span><b>cerca de {{ parte[g] }}%</b></li>{% endfor %}</ul>
+<p class="miudo apagado">É uma estimativa para o estado todo, não para este curso. <a href="#fontes">Como calculamos</a></p>
+</div></details>
 </section>
 
 <section class="ficha-notas" id="notas" aria-labelledby="titulo-notas"><div class="miolo">
