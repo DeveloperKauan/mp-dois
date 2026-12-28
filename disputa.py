@@ -56,6 +56,19 @@ def chamados_por_grupo(oferta):
     return dict(total={g: grupos[g] for g in "ABC"}, parcial=sum(grupos.values()) < historico["total"])
 
 
+@lru_cache(maxsize=1)
+def parte_por_grupo():
+    """Estimativa, em %, de quem faz a prova em cada grupo: a rede dos alunos da 3ª série no Provão 2025.
+
+    Vem dos microdados da Seduc e vale para o estado todo. A rede estadual fora da Seduc é onde estão as Etecs.
+    EJA e quem já se formou não aparecem, então o grupo B tende a ser maior.
+    """
+    redes = ler("2025.json")["EM-3ª série"]["redes"]
+    total = sum(redes.values())
+    return {g: round(100 * redes[rede] / total) for g, rede in
+            (("A", "ESTADUAL-SE"), ("C", "ESTADUAL-OUT"), ("B", "MUNICIPAL"))}
+
+
 def _onde(o):
     """A cidade basta, menos na capital, onde o bairro separa um campus do outro."""
     if o["cidade"] != "São Paulo" or chave(o["cidade"]) in chave(o["campus"]):
