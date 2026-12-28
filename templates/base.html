@@ -56,7 +56,7 @@ addEventListener('pagereveal',e=>{if(e.viewTransition)e.viewTransition.ready.cat
 {% include 'partes/globais.html' %}
 {% if pagina_uso and config.GA4_ID and (codigo is not defined or codigo not in (404, 500)) %}
 <aside class="permissao-ga" hidden aria-label="Preferência de cookies">
-<p>Podemos usar cookies do Google Analytics para entender como você navega? A escolha é opcional. <a href="/sobre#privacidade">Privacidade</a></p>
+<p>Podemos usar cookies do Google Analytics para ver como o site é usado? É opcional. <a href="/sobre#privacidade">Privacidade</a></p>
 <div><button type="button" data-ga="nao">Recusar</button><button type="button" data-ga="sim">Permitir</button></div>
 </aside>{% endif %}
 </body>

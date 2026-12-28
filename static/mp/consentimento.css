@@ -2,4 +2,5 @@
 .permissao-ga div{display:flex;gap:10px}
 .permissao-ga button{border:1px solid var(--vinho);color:var(--vinho);background:white;border-radius:12px;min-height:44px;padding:8px 14px;font-weight:750;cursor:pointer}
 .permissao-ga button:hover{background:var(--rosado)}
-@media(max-width:660px){.permissao-ga:not([hidden]){display:grid;gap:10px}.permissao-ga button{flex:1}}
+/* No celular ele é baixo: na primeira visita, os botões da capa precisam continuar à vista. */
+@media(max-width:660px){.permissao-ga:not([hidden]){bottom:calc(var(--barra) + 7px);display:grid;gap:8px;padding:10px 12px 11px;font-size:.88rem;line-height:1.35}.permissao-ga button{flex:1}}
