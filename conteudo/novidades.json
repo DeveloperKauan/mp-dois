@@ -62,6 +62,34 @@
     "no_site": {"texto": "Ver o que fazer em cada caso", "link": "/agenda#o-que-fazer"}
   },
   {
+    "id": "unesp-2027-vagas-olimpicas",
+    "data": "2026-12-28",
+    "sobre": "unesp",
+    "titulo": "Unesp tem 461 vagas olímpicas com inscrição gratuita até 3 de janeiro",
+    "resumo": "É uma seleção separada do Provão e do vestibular tradicional. Confira no edital se sua premiação ou participação em uma competição é aceita para o curso, faça a inscrição gratuita e envie os comprovantes pelo site da Vunesp até 3 de janeiro. Não é preciso já estar inscrito no Vestibular Unesp 2027.",
+    "fonte": "Vunesp e Unesp",
+    "link": "https://www.vunesp.com.br/VNSP2606",
+    "prazo": {
+      "ate": "2027-01-03 23:59",
+      "para": "se inscrever e enviar comprovantes das Vagas Olímpicas da Unesp"
+    },
+    "datas": [
+      {
+        "dia": "2027-01-18",
+        "o_que": "Resultado parcial das Vagas Olímpicas Unesp"
+      },
+      {
+        "dia": "2027-01-18",
+        "ate": "2027-01-19",
+        "o_que": "Recursos das Vagas Olímpicas Unesp"
+      },
+      {
+        "dia": "2027-01-27",
+        "o_que": "Resultado final das Vagas Olímpicas Unesp"
+      }
+    ]
+  },
+  {
     "id": "enem-2026-e-sisu-2027",
     "data": "2026-12-18",
     "sobre": "enem",
