@@ -22,7 +22,7 @@
 </div>
 <div class="perdido-nuno nuno-toque capa-pula" aria-hidden="true">{{ personagem('nuvem', 'pensa' if perdido else 'dorme') }}</div>
 <nav class="perdido-atalhos" aria-label="Para onde ir"><ul>
-{% for endereco, desenho, nome in [('/calculadora', 'calculator', 'Calcular minha nota'), ('/agenda', 'calendar-days', 'Ver as datas'), ('/estudar', 'book-open', 'Treinar com questões'), ('/monitoria', 'message-circle', 'Perguntar na monitoria')] %}
+{% for endereco, desenho, nome in [('/calculadora', 'calculator', 'Estimar minha nota'), ('/agenda', 'calendar-days', 'Ver as datas'), ('/estudar', 'book-open', 'Treinar com questões'), ('/monitoria', 'message-circle', 'Perguntar na monitoria')] %}
 <li><a href="{{ endereco }}"><span class="raia-icone">{{ icone(desenho, 24) }}</span><b>{{ nome }}</b></a></li>
 {% endfor %}</ul></nav>
 </div></section>

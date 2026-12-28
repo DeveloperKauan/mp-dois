@@ -1,7 +1,7 @@
 {% set aqui = request.path %}
 {% set rotas = [
  ('Cursos', '/cursos-e-vagas', 'graduation-cap', aqui.startswith(('/cursos-e-vagas', '/ofertas/'))),
- ('Nota', '/calculadora', 'calculator', aqui.startswith(('/calculadora', '/simular', '/planejar', '/analises', '/nota-de-corte-provao-paulista'))),
+ ('Estimativa', '/calculadora', 'calculator', aqui.startswith(('/calculadora', '/simular', '/planejar', '/analises', '/nota-de-corte-provao-paulista'))),
  ('Estudar', '/estudar', 'book-open', aqui.startswith(('/estudar', '/prepara', '/guia-vestibulares', '/provas-anteriores'))),
  ('Novidades', '/novidades', 'newspaper', aqui in ('/novidades', '/agenda', '/provao-2026')),
 ] %}
@@ -15,7 +15,8 @@
 {% for nome, alvo, simbolo, ativa in rotas %}<a href="{{ alvo }}"{{ novidade(alvo) }}{{ atual(alvo, ativa) }}>{{ nome }}</a>
 {% endfor %}</nav>
 <div class="topo-acoes">
-<a class="meu-curso" href="/inicio" data-meu-curso{{ atual('/inicio', aqui == '/inicio') }}>{{ icone('flag', 20) }}<span data-meu-curso-nome>Meu curso</span></a>
+{# Antes da escolha, o botão procura um curso. Depois, vira o curso da pessoa (app.js). #}
+<a class="meu-curso" href="{{ '/inicio' if aqui == '/inicio' else '/cursos-e-vagas' }}" data-meu-curso{{ atual('/inicio', aqui == '/inicio') }}>{{ icone('search', 20) }}{{ icone('flag', 20) }}<span data-meu-curso-nome>{{ 'Meu curso' if aqui == '/inicio' else 'Buscar curso' }}</span></a>
 <a class="bt bt-p topo-monitoria" href="/monitoria"{{ atual('/monitoria', na_monitoria) }}>{{ icone('message-circle', 19) }}Monitoria grátis</a>
 </div>
 </div>

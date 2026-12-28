@@ -18,7 +18,7 @@
 {% macro corpo(e) %}
 {% if e.ancora == 'gabarito' %}
 <p>{% if e.publicado %}Publicado em{% else %}Previsto no edital para{% endif %} {{ e.inicio.day }} de {{ e.mes }}{% if e.divulgacao %}, às {{ e.horario_divulgacao }}{% endif %}. Use o caderno que você levou para casa e confira a série, o dia e a versão antes de comparar.</p>
-<div class="acoes"><a class="bt bt-p" href="/estudar/provas">{{ icone('file-check') }}Ver provas e gabaritos</a><a class="elo" href="/calculadora">Calcular minha nota</a></div>
+<div class="acoes"><a class="bt bt-p" href="/estudar/provas">{{ icone('file-check') }}Ver provas e gabaritos</a><a class="elo" href="/calculadora">Estimar minha nota</a></div>
 <details><summary>Onde vejo o que marquei na prova?</summary><p>O gabarito mostra só as respostas certas. O edital diz que a imagem da sua folha de respostas sai junto com o resultado da sua série. <a href="{{ EDITAL }}#page=24">Ler a regra no edital, item 15.12</a>.</p></details>
 {% elif e.ancora == 'recurso-gabarito' %}
 <p>Depois que o gabarito sai, você tem <strong>até {{ e.horas_recurso }} horas</strong> para dizer que uma questão está errada.{% if e.prazo_vence %} {{ e.texto }}{% endif %}</p>

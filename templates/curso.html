@@ -32,7 +32,7 @@
 <div class="ficha-acao" id="demanda-oferta">
 <p class="vaga-frase">{{ frase_da_vaga(o.taxa) }}</p>
 <div class="acoes">{{ perguntar(o, 'Perguntar a quem já entrou', 'bt bt-g') }}
-<a class="bt bt-2 bt-g" href="/calculadora?curso={{ o.id }}" data-minha-nota data-area="{{ o.area or '' }}">{{ icone('calculator', 22) }}<span>Calcular minha nota</span></a></div>
+<a class="bt bt-2 bt-g" href="/calculadora?curso={{ o.id }}" data-minha-nota data-area="{{ o.area or '' }}">{{ icone('calculator', 22) }}<span>Estimar minha nota</span></a></div>
 <ul class="ficha-fatos">
 <li>{{ icone('users-round', 22) }}<span>Provão Paulista 2026 · ingresso em 2027<br><b>{{ o.primeira|br }}</b> {{ 'pessoa marcou' if o.primeira == 1 else 'pessoas marcaram' }} como 1ª opção, para <b>{{ o.vagas|br }}</b> {{ 'vaga' if o.vagas == 1 else 'vagas' }}. <a href="#fontes">Fonte e data</a></span></li>
 <li>{{ icone('school', 22) }}<span><a href="#meu-grupo">Ver as vagas para a sua escola</a></span></li>
@@ -98,7 +98,7 @@
 {% endfor %}</ul>
 {% if area_inferida %}<p class="miudo apagado">O edital não escreve a área ao lado deste curso no quadro de vagas. Usamos a área dos cursos iguais.</p>{% endif %}
 {% else %}<p>Não encontramos a área deste curso no edital, então a calculadora usa o mesmo valor para todas as matérias da 3ª série.</p>{% endif %}
-<p><a href="/calculadora?curso={{ o.id }}">Calcular minha nota para este curso</a></p></div></details>
+<p><a href="/calculadora?curso={{ o.id }}">Estimar minha nota para este curso</a></p></div></details>
 <details class="dobra" id="fontes"><summary>De onde vêm os números?</summary><div class="dobra-corpo">
 <p>No Provão Paulista 2026, {{ o.rotulo }} ({{ frase_lugar }}, {{ o.quando }}) teve {{ o.primeira|br }} {{ 'escolha' if o.primeira == 1 else 'escolhas' }} de 1ª opção para {{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} no 1º semestre de 2027. A divisão dá {{ o.taxa|br(2) }} por vaga.</p>
 <p>Inscrições: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui os dados à Vunesp, atualizados em {{ data }}. Vagas: <a href="{{ retificacao_provao }}">edital retificado</a>, código {{ o.grupo.codigo_oficial }}, {{ o.grupo.referencia_documental }}, {{ o.campus }}, {{ o.turno }}.</p>

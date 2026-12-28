@@ -119,8 +119,9 @@ const alvo = MP.alvo = {
   pinta(bateu) {
     const o = alvo.le();
     for (const el of $$('[data-meu-curso]')) {
-      const nome = $('[data-meu-curso-nome]', el);
-      nome.textContent = o ? o.nome.split(',')[0] : 'Meu curso';
+      const nome = $('[data-meu-curso-nome]', el), aqui = el.hasAttribute('aria-current');
+      nome.textContent = o ? o.nome.split(',')[0] : aqui ? 'Meu curso' : 'Buscar curso';
+      el.href = o || aqui ? '/inicio' : '/cursos-e-vagas';
       el.classList.toggle('escolhido', !!o);
       if (o) el.setAttribute('aria-label', `Meu curso: ${o.nome}, ${o.lugar}`); else el.removeAttribute('aria-label');
       if (bateu) { el.classList.remove('bateu'); void el.offsetWidth; el.classList.add('bateu'); }
@@ -142,7 +143,7 @@ document.addEventListener('click', e => {
     if (b.getAttribute('aria-pressed') === 'true') alvo.define(null); else alvo.define(JSON.parse(b.dataset.curso));
     return;
   }
-  /* sem curso escolhido, "Meu curso" abre a escolha em vez de uma página vazia */
+  /* sem curso escolhido, o botão do topo abre a busca ali mesmo */
   const chip = e.target.closest('[data-meu-curso]');
   if (chip && !alvo.le() && !e.metaKey && !e.ctrlKey && !chip.hasAttribute('aria-current')) { e.preventDefault(); MP.abre('escolher-curso', chip); }
 });
@@ -427,7 +428,11 @@ MP.sugere = (campo, lista, escolhe) => {
 const escolher = $('#escolher-curso');
 if (escolher) {
   const campo = $('[data-escolher-texto]', escolher);
-  MP.sugere(campo, $('[data-sugestoes]', escolher), o => { escolher.close(); campo.value = ''; alvo.define(o); });
+  MP.sugere(campo, $('[data-sugestoes]', escolher), o => {
+    escolher.close();
+    campo.value = '';
+    if (escolher.hasAttribute('data-escolhe-aqui')) alvo.define(o); else location.assign(o.url);
+  });
   escolher.addEventListener('mp-abriu', () => { campo.value = ''; campo.dispatchEvent(new Event('input')); if (matchMedia('(pointer:fine)').matches) campo.focus(); });
 }
 for (const f of $$('[data-busca]')) MP.sugere($('input[type=search]', f), $('[data-sugestoes]', f), o => location.assign(o.url));

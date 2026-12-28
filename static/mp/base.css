@@ -101,6 +101,7 @@ time,.num{font-variant-numeric:tabular-nums}
 @media (hover:hover){.meu-curso:hover{background:#ecdccb;color:var(--tinta)}}
 .meu-curso span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meu-curso.escolhido .ic{fill:var(--pista);stroke:var(--pista)}
+.meu-curso:is(.escolhido,[aria-current]) .ic:first-child,.meu-curso:not(.escolhido,[aria-current]) .ic+.ic{display:none}
 .meu-curso[aria-current]{background:var(--tinta);color:#fff}
 .meu-curso.bateu{animation:chip .7s var(--mola)}
 .topo-monitoria[aria-current]{--fundo:var(--vinho);--sola:var(--vinho-fundo)}
@@ -131,7 +132,8 @@ time,.num{font-variant-numeric:tabular-nums}
 .barra-monitoria i{width:46px;height:32px}
 .barra-monitoria svg{width:32px}
 }
-@media (max-width:1000px) and (min-width:861px){.meu-curso:not([aria-current]) span{max-width:96px}}
+@media (max-width:1000px) and (min-width:861px){.meu-curso:not([aria-current]) span{max-width:96px}.topo-monitoria{white-space:nowrap}}
+@media (max-width:930px) and (min-width:861px){.topo-monitoria .ic{display:none}.rotas a{padding-inline:8px}.rotas a[aria-current]::after{left:8px;right:8px}.topo-acoes{gap:8px}}
 
 /* Capa das páginas internas. O mascote fica ao lado do título, nunca por cima dele. */
 .capa{padding-top:clamp(28px,4.2vw,54px);position:relative}
@@ -378,6 +380,7 @@ main:has(>:last-child[class*=fundo-])+.rodape{margin-top:0}
 @media (max-width:620px){.com-rosto{align-items:start}.com-rosto>svg{margin:-10px -6px 0 0}}
 .secao:not([class*=fundo])+.secao:not([class*=fundo]){padding-top:0}
 .fundo-areia{background:var(--areia)}
+.fundo-rosado{background:var(--rosado)}
 .fundo-tinta{background:var(--tinta);color:#f6e9dc}
 .fundo-pista{background:var(--pista);color:#fff}
 .fundo-pista :focus-visible,.fundo-tinta :focus-visible{outline-color:var(--raio)}
