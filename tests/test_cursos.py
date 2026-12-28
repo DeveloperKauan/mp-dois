@@ -165,8 +165,11 @@ class PaginaDoCursoTest(unittest.TestCase):
     def test_estimativa_de_inscritos_por_grupo(self):
         self.assertEqual(disputa.parte_por_grupo(), {"A": 88, "C": 10, "B": 2})
         html = self.c.get(f"/ofertas/2026/{PSICOLOGIA_USP}").text
-        self.assertIn("Cerca de <b>88%</b> dos inscritos", html)
-        self.assertIn("estimativa para o estado todo", html)
+        dentro = html[html.index('id="mais-numeros"'):html.index('id="notas"')]
+        self.assertIn("cerca de 88%", dentro)
+        self.assertIn("estimativa para o estado todo", dentro)
+        for numero, n in enumerate(disputa.cursos()[PSICOLOGIA_USP]["opcoes"], 1):
+            self.assertIn(f"<b>{n:,}</b><span>{numero}ª opção</span>".replace(",", "."), dentro)
 
     def test_todas_as_paginas_abrem_inclusive_as_de_nome_longo_e_sem_fila(self):
         for codigo in (SEM_FILA, "5879ad5258ee95cf", *list(disputa.cursos())[::25]):
