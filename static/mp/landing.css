@@ -46,10 +46,6 @@
 .heroi-prova{order:2;justify-content:center;margin-top:28px}
 }
 
-/* No celular, a barra de baixo espera o primeiro botão sair da tela. Na chegada, quem chama é ele. */
-.js .no-comeco .barra{visibility:hidden;transform:translateY(105%)}
-@media (prefers-reduced-motion:no-preference){.pagina-capa .barra{transition:transform .36s var(--sai),visibility .36s}}
-
 /* Vagas */
 .vagas-topo{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px clamp(24px,5vw,72px);align-items:end;margin-bottom:clamp(20px,3vw,40px)}
 .vagas-topo h2+p{margin-top:10px;font-size:1.08rem}
@@ -80,9 +76,9 @@
 .prazos-topo h2{max-width:17em}
 .prazos-topo h2+p{margin-top:10px;font-size:1.08rem}
 .dias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3.4vw,48px)}
-.folhinha{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);width:min(100%,224px);height:196px;border:5px solid var(--tinta);border-radius:20px;background:#fff;box-shadow:0 8px 0 var(--linha-forte);text-align:center}
+.folhinha{--n:109px;--aba:37px;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);width:min(100%,224px);height:196px;border:5px solid var(--tinta);border-radius:20px;background:#fff;box-shadow:0 8px 0 var(--linha-forte);text-align:center}
 .folhinha small{grid-row:1;padding:12px 0 7px;border-bottom:5px solid var(--tinta);border-radius:14px 14px 0 0;background:var(--pista);color:#fff;font-size:18px;font-weight:800;line-height:1.1}
-.folhinha b{align-self:center;font:italic 900 109px/.9 var(--titulo);letter-spacing:-.07em;margin-left:-.09em}
+.folhinha b{align-self:center;font:italic 900 var(--n)/.9 var(--titulo);letter-spacing:-.07em;margin-left:-.09em}
 .folhinha::before{content:"";position:absolute;z-index:2;inset:-15px 24% auto;height:25px;background:linear-gradient(90deg,var(--tinta) 0 9px,transparent 0 calc(100% - 9px),var(--tinta) 0);border-radius:5px}
 .dia-ja .folhinha{background:var(--raio)}
 .dia>div{margin-top:24px}
@@ -90,16 +86,46 @@
 .dia h3 b{display:block;color:var(--pista);font:italic 900 min(clamp(2.5rem,1.9rem + 1.7vw,3.3rem),12vw)/.95 var(--titulo);letter-spacing:-.055em}
 .dia p{margin-top:6px;line-height:1.45}
 .dia .dia-falta{width:fit-content;margin:0 0 9px;padding:4px 11px;border-radius:9px;background:var(--tinta);color:#fff;font-size:.97rem;font-weight:750;line-height:1.35}
-.prazos-fim{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px clamp(28px,5vw,72px);align-items:center;margin-top:clamp(24px,3vw,40px);padding-top:20px;border-top:2px solid var(--linha)}
-.prazos-depois>p{font-weight:750}
-.prazos-depois ul{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 20px;margin-top:10px}
-.prazos-depois b{display:block;font:italic 900 1.75rem/1 var(--titulo);letter-spacing:-.05em}
-.prazos-depois span{display:block;margin-top:4px;font-size:.97rem;font-weight:600;line-height:1.3}
-.aviso-novo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px 18px;border-radius:18px;background:var(--rosado);color:var(--tinta);text-decoration:none;transition:background .15s}
-@media (hover:hover){.aviso-novo:hover{background:#fad8cd;color:var(--tinta)}}
-.aviso-novo .ic{color:var(--pista)}
-.aviso-novo b{display:block;line-height:1.3}
-.aviso-novo span span{display:block;margin-top:3px;font-size:.97rem;text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.22em}
+/* As listas que ainda vêm: um quadrinho (mp/quadrinhos.css) com três folhas menores. */
+.prazos .ainda{--e:0px;--d:0px;--fundo:#ffc21a;--ponto:#f09c00;min-height:0;margin-top:clamp(44px,4.4vw,60px)}
+.ainda .q-legenda{width:fit-content}
+.ainda .q-legenda span{display:block}
+.ainda .n-raios{fill:var(--tinta)}
+/* A folha que cai passa por trás do nome da chamada e some na borda do quadrinho. */
+.ainda ol{position:relative;z-index:1;display:flex;flex-wrap:wrap;padding-bottom:22px;clip-path:inset(-40px 0 5px)}
+.ainda li>b{position:relative;z-index:2}
+.ainda li{flex:1 1 0;min-width:min-content;display:grid;justify-items:center;align-content:start;gap:12px;font-weight:800;line-height:1.2;text-align:center}
+.ainda .folhinha{--n:46px;--aba:25px;width:min(84px,24.5vw);height:88px;margin-top:0;border-width:4px;border-radius:13px;box-shadow:0 4px 0 #b87e00}
+.ainda .folhinha small{padding:5px 0 3px;border-bottom-width:4px;border-radius:8px 8px 0 0;font-size:15px}
+.ainda .folhinha::before{inset:-8px 22% auto;height:14px;background:linear-gradient(90deg,var(--tinta) 0 5px,transparent 0 calc(100% - 5px),var(--tinta) 0)}
+@media (min-width:700px){
+.prazos .ainda{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,54%);align-items:start}
+.ainda .q-quem{left:calc(46% - 190px);bottom:12px;width:150px}
+.ainda ol{padding:32px 20px 26px 0}
+}
+@media (min-width:1000px){
+.ainda .q-legenda{padding:12px 20px 14px;font-size:1.55rem}
+.ainda .q-quem{left:calc(46% - 210px);width:176px}
+.ainda .folhinha{--n:60px;--aba:31px;width:112px;height:116px;border-radius:16px}
+.ainda .folhinha small{padding:7px 0 5px;border-radius:11px 11px 0 0;font-size:17px}
+}
+
+/* As tiras (mp/tira.css) que fecham duas partes: a dos cursos leva à lista, e a das datas, às notícias. */
+.tira-cursos{--fundo:#2b9462;--ponto:#1e7b4f;margin-top:clamp(24px,3vw,40px)}
+.tira-jornal{--fundo:#ff6a33;--ponto:#e8420c;margin-top:28px}
+:is(.tira-cursos,.tira-jornal) .tira-cena>span{position:absolute;bottom:-8px;left:4%;width:min(25%,132px)}
+:is(.tira-cursos,.tira-jornal) .tira-cena>span+span{left:auto;right:9%}
+:is(.tira-cursos,.tira-jornal) .nuno{width:100%;height:auto}
+.tira-cursos b{white-space:nowrap}
+.tira-cursos .q-placa{inset:-7px auto auto 47%;translate:-50% 0;width:min(34%,117px);max-width:none;height:auto}
+.tira-jornal .tira-cena>.leitor{left:46.5%;right:auto;bottom:-13px;translate:-50% 0;width:min(32%,122px)}
+.leitor>span{position:absolute;bottom:62%;left:8%;width:84%}
+.leitor>svg{position:relative;display:block;width:100%}
+@media (max-width:620px){
+:is(.tira-cursos,.tira-jornal) .tira-cena>span:not(.leitor){display:none}
+.tira-cursos .q-placa{left:46%;width:98px}
+.tira-jornal .tira-cena>.leitor{bottom:-9px;width:min(94%,96px)}
+}
 @media (max-width:820px){
 .dias{grid-template-columns:minmax(0,1fr);gap:20px}
 .dia{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
@@ -108,9 +134,8 @@
 .dia h3 b{display:inline;font-size:1.3em}
 .dia p{margin-top:3px;line-height:1.38}
 .dia .dia-falta{margin-bottom:6px;padding:2px 10px;font-size:.92rem}
-.folhinha{width:72px;height:76px;margin-top:7px;border-width:4px;border-radius:13px;box-shadow:0 4px 0 var(--linha-forte)}
+.folhinha{--n:39px;--aba:20px;width:72px;height:76px;margin-top:7px;border-width:4px;border-radius:13px;box-shadow:0 4px 0 var(--linha-forte)}
 .folhinha small{padding:4px 0 2px;border-bottom-width:4px;border-radius:8px 8px 0 0;font-size:13px}
-.folhinha b{font-size:39px}
 .folhinha::before{inset:-8px 22% auto;height:14px;background:linear-gradient(90deg,var(--tinta) 0 5px,transparent 0 calc(100% - 5px),var(--tinta) 0)}
 }
 
@@ -126,6 +151,7 @@
 @keyframes heroi-assenta{from{transform:translateY(22px);opacity:0}}
 @keyframes rosto-espia{from{translate:0 100%}}
 @keyframes rosto-chama{0%,86%,100%{transform:none}89%{transform:scale(1.1,.86)}92%{transform:translateY(-9px) scale(.96,1.06)}95%{transform:scale(1.06,.93)}97.5%{transform:translateY(-2px)}}
+@keyframes leitor-le{0%,6%,92%,100%{translate:-15px 7px}40%,45%{translate:13px 7px}50%,55%{translate:-15px 13px}86%{translate:13px 13px}}
 @keyframes folha-cai{0%{transform:none;opacity:1}22%{transform:rotate(9deg)}38%{transform:rotate(6deg)}80%{opacity:1}100%{transform:translate(26px,210px) rotate(38deg);opacity:0}}
 @media (prefers-reduced-motion:no-preference){
 .heroi-grande>span{animation:heroi-linha .72s var(--mola) both}
@@ -134,12 +160,17 @@
 .heroi-sub{animation:heroi-assenta .6s var(--sai) .34s both}
 .heroi-acao{animation:heroi-assenta .66s var(--mola) .44s both}
 .heroi-prova{animation:heroi-assenta .6s var(--sai) .58s both}
-.js .dia:not(.visto) .folhinha::after,.dia.visto .folhinha::after{content:attr(data-antes);position:absolute;z-index:1;inset:37px 0 0;display:grid;place-items:center;border-radius:0 0 14px 14px;background-color:inherit;background-image:linear-gradient(to top right,transparent calc(50% - .035em),var(--pista) 0 calc(50% + .035em),transparent 0),linear-gradient(to bottom right,transparent calc(50% - .035em),var(--pista) 0 calc(50% + .035em),transparent 0);background-size:62% 78%;background-position:50%;background-repeat:no-repeat;color:rgb(26 18 16/.24);font:italic 900 109px/.9 var(--titulo);letter-spacing:-.07em;text-indent:-.09em;transform-origin:12% 0}
+.js .surge:not(.visto) .folhinha::after,.visto .folhinha::after{content:attr(data-antes);position:absolute;z-index:1;inset:var(--aba) 0 0;display:grid;place-items:center;border-radius:0 0 14px 14px;background-color:inherit;background-image:linear-gradient(to top right,transparent calc(50% - .035em),var(--pista) 0 calc(50% + .035em),transparent 0),linear-gradient(to bottom right,transparent calc(50% - .035em),var(--pista) 0 calc(50% + .035em),transparent 0);background-size:62% 78%;background-position:50%;background-repeat:no-repeat;color:rgb(26 18 16/.24);font:italic 900 var(--n)/.9 var(--titulo);letter-spacing:-.07em;text-indent:-.09em;transform-origin:12% 0}
 .folhinha:not([data-antes])::after{content:none!important}
-.dia.visto .folhinha::after{animation:folha-cai .85s cubic-bezier(.5,.05,.8,.5) calc(var(--espera) + .45s) both}
+.js :is(.tira-cursos,.tira-jornal):not(.visto) :is(.tira-cena>span,.q-seta){opacity:0}
+.tira-cursos.visto .tira-cena>span,.tira-jornal.visto .tira-cena>span{animation:q-sobe .6s var(--mola) .25s backwards}
+:is(.tira-cursos,.tira-jornal).visto .tira-cena>span+span{animation-delay:.38s}
+.visto .leitor>span{animation:q-sobe .6s var(--mola) .72s backwards}
+.leitor .n-olhos{animation:leitor-le 4.6s linear infinite}
+.visto .folhinha::after{animation:folha-cai .85s cubic-bezier(.5,.05,.8,.5) calc(var(--espera) + .45s) both}
 .bt-rosto svg{animation:rosto-espia .6s var(--mola) .86s backwards,rosto-chama 6.5s ease-in-out 3s infinite}
 }
-@media (max-width:820px) and (prefers-reduced-motion:no-preference){.dia .folhinha::after{inset:20px 0 0!important;border-radius:0 0 8px 8px!important;font-size:39px!important}}
+@media (max-width:820px) and (prefers-reduced-motion:no-preference){.js .folhinha::after{border-radius:0 0 8px 8px}}
 
 /* Acesso às provas e calculadoras logo depois da apresentação do cursinho. */
 .atalhos-provas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-block:24px;border-bottom:2px solid var(--linha)}
@@ -159,3 +190,58 @@
 .faixa-provao strong{font-weight:900}
 .faixa-provao span{font-size:.94rem;font-weight:650}
 @media(max-width:375px){.faixa-provao span{font-size:.82rem}}
+
+/* No celular, a página diz o mesmo com mais espaço. O que era uma fileira de peças pequenas se espalha pela seção,
+   uma informação por vez. Nada some e nada entra: só muda o lugar que cada coisa ocupa. */
+@media (max-width:699px){
+.pagina-capa .secao{padding-block:58px}
+.heroi-sub{margin-top:12px;line-height:1.45}
+.heroi-acao{margin-top:clamp(15px,3vh,24px)}
+.heroi .lousa{margin-top:clamp(20px,3.6vh,32px)}
+.heroi-prova{margin-top:34px}
+.heroi-grade{padding-bottom:52px}
+
+.faixa-provao a{padding-block:20px}
+.atalhos-provas{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-block:32px 38px}
+.atalhos-provas a{display:grid;justify-items:center;align-content:center;gap:11px;min-height:144px;padding:18px 8px 16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--linha-forte);font-size:min(1.06rem,4.5vw);text-align:center;text-wrap:balance}
+.atalhos-provas .figura{width:64px}
+.atalhos-provas .ic{display:none}
+
+.boleto-itens a{min-height:76px}
+.boleto-itens .figura{width:48px}
+
+/* O texto do curso entra pela direita. Sem isto, ele alargaria a página por um instante. */
+.vagas{overflow-x:clip}
+.vagas-topo{gap:24px;margin-bottom:34px}
+.vagas-atalhos{margin-top:16px}
+.vagas-fonte{margin-top:22px}
+.vagas .vaga{grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:0 18px}
+.vagas .vaga-texto{display:contents}
+.vagas .vaga :is(h3,.vaga-lugar){grid-column:1/-1}
+.vagas .vaga h3{grid-row:1;font-size:min(1.62rem,8vw)}
+.vagas .vaga-lugar{grid-row:2;margin-top:6px}
+.vagas .vaga-cena{grid-row:3;grid-column:1;margin-top:20px}
+.vagas .vaga .vaga-numero{grid-row:3;grid-column:2;display:block;margin-top:20px;font-size:1.1rem}
+.vagas .vaga .vaga-numero b{display:block;margin-bottom:.16em;font-size:min(4.9rem,19.4vw)}
+.vagas .vaga-segue{grid-row:4;margin-top:22px}
+.vagas .vaga .acoes{gap:12px 10px;margin-top:20px}
+.vagas .vaga .acoes>*{flex:1 1 auto;min-height:54px;padding-inline:min(14px,3.4vw);font-size:min(1.0625rem,max(4.4vw,.72rem))}
+
+.prazos .miolo{display:flex;flex-direction:column}
+.prazos-topo{display:contents}
+.prazos-topo>div{margin-bottom:36px}
+.ainda{order:1}
+.prazos-topo .bt{order:2;min-height:54px;margin-top:28px;font-size:1.0625rem}
+.tira-jornal{order:3}
+.dias{gap:38px}
+.dia{grid-template-columns:88px minmax(0,1fr);gap:18px;align-items:start}
+.dia h3{font-size:min(1.3rem,7vw)}
+.dia p{margin-top:6px;line-height:1.5}
+.dia .dia-falta{margin-bottom:8px}
+.dia .folhinha{--n:48px;--aba:25px;width:88px;height:92px}
+.dia .folhinha small{padding:5px 0 3px;font-size:15px}
+.ainda .q-quem{right:14px;top:16px;width:min(29%,116px)}
+.ainda ol{gap:20px 8px;margin-top:42px;padding-inline:12px}
+
+.antes-topo{margin-bottom:8px}
+}

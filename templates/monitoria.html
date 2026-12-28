@@ -31,7 +31,7 @@
  ('aulas', 'aulas', 'Aulas', 'Tem de todas as matérias. Os dias e horários a gente manda no grupo.' if grupo_ativo else 'Universitários explicam todas as matérias da prova.', '/estudar', 'Revisar uma matéria agora'),
  ('questoes', 'questoes', 'Questões resolvidas', 'Mande a que travou e diga até onde você foi. A conta sai passo a passo.', '/estudar', 'Treinar agora'),
  ('redacao', 'redacao', 'Redação', 'Escreva aqui com um tema que já caiu e peça a opinião da turma.', '/estudar/redacao', 'Escrever uma redação'),
- ('duvidas', 'duvidas', 'Tira-dúvidas da nota', 'Como a conta funciona e quanto cada matéria vale no seu curso.', '/calculadora', 'Calcular a minha nota'),
+ ('duvidas', 'duvidas', 'Tira-dúvidas da nota', 'Como a conta funciona e quanto cada matéria vale no seu curso.', '/calculadora', 'Estimar minha nota'),
  ('curso', 'matricula', 'Curso e faculdade', 'Como é o curso, o campus e a vida na USP, Unesp, Unicamp ou Fatec.', '/cursos-e-vagas', 'Ver candidatos por vaga'),
  ('matricula', 'plano', 'Chamada e matrícula', 'Onde sai a lista, quais documentos separar e o que muda se você recusar.', '/agenda', 'Ver as datas')] %}
 <li class="surge" id="{{ id }}" tabindex="-1" style="--espera:{{ loop.index0 % 3 * 80 }}ms">{{ figura(fig) }}<div><h3>{{ nome }}</h3><p>{{ texto }} <a href="{{ para }}">{{ acao }}</a></p></div></li>

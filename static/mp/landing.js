@@ -9,7 +9,6 @@ const sobreACapa = sim => { document.body.classList.toggle('na-capa', sim); corD
 sobreACapa(true);
 const quandoCruza = (peca, faz) => 'IntersectionObserver' in window ? new IntersectionObserver(es => faz(es.at(-1).isIntersecting), {rootMargin: '-60px 0px 0px'}).observe(peca) : faz(false);
 quandoCruza($('.heroi'), sobreACapa);
-quandoCruza($('.heroi-acao'), sim => document.body.classList.toggle('no-comeco', sim));
 
 /* ── Vagas: a busca e os atalhos trocam a cena sem sair da página ── */
 const secao = $('#cursos'), palco = $('[data-vaga-palco]', secao), busca = $('[data-vaga-busca]', secao), texto = $('input', busca), atalhos = $$('.vagas-atalhos a', secao);
@@ -29,7 +28,7 @@ const marca = id => atalhos.forEach(a => a.toggleAttribute('aria-current', a.dat
 palco.addEventListener('mp-vaga', e => marca(e.detail));
 marca($('[data-vaga]', palco)?.dataset.vaga);
 document.addEventListener('mp-curso', e => { if (e.detail) palco.mpTroca(e.detail.id); });
-if (alvo.le()) palco.mpTroca(alvo.le().id);
+if (alvo.le()) palco.mpTroca(alvo.le().id, false, true);
 
 /* ── Perguntas: o Arquivo reage a cada resposta que se abre ── */
 const quem = $('[data-antes-quem] .nuno');

@@ -4,12 +4,13 @@
    .q-moldura é a tinta em volta e .q-fundo é o que fica preso dentro dela. O resto pode sair do quadro. #}
 {% set _tinta, _papel = '#1a1210', '#fffaf4' %}
 
-{# A placa da rua: cada seta é uma universidade. #}
-{% macro _placa() -%}
-<svg class="q-placa" viewBox="0 0 300 440" role="img" aria-label="Placa apontando para USP, Unesp, Unicamp, Fatec e Univesp">
-<path d="M139 6h24l3 440h-30z" fill="#8a0b0b" stroke="{{ _tinta }}" stroke-width="11" stroke-linejoin="round"/>
-{% for nome, y, lado, giro, fundo, cor in (('USP', 58, 1, -4, '#ee080b', '#fff'), ('Unesp', 132, -1, 3, _papel, _tinta), ('Unicamp', 206, 1, -2, _tinta, _papel), ('Fatec', 280, -1, 4, '#ff511c', '#fff'), ('Univesp', 354, 1, -3, _papel, _tinta)) %}
-<g transform="translate(150 {{ y }}) rotate({{ giro }})"><g class="q-seta" style="--i:{{ loop.index0 }}"><path d="{{ 'M-92-31 78-31 118 0 78 31-92 31z' if lado > 0 else 'M92-31-78-31-118 0-78 31 92 31z' }}" fill="{{ fundo }}" stroke="{{ _tinta }}" stroke-width="11" stroke-linejoin="round"/>
+{# A placa da rua: cada seta é uma universidade. Onde a moldura corta o desenho, o poste pode passar do quadro. #}
+{% macro placa(quantas=5, poste=440) -%}
+{% set escolas = (('USP', 1, -4, '#ee080b', '#fff'), ('Unesp', -1, 3, _papel, _tinta), ('Unicamp', 1, -2, _tinta, _papel), ('Fatec', -1, 4, '#ff511c', '#fff'), ('Univesp', 1, -3, _papel, _tinta))[:quantas] %}
+<svg class="q-placa" viewBox="0 0 300 {{ 70 + 74*quantas }}" role="img" aria-label="Placa apontando para {{ escolas[:-1]|map('first')|join(', ') }} e {{ escolas[-1][0] }}">
+<path d="M139 6h24l3 {{ poste }}h-30z" fill="#8a0b0b" stroke="{{ _tinta }}" stroke-width="11" stroke-linejoin="round"/>
+{% for nome, lado, giro, fundo, cor in escolas %}
+<g transform="translate(150 {{ 58 + 74*loop.index0 }}) rotate({{ giro }})"><g class="q-seta" style="--i:{{ loop.index0 }}"><path d="{{ 'M-92-31 78-31 118 0 78 31-92 31z' if lado > 0 else 'M92-31-78-31-118 0-78 31 92 31z' }}" fill="{{ fundo }}" stroke="{{ _tinta }}" stroke-width="11" stroke-linejoin="round"/>
 <text x="{{ -6 if lado > 0 else 6 }}" y="13" text-anchor="middle" fill="{{ cor }}">{{ nome }}</text></g></g>
 {%- endfor %}</svg>
 {%- endmacro %}
@@ -26,7 +27,7 @@
 <ol class="tirinha">
 <li class="quadrinho q1 surge"><div class="q-moldura"><div class="q-fundo"></div></div>
 <p class="q-legenda">O Provão Paulista leva aluno de escola pública para a universidade.</p>
-{{ _placa() }}<span class="q-quem nuno-toque" style="--olhar-x:15px;--olhar-y:-13px" aria-hidden="true">{{ personagem('arquivo', 'raro', sombra=false) }}</span></li>
+{{ placa() }}<span class="q-quem nuno-toque" style="--olhar-x:15px;--olhar-y:-13px" aria-hidden="true">{{ personagem('arquivo', 'raro', sombra=false) }}</span></li>
 <li class="quadrinho q2 surge" style="--espera:70ms"><div class="q-moldura"><div class="q-fundo">{{ _etiqueta('R$$$', _papel) }}</div></div>
 <p class="q-legenda">Só que cursinho costuma custar caro.</p>
 <span class="q-quem nuno-toque" style="--olhar-x:4px;--olhar-y:-16px" aria-hidden="true">{{ personagem('nuvem', 'raro', sombra=false) }}</span></li>

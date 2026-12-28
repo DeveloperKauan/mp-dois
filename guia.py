@@ -73,7 +73,9 @@ def caminho_ate_a_vaga(hoje):
                            curto="matrícula na USP"))
     passos.sort(key=lambda p: p["inicio"])
     for p in passos:
-        p.update(dia=p["inicio"].day, mes=edicao.MESES[p["inicio"].month - 1][:3])
+        # Com o prazo já aberto, a folha do calendário mostra o dia de hoje.
+        folha = max(p["inicio"], hoje)
+        p.update(dia=folha.day, mes=edicao.MESES[folha.month - 1][:3])
         faltam = (p["inicio"] - hoje).days
         p["falta"] = (f"Faltam {faltam} dias" if faltam > 1 else "É amanhã" if faltam == 1 else
                       "É hoje" if p["fim"] == hoje else f"Vai até {p['fim'].day} de {edicao.MESES[p['fim'].month - 1]}")

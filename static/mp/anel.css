@@ -11,8 +11,10 @@
 .anel-valor{stroke:var(--cor);stroke-dasharray:calc((var(--w) - 4.2)*var(--v)*5.278px) 600px;transition:stroke-dasharray .5s var(--sai),opacity .2s}
 .anel .zero .anel-valor{opacity:0}
 .anel-numero{grid-area:1/1;display:grid;justify-items:center;gap:2px;line-height:1;text-align:center}
-.anel-numero b{font:italic 900 min(clamp(3rem,2.2rem + 3.4vw,4.6rem),15.1vw)/.9 var(--titulo);letter-spacing:-.055em;white-space:nowrap}
+/* A folga embaixo cresce com o número: a ponta da vírgula desce até ali e não pode encostar na legenda. */
+.anel-numero b{margin-bottom:.1em;font:italic 900 min(clamp(3rem,2.2rem + 3.4vw,4.6rem),15.1vw)/.9 var(--titulo);letter-spacing:-.035em;white-space:nowrap}
 .anel-numero b i{display:inline-block;min-width:.6em;font-style:inherit;text-align:center}
+.anel-numero b em{margin-left:.05em}
 .anel-numero span{font-size:.95rem;font-weight:700;color:var(--apagado)}
 .fundo-tinta .anel-numero span{color:#d9c6b7}
 /* Pequeno, sem número dentro: o traço engrossa para continuar legível. */
