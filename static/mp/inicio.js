@@ -58,7 +58,7 @@ function nota() {
   $('[data-pn-nota-texto]').textContent = falta > .049 ? `Faltam ${br(falta)} para a sua meta de ${n.meta.toLocaleString('pt-BR')}.`
     : falta !== null ? `Você passou da sua meta de ${n.meta.toLocaleString('pt-BR')}.`
     : n.completa ? 'O número oficial sai no boletim e pode vir um pouco diferente.' : `Se acertar tudo o que falta, chega a ${br(n.maximo - somados)}.`;
-  $('[data-pn-conta] span').textContent = n.completa ? 'Abrir a minha conta' : 'Continuar a conta';
+  $('[data-pn-conta] span').textContent = n.completa ? 'Ver a minha estimativa' : 'Continuar a estimativa';
   /* só a 3ª série muda com os pesos do curso */
   const novas = n.partes?.map(p => ({...p, p: p.p !== null && p.e === '3' ? p.p - somados : p.p}));
   for (const li of $$('[data-parte-nota]', partes)) {

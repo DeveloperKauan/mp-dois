@@ -62,7 +62,7 @@ document.querySelectorAll('[data-trilha] a').forEach(a => a.toggleAttribute('ari
 </script>
 
 <section class="secao fundo-areia pn-nota" id="nota" aria-labelledby="titulo-nota"><div class="miolo pn-nota-grade">
-<div class="pn-anel">{{ anel([{'chave': '1', 'de': 25, 'v': 0}, {'chave': '2', 'de': 25, 'v': 0}, {'chave': '3', 'de': 30, 'v': 0}, {'chave': 'red', 'de': 20, 'v': 0}], '?', atributos='data-pn-nota') }}</div>
+<div class="pn-anel">{{ anel([{'chave': '1', 'de': 25, 'v': 0}, {'chave': '2', 'de': 25, 'v': 0}, {'chave': '3', 'de': 30, 'v': 0}, {'chave': 'red', 'de': 20, 'v': 0}], '?', 'de 100', atributos='data-pn-nota') }}</div>
 <div class="pn-soma">
 <div class="pn-soma-topo"><div><h2 id="titulo-nota" data-pn-nota-titulo>De onde vem a sua nota</h2>
 <p data-pn-nota-texto>São 100 pontos, em quatro partes. Toque em uma para colocar os seus acertos.</p></div>
@@ -70,7 +70,7 @@ document.querySelectorAll('[data-trilha] a').forEach(a => a.toggleAttribute('ari
 <ol class="somas somas-2" data-pn-partes>
 {% for e, nome, peso in (('1', '1ª série', 25), ('2', '2ª série', 25), ('3', '3ª série', 30), ('red', 'Redação', 20)) %}
 <li class="cor-{{ e }}" data-parte-nota="{{ e }}"><a class="parte" href="/calculadora#etapa-{{ e }}"><b>{{ nome }}</b><span>vale <b>{{ peso }}</b></span><small></small></a></li>{% endfor %}</ol>
-<div class="acoes" data-pn-nota-acoes><a class="bt bt-2" href="/calculadora" data-pn-conta>{{ icone('calculator') }}<span>Abrir a calculadora</span></a>
+<div class="acoes" data-pn-nota-acoes><a class="bt bt-2" href="/calculadora" data-pn-conta>{{ icone('calculator') }}<span>Estimar minha nota</span></a>
 <a class="elo" href="/estudar">Treinar com questões{{ icone('arrow-right', 18) }}</a></div>
 </div></div></section>
 

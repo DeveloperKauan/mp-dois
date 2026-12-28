@@ -307,9 +307,10 @@ MP.festeja = (x, y, quantas = 26) => {
 };
 
 /* ── Números que correm até o valor. Cada algarismo tem a mesma largura para não tremer. ── */
-const algarismos = v => [...v].map(c => /\d/.test(c) ? `<i>${c}</i>` : c).join('');
+const algarismos = v => [...v].map(c => /\d/.test(c) ? `<i>${c}</i>` : c === ',' ? '<em>,</em>' : c).join('');
 MP.numero = (el, valor, casas = 0, tempo = 0) => {
   if (!el) return;
+  if (casas && valor === 100) casas = 0;  // “100,0” não cabe dentro do anel
   const texto = v => v.toLocaleString('pt-BR', {minimumFractionDigits: casas, maximumFractionDigits: casas});
   const de = Number(el.dataset.valor ?? valor);
   el.dataset.valor = valor;
