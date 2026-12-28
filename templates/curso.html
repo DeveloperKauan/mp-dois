@@ -47,8 +47,9 @@
 <ul class="grupos">{% for g, nome in [('A','Escola estadual'),('C','Etec'),('B','Outra pública ou EJA')] %}
 {% set cota = (r.PPI[g] or 0) if com_ppi else 0 %}{% set vagas = (r.EP[g] or 0) + cota %}
 <li><h3>{{ nome }} <small>grupo {{ g }}</small></h3><p class="grupo-vagas"><b>{{ vagas }}</b> {{ 'vaga' if vagas == 1 else 'vagas' }}</p>
-{% if cota or por_grupo %}<p class="grupo-mais">{% if cota %}<span>{{ cota }} de cota PPI</span>{% endif %}{% if por_grupo %}<span>{{ por_grupo.total[g] }} {{ 'chamada' if por_grupo.total[g] == 1 else 'chamadas' }} em 2026</span>{% endif %}</p>{% endif %}</li>{% endfor %}</ul>
-<p class="miudo apagado">{% if com_ppi %}PPI: pretos, pardos e indígenas. {% endif %}{% if por_grupo and por_grupo.parcial %}Chamadas só das listas 1 a 3. {% endif %}<a href="/estudar/edital#grupos">Qual é o meu grupo?</a></p>
+{% if cota or por_grupo %}<p class="grupo-mais">{% if cota %}<span>{{ cota }} de cota PPI</span>{% endif %}{% if por_grupo %}<span>{{ por_grupo.total[g] }} {{ 'chamada' if por_grupo.total[g] == 1 else 'chamadas' }} em 2026</span>{% endif %}</p>{% endif %}
+<p class="grupo-parte">Cerca de <b>{{ parte[g] }}%</b> dos inscritos</p></li>{% endfor %}</ul>
+<p class="miudo apagado">A porcentagem é uma estimativa para o estado todo, não para este curso. {% if com_ppi %}PPI: pretos, pardos e indígenas. {% endif %}{% if por_grupo and por_grupo.parcial %}Chamadas só das listas 1 a 3. {% endif %}<a href="/estudar/edital#grupos">Qual é o meu grupo?</a></p>
 </section>
 
 <section class="ficha-notas" id="notas" aria-labelledby="titulo-notas"><div class="miolo">
@@ -96,7 +97,7 @@
 <p>No Provão Paulista 2026, {{ o.rotulo }} ({{ frase_lugar }}, {{ o.quando }}) teve {{ o.primeira|br }} {{ 'escolha' if o.primeira == 1 else 'escolhas' }} de 1ª opção para {{ o.vagas }} {{ 'vaga' if o.vagas == 1 else 'vagas' }} no 1º semestre de 2027. A divisão dá {{ o.taxa|br(2) }} por vaga.</p>
 <p>Inscrições: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, que atribui os dados à Vunesp, atualizados em {{ data }}. Vagas: <a href="{{ retificacao_provao }}">edital retificado</a>, código {{ o.grupo.codigo_oficial }}, {{ o.grupo.referencia_documental }}, {{ o.campus }}, {{ o.turno }}.</p>
 <p>Chamados: listas da Vunesp e da Fuvest do ingresso de 2026. Uma pessoa que aparece em duas listas conta duas vezes.{% if por_grupo and por_grupo.parcial %} As listas da Fuvest não informam o grupo.{% endif %}</p>
-<p>Quantas pessoas disputam cada grupo não é divulgado: o número por vaga é do curso inteiro. As notas são do boletim, contadas por aprovados{% if relatos %} e conferidas em {{ relatos.data }}{% endif %}, e os pesos da prova mudaram em 2026.</p>
+<p>Quantas pessoas disputam cada grupo não é divulgado: o número por vaga é do curso inteiro. A porcentagem de inscritos por grupo é uma estimativa pela rede dos alunos da 3ª série no Provão 2025, nos <a href="https://dados.educacao.sp.gov.br/dataset/microdados-de-alunos-do-sistema-de-avalia%C3%A7%C3%A3o-de-rendimento-escolar-do-estado-de-s%C3%A3o-paulo">microdados da Seduc</a>: a rede da Secretaria é o grupo A, as outras escolas estaduais (onde estão as Etecs) o C e as municipais o B. EJA e quem já se formou ficam de fora, então o B pode ser maior. As notas são do boletim, contadas por aprovados{% if relatos %} e conferidas em {{ relatos.data }}{% endif %}, e os pesos da prova mudaram em 2026.</p>
 <p>Encontrou um número errado? <a href="{{ url_for('monitoria', correcao=o.id, _anchor='or-corrigir') }}">Pedir uma correção</a>.</p></div></details>
 </section>
 

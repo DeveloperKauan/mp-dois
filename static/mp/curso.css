@@ -56,6 +56,8 @@
 .grupos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding-block:12px;border-top:2px solid var(--linha)}
 .grupos h3{font-size:1.05rem;line-height:1.25}
 .grupos h3 small{font-weight:600;color:var(--apagado);white-space:nowrap}
+.grupo-parte{grid-column:1/-1;font-size:.95rem}
+.grupo-parte b{font-weight:800}
 .grupo-vagas{grid-column:2;grid-row:1/span 2;font-weight:700}
 .grupo-vagas b{font:italic 900 2.2rem/1 var(--titulo);letter-spacing:-.04em}
 .grupo-mais{display:flex;flex-wrap:wrap;gap:0 14px;font-size:.95rem;color:var(--apagado)}
