@@ -66,6 +66,7 @@ app.config["PROVAO_RELATOS_DISPONIVEIS"] = False
 from analises import analises
 from ofertas import catalogo, curso_completo
 import calculadora
+import nota
 import boletim
 import jornada
 import cursos_pagina
@@ -116,7 +117,7 @@ def index_page():
         'landing.html', agora=agora, total=len(cursos), caminho=guia.caminho_ate_a_vaga(agora.date()),
         listas=listas,
         novidades=novidades.principais(agora, 1),
-        destaque=destaque, outros=disputa.em_outros_lugares(destaque),
+        destaque=destaque, outros=disputa.em_outros_lugares(destaque), prova=nota.cartao(),
         atalhos=[(nome, max(itens, key=lambda o: o["primeira"])["id"]) for nome in disputa.CONHECIDOS
                  if (itens := [o for o in cursos.values() if o["rotulo"].split(",")[0] == nome])],
         data=date.fromisoformat(disputa.fonte()).strftime("%d/%m/%Y"))

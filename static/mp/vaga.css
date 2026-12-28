@@ -28,6 +28,11 @@
 .vaga .vaga-frase{margin-top:0;font-size:1.08rem}
 .vaga .acoes{margin-top:14px;gap:6px 20px}
 .vaga .acoes .bt{padding-inline:18px}
+.vaga-quero{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0;border:0;background:none;font-weight:700}
+.vaga-quero .ic{color:var(--pista);transition:transform .25s var(--mola)}
+.vaga-quero:active .ic{transform:scale(1.25) rotate(-8deg)}
+.vaga-quero[aria-pressed=true],.vaga-quero[aria-pressed=true] .ic{color:var(--gramado)}
+@media (hover:hover){.vaga-quero:hover span{text-decoration:underline;text-decoration-color:var(--pista);text-decoration-thickness:2px;text-underline-offset:.22em}}
 .vaga-outras{padding-top:16px;border-top:2px solid var(--linha)}
 .fundo-areia .vaga-outras{border-color:var(--linha-forte)}
 .vaga-outras h4{font-size:1rem;font-weight:750}

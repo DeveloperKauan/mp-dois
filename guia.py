@@ -61,13 +61,13 @@ def matricula_aberta(hoje):
 
 def caminho_ate_a_vaga(hoje):
     """As datas que ainda vêm, com a contagem de cada uma. Fora do período de resultados, a lista fica vazia."""
-    passos = [dict(inicio=e.inicio, fim=e.ultimo_dia_na_grade, titulo=CAMINHO[e.ancora][0],
+    passos = [dict(ancora=e.ancora, inicio=e.inicio, fim=e.ultimo_dia_na_grade, titulo=CAMINHO[e.ancora][0],
                    texto=CAMINHO[e.ancora][1], curto=CAMINHO[e.ancora][2])
               for e in edicao.agenda_edicao()[0] if e.ancora in CAMINHO and e.ultimo_dia_na_grade >= hoje
               and not (e.ancora == "recurso-desempenho" and hoje <= e.inicio)]
     if passos and (vez := matricula_da_vez(hoje)):
         abre, fecha = vez["usp"]
-        passos.append(dict(inicio=abre, fim=fecha, numero="28 horas", titulo="de pré-matrícula na USP",
+        passos.append(dict(ancora="matricula", inicio=abre, fim=fecha, numero="28 horas", titulo="de pré-matrícula na USP",
                            texto=f"Vai de {abre.day} de {edicao.MESES[abre.month - 1]}, às 8h, até o dia {fecha.day}, ao meio-dia. "
                                  "Quem perde o prazo fica sem a vaga.",
                            curto="matrícula na USP"))

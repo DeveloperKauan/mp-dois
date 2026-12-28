@@ -6,6 +6,7 @@
 {% from 'partes/vaga.html' import quadro %}
 {% from 'partes/monitoria.html' import estudar, convite %}
 {% from 'partes/figuras.html' import figura %}
+{% from 'partes/cartao.html' import cartao %}
 {% from 'partes/quadrinhos.html' import historia %}
 {% from 'partes/boleto.html' import boleto %}
 {% from 'partes/irmao.html' import prepara %}
@@ -14,9 +15,10 @@
 {% block titulo %}Meu Provão | Cursinho grátis para o Provão Paulista{% endblock %}
 {% block sufixo %}{% endblock %}
 {% block descricao %}No Meu Provão, calcule sua nota do Provão Paulista, confira candidatos por vaga, provas e gabaritos e entre na monitoria gratuita de universitários.{% endblock %}
-{% block classe %}pagina-capa no-comeco{% endblock %}
+{% block classe %}pagina-capa{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/vaga.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/lousa.css') }}">
+<link rel="stylesheet" href="{{ estatico('mp/cartao.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/tira.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/quadrinhos.css') }}">
 <link rel="stylesheet" href="{{ estatico('mp/boleto.css') }}">
@@ -24,6 +26,7 @@
 {% endif %}<link rel="stylesheet" href="{{ estatico('mp/landing.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/vaga.js') }}"></script>
 <script defer src="{{ estatico('mp/lousa.js') }}"></script>
+<script defer src="{{ estatico('mp/cartao.js') }}"></script>
 <script defer src="{{ estatico('mp/boleto.js') }}"></script>
 <script defer src="{{ estatico('mp/landing.js') }}"></script>{% endblock %}
 
@@ -31,42 +34,20 @@
 <section class="heroi" aria-labelledby="chamada"><div class="miolo heroi-grade">
 <div class="heroi-texto">
 <h1 id="chamada"><span class="heroi-grande"><span>Cursinho</span> <span>de graça</span></span> <span class="heroi-fim">para o Provão Paulista</span></h1>
-<p class="heroi-sub">No Meu Provão, universitários dão aula de todas as matérias, resolvem questões e ajudam você até a matrícula.</p>
+<p class="heroi-sub">Universitários dão aula de todas as matérias e resolvem questões com você.</p>
 <div class="heroi-acao">{{ estudar('capa') }}</div>
+<nav class="portas" aria-label="Cursos e estimativa da nota">
+<a href="/cursos-e-vagas">{{ figura('matricula') }}<span><b>Cursos</b> <span>candidatos por&nbsp;vaga</span></span></a>
+<a href="/calculadora">{{ figura('questoes') }}<span><b>Estimativa</b> <span>da sua nota</span></span></a></nav>
 <p class="heroi-prova">{{ figura('matricula') }}<span><b>+200 alunos</b> aprovados em 2026</span></p>
 </div>
 {{ lousa() }}
 </div></section>
 
-<div class="faixa-provao"><a class="miolo" href="/provao-paulista"><strong>Provão Paulista 2026</strong><span>Boletim, chamadas e como funciona {{ icone('arrow-right', 18) }}</span></a></div>
-
-<nav class="miolo atalhos-provas" aria-label="Calculadoras e guias" id="vestibulares">
-{% for url, desenho, titulo in [
-  ('/calculadora', 'questoes', 'Nota do Provão'),
-  ('/calculadora/enem-sisu', 'plano', 'Enem e Sisu'),
-  ('/provas-anteriores', 'provas', 'Provas antigas'),
-  ('/guia-vestibulares', 'matricula', 'Vestibulares 2027')] %}
-<a href="{{ url }}">{{ figura(desenho) }}<span>{{ titulo }}</span>{{ icone('arrow-right', 18) }}</a>
-{% endfor %}
-</nav>
-
-<section class="secao projeto" id="projeto" aria-labelledby="titulo-projeto" tabindex="-1"><div class="miolo">
-<h2 id="titulo-projeto">O que é o Meu Provão?</h2>
-{{ historia() }}
-<p class="projeto-fonte">O número de aprovados é do balanço do próprio projeto. <a href="/sobre">Conheça o Meu Provão</a>.</p>
-</div></section>
-
-<section class="secao fundo-raio cobranca" id="simulador" aria-labelledby="titulo-boleto" tabindex="-1"><div class="miolo cobranca-grade">
-<div class="cobranca-texto"><h2 id="titulo-boleto">Olha o boleto do seu cursinho</h2>
-<p>Tudo o que um cursinho tem, aqui tem. <span class="sem-quebra">Só muda o preço.</span></p>
-{{ estudar('home', 'bt-tinta') }}</div>
-{{ boleto() }}
-</div>{% if canais_projeto.prepara %}<div class="miolo cobranca-irmao">{{ prepara(canais_projeto) }}</div>{% endif %}</section>
-
 <section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas" tabindex="-1"><div class="miolo">
 <div class="vagas-topo">
-<div><h2 id="titulo-vagas">Quanta gente quer a mesma vaga que você?</h2>
-<p>Compare {{ total }} opções do Provão Paulista para o 1º semestre de 2027.</p>{{ instituicoes() }}<p class="miudo"><a href="/nota-de-corte-provao-paulista">E a nota de corte do Provão?</a></p></div>
+<div><h2 id="titulo-vagas">Quanta gente quer o mesmo curso que você?</h2>
+<p>Procure o curso e veja os candidatos por vaga para 2027.</p></div>
 <div>
 <form action="/cursos-e-vagas" role="search" data-vaga-busca>
 <label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
@@ -75,13 +56,36 @@
 <p class="vagas-atalhos desliza"><span class="so-leitor">Cursos muito procurados: </span>{% for nome, id in atalhos %}<a href="/ofertas/2026/{{ id }}" data-troca-vaga="{{ id }}">{{ nome }}</a>{% endfor %}</p></div>
 </div>
 <div data-vaga-palco aria-live="polite">{{ quadro(destaque, outros, 'É o curso mais disputado.') }}</div>
-<p class="miudo apagado vagas-fonte">Quem marcou o curso como 1ª opção até {{ data }}, segundo o <a href="https://alunoon.com.br/provao/">Aluno ON</a>, dividido pelas vagas do edital. <a href="/cursos-e-vagas">Ver os {{ total }} cursos</a></p>
+<div class="vagas-mais"><a class="bt bt-2 bt-g" href="/cursos-e-vagas">Ver os {{ total }} cursos</a>
+<div><p>Ou veja só os de uma universidade</p>{{ instituicoes() }}</div></div>
+<p class="miudo apagado vagas-fonte">Quem marcou o curso como 1ª opção até {{ data }}, segundo o <a href="https://alunoon.com.br/provao/">Aluno ON</a>, dividido pelas vagas do edital.</p>
 </div></section>
 
+<section class="secao fundo-rosado estimativa" id="simulador" aria-labelledby="titulo-estimativa" tabindex="-1"><div class="miolo estimativa-grade">
+<div class="estimativa-texto"><h2 id="titulo-estimativa">Estime a sua nota{{ ' antes do boletim' if caminho and caminho[0].ancora == 'resultado-vunesp' and caminho[0].inicio > agora.date() }}</h2>
+<p>Marque os acertos de cada matéria e veja quantos pontos eles valem.</p></div>
+{{ cartao(prova) }}
+<div class="estimativa-segue"><a class="bt bt-g" href="/calculadora" data-cartao-segue>Estimar minha nota</a>
+<ul><li><a href="/nota-de-corte-provao-paulista">E a nota de corte do Provão?</a></li>
+<li><a href="/calculadora/enem-sisu">Fiz o Enem e quero a média do Sisu</a></li></ul></div>
+</div></section>
+
+<section class="secao projeto" id="projeto" aria-labelledby="titulo-projeto" tabindex="-1"><div class="miolo">
+<h2 id="titulo-projeto">O que é o Meu Provão?</h2>
+{{ historia() }}
+<p class="projeto-fonte">O número de aprovados é do balanço do próprio projeto. <a href="/provao-paulista">Entenda o Provão Paulista</a></p>
+</div></section>
+
+<section class="secao fundo-raio cobranca" id="boleto" aria-labelledby="titulo-boleto" tabindex="-1"><div class="miolo cobranca-grade">
+<div class="cobranca-texto"><h2 id="titulo-boleto">Olha o boleto do seu cursinho</h2>
+<p>Tudo o que um cursinho tem, aqui tem. <span class="sem-quebra">Só muda o preço.</span></p>
+{{ estudar('home', 'bt-tinta') }}</div>
+{{ boleto() }}
+</div>{% if canais_projeto.prepara %}<div class="miolo cobranca-irmao">{{ prepara(canais_projeto) }}</div>{% endif %}</section>
+
 <section class="secao prazos" id="prazos" aria-labelledby="titulo-prazos" tabindex="-1"><div class="miolo">
-<div class="prazos-topo"><div><h2 id="titulo-prazos">{{ 'Agora é não perder o prazo' if caminho else 'Depois da prova, são três passos até a vaga' }}</h2>
-<p>{{ 'Entre a nota e a matrícula, tudo acontece em poucos dias.' if caminho else 'Da nota até a matrícula, cada passo tem uma regra.' }}</p></div>
-<a class="elo" href="/agenda">Ver todas as datas{{ icone('arrow-right', 18) }}</a></div>
+<h2 id="titulo-prazos">{{ 'Agora é não perder o prazo' if caminho else 'Depois da prova, são três passos até a vaga' }}</h2>
+<p>{{ 'Entre a nota e a matrícula, tudo acontece em poucos dias.' if caminho else 'Da nota até a matrícula, cada passo tem uma regra.' }}</p>
 <ol class="dias">
 {% for p in caminho[:3] or [
  {'titulo': 'Saiu a sua nota', 'texto': 'Confira se ela bate com os seus acertos. O prazo para contestar é de poucos dias.'},
@@ -93,10 +97,11 @@
 <h3>{% if p.numero %}<b>{{ p.numero }}</b> {% endif %}{{ p.titulo|escape|replace('pré-matrícula', '<span class="sem-quebra">pré-matrícula</span>'|safe) }}</h3>
 <p>{{ p.texto }}</p></div></li>
 {% endfor %}</ol>
-{% if caminho|length > 3 or novidades %}<div class="prazos-fim">
-{% if caminho|length > 3 %}<div class="prazos-depois"><p>E, se não for de primeira, ainda tem</p>
-<ul>{% for p in caminho[3:6] %}<li><b>{{ p.inicio.day }}/{{ p.inicio.month }}</b><span>{{ p.curto }}</span></li>{% endfor %}</ul></div>{% endif %}
-{% if novidades %}<a class="aviso-novo" id="avisos" href="/novidades">{{ icone('newspaper', 30) }}<span><b>{{ novidades[0].titulo }}</b><span>Ver as novidades dos vestibulares</span></span></a>{% endif %}</div>{% endif %}
+{% if caminho|length > 3 %}<div class="prazos-depois"><h3>Se não for de primeira, ainda tem</h3>
+<ul>{% for p in caminho[3:6] %}<li><span class="folhinha"><b>{{ p.dia }}</b><small>{{ p.mes }}</small></span><span>{{ p.curto[0]|upper }}{{ p.curto[1:] }}</span></li>{% endfor %}</ul></div>{% endif %}
+<div class="prazos-fim"><div class="acoes"><a class="bt bt-2 bt-g" href="/agenda">Ver todas as datas</a>
+<a class="elo" href="/guia-vestibulares">Datas de outros vestibulares</a></div>
+{% if novidades %}<a class="aviso-novo" id="avisos" href="/novidades">{{ icone('newspaper', 30) }}<span><b>{{ novidades[0].titulo }}</b><span>Ver as novidades dos vestibulares</span></span></a>{% endif %}</div>
 </div></section>
 
 <section class="secao fundo-areia antes" id="monitoria" aria-labelledby="titulo-antes" tabindex="-1"><div class="miolo antes-grade">

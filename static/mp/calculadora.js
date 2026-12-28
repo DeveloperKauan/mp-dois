@@ -278,7 +278,7 @@ function atualiza() {
   $('[data-elo-curso]').href = curso ? '/ofertas/2026/' + curso.id : '/cursos-e-vagas' + (r.area ? '?area=' + r.area : '');
   texto($('[data-elo-nome]'), curso ? 'Ver a disputa de ' + curso.nome : r.area ? `Ver a disputa em ${c.areas[r.area].nome.toLowerCase()}` : 'Ver a disputa dos cursos');
   MP.cartaz?.({titulo: curso ? curso.nome : 'Minha nota no Provão', linha: curso ? curso.lugar : r.completa ? 'Estimativa, matéria por matéria' : 'O que já somei até agora',
-    numero: br(r.garantidos), legenda: 'de 100 pontos', rodape: 'Calcule a sua, matéria por matéria', anel: r.etapas.map(e => ({e: e.chave, nome: r.regime === 'eja' && e.chave === '3' ? 'Prova da EJA' : NOMES[e.chave], de: e.maximo, p: e.pontos}))});
+    numero: br(r.garantidos), legenda: 'de 100 pontos', rodape: 'Estime a sua, matéria por matéria', anel: r.etapas.map(e => ({e: e.chave, nome: r.regime === 'eja' && e.chave === '3' ? 'Prova da EJA' : NOMES[e.chave], de: e.maximo, p: e.pontos}))});
   if (pronto) guarda();
 }
 let quadro;
@@ -388,4 +388,6 @@ atualiza();
   history.replaceState({...history.state, passo: atual}, '');
 }
 pronto = true;
+/* O cartão da página inicial entrega só os acertos. A conta deles já fica guardada para as outras telas. */
+if (feitas(leitura()) && !MP.nota()) guarda();
 })();

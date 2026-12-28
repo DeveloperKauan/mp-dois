@@ -20,12 +20,12 @@ const busca = id => {
 
 for (const palco of $$('[data-vaga-palco]')) {
   let vez = 0;
-  /* Troca o quadro inteiro pelo do curso escolhido. Sem rede, abre a página do curso. */
-  const troca = async (id, foca) => {
+  /* Troca o quadro inteiro pelo do curso escolhido. Sem rede, um toque abre a página do curso; uma troca que a pessoa não pediu (sozinha) não sai do lugar. */
+  const troca = async (id, foca, sozinha) => {
     const minha = ++vez;
     if ($('[data-vaga]', palco)?.dataset.vaga === id) return;
     let html;
-    try { html = await busca(id); } catch { return palco.hasAttribute('data-fica') || location.assign('/ofertas/2026/' + id); }
+    try { html = await busca(id); } catch { return sozinha || palco.hasAttribute('data-fica') || location.assign('/ofertas/2026/' + id); }
     if (minha !== vez) return;
     const altura = palco.offsetHeight, antes = $('.vaga-numero b', palco)?.dataset.valorFinal;
     palco.innerHTML = html;
