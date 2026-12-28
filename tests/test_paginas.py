@@ -81,6 +81,22 @@ class PaginasTest(unittest.TestCase):
                 self.assertIn('href="/monitoria"', barra)
                 self.assertRegex(html, r'data-grupo-monitoria|data-abre="levar"')
 
+    def test_cursos_e_estimativa_se_acham_na_primeira_tela_pelo_nome_do_menu(self):
+        html = self.c.get("/").text
+        for menu in ("portas", "barra", "rotas"):
+            trecho = re.search(rf'(?s)<nav class="{menu}".*?</nav>', html).group()
+            for endereco, nome in (("/cursos-e-vagas", "Cursos"), ("/calculadora", "Estimativa")):
+                self.assertRegex(trecho, rf'(?s)<a href="{endereco}"[^>]*>(?:(?!</a>).)*\b{nome}\b', menu)
+        # Os dois vêm logo depois da capa. O projeto é contado em seguida.
+        secoes = re.findall(r'<section class="secao[^"]*" id="(\w+)"', html)
+        self.assertEqual(secoes[:3], ["cursos", "simulador", "projeto"])
+
+    def test_o_botao_do_topo_busca_curso_e_no_painel_marca_a_pagina(self):
+        for rota, endereco, nome in (("/", "/cursos-e-vagas", "Buscar curso"), ("/agenda", "/cursos-e-vagas", "Buscar curso"),
+                                     ("/inicio", "/inicio", "Meu curso")):
+            topo = re.search(r'(?s)<header class="topo">.*?</header>', self.c.get(rota).text).group()
+            self.assertRegex(topo, rf'(?s)<a class="meu-curso" href="{endereco}" data-meu-curso[ >].*?data-meu-curso-nome>{nome}<', rota)
+
     def test_o_que_dobra_no_celular_chega_aberto(self):
         """Só o script fecha essas partes. Quem está sem ele continua vendo tudo."""
         for rota in PAGINAS:

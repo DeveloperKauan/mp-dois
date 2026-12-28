@@ -53,6 +53,21 @@ class ContaTest(unittest.TestCase):
         self.assertEqual(nota.pontos_serie(3, so_natureza, area="biologicas"), Fraction(90, 7))
         self.assertEqual({nota.pontos_serie(1, {"mat": 18}, area=a) for a in (None, "exatas", "humanas")}, {5})
 
+    def test_o_cartao_da_pagina_inicial_diz_o_mesmo_que_a_calculadora(self):
+        prova, c = nota.cartao(), app.test_client()
+        questoes, um = nota.ITENS[3]["lp"], {"lp": 1}
+        self.assertEqual((prova["campo"], prova["questoes"]), ("s3_lp", questoes))
+        self.assertAlmostEqual(prova["valor"], float(nota.pontos_serie(3, um)))
+        self.assertEqual(nota.pontos_serie(3, {"lp": prova["por_ponto"]}), 1)
+        cartao = re.search(r'(?s)<div class="cartao .*?</p>', c.get("/").text).group()
+        self.assertEqual(len(re.findall(r'type="radio" name="cartao"', cartao)), questoes)
+        self.assertIn(f'data-campo="s3_lp" data-valor="{prova["valor"]}"', cartao)
+        # O campo que recebe o que foi marcado ali aceita até a última bolha.
+        self.assertRegex(c.get("/calculadora").text, rf'name="s3_lp"[^>]*data-max="{questoes}"')
+        # O peso do curso muda essa conta. O cartão avisa.
+        self.assertNotEqual(nota.pontos_serie(3, um), nota.pontos_serie(3, um, area="exatas"))
+        self.assertIn("sem o peso do curso", cartao)
+
     def test_serie_que_falta_fica_em_aberto_e_nao_vira_zero(self):
         r = nota.calcular({1: ("total", 52), 2: ("total", 58)}, None)
         self.assertEqual(r["garantidos"], Fraction(110 * 25, 90))

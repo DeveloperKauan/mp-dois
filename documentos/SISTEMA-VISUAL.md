@@ -16,7 +16,9 @@ A monitoria é um **cursinho gratuito**: aulas, resolução de questões e apoio
 - Nada de faixa vermelha comprida atravessando a tela, nem mascote como marcador de barra. Nota é anel ou medidor simples.
 - Um mascote nunca cobre outro, nem texto, nem botão.
 - Um convite só, com o mesmo nome no site inteiro: "Quero estudar de graça". Ele abre a carteirinha, e o botão do grupo só aparece no fim dela. Nada de link de WhatsApp espalhado pela página.
-- A capa mostra o que tem no cursinho com ícone e movimento, e logo depois explica o que é o projeto.
+- A capa mostra o que tem no cursinho com ícone e movimento. A página inicial também explica o que é o projeto.
+- Os alunos contaram que era difícil achar os cursos e a estimativa da nota (28/12/2026). Por isso os dois têm uma porta na primeira tela da capa e uma parte cada um logo depois dela, antes de contar o projeto. No celular, a barra de baixo já aparece na chegada.
+- No celular, a página inicial não amontoa. A informação se espalha pela seção, com espaço em volta, em vez de ir para uma fileira de peças pequenas.
 - Páginas parecidas ficam juntas. Antes de criar uma aba, veja se o assunto cabe em uma que existe.
 - Informação simples ocupa pouco espaço. As medidas estão em "Do tamanho certo".
 - O Prepara é outro projeto, com repositório e site próprios. Aqui ele só é apresentado, e só quando `PREPARA_URL` tem um endereço `https`. Diga só o que já existe lá, sem data e sem prometer tutor de inteligência artificial. Para não confundir: a monitoria tem gente e aula no grupo; no Prepara a pessoa estuda sozinha; e `/prepara`, neste site, é o plano da semana.
@@ -55,11 +57,21 @@ Títulos e números grandes usam Montserrat 900 itálica. O texto usa Plus Jakar
 | Prepara | `partes/irmao.html`, `mp/irmao.css` | A tira do outro projeto, com o Miolo de fone e as cores de lá |
 | Boleto | `partes/boleto.html`, `mp/boleto.css`, `mp/boleto.js` | Tudo o que tem no cursinho, a R$ 0,00. É brincadeira e precisa continuar parecendo uma: sem banco, sem número e sem código de pagamento |
 | Figuras | `partes/figuras.html`, `mp/figuras.css` | Oito ícones grandes no traço do Nuno: aulas, questões, redação, dúvidas, provas, treino, plano e matrícula. Mexem uma vez quando aparecem |
+| Cartão-resposta | `partes/cartao.html`, `mp/cartao.css`, `mp/cartao.js` | A prova curta da estimativa, na página inicial. A pessoa marca os acertos de uma matéria, vê quantos pontos eles valem e segue para a calculadora com isso já preenchido. O valor vem de `nota.cartao()` |
 | Mensagem pronta | `partes/monitoria.html`, `mp/levar.js` | Para quem já tem uma dúvida: monta a pergunta com o que a pessoa fez no site, copia e abre o grupo |
 | Passos | `partes/trilha.html`, `partes/passos.html`, `mp/caminho.css` | Etapas da calculadora e datas até a matrícula |
 | Turma toda | `partes/morro.html`, `mp/cem.css` | Quanta gente fez cada total e "de cada 100 alunos" |
 | Cartaz | `mp/cartaz.js` | Imagem para compartilhar, desenhada no aparelho |
 | Ícones | `static/icones.svg` | Lucide (licença em `static/LICENSE-lucide.txt`). O do WhatsApp vem do Simple Icons, que é de domínio público (CC0) |
+
+## Um nome para cada lugar
+
+O nome é o mesmo no menu, na barra do celular, nas portas da capa e nos botões. É a palavra que os alunos usam.
+
+- **Cursos** (`/cursos-e-vagas`): candidatos por vaga. O botão do topo diz "Buscar curso" até a pessoa escolher um. Depois ele mostra o curso dela e abre o painel (`/inicio`).
+- **Estimativa** (`/calculadora`): a ação é sempre "Estimar minha nota". A Vunesp não divulga como ajusta as notas, então o site não chama o resultado de nota final.
+- **Monitoria** (`/monitoria`): a ação é "Quero estudar de graça".
+- **Estudar** e **Novidades**.
 
 ## A turma
 
@@ -79,7 +91,9 @@ Quem chega pelo celular não rola sete telas para achar um número. Cada informa
 - Lista comprida mostra as primeiras e termina em um "Ver mais" que diz o que vem.
 - `<details class="dobra" data-dobra-celular open>` fica aberto no computador e fechado no celular. Sem JavaScript, fica aberto nos dois. É assim no mapa do rodapé e no calendário de `/agenda`.
 - `<p class="desliza">` é a fileira de atalhos que, no celular, corre para o lado em uma linha só.
-- Página com mais de seis alturas de celular tem algo repetido. A exceção é a capa.
+- Página com mais de seis alturas de celular tem algo repetido. A exceção é a página inicial.
+- Enxuto não é apertado. No celular, cada bloco tem um assunto e um botão principal, da largura da tela. Três colunas pequenas viram uma informação por linha, e a que importa agora fica maior: é assim nas datas, em que a próxima tem a folha grande.
+- O que decide o caminho da pessoa cabe na primeira tela de 390 por 664, com o aviso de cookies aberto.
 
 ## Telas pequenas e celulares antigos
 

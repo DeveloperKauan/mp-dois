@@ -35,7 +35,7 @@ def conferir(browser, base, token, largura):
     abrir("/?utm_source=instagram")
     conferir_acao("vista")
     assert envios[0].post_data_json == ["capa","instagram","pequena" if largura <= 760 else "grande","vista"]
-    p.locator(".faixa-provao a").click()
+    p.locator("main a[href='/provao-paulista']").first.click()
     expect(p.locator("h1")).to_have_text("Provão Paulista 2026")
     conferir_acao("clicou_provao")
     if os.environ.get("MP_CAPTURAS"):

@@ -1,17 +1,17 @@
 # O que existe no site
 
-Atualizado em 25/12/2026, com o redesenho. O visual está em [SISTEMA-VISUAL.md](SISTEMA-VISUAL.md).
+Atualizado em 28/12/2026. O visual está em [SISTEMA-VISUAL.md](SISTEMA-VISUAL.md).
 
 ## Páginas
 
 | Endereço | A pergunta que responde | Para onde leva |
 | --- | --- | --- |
-| `/` | O que é o Meu Provão e o que tem no cursinho? | Carteirinha da turma, candidatos por vaga, datas |
+| `/` | O que é o Meu Provão e o que tem no cursinho? Na ordem: capa, cursos (`#cursos`), estimativa (`#simulador`), o projeto (`#projeto`), o boleto, as datas (`#prazos`) e as dúvidas. | Carteirinha da turma, cursos, calculadora, datas |
 | `/inicio` | Em que pé eu estou? Curso escolhido, nota, próxima data e cursos salvos (`#salvos`). | Calculadora, página do curso, monitoria |
 | `/cursos-e-vagas` | Quanta gente quer cada vaga? Busca, régua da disputa e como ler o número (`#como-ler`). | Página do curso |
 | `/cursos-e-vagas?aba=chamadas` | Quantos foram chamados em 2026? | Página do curso |
 | `/ofertas/2026/<código>` | Como é a disputa deste curso, neste campus e turno? Pessoas por vaga, vagas e chamados por grupo (`#meu-grupo`), notas relatadas (`#notas`), chamados em 2026 e o mesmo curso em outros lugares. | Mensagem pronta para a monitoria |
-| `/calculadora` | Qual é a minha nota, matéria por matéria? | Página do curso, comparação, monitoria |
+| `/calculadora` | Quanto deve dar a minha nota, matéria por matéria? No menu, é a Estimativa. | Página do curso, comparação, monitoria |
 | `/analises` | Fui bem? Acertos com a turma toda ou nota do boletim com quem passou (`#boletim`). | Datas, treino, monitoria |
 | `/analises/30-acertos-em-2025` | O que significam 30 acertos na 3ª série de 2025? | Comparação e planilha com as contagens |
 | `/estudar` | Por onde começo? Quatro rodadas de quatro questões, com correção na hora. | Provas, redação, monitoria |
