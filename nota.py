@@ -94,13 +94,6 @@ def pontos_serie(serie, acertos, reg="regular", area=None):
     return sum((n * valor[MATERIAS[m].area] for m, n in acertos.items()), Fraction(0))
 
 
-def cartao(serie=3, materia="lp"):
-    """O cartão-resposta da página inicial: uma matéria e quanto cada acerto soma, antes dos pesos do curso."""
-    valor = Fraction(pesos_etapas()["regular"][serie - 1], QUESTOES)
-    return {"campo": f"s{serie}_{materia}", "serie": serie, "materia": MATERIAS[materia].nome,
-            "questoes": ITENS[serie][materia], "valor": float(valor), "por_ponto": int(1 / valor)}
-
-
 @lru_cache(maxsize=1)
 def contrato():
     """Os números que o navegador usa. Nada é repetido à mão no JavaScript."""

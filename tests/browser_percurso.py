@@ -142,9 +142,12 @@ def achar(navegador, base, largura, altura):
     menu = "nav.barra" if largura < 768 else "header nav.rotas"
     na_tela = """e => { const r = e.getBoundingClientRect(), ali = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return r.top >= 0 && r.bottom <= innerHeight && e.contains(ali); }"""
-    for endereco in ("/cursos-e-vagas", "/calculadora"):
-        for onde in (".portas", menu):
-            assert p.locator(f"{onde} a[href='{endereco}']").evaluate(na_tela), (onde, endereco, largura)
+    for nome, endereco in (("Cursos", "/cursos-e-vagas"), ("Estimativa", "/calculadora")):
+        elo = p.locator(menu).get_by_role("link", name=nome)
+        assert elo.evaluate(na_tela), (nome, largura)
+        elo.click()
+        p.wait_for_url("**" + endereco)
+        p.go_back()
 
     # O botão do topo busca um curso ali mesmo e abre a página dele.
     p.locator("[data-meu-curso]").click()
@@ -152,26 +155,10 @@ def achar(navegador, base, largura, altura):
     p.locator("#escolher-curso").get_by_role("option").filter(has_text="Bauru").first.click()
     p.wait_for_url("**/ofertas/2026/" + CURSO)
 
-    # O cartão-resposta: marcar, apagar uma, seguir para a calculadora com o que foi marcado e voltar.
+    # Logo depois da capa, o atalho grande também leva à calculadora.
     p.goto(base + "/")
-    bolhas, conta, segue = p.locator(".cartao-bolhas label"), p.locator(".cartao-conta"), p.locator("[data-cartao-segue]")
-    bolhas.nth(11).click()
-    expect(conta).to_contain_text("12 acertos valem 4 pontos")
-    bolhas.nth(11).click()
-    expect(conta).to_contain_text("11 acertos valem 3,7 pontos")
-    p.locator(".cartao-bolhas input:checked").press("ArrowRight")
-    expect(conta).to_contain_text("12 acertos valem 4 pontos")
-    expect(p.locator(".cartao-bolhas .cheia")).to_have_count(12)
-    segue.click()
-    p.wait_for_url("**/calculadora#etapa-curso")
-    expect(p.locator("[name=s3_lp]")).to_have_value("12")
-    p.wait_for_function("JSON.parse(sessionStorage.getItem('mp.nota.v2')).resumo")
-    p.goto(base + "/")
-    expect(p.locator(".cartao-bolhas .cheia")).to_have_count(12)
-    expect(conta).to_contain_text("Você já somou 4 pontos")
-    segue.click()
-    p.wait_for_url("**/calculadora#resultado")
-    expect(p.locator("#resultado")).to_be_visible()
+    p.locator(".atalhos-provas").get_by_role("link", name="Estimativa da nota").click()
+    p.wait_for_url("**/calculadora")
     assert not erros, erros
     contexto.close()
     print(f"Cursos e estimativa achados na primeira tela em {largura}x{altura}", flush=True)

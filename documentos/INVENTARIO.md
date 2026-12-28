@@ -6,7 +6,7 @@ Atualizado em 28/12/2026. O visual está em [SISTEMA-VISUAL.md](SISTEMA-VISUAL.m
 
 | Endereço | A pergunta que responde | Para onde leva |
 | --- | --- | --- |
-| `/` | O que é o Meu Provão e o que tem no cursinho? Na ordem: capa, cursos (`#cursos`), estimativa (`#simulador`), o projeto (`#projeto`), o boleto, as datas (`#prazos`) e as dúvidas. | Carteirinha da turma, cursos, calculadora, datas |
+| `/` | O que é o Meu Provão e o que tem no cursinho? Na ordem: capa, atalhos (`#vestibulares`), o projeto (`#projeto`), o boleto (`#simulador`), os cursos (`#cursos`), as datas (`#prazos`) e as dúvidas (`#monitoria`). | Carteirinha da turma, calculadora, cursos, datas |
 | `/inicio` | Em que pé eu estou? Curso escolhido, nota, próxima data e cursos salvos (`#salvos`). | Calculadora, página do curso, monitoria |
 | `/cursos-e-vagas` | Quanta gente quer cada vaga? Busca, régua da disputa e como ler o número (`#como-ler`). | Página do curso |
 | `/cursos-e-vagas?aba=chamadas` | Quantos foram chamados em 2026? | Página do curso |

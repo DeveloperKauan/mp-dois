@@ -110,7 +110,7 @@ time,.num{font-variant-numeric:tabular-nums}
 @media (max-width:980px){.rotas a{padding-inline:10px}.rotas a[aria-current]::after{left:10px;right:10px}.topo-miolo{gap:16px}}
 @media (max-width:860px){
 .rotas,.topo-monitoria{display:none}.topo-acoes{margin-left:auto}.meu-curso{max-width:48vw;min-height:42px}
-.marca-selo{width:40px;height:40px;border-radius:11px}.marca-selo svg{width:33px}.marca-nome{font-size:1.06rem}
+.marca-selo{width:40px;height:40px;border-radius:11px}.marca-selo svg{width:33px}.marca-nome{font-size:min(1.06rem,6vw)}
 .barra{position:fixed;z-index:45;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr 1.16fr 1fr 1fr;height:var(--barra);padding:0 4px env(safe-area-inset-bottom);background:#fff;box-shadow:0 -1px 0 var(--linha),0 -10px 30px rgb(74 20 8/.07);view-transition-name:barra}
 .barra a{position:relative;display:grid;place-content:center;justify-items:center;gap:3px;color:var(--apagado);font-size:min(.75rem,3.45vw,15px);font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .barra a .ic{transition:transform .25s var(--mola)}
@@ -380,7 +380,6 @@ main:has(>:last-child[class*=fundo-])+.rodape{margin-top:0}
 @media (max-width:620px){.com-rosto{align-items:start}.com-rosto>svg{margin:-10px -6px 0 0}}
 .secao:not([class*=fundo])+.secao:not([class*=fundo]){padding-top:0}
 .fundo-areia{background:var(--areia)}
-.fundo-rosado{background:var(--rosado)}
 .fundo-tinta{background:var(--tinta);color:#f6e9dc}
 .fundo-pista{background:var(--pista);color:#fff}
 .fundo-pista :focus-visible,.fundo-tinta :focus-visible{outline-color:var(--raio)}

@@ -81,15 +81,21 @@ class PaginasTest(unittest.TestCase):
                 self.assertIn('href="/monitoria"', barra)
                 self.assertRegex(html, r'data-grupo-monitoria|data-abre="levar"')
 
-    def test_cursos_e_estimativa_se_acham_na_primeira_tela_pelo_nome_do_menu(self):
+    def test_cursos_e_estimativa_tem_o_mesmo_nome_nos_menus_e_no_atalho_da_capa(self):
         html = self.c.get("/").text
-        for menu in ("portas", "barra", "rotas"):
+        for menu in ("barra", "rotas"):
             trecho = re.search(rf'(?s)<nav class="{menu}".*?</nav>', html).group()
             for endereco, nome in (("/cursos-e-vagas", "Cursos"), ("/calculadora", "Estimativa")):
                 self.assertRegex(trecho, rf'(?s)<a href="{endereco}"[^>]*>(?:(?!</a>).)*\b{nome}\b', menu)
-        # Os dois vêm logo depois da capa. O projeto é contado em seguida.
-        secoes = re.findall(r'<section class="secao[^"]*" id="(\w+)"', html)
-        self.assertEqual(secoes[:3], ["cursos", "simulador", "projeto"])
+        self.assertRegex(html, r'(?s)<nav class="miolo atalhos-provas".*?<a href="/calculadora">(?:(?!</a>).)*Estimativa da nota')
+
+    def test_a_pagina_inicial_guarda_as_partes_e_a_ordem_aprovadas(self):
+        """Dar mais espaço a uma parte não é motivo para tirar outra nem para criar uma nova."""
+        miolo = re.search(r'(?s)<main.*?</main>', self.c.get("/").text).group()
+        self.assertEqual(re.findall(r'<section class="secao[^"]*" id="([\w-]+)"', miolo), ["projeto", "simulador", "cursos", "prazos", "monitoria"])
+        for endereco in ("/provao-paulista", "/calculadora", "/calculadora/enem-sisu", "/provas-anteriores", "/guia-vestibulares", "/cursos-e-vagas",
+                         "/nota-de-corte-provao-paulista", "/agenda", "/monitoria", "/estudar"):
+            self.assertRegex(miolo, rf'href="{endereco}["?#]', endereco)
 
     def test_o_botao_do_topo_busca_curso_e_no_painel_marca_a_pagina(self):
         for rota, endereco, nome in (("/", "/cursos-e-vagas", "Buscar curso"), ("/agenda", "/cursos-e-vagas", "Buscar curso"),

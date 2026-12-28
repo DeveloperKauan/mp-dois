@@ -388,6 +388,4 @@ atualiza();
   history.replaceState({...history.state, passo: atual}, '');
 }
 pronto = true;
-/* O cartão da página inicial entrega só os acertos. A conta deles já fica guardada para as outras telas. */
-if (feitas(leitura()) && !MP.nota()) guarda();
 })();
