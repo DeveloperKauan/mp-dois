@@ -436,4 +436,3 @@ html{scroll-behavior:smooth}
 .atalhos-guia{display:flex;flex-wrap:wrap;gap:8px}
 .atalhos-guia a{display:inline-flex;align-items:center;min-height:42px;border:1.5px solid var(--linha-forte);border-radius:12px;padding:6px 13px;text-decoration:none;background:var(--branco);font-size:.96rem;font-weight:800;line-height:1.25}
 .atalhos-guia a:hover,.atalhos-guia a:focus-visible{border-color:var(--pista);color:var(--vinho)}
-.vagas-topo .atalhos-guia{margin-block:14px 8px}

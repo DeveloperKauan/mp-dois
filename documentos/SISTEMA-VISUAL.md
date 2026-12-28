@@ -19,6 +19,7 @@ A monitoria é um **cursinho gratuito**: aulas, resolução de questões e apoio
 - A capa mostra o que tem no cursinho com ícone e movimento, e logo depois explica o que é o projeto.
 - Os alunos contaram que era difícil achar os cursos e a estimativa da nota (28/12/2026). Por isso, no celular, a barra de baixo aparece desde a chegada, e os dois têm o mesmo nome em todo lugar (veja "Um nome para cada lugar").
 - A página inicial está aprovada: as partes, a ordem e os textos ficam. Quando algo parece apertado no celular, espalhe o que já existe pela seção. Não tire partes nem crie blocos novos para isso (28/12/2026).
+- Na página inicial, o que leva a outra página é um botão ou uma tira. Link sublinhado, só dentro de uma frase. O fim de uma parte também é desenhado: nada de fila de links, lista simples ou aviso em tom pastel (28/12/2026).
 - Páginas parecidas ficam juntas. Antes de criar uma aba, veja se o assunto cabe em uma que existe.
 - Informação simples ocupa pouco espaço. As medidas estão em "Do tamanho certo".
 - O Prepara é outro projeto, com repositório e site próprios. Aqui ele só é apresentado, e só quando `PREPARA_URL` tem um endereço `https`. Diga só o que já existe lá, sem data e sem prometer tutor de inteligência artificial. Para não confundir: a monitoria tem gente e aula no grupo; no Prepara a pessoa estuda sozinha; e `/prepara`, neste site, é o plano da semana.
@@ -52,8 +53,9 @@ Títulos e números grandes usam Montserrat 900 itálica. O texto usa Plus Jakar
 | Convite | `estudar()` e `convite()` em `partes/monitoria.html` | O botão amarelo com o Nuno e a faixa vermelha no fim das páginas |
 | Carteirinha | `partes/turma.html`, `mp/turma.css`, `mp/turma.js` | Dois toques viram a apresentação da pessoa, e no fim aparece a entrada na turma. Fica só no aparelho (`mp.turma.v1`) |
 | Lousa | `giz.py`, `partes/lousa.html`, `mp/lousa.css`, `mp/lousa.js` | O giz da capa: uma aula, uma questão, uma redação e o caminho da matrícula, escritos traço por traço |
-| Quadrinhos | `partes/quadrinhos.html`, `mp/quadrinhos.css` | O que é o projeto, em quatro cenas. A tira de baixo leva para "Quem somos" e fica só com o nome e uma linha |
-| Tira | `partes/tira.html`, `mp/tira.css` | Uma linha inteira clicável, no traço dos quadrinhos: a cena, o nome com uma frase e a seta. É assim em "Quem somos" e no Prepara |
+| Quadrinhos | `partes/quadrinhos.html`, `mp/quadrinhos.css` | O que é o projeto, em quatro cenas. A tira de baixo leva para "Quem somos" e fica só com o nome e uma linha. As datas da página inicial terminam em um quadrinho igual (`.ainda`), com as listas que ainda vêm |
+| Folha do calendário | `.folhinha` em `mp/landing.css` | Uma data. A folha do dia anterior cai quando ela aparece. O tamanho sai de `--n` (o número) e `--aba` (a parte vermelha) |
+| Tira | `partes/tira.html`, `mp/tira.css` | Uma linha inteira clicável, no traço dos quadrinhos: a cena, o nome com uma frase e a seta. É assim em "Quem somos", no Prepara e no fim dos cursos e das datas, na página inicial |
 | Prepara | `partes/irmao.html`, `mp/irmao.css` | A tira do outro projeto, com o Miolo de fone e as cores de lá |
 | Boleto | `partes/boleto.html`, `mp/boleto.css`, `mp/boleto.js` | Tudo o que tem no cursinho, a R$ 0,00. É brincadeira e precisa continuar parecendo uma: sem banco, sem número e sem código de pagamento |
 | Figuras | `partes/figuras.html`, `mp/figuras.css` | Oito ícones grandes no traço do Nuno: aulas, questões, redação, dúvidas, provas, treino, plano e matrícula. Mexem uma vez quando aparecem |

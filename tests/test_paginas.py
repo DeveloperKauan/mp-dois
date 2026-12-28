@@ -97,6 +97,13 @@ class PaginasTest(unittest.TestCase):
                          "/nota-de-corte-provao-paulista", "/agenda", "/monitoria", "/estudar"):
             self.assertRegex(miolo, rf'href="{endereco}["?#]', endereco)
 
+    def test_a_pagina_inicial_nao_tem_link_solto(self):
+        """O que leva a outra página é botão ou tira. Link sublinhado, só dentro de uma frase."""
+        miolo = re.search(r'(?s)<main.*?</main>', self.c.get("/").text).group()
+        self.assertNotRegex(miolo, r'class="(?:[^"]* )?elo[ "]')
+        cursos = miolo.split('id="cursos"', 1)[1].split("</section>", 1)[0]
+        self.assertRegex(cursos, r'(?s)<a class="tira [^"]*" href="/cursos-e-vagas">(?:(?!</a>).)*</a>\s*</div>$')
+
     def test_o_botao_do_topo_busca_curso_e_no_painel_marca_a_pagina(self):
         for rota, endereco, nome in (("/", "/cursos-e-vagas", "Buscar curso"), ("/agenda", "/cursos-e-vagas", "Buscar curso"),
                                      ("/inicio", "/inicio", "Meu curso")):

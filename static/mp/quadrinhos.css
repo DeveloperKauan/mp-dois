@@ -8,7 +8,7 @@
 .q-quem{position:absolute;display:block}
 .q-quem .nuno{width:100%;height:auto}
 .q-placa,.q-etiqueta,.q-grito,.q-papeis{position:absolute;display:block;overflow:visible}
-.tirinha text{font:italic 900 40px/1 var(--titulo);letter-spacing:-.05em}
+.tirinha text,.q-placa text{font:italic 900 40px/1 var(--titulo);letter-spacing:-.05em}
 /* Retícula de gibi: pontos que somem para um canto. */
 .q-fundo::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,var(--ponto,transparent) 30%,transparent 33%) 0 0/11px 11px;-webkit-mask:linear-gradient(var(--rumo,200deg),#000 8%,transparent 62%);mask:linear-gradient(var(--rumo,200deg),#000 8%,transparent 62%)}
 

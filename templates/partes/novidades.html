@@ -1,5 +1,6 @@
 {# Peças das notícias usadas em mais de uma tela. O texto vem de conteudo/novidades.json. #}
 {% from 'partes/ui.html' import icone %}
+{% from 'partes/nuno.html' import personagem %}
 
 {% macro etiqueta(sobre, nome) -%}
 <span class="escola escola-{{ sobre }}">{{ nome }}</span>
@@ -14,3 +15,12 @@
 <span><b>{{ n.titulo }}</b><small>{% if aberta %}Até {{ n.prazo_falado }}{% else %}{{ n.vestibular }}{% endif %}</small></span>{{ icone('chevron-right', 22) }}</a></li>
 {% endfor %}</ul>
 {% endmacro %}
+
+{# A cena da tira das novidades: o Cérebro atrás do jornal aberto. Com espaço, os outros dois espiam a notícia. #}
+{% macro leitores() -%}
+{% for quem, humor in (('arquivo', 'raro'), ('nuvem', 'feliz')) %}<span>{{ personagem(quem, humor, 'nuno-vivo', sombra=false) }}</span>{% endfor %}
+<span class="leitor"><span>{{ personagem('cerebro', 'oculos', 'nuno-vivo', sombra=false) }}</span><svg viewBox="0 0 260 176" focusable="false" fill="none" stroke="#1a1210" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 22 130 42 250 22v126L130 168 10 148z" fill="#fffaf4" stroke-width="12"/><path d="M16 29l108 18v112L16 141z" fill="#f0dccb" stroke="none"/>
+<path d="m146 54 90-15v22l-90 15z" fill="#ee080b" stroke="none"/><path d="m205 85 31-5v34l-31 5z" fill="#ffc21a" stroke-width="6"/><path d="m148 96 40-7" stroke-width="9"/>
+<path d="m148 114 40-7m-40 23 86-14M28 82l84 14M28 100l84 14M28 118l50 8" stroke="#c9b3a0" stroke-width="7"/><path d="m28 51 84 14" stroke-width="9"/><path d="M130 44v122" stroke-width="8"/></svg></span>
+{%- endmacro %}

@@ -93,6 +93,12 @@ class CaminhoDaCapaTest(unittest.TestCase):
                 self.assertEqual(passos, sorted(passos, key=lambda p: p["inicio"]))
         self.assertEqual(caminho_ate_a_vaga(date(2027, 2, 15)), [])
 
+    def test_com_o_prazo_aberto_a_folha_mostra_o_dia_de_hoje(self):
+        for dia in (date(2027, 1, 7), date(2027, 1, 8), date(2027, 1, 20), date(2027, 1, 21), date(2027, 2, 12)):
+            with self.subTest(dia=dia):
+                primeiro = caminho_ate_a_vaga(dia)[0]
+                self.assertEqual((primeiro["dia"], primeiro["mes"]), (dia.day, "jan" if dia.month == 1 else "fev"))
+
     def test_prazo_de_matricula_acompanha_cada_lista(self):
         c = app.test_client()
         for dia, lista, prazo, na_capa in (

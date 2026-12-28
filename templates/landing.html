@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% from 'partes/descoberta.html' import instituicoes %}
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import personagem %}
 {% from 'partes/lousa.html' import lousa %}
 {% from 'partes/vaga.html' import quadro %}
 {% from 'partes/monitoria.html' import estudar, convite %}
 {% from 'partes/figuras.html' import figura %}
-{% from 'partes/quadrinhos.html' import historia %}
+{% from 'partes/quadrinhos.html' import historia, placa %}
+{% from 'partes/tira.html' import tira %}
+{% from 'partes/novidades.html' import leitores %}
 {% from 'partes/boleto.html' import boleto %}
 {% from 'partes/irmao.html' import prepara %}
 {% set sem_ajuda = true %}
@@ -66,7 +67,7 @@
 <section class="secao fundo-areia vagas" id="cursos" aria-labelledby="titulo-vagas" tabindex="-1"><div class="miolo">
 <div class="vagas-topo">
 <div><h2 id="titulo-vagas">Quanta gente quer a mesma vaga que você?</h2>
-<p>Compare {{ total }} opções do Provão Paulista para o 1º semestre de 2027.</p>{{ instituicoes() }}<p class="miudo"><a href="/nota-de-corte-provao-paulista">E a nota de corte do Provão?</a></p></div>
+<p>Compare {{ total }} opções do Provão Paulista para o 1º semestre de 2027.</p></div>
 <div>
 <form action="/cursos-e-vagas" role="search" data-vaga-busca>
 <label class="busca">{{ icone('search', 24) }}<span class="so-leitor">Curso ou cidade</span><input type="search" name="q" placeholder="Curso ou cidade" maxlength="90" autocomplete="off" enterkeyhint="search"></label>
@@ -75,13 +76,14 @@
 <p class="vagas-atalhos desliza"><span class="so-leitor">Cursos muito procurados: </span>{% for nome, id in atalhos %}<a href="/ofertas/2026/{{ id }}" data-troca-vaga="{{ id }}">{{ nome }}</a>{% endfor %}</p></div>
 </div>
 <div data-vaga-palco aria-live="polite">{{ quadro(destaque, outros, 'É o curso mais disputado.') }}</div>
-<div class="miudo apagado vagas-fonte"><p>Quem marcou o curso como 1ª opção até {{ data }}, segundo o <a href="https://alunoon.com.br/provao/">Aluno ON</a>, dividido pelas vagas do edital.</p> <p><a href="/cursos-e-vagas">Ver os {{ total }} cursos</a></p></div>
+<p class="miudo apagado vagas-fonte">Inscritos em 1ª opção divididos pelas vagas do edital. Fonte: <a href="https://alunoon.com.br/provao/">Aluno ON</a>, {{ data }}.</p>
+{% call tira('/cursos-e-vagas', total ~ ' cursos', 'na USP, Unesp, Unicamp e Fatec', 'tira-cursos') %}{% for quem, humor in (('arquivo', 'feliz'), ('nuvem', 'raro')) %}<span>{{ personagem(quem, humor, 'nuno-vivo', sombra=false) }}</span>{% endfor %}{{ placa(4, 900) }}{% endcall %}
 </div></section>
 
 <section class="secao prazos" id="prazos" aria-labelledby="titulo-prazos" tabindex="-1"><div class="miolo">
 <div class="prazos-topo"><div><h2 id="titulo-prazos">{{ 'Agora é não perder o prazo' if caminho else 'Depois da prova, são três passos até a vaga' }}</h2>
 <p>{{ 'Entre a nota e a matrícula, tudo acontece em poucos dias.' if caminho else 'Da nota até a matrícula, cada passo tem uma regra.' }}</p></div>
-<a class="elo" href="/agenda">Ver todas as datas{{ icone('arrow-right', 18) }}</a></div>
+<a class="bt bt-2" href="/agenda">{{ icone('calendar-days', 20) }}Ver todas as datas</a></div>
 <ol class="dias">
 {% for p in caminho[:3] or [
  {'titulo': 'Saiu a sua nota', 'texto': 'Confira se ela bate com os seus acertos. O prazo para contestar é de poucos dias.'},
@@ -93,10 +95,12 @@
 <h3>{% if p.numero %}<b>{{ p.numero }}</b> {% endif %}{{ p.titulo|escape|replace('pré-matrícula', '<span class="sem-quebra">pré-matrícula</span>'|safe) }}</h3>
 <p>{{ p.texto }}</p></div></li>
 {% endfor %}</ol>
-{% if caminho|length > 3 or novidades %}<div class="prazos-fim">
-{% if caminho|length > 3 %}<div class="prazos-depois"><p>E, se não for de primeira, ainda tem</p>
-<ul>{% for p in caminho[3:6] %}<li><b>{{ p.inicio.day }}/{{ p.inicio.month }}</b><span>{{ p.curto }}</span></li>{% endfor %}</ul></div>{% endif %}
-{% if novidades %}<a class="aviso-novo" id="avisos" href="/novidades">{{ icone('newspaper', 30) }}<span><b>{{ novidades[0].titulo }}</b><span>Ver as novidades dos vestibulares</span></span></a>{% endif %}</div>{% endif %}
+{# As listas que ainda vêm: mais um quadrinho, com folhas menores. #}
+{% if caminho|length > 3 %}<div class="quadrinho ainda surge" role="group" aria-labelledby="titulo-ainda"><div class="q-moldura"><div class="q-fundo"></div></div>
+<p class="q-legenda" id="titulo-ainda">Não deu de primeira? <span class="sem-quebra">Ainda tem chance.</span></p>
+<span class="q-quem nuno-toque" aria-hidden="true">{{ personagem('nuvem', 'forca', sombra=false) }}</span>
+<ol>{% for p in caminho[3:6] %}<li style="--espera:{{ loop.index0 * 110 }}ms"><span class="folhinha" data-antes="{{ p.dia - 1 if p.dia > 1 else 31 }}"><b>{{ p.dia }}</b><small>{{ p.mes }}</small></span><b>{{ p.curto[0]|upper ~ p.curto[1:] }}</b></li>{% endfor %}</ol></div>{% endif %}
+{% if novidades %}{% call tira('/novidades', 'Novidades', novidades[0].titulo, 'tira-jornal', id='avisos') %}{{ leitores() }}{% endcall %}{% endif %}
 </div></section>
 
 <section class="secao fundo-areia antes" id="monitoria" aria-labelledby="titulo-antes" tabindex="-1"><div class="miolo antes-grade">
@@ -105,10 +109,10 @@
 <details class="dobra" data-humor="riso"><summary>É de graça mesmo?</summary><div class="dobra-corpo"><p>Sim. Ninguém paga para estudar, perguntar ou usar o site. Se alguém cobrar em nome do Meu Provão, não pague.</p></div></details>
 <details class="dobra" data-humor="oculos"><summary>Quem dá as aulas{{ ', e quando' if tem_grupo }}?</summary><div class="dobra-corpo"><p>Universitários voluntários, de todas as matérias.{% if tem_grupo %} Os dias e horários a gente manda no grupo da turma.{% endif %}</p><p>O Meu Provão nasceu com estudantes da USP para ajudar quem vem da escola pública. <a href="/sobre">Conheça o projeto</a></p></div></details>
 <details class="dobra"><summary>Também vou fazer o Enem. Por onde começo?</summary><div class="dobra-corpo"><p>Treine com <a href="/provas-anteriores">provas anteriores e gabaritos</a> e monte um <a href="/prepara">plano de estudos</a>. Se já tem o boletim, <a href="/calculadora/enem-sisu">calcule a média do Enem para o Sisu</a> com os pesos do curso.</p></div></details>
-<details class="dobra" id="familia" data-humor="feliz"><summary>Sou mãe ou pai. Isso serve para mim?</summary><div class="dobra-corpo"><p>Serve. O Provão Paulista dá vaga na USP, Unesp, Unicamp, Fatec e Univesp para quem estuda em escola pública de São Paulo, e vale desde a 1ª série. Você também pode perguntar.</p>
+<details class="dobra" id="familia" data-humor="feliz"><summary>Sou mãe ou pai. Isso serve para mim?</summary><div class="dobra-corpo"><p>Serve. O Provão Paulista dá vaga na <a href="/cursos-e-vagas/usp">USP</a>, <a href="/cursos-e-vagas/unesp">Unesp</a>, <a href="/cursos-e-vagas/unicamp">Unicamp</a>, <a href="/cursos-e-vagas/fatec">Fatec</a> e Univesp para quem estuda em escola pública de São Paulo, e vale desde a 1ª série. Você também pode perguntar.</p>
 <p><a href="/monitoria" data-abre="levar" data-assunto="familia" data-origem="home">Escrever a minha pergunta</a> ou <a href="/estudar/edital">entender as regras da prova</a></p></div></details>
 <details class="dobra" data-humor="foco"><summary>Ainda estou na 1ª ou na 2ª série. Já vale a pena?</summary><div class="dobra-corpo"><p>Vale. Essas duas provas já são metade da nota final, então ajuda começar cedo.</p></div></details>
-<details class="dobra" data-humor="raro"><summary>Vocês garantem a minha vaga?</summary><div class="dobra-corpo"><p>Não, e desconfie de quem promete. A lista depende da nota de todo mundo que quer o mesmo curso. O que a gente faz é ajudar você a estudar, entender a sua nota, escolher melhor e não perder prazo.</p></div></details>
+<details class="dobra" data-humor="raro"><summary>Vocês garantem a minha vaga?</summary><div class="dobra-corpo"><p>Não, e desconfie de quem promete. A Vunesp não publica <a href="/nota-de-corte-provao-paulista">nota de corte</a>, e a lista depende da nota de todo mundo que quer o mesmo curso. O que a gente faz é ajudar você a estudar, entender a sua nota, escolher melhor e não perder prazo.</p></div></details>
 <details class="dobra" data-humor="forca"><summary>Minha nota foi baixa. Ainda dá?</summary><div class="dobra-corpo"><p>Acompanhe as próximas chamadas e os prazos da lista de espera. Em 2026, houve mais convocações do que vagas em {{ listas.andaram }} das {{ listas.ligados }} opções com histórico comparável. <a href="/cursos-e-vagas?aba=chamadas">Ver quantos foram chamados</a></p></div></details>
 </div></div></section>
 
