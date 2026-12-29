@@ -93,6 +93,20 @@ class SeoTest(unittest.TestCase):
         self.assertNotIn('id="segunda-chamada-2026"', self.c.get(CHAMADOS + "&grupo=A").text)
         self.assertIn(CHAMADOS + "#segunda-chamada-2026", self.c.get("/provao-paulista").text)
 
+    def test_resultado_e_lista_de_espera_no_html_e_no_calendario(self):
+        guia = self.c.get("/provao-paulista").text
+        self.assertIn('href="/provao-2026?baixar=ingresso.ics"', guia)
+        calendario = self.c.get("/provao-2026?baixar=ingresso.ics")
+        self.assertEqual(calendario.mimetype, "text/calendar")
+        for data in ("2027-01-07", "2027-01-18", "2027-01-26", "2027-02-02", "2027-02-10"):
+            self.assertIn(f'datetime="{data}"', guia)
+            self.assertIn("DTSTART;VALUE=DATE:" + data.replace("-", ""), calendario.text)
+        self.assertIn("14/02/2027", guia)
+        for ancora in ("segunda-chamada", "lista-de-espera"):
+            self.assertIn(f'href="#{ancora}"', guia)
+            self.assertEqual(guia.count(f'id="{ancora}"'), 1)
+        self.assertIn('href="/analises#boletim"', guia)
+
     def test_mapa_do_site_tem_todas_as_paginas_e_todos_os_cursos(self):
         self.assertIn(f"Sitemap: {SITE}/sitemap.xml", self.c.get("/robots.txt").text)
         r = self.c.get("/sitemap.xml", headers={"Host": "previa.example.test"})

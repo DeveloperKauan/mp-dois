@@ -1,24 +1,59 @@
 {% extends "base.html" %}
 {% from 'partes/descoberta.html' import instituicoes %}
-{% block titulo %}Provão Paulista 2026 | Como funciona e onde ver o resultado{% endblock %}
-{% block descricao %}Entenda o Provão Paulista Seriado, consulte o boletim na Vunesp e confira as chamadas de 2027. Veja como calcular a nota e quais vagas existem no seu grupo.{% endblock %}
+{% block titulo %}Resultado do Provão Paulista 2026 e chamadas 2027{% endblock %}
+{% block descricao %}Veja onde consultar sua nota do Provão Paulista 2026 na Vunesp, quando sai a segunda chamada de 2027 e como escolher o curso na lista de espera.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/guias.css') }}">{% endblock %}
 {% block conteudo %}
 <section class="miolo guia-capa guia-dupla">
-<div class="pilha"><h1>Provão Paulista 2026</h1>
-<p class="capa-texto">O Provão Paulista Seriado é uma forma de entrar na USP, Unesp, Unicamp e nas Fatecs pelo ensino médio público. Na edição de 2026, quem concluiu a 3ª série disputa vagas para 2027.</p>
-<div class="acoes"><a class="bt" href="{{ canais_projeto.area_estudante }}">Ver meu boletim na Vunesp</a><a class="elo" href="/calculadora">Estimar minha nota</a></div>
+<div class="pilha"><h1>Resultado do Provão Paulista 2026</h1>
+{% macro dia(chave) -%}{% set d = eventos[chave].inicio %}<time datetime="{{ d }}">{{ d.strftime('%d/%m/%Y') }}</time>{%- endmacro %}
+<p class="capa-texto">O boletim da 3ª série está previsto para <strong>{{ dia('resultado-vunesp') }}</strong>. A Vunesp prevê o resultado final e a primeira chamada para <strong>{{ dia('listas-vunesp') }}</strong>. Confira a lista para saber se você foi convocado.</p>
+<div class="acoes"><a class="bt" href="{{ canais_projeto.area_estudante }}">Ver meu boletim na Vunesp</a><a class="elo" href="#resultado">Ver todas as datas</a></div>
 <p class="miudo">O Meu Provão é um cursinho gratuito e independente. Use seus dados de acesso só no portal oficial.</p></div>
 <aside class="guia-placar">
 {% if proxima %}{% set evento, nome = proxima %}
-<span>{{ nome }} · {{ evento.inicio.year }}</span>
+<span>Previsão · {{ nome }} · {{ evento.inicio.year }}</span>
 <strong><time datetime="{{ evento.inicio }}">{{ evento.inicio.strftime('%d/%m') }}</time></strong>
 {% if evento.ultimo_dia_na_grade != evento.inicio %}<p>O período vai até {{ evento.ultimo_dia_na_grade.strftime('%d/%m/%Y') }}.</p>{% endif %}
 <a href="/agenda#{{ evento.ancora }}">Ver o que fazer nessa data</a>
 {% else %}<span>Ingresso em 2027</span><p>As datas previstas nesta edição já passaram. Confira as publicações mais recentes no portal da Vunesp.</p><a href="/agenda">Consultar o calendário</a>{% endif %}
 </aside></section>
+<section class="miolo secao guia-dupla" id="resultado"><div class="pilha">
+<h2>Quando sai o resultado do Provão Paulista?</h2>
+<p>Estas são as previsões para o ingresso no primeiro semestre de 2027. Confira eventuais mudanças no <a href="https://www.vunesp.com.br/SEED2602">site da Vunesp</a>.</p>
+<ol class="datas-provao">{% for e, nome in etapas %}
+<li><a href="/agenda#{{ e.ancora }}">{{ nome }}</a><time datetime="{{ e.inicio }}">{{ e.inicio.strftime('%d/%m') }}{% if e.ultimo_dia_na_grade != e.inicio %} a {{ e.ultimo_dia_na_grade.strftime('%d/%m') }}{% endif %}</time></li>
+{% endfor %}</ol>
+<a href="{{ url_for('analises.edicao_atual', baixar='ingresso.ics') }}" download>Salvar as datas no calendário</a>
+<a href="#segunda-chamada">Não passei na primeira chamada. E agora?</a>
+<a href="#lista-de-espera">Como entrar na lista de espera?</a>
+<a href="/agenda#matricula-2027">Fui chamado. Como faço a matrícula?</a></div>
+<div class="pilha"><h2 id="nota">Onde vejo minha nota?</h2>
+<p>Entre na <a href="{{ canais_projeto.area_estudante }}">Área do Estudante da Vunesp</a> para consultar o boletim. Para a 1ª e a 2ª séries, o edital prevê o resultado final em maio de 2027.</p>
+<p><a href="/calculadora">Estime a nota pelos acertos</a> ou, com o boletim em mãos, <a href="/analises#boletim">compare sua nota com relatos de aprovados</a>.</p>
+<h2>Com quem disputo uma vaga?</h2>
+<p>Comece pela sua escola. A rede estadual paulista integra o grupo A, as Etecs ficam no C e as demais redes públicas e a EJA, no B. Confira os critérios e as reservas de vagas no edital.</p>
+<p>Na busca, abra o curso no campus e no turno que você escolheu. Confira as vagas do seu grupo. O número de candidatos por vaga considera o curso inteiro.</p>
+{{ instituicoes() }}
+<a href="/cursos-e-vagas">Pesquisar por curso ou cidade</a><a href="/estudar/edital#grupos">Ver as regras dos grupos</a>
+<h3>Preciso fazer o Enem também?</h3>
+<p>O Provão tem classificação própria. Se você fez o Enem, confira outras formas de ingresso no <a href="/guia-vestibulares">guia de vestibulares</a>.</p>
+</div></section>
+<section class="miolo pilha" aria-labelledby="segunda-chamada">
+<h2 id="segunda-chamada">Quando sai a segunda chamada do Provão Paulista?</h2>
+<p>A segunda chamada para ingresso no primeiro semestre de 2027 está prevista para <strong>{{ dia('segunda-chamada') }}</strong> e a terceira para {{ dia('terceira-chamada') }}. Se seu nome não apareceu na primeira lista, acompanhe as próximas no <a href="https://provaopaulistaseriado.vunesp.com.br/">portal do Provão</a> e no site da instituição.</p>
+<p><a href="/cursos-e-vagas?aba=chamadas#segunda-chamada-2026">Veja quantas convocações houve em 2026</a>. O histórico ajuda a entender como a lista avançou naquele ano. As vagas disponíveis podem mudar.</p>
+<h2 id="lista-de-espera">Como entrar na lista de espera do Provão Paulista?</h2>
+<p>Depois da terceira chamada, o edital prevê uma etapa de escolha de <strong>{{ dia('lista-de-chamada') }} a {{ eventos['lista-de-chamada'].ultimo_dia_na_grade.strftime('%d/%m/%Y') }}</strong>.</p>
+<ol class="pilha">
+<li>Acesse o <a href="https://provaopaulistaseriado.vunesp.com.br/">Portal de Escolhas</a> durante o prazo.</li>
+<li>Indique um único curso entre as quatro opções que você já selecionou.</li>
+<li>Acompanhe o site da instituição escolhida. Ela poderá publicar novas convocações e os prazos de matrícula.</li>
+</ol>
+<p><strong>Já recebeu uma vaga?</strong> Ao efetivar a matrícula, você sai das próximas convocações e das listas de espera das outras opções. Se recusar a vaga, continua concorrendo, sem garantia de nova convocação. Confira os <a href="{{ edital }}">itens 14.4 a 14.8 e o Anexo I do edital</a>.</p>
+</section>
 <section class="secao fundo-areia"><div class="miolo">
-<div class="secao-topo"><h2>Como funciona a sua etapa?</h2><p>No ensino regular, a prova de cada ano soma pontos para a classificação.</p></div>
+<div class="secao-topo"><h2>Como funciona a sua etapa?</h2><p>O Provão Paulista Seriado permite a estudantes da rede pública disputar vagas na USP, Unesp, Unicamp e nas Fatecs. No ensino regular, a prova de cada ano soma pontos para a classificação.</p></div>
 <div class="guia-opcoes">
 <article><h3>1ª e 2ª séries</h3><b>25 pontos por ano</b>
 <p>Guarde os acertos por matéria para acompanhar seu desempenho. Para treinar, escolha o caderno da sua série e confira o gabarito do mesmo dia.</p>
@@ -30,22 +65,6 @@
 <p>Na Educação de Jovens e Adultos, a classificação considera uma etapa. Na calculadora, escolha EJA para simular sua nota sem preencher os anos anteriores.</p>
 <a href="/calculadora?conclusao=eja">Simular pela EJA</a><a href="/estudar/redacao">Treinar redação</a></article>
 </div></div></section>
-<section class="miolo secao guia-dupla" id="resultado"><div class="pilha">
-<h2>Quando sai o resultado do Provão Paulista?</h2>
-<p>O boletim mostra sua nota. Para saber se conseguiu uma vaga, procure seu nome nas listas de chamada e confira o prazo de matrícula da instituição. Veja as datas previstas para o primeiro semestre de 2027.</p>
-<ol class="datas-provao">{% for e, nome in etapas %}
-<li><a href="/agenda#{{ e.ancora }}">{{ nome }}</a><time datetime="{{ e.inicio }}">{{ e.inicio.strftime('%d/%m') }}{% if e.ultimo_dia_na_grade != e.inicio %} a {{ e.ultimo_dia_na_grade.strftime('%d/%m') }}{% endif %}</time></li>
-{% endfor %}</ol>
-<a href="/cursos-e-vagas?aba=chamadas#segunda-chamada-2026">Quantas convocações houve na segunda chamada de 2026?</a>
-<a href="/agenda#matricula-2027">Fui chamado. Como faço a matrícula?</a></div>
-<div class="pilha"><h2>Com quem disputo uma vaga?</h2>
-<p>Comece pela sua escola. A rede estadual paulista integra o grupo A, as Etecs ficam no C e as demais redes públicas e a EJA, no B. Confira os critérios e as reservas de vagas no edital.</p>
-<p>Na busca, abra o curso no campus e no turno que você escolheu. Confira as vagas do seu grupo. O número de candidatos por vaga considera o curso inteiro.</p>
-{{ instituicoes() }}
-<a href="/cursos-e-vagas">Pesquisar por curso ou cidade</a><a href="/estudar/edital#grupos">Ver as regras dos grupos</a>
-<h3>Preciso fazer o Enem também?</h3>
-<p>O Provão tem classificação própria. Se você fez o Enem, confira outras formas de ingresso no <a href="/guia-vestibulares">guia de vestibulares</a>.</p>
-</div></section>
 <section class="miolo pilha"><h2>Fontes e orientação</h2>
 <p>Confira o <a href="{{ edital }}">edital de 2026</a>, a <a href="{{ retificacao }}">retificação das vagas</a> e os avisos no <a href="https://provaopaulistaseriado.vunesp.com.br/">portal do Provão Paulista</a>. A Vunesp divulga a nota oficial. A calculadora do Meu Provão dá uma estimativa.</p>
 <a href="/monitoria">Tirar dúvidas na monitoria gratuita</a></section>
