@@ -27,6 +27,12 @@ FILTROS_DE_ESTUDO = {"treino", "disciplina", "edicao", "mes", "de",
                      "r_disciplina", "r_serie", "r_edicao", "r_mes"}
 
 
+def consulta_individual():
+    # A calculadora envia notas por POST, mas URLs montadas à mão também precisam de proteção.
+    return any(chave in {"acertos", "pontos", "nota", "p1", "p2", "p3", "red", "meta", "ids", "oferta_preferida"}
+               or chave.startswith(("s1_", "s2_", "s3_")) for chave in request.args)
+
+
 def origem_publica(url):
     u = urlsplit(url)
     if (u.scheme != "https" or not u.hostname or u.username or u.password or u.port not in (None, 443)
@@ -51,7 +57,7 @@ def configurar_seo(app, dominio, indexavel=True):
         ep = request.endpoint or ""
         return (not indexavel or request.method not in {"GET", "HEAD"} or
                 ep in {"inicio_page", "salvos", "formulario_page", "analises.mapa_cursos", "analises.vaga"} or
-                bool(PARAMETROS_DE_USO.intersection(request.args)) or
+                consulta_individual() or bool(PARAMETROS_DE_USO.intersection(request.args)) or
                 (ep in ("analises.jornada", "analises.estudar_material") and
                  bool(FILTROS_DE_ESTUDO.intersection(request.args))))
 
@@ -117,6 +123,9 @@ def configurar_seo(app, dominio, indexavel=True):
 
     @app.after_request
     def marcar_navegacao_sensivel(resposta):
+        if consulta_individual():
+            resposta.headers["Cache-Control"] = "private, no-store"
+            resposta.headers["Referrer-Policy"] = "no-referrer"
         if resposta.status_code >= 400 or noindex() or request.path.startswith(("/redacao/", "/api/", "/get_")) or request.path in ("/formulario", "/search_supabase"):
             resposta.headers["X-Robots-Tag"] = "noindex"
         return resposta
