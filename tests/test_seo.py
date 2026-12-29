@@ -30,6 +30,30 @@ class SeoTest(unittest.TestCase):
     def setUp(self):
         self.c = app.test_client()
 
+    def test_indexacao_do_sitemap_inteiro(self):
+        xml = ET.fromstring(self.c.get("/sitemap.xml").data)
+        for loc in xml.iter(ENDERECO):
+            rota = loc.text.removeprefix(SITE)
+            r = self.c.get(rota)
+            self.assertEqual(r.status_code, 200, rota)
+            self.assertNotIn("noindex", r.headers.get("X-Robots-Tag", "").lower(), rota)
+            self.assertNotIn("noindex", meta(r.text, "robots").lower(), rota)
+            self.assertEqual(re.findall(r'rel="canonical" href="([^"]+)"', r.text), [loc.text], rota)
+
+    def test_consultas_individuais_nao_contaminam_paginas_publicas(self):
+        for rota in ("/calculadora?s1_total=30", "/calculadora?s2_mat=4", "/calculadora?s3_modo=total",
+                     "/calculadora?meta=70", "/?nota=30", "/salvos?ids=teste", CHAMADOS + "&p1=30"):
+            r = self.c.get(rota)
+            self.assertEqual(r.headers.get("X-Robots-Tag"), "noindex", rota)
+            self.assertTrue(r.cache_control.private and r.cache_control.no_store, rota)
+            self.assertEqual(r.headers.get("Referrer-Policy"), "no-referrer", rota)
+        for rota in ("/calculadora", CHAMADOS):
+            for metodo in (self.c.get, self.c.head):
+                r = metodo(rota)
+                self.assertEqual(r.status_code, 200, rota)
+                self.assertNotIn("X-Robots-Tag", r.headers, rota)
+        self.assertEqual(self.c.get("/chamadas-anteriores").location, CHAMADOS)
+
     def test_mapa_do_site_tem_todas_as_paginas_e_todos_os_cursos(self):
         self.assertIn(f"Sitemap: {SITE}/sitemap.xml", self.c.get("/robots.txt").text)
         r = self.c.get("/sitemap.xml", headers={"Host": "previa.example.test"})
