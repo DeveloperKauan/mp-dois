@@ -18,7 +18,7 @@ MATERIAIS_ESTUDO = {
                "Baixe as provas e os gabaritos de 2026 e 2025 da 1ª, 2ª e 3ª séries. Ache o seu caderno pelo código do rodapé.", "provas.html"),
     "redacao": ("Oficina de redação", "Oficina de redação para o Provão Paulista",
                 "Escreva com um tema que já caiu no Provão, veja se o texto tem o tamanho certo e confira os quatro critérios da correção.", "redacao.html"),
-    "edital": ("Regras do Provão", "Regras do Provão Paulista 2026: grupos, pesos e mínimo de acertos",
+    "edital": ("Regras do Provão", "Edital do Provão Paulista 2026 | Grupos e pesos",
                "Entenda as regras do edital de 2026 em português claro: grupos A, B e C, pesos, mínimo de acertos, listas e a diferença para a Fuvest e o Enem.", "edital.html"),
 }
 # Textos que eram páginas próprias e hoje fazem parte de outra: onde estão e em que ponto da página.

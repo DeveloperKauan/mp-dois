@@ -56,7 +56,7 @@
 {% block conteudo %}
 <section class="calc-topo"><div class="miolo">
 {{ abas('nota', 'calculadora') }}
-<h1>Sua nota por matéria</h1>
+<h1>Calculadora do Provão Paulista</h1>
 {{ trilha([('curso','Curso','#etapa-curso'),('1','1ª série','#etapa-1'),('2','2ª série','#etapa-2'),('3','EJA' if eja else '3ª série','#etapa-3'),('red','Redação','#etapa-red'),('resultado','Nota','#resultado')], 'Passos da conta') }}
 </div></section>
 
@@ -146,8 +146,10 @@
 </form>
 
 <section class="miolo secao calc-regras" id="regras" aria-labelledby="titulo-regras" tabindex="-1">
-<h2 id="titulo-regras">Como a conta é feita</h2>
+<h2 id="titulo-regras">Como calcular a nota do Provão Paulista 2026?</h2>
 <div>
+<p>Para quem conclui o ensino médio regular em 2026, a estimativa soma até {{ contrato.pesos.regular[0] }} pontos da 1ª série, {{ contrato.pesos.regular[1] }} da 2ª, {{ contrato.pesos.regular[2] }} da 3ª e {{ contrato.pesos.regular[3] }} da redação. Na EJA, a prova final vale {{ contrato.pesos.eja[2] }} pontos e a redação vale {{ contrato.pesos.eja[3] }}.</p>
+<p>O curso muda o peso das matérias da prova final. Para conferir sua nota oficial, <a href="/provao-paulista#resultado">consulte o boletim e as datas das chamadas</a>.</p>
 <details class="dobra"><summary>Quanto vale cada prova?</summary><div class="dobra-corpo"><p>A 1ª e a 2ª séries valem 25 pontos cada. São 90 questões, então cada acerto soma 0,28 ponto, de qualquer matéria.</p><p>A 3ª série vale 30 pontos e a redação, 20. Quem faz EJA usa só a prova final, que vale 80, e a redação.</p></div></details>
 <details class="dobra"><summary>Qual é o peso de cada matéria?</summary><div class="dobra-corpo"><p>Só a 3ª série tem pesos diferentes. A proporção de acertos em cada área é multiplicada pelo peso desta tabela, conforme a área do curso.</p>
 <div class="rolagem"><table class="quadro"><caption class="so-leitor">Peso de cada área da prova na 3ª série</caption>

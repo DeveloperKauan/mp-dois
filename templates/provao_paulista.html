@@ -36,6 +36,7 @@
 <ol class="datas-provao">{% for e, nome in etapas %}
 <li><a href="/agenda#{{ e.ancora }}">{{ nome }}</a><time datetime="{{ e.inicio }}">{{ e.inicio.strftime('%d/%m') }}{% if e.ultimo_dia_na_grade != e.inicio %} a {{ e.ultimo_dia_na_grade.strftime('%d/%m') }}{% endif %}</time></li>
 {% endfor %}</ol>
+<a href="/cursos-e-vagas?aba=chamadas#segunda-chamada-2026">Quantas convocações houve na segunda chamada de 2026?</a>
 <a href="/agenda#matricula-2027">Fui chamado. Como faço a matrícula?</a></div>
 <div class="pilha"><h2>Com quem disputo uma vaga?</h2>
 <p>Comece pela sua escola. A rede estadual paulista integra o grupo A, as Etecs ficam no C e as demais redes públicas e a EJA, no B. Confira os critérios e as reservas de vagas no edital.</p>

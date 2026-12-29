@@ -14,7 +14,9 @@
 <title>{{ titulo|trim }}{% block sufixo %} | Meu Provão{% endblock %}</title>
 <meta name="description" content="{{ descricao|trim }}">
 {% block seo %}{{ metadados(titulo|trim, descricao|trim, canonica|trim, 'article' if request.endpoint == 'analises.materia_30' else 'website', imagem|trim) }}{% endblock %}
-{% if noindex() or not canonica|trim %}<meta name="robots" content="noindex">{% else %}
+{% if falha_temporaria|default(false) and not noindex() %}
+{# Uma falha temporária pública já é sinalizada pelo status 5xx. #}
+{% elif noindex() or not canonica|trim %}<meta name="robots" content="noindex">{% else %}
 <meta name="robots" content="max-image-preview:large">
 <link rel="alternate" type="application/rss+xml" title="Novidades dos vestibulares" href="{{ url_publica('rss') }}">
 {% for dado in dados_seo(titulo|trim, descricao|trim, canonica|trim, canais_projeto) %}<script type="application/ld+json">{{ dado|tojson }}</script>

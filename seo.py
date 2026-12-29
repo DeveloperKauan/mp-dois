@@ -126,7 +126,9 @@ def configurar_seo(app, dominio, indexavel=True):
         if consulta_individual():
             resposta.headers["Cache-Control"] = "private, no-store"
             resposta.headers["Referrer-Policy"] = "no-referrer"
-        if resposta.status_code >= 400 or noindex() or request.path.startswith(("/redacao/", "/api/", "/get_")) or request.path in ("/formulario", "/search_supabase"):
+        if resposta.status_code >= 500:
+            resposta.headers["Cache-Control"] = "private, no-store"
+        if 400 <= resposta.status_code < 500 or noindex() or request.path.startswith(("/redacao/", "/api/", "/get_")) or request.path in ("/formulario", "/search_supabase"):
             resposta.headers["X-Robots-Tag"] = "noindex"
         return resposta
 

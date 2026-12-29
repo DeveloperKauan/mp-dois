@@ -4,8 +4,8 @@
 {% from 'partes/abas.html' import abas %}
 {% from 'partes/curso.html' import escada, duas_partes %}
 {% set um = achados[0] if total == 1 else none %}
-{% block titulo %}Quem foi chamado em 2026 no Provão Paulista{% endblock %}
-{% block descricao %}Pesquise quantas pessoas cada curso da USP, Unesp, Unicamp, Fatec e Univesp chamou em cada lista do Provão Paulista no ingresso de 2026.{% endblock %}
+{% block titulo %}Chamadas do Provão Paulista | Ingresso 2026{% endblock %}
+{% block descricao %}Consulte a segunda chamada e as demais listas do Provão Paulista para ingresso em 2026. Compare convocações por curso, semestre e grupo de vagas.{% endblock %}
 {% block imagem %}compartilhar-vagas{% endblock %}
 {% block canonica %}{{ url_publica('analises.cursos', aba='chamadas') }}{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/cursos.css') }}">{% endblock %}
@@ -24,8 +24,15 @@
 <section class="miolo chama{{ ' chama-um' if um }}" aria-labelledby="titulo-chamadas">
 <div class="chama-busca">
 {{ abas('cursos', 'chamadas') }}
-<h1 id="titulo-chamadas">Quem foi chamado em 2026</h1>
-<p class="capa-texto">Procure um curso e veja quantos nomes saíram em cada lista do ano passado. É assim que se sabe quando ainda vale esperar.</p>
+<h1 id="titulo-chamadas">Chamadas para ingresso em 2026</h1>
+<p class="capa-texto">Procure seu curso para ver as convocações por lista. Se você fez o Provão Paulista em 2026, <a href="/provao-paulista#resultado">veja as chamadas previstas para 2027</a>.</p>
+{% if not filtrada and panorama.semestres['1']|length >= 2 and panorama.semestres['2']|length >= 2 %}
+<details class="dobra" id="segunda-chamada-2026"><summary>Quantas convocações houve na segunda chamada?</summary>
+<div class="dobra-corpo">
+<p>Na segunda chamada do Provão Paulista para ingresso em 2026, a Vunesp publicou <strong>{{ panorama.semestres['1'][1].novos|br }} convocações</strong> para o 1º semestre (USP, Unesp, Unicamp e Fatec) e <strong>{{ panorama.semestres['2'][1].novos|br }} convocações</strong> para o 2º (Fatec e Univesp).</p>
+<p>Uma pessoa pode aparecer em mais de uma lista. A contagem indica quantas vezes alguém foi chamado, sem confirmar matrícula. <a href="#fontes">Ver fontes e método</a>.</p>
+</div></details>
+{% endif %}
 <div id="resultado-chamadas" tabindex="-1">
 <form id="procura" class="procura" action="/cursos-e-vagas#resultado-chamadas" role="search">
 <input type="hidden" name="aba" value="chamadas">

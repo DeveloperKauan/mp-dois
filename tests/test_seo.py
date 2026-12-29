@@ -32,13 +32,27 @@ class SeoTest(unittest.TestCase):
 
     def test_indexacao_do_sitemap_inteiro(self):
         xml = ET.fromstring(self.c.get("/sitemap.xml").data)
+        links, titulos, descricoes = {}, {}, {}
         for loc in xml.iter(ENDERECO):
             rota = loc.text.removeprefix(SITE)
             r = self.c.get(rota)
             self.assertEqual(r.status_code, 200, rota)
             self.assertNotIn("noindex", r.headers.get("X-Robots-Tag", "").lower(), rota)
             self.assertNotIn("noindex", meta(r.text, "robots").lower(), rota)
+            titulo = unescape(re.search(r"<title>([^<]+)</title>", r.text).group(1)).strip()
+            descricao = meta(r.text, "description").strip()
+            for valor, vistos in ((titulo, titulos), (descricao, descricoes)):
+                self.assertTrue(valor, rota)
+                self.assertNotIn(valor, vistos, (rota, vistos.get(valor)))
+                vistos[valor] = rota
+            links[rota] = {unescape(a.split("#")[0]) for a in re.findall(r'<a\s[^>]*?href="([^"]+)', r.text)}
             self.assertEqual(re.findall(r'rel="canonical" href="([^"]+)"', r.text), [loc.text], rota)
+
+        # Só links HTML públicos, sem exigir JS ou atravessar resultados filtrados.
+        alcance = {"/"}
+        for _ in range(2):
+            alcance |= {alvo for origem in alcance for alvo in links[origem] if alvo in links}
+        self.assertEqual(set(links) - alcance, set())
 
     def test_consultas_individuais_nao_contaminam_paginas_publicas(self):
         for rota in ("/calculadora?s1_total=30", "/calculadora?s2_mat=4", "/calculadora?s3_modo=total",
@@ -53,6 +67,31 @@ class SeoTest(unittest.TestCase):
                 self.assertEqual(r.status_code, 200, rota)
                 self.assertNotIn("X-Robots-Tag", r.headers, rota)
         self.assertEqual(self.c.get("/chamadas-anteriores").location, CHAMADOS)
+
+    def test_falha_temporaria_preserva_privacidade_sem_excluir_pagina_publica(self):
+        from werkzeug.exceptions import InternalServerError
+        from app import erro_pagina
+        for rota in ("/calculadora", CHAMADOS, "/calculadora?nota=30", "/inicio"):
+            with app.test_request_context(rota):
+                r = app.process_response(erro_pagina(InternalServerError()))
+                self.assertEqual(r.status_code, 500)
+                self.assertTrue(r.cache_control.no_store)
+                self.assertNotIn('rel="canonical"', r.get_data(as_text=True))
+                self.assertNotIn('application/ld+json', r.get_data(as_text=True))
+                privado = rota in ("/inicio", "/calculadora?nota=30")
+                self.assertEqual("noindex" in r.headers.get("X-Robots-Tag", ""), privado)
+                self.assertEqual('content="noindex"' in r.get_data(as_text=True), privado)
+
+    def test_segunda_chamada_separa_semestres_e_edicoes(self):
+        from analises import chamadas
+        pagina = self.c.get(CHAMADOS).text
+        for semestre in ("1", "2"):
+            total = sum(int(l["convocacoes"]) for l in chamadas()
+                        if l["semestre"] == semestre and l["chamada"] == "2")
+            self.assertIn(f"{total:,}".replace(",", ".") + " convocações</strong> para o " + semestre, pagina)
+        self.assertIn('href="/provao-paulista#resultado"', pagina)
+        self.assertNotIn('id="segunda-chamada-2026"', self.c.get(CHAMADOS + "&grupo=A").text)
+        self.assertIn(CHAMADOS + "#segunda-chamada-2026", self.c.get("/provao-paulista").text)
 
     def test_mapa_do_site_tem_todas_as_paginas_e_todos_os_cursos(self):
         self.assertIn(f"Sitemap: {SITE}/sitemap.xml", self.c.get("/robots.txt").text)

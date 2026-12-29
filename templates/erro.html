@@ -2,6 +2,7 @@
 {% from 'partes/ui.html' import icone %}
 {% from 'partes/nuno.html' import personagem %}
 {% set perdido = codigo == 404 %}
+{% set falha_temporaria = codigo >= 500 %}
 {% set sem_ajuda = true %}
 {% block titulo %}{{ 'Página não encontrada' if perdido else 'Página indisponível' }}{% endblock %}
 {% block descricao %}Encontre de novo o seu caminho no Meu Provão.{% endblock %}

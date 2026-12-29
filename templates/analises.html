@@ -4,7 +4,7 @@
 {% from 'partes/abas.html' import abas %}
 {% from 'partes/morro.html' import morro, partes_cem %}
 {% from 'partes/cartaz.html' import cartaz %}
-{% block titulo %}Compare sua nota do Provão Paulista com a turma e com aprovados{% endblock %}
+{% block titulo %}Nota do Provão Paulista | Compare com aprovados{% endblock %}
 {% block descricao %}Veja quantos alunos acertaram menos que você no Provão de 2023, 2024 e 2025, matéria por matéria, e compare a nota do boletim com a de quem passou.{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('mp/raias.css') }}"><link rel="stylesheet" href="{{ estatico('mp/cem.css') }}"><link rel="stylesheet" href="{{ estatico('mp/analises.css') }}">{% endblock %}
 {% block scripts %}<script defer src="{{ estatico('mp/raias.js') }}"></script><script defer src="{{ estatico('mp/cartaz.js') }}"></script><script defer src="{{ estatico('mp/analises.js') }}"></script>{% endblock %}
